@@ -69,7 +69,7 @@ SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glas
 
 HTML files are parsed with `postcss-html`: `<style>` blocks and `style` attributes of `index.html`
 get the same guards (`stylelint "src/**/*.scss" index.html`). A page with no style at all is not
-seen by stylelint; `glass doctor` will check its `class` attributes.
+seen by stylelint; `glass doctor` checks its `class` attributes.
 
 ## TypeScript
 
@@ -84,7 +84,7 @@ resolution, React JSX, declarations only: a kit bundles its JavaScript and CSS w
 ## Browserslist
 
 `@duckbug/glass-config/browserslist` exports the query list for tools that take it in code (the
-Vite preset will). Browserslist only `extends` packages named `browserslist-config-*`, so a
+Vite preset does). Browserslist only `extends` packages named `browserslist-config-*`, so a
 `package.json` repeats the one query:
 
 ```json
@@ -93,8 +93,37 @@ Vite preset will). Browserslist only `extends` packages named `browserslist-conf
 
 ## Vite
 
-`@duckbug/glass-config/vite` exports `glass()`, the preset for Dynamic Type text scaling and the
-pre-paint theme script. Not implemented yet: it throws until the template app lands.
+```ts
+// vite.config.ts
+import {glass} from '@duckbug/glass-config/vite';
+import react from '@vitejs/plugin-react';
+import {defineConfig} from 'vite';
+import theme from './src/theme.json';
+
+export default defineConfig({plugins: [react(), glass({theme})]});
+```
+
+`glass({theme, textScale, port, dedupe})` dedupes the kit, React and the router to one copy,
+builds for Safari 18 inside Tauri (`TAURI_ENV_PLATFORM`), serves on `port` (default 5173, the `devUrl` of `tauri dev`), adds the
+Dynamic Type step to the iOS bundle (`textScale: 'ios'`) and puts two tags in `<head>` before the
+first paint: `<style data-glass="canvas">` (the shell's canvas in both themes) and
+`<script data-glass="theme">` (the theme class from the stored preference). `canvasColors(theme)`
+returns the same pair.
+
+## glass doctor and glass native
+
+```sh
+npx glass doctor [--root dir] [--theme file]   # exit 0 when every check passes, 1 otherwise
+npx glass native [--root dir] [--theme file]   # write the theme into the native projects
+```
+
+`doctor` checks one version of the packages, the plugin registration and its capability, the
+macOS window capability, that `Cargo.lock` resolves wry to the patched crate, the overlay
+titlebar window, the iOS project (no `UIRequiresFullScreen`, every iPad orientation, the scene
+manifest, `AccentColor` and `LaunchBackground` matching the theme, the launch screen painting
+`LaunchBackground`) and that `index.html` uses no kit or Gravity class. `native` reads
+`src/theme.json` (`{accent, accentDark}`) and writes the `AccentColor` and `LaunchBackground`
+colour sets and the window `backgroundColor` in `tauri.conf.json`.
 
 ## Codemods
 
