@@ -379,4 +379,29 @@ const kitImports: Config = {
  */
 export const kit = [...baseConfigs, guards(OFF), kitImports] as Linter.Config[];
 
+/** What the kit bans, minus the router: the app shell is where routing lives. */
+export const SHELL_RESTRICTED_IMPORTS = KIT_RESTRICTED_IMPORTS.filter(
+    (name) => !name.startsWith('react-router'),
+);
+
+const shellImports: Config = {
+    rules: {
+        'no-restricted-imports': [
+            ERROR,
+            {
+                patterns: [
+                    {
+                        group: SHELL_RESTRICTED_IMPORTS,
+                        message:
+                            'The shell imports no data or state library: the app passes them through the manifest and providers.',
+                    },
+                ],
+            },
+        ],
+    },
+};
+
+/** For the app shell (`@duckbug/glass-shell`): `kit` with `react-router*` allowed. */
+export const shell = [...baseConfigs, guards(OFF), shellImports] as Linter.Config[];
+
 export default app;

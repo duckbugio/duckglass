@@ -1,4 +1,7 @@
-import {kit} from '@duckbug/glass-config/eslint';
+import {kit, shell} from '@duckbug/glass-config/eslint';
+
+// glass-shell is the one package that owns routing: the `shell` preset's import ban replaces the kit's there.
+const shellImports = shell.at(-1);
 
 export default [
     {
@@ -11,4 +14,5 @@ export default [
         ],
     },
     ...kit,
+    {...shellImports, files: ['packages/glass-shell/**']},
 ];

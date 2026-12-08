@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {ESLint} from 'eslint';
 import {describe, expect, it} from 'vitest';
 
-import {app, base, kit} from '../src/eslint/index.js';
+import {app, base, kit, shell} from '../src/eslint/index.js';
 import prettier from '../src/prettier.js';
 
 const cwd = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -71,5 +71,11 @@ describe('eslint presets', () => {
         const rules = await lint(kit, 'kit-imports.ts');
         expect(rules.filter((rule) => rule === 'no-restricted-imports')).toHaveLength(5);
         expect(await lint(app, 'kit-imports.ts')).not.toContain('no-restricted-imports');
+    });
+
+    it('let the shell import the router but no data or state library', async () => {
+        const rules = await lint(shell, 'kit-imports.ts');
+        expect(rules.filter((rule) => rule === 'no-restricted-imports')).toHaveLength(4);
+        expect(await lint(shell, 'Counter.tsx')).not.toContain('react-hooks/exhaustive-deps');
     });
 });

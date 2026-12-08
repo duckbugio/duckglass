@@ -22,6 +22,7 @@ export default [{ignores: ['dist/**']}, ...app];
 | `base` | JS and TypeScript rules (type-aware through the project service; `*.config.ts` files lint without types, so they need not be in a tsconfig), `react-hooks/rules-of-hooks`, import rules (`import/…` from eslint-plugin-import-x), JSDoc, Prettier, no `eslint-disable`, no `max-lines` in `**/locales/**` |
 | `app` | `base` plus every `glass/*` guard and `react-hooks/exhaustive-deps` as an error (with `eslint-disable` banned, an effect that must not re-run on a value reads it through `useEffectEvent`) |
 | `kit` | `base` plus `glass/no-foreign-ui`, `glass/no-dom-instanceof` and a ban on router, data and state libraries (`react-router*`, `@tanstack/react-query`, `effector*`, `lottie-web`, `bem-cn-lite`); the other guards are off, since the kit implements what they forbid. `exhaustive-deps` is off: the kit omits dependencies on purpose (effects keyed to a sheet's identity, refs passed as props) |
+| `shell` | `kit` with `react-router*` allowed: for `@duckbug/glass-shell`, the one package that owns routing |
 
 Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 
