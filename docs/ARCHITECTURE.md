@@ -335,13 +335,27 @@ await intl.prepare('ru'); intl.setLanguage('ru');      // commit only a loaded l
 t('invoices.title'); countText('invoices.count', 3);   // .one/.few/.many/.other via Intl.PluralRules
 ```
 
-- One registry. The kit registers its `glass.*` keys in every shipped language; the app
-  registers its own and may override a `glass.*` key. Dictionaries load per language as
-  chunks. A test helper checks key and parameter parity across an app's languages.
+- One registry with two layers. Library packages register their `glass.*` keys with
+  `intl.registerDefaults(language, dictionary)` in every shipped language (`/date`
+  registers `glass.datetime.*`); the app registers its own with `register` and wins on any
+  shared key, so it may override a `glass.*` key. Dictionaries load per language as
+  chunks. `@duckbug/glass-intl/testing` exports `checkParity`, which checks key and
+  parameter parity across an app's languages.
+- Message semantics match `@gravity-ui/i18n` 1.8: `{{param}}`, `$t{key}`
+  references one level deep, legacy plural arrays, and an empty form falling back to
+  `.other`. The golden values in the tests were recorded from Gravity.
 - `/date`: `humanDateTime(ms, {compact})`, `formatDate`, `formatDateTime`, `formatRange`,
-  `relativeTime`, `parseDateInput`, `startOfDay(ms, zone)`, `addDays`. `/timezone`:
-  `guessTimeZone`, `isValidTimeZone`, `listTimeZones`, `zoneOffset`. `/number`:
-  `formatNumber`, `formatCompactCount`.
+  `relativeTime`, `clockTime`, `parseDateInput`, `startOfDay(ms, zone)`, `addDays`,
+  `dayStart` (a midnight clock to subscribe to), and `dateTime()`/`ZonedDateTime`, the
+  small zone-aware value that replaces `date-utils`' `dateTime`. Date inputs are
+  milliseconds, `Date` or a parseable string; DuckBug's seconds-based `formatDateTime`
+  and `unixToHumanReadable` stay in DuckBug as one-line wrappers. `/timezone`:
+  `guessTimeZone`, `isValidTimeZone`, `listTimeZones`, `zoneOffset`, plus
+  `getTimeZone`/`setTimeZone`/`subscribeTimeZone` for the display zone. `/number`:
+  `formatNumber` (defaults to the app's locale, not `ru-RU` as in DuckBug),
+  `formatCompactCount`.
+- Product-specific helpers stay in the app: DuckBug's language list and cookie/storage
+  initialiser, `activeTime`, `formatCompactNumber`.
 - Dates are built on `Intl.DateTimeFormat` with an explicit `timeZone` and millisecond
   timestamps. No `Temporal` at runtime and no polyfill: WebKit support is not a given on
   the minimum OS. Signatures take and return plain values, so the internals can move to
@@ -370,6 +384,17 @@ foreign UI or icon imports); `prettier`; `stylelint` (no hex or `rgb()`, no
 in plain `px` or type tokens); `tsconfig` bases; `browserslist`; a Vite preset `glass()`
 that wires the Dynamic Type text-scale PostCSS step and the pre-paint theme script; and
 the `glass doctor` command (section 8).
+
+- Presets: `app` turns every guard on as an error; `kit` keeps only the ones that apply
+  inside a UI kit (`no-foreign-ui`; in stylelint, hover media and font-size units). The
+  guards ship as `@duckbug/glass-config/eslint-plugin` (namespace `glass/`) and
+  `/stylelint-plugin`.
+- React linting is `eslint-plugin-react-hooks` only: `eslint-plugin-react` does not
+  support ESLint 10. The JSX rules DuckBug got from it are not replaced yet.
+- Browserslist refuses `extends` for packages not named `browserslist-config-*`, so the
+  query is exported as an array (`@duckbug/glass-config/browserslist`) and the README
+  shows the one-line query to copy into `package.json`.
+- `glass()` and `glass doctor` are stubs until step 4 of the migration plan.
 
 ## 6. Theming
 
@@ -458,6 +483,9 @@ moves the task registry to the configuration owner: three files, public APIs onl
   upstream licences. A consumer adds the `[patch.crates-io]` lines of section 2; nothing
   is copied into the app. Each release states the one Tauri and wry version it supports;
   CI reruns the child-request regression on every bump.
+- The regression is `crates/wry-protocol-check` (`cargo run -p wry-protocol-check`, macOS).
+- Only wry is patched. DuckBug's separate `tao` patch (cold-start URLs for Live Activity
+  taps) is product behaviour unrelated to glass and stays in DuckBug.
 - Without the patch everything works except live presentations; `doctor` says so.
 - The patch is offered upstream; when a wry release contains it, `crates/wry` and the
   patch lines are deleted in the same release.
