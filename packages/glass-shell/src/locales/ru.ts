@@ -5,7 +5,7 @@ export const ru: Dictionary = {
     back: 'Назад',
     collapseSidebar: 'Свернуть боковую панель',
     discardChanges: 'Отменить изменения?',
-    discardChangesMessage: 'Изменения в этом окне не сохранены.',
+    discardChangesMessage: 'Изменения не сохранены.',
     discard: 'Отменить',
     keepEditing: 'Продолжить',
     expandSidebar: 'Открыть боковую панель',

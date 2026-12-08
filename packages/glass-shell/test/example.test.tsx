@@ -90,8 +90,8 @@ describe('the example app', () => {
         act(() => signOut());
         await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
         expect(document.querySelector('.dg-app-shell')).toBeNull();
-        // A standalone page paints its own surface: the shell's canvas is off.
-        expect(document.documentElement).not.toHaveClass('dg-shell-canvas');
+        // A standalone page keeps the shell's canvas: launch, sign-in and app are one colour.
+        expect(document.documentElement).toHaveClass('dg-shell-canvas');
         fireEvent.click(await screen.findByRole('button', {name: 'Sign in as Ada', hidden: true}));
         await waitFor(() => expect(router.state.location.pathname).toBe('/settings/profile'));
         expect(await screen.findByText('Email me')).toBeInTheDocument();

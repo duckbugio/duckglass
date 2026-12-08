@@ -56,6 +56,8 @@ export type DialogProps = Omit<OverlaySurfaceProps, 'open' | 'onOpenChange' | 't
     closeLabel?: string | {minimize: string};
     /** The leading control returns to the previous step of a flow. */
     backButton?: boolean;
+    /** `false`: no close control; a confirmation answers with its own buttons. */
+    closeButton?: boolean;
     /** What the leading control does in a multi-step flow; other dismissals still close it. */
     onBack?: () => void;
     /** Phone presentation; large dialogs fill the width below the top safe area. */
@@ -77,6 +79,7 @@ const DialogBase = ({
     title,
     closeLabel,
     backButton,
+    closeButton = true,
     onBack,
     sheetMode: rawSheetMode,
     expandable: rawExpandable,
@@ -124,10 +127,12 @@ const DialogBase = ({
             title={title}
         >
             <section ref={dialogRef} className="dg-dialog" data-size={size}>
-                <DialogControls
-                    {...{sheet, backButton, closeLabel, onBack, onClose}}
-                    disabled={modalProps.disableVisuallyHiddenDismiss}
-                />
+                {closeButton && (
+                    <DialogControls
+                        {...{sheet, backButton, closeLabel, onBack, onClose}}
+                        disabled={modalProps.disableVisuallyHiddenDismiss}
+                    />
+                )}
                 <DialogSheetContext value={sheet}>{children}</DialogSheetContext>
                 {onExited && <DialogExit onExited={onExited} />}
             </section>
@@ -383,12 +388,8 @@ const InteractiveTooltip = ({
     );
 };
 
-const tooltipPlacement = (placement?: string) => {
-    if (placement?.startsWith('left')) return 'left';
-    if (placement?.startsWith('right')) return 'right';
-    if (placement?.startsWith('bottom')) return 'bottom';
-    return 'auto';
-};
+const tooltipPlacement = (placement = '') =>
+    (['left', 'right', 'bottom'] as const).find((side) => placement.startsWith(side)) ?? 'auto';
 
 type TooltipProps = Omit<Parameters<typeof InteractiveTooltip>[0], 'content'> &
     Pick<FloatingTooltipProps, 'anchorSelector' | 'content' | 'contentClassName'> & {

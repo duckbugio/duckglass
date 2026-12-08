@@ -143,7 +143,6 @@ function ShortcutDeleteDialog({
             message={t('filterShortcuts.removeDescription', {name})}
             confirmLabel={t('common.delete')}
             cancelLabel={t('common.cancel')}
-            showCancelInSheet
             loading={loading}
             error={failed ? t('common.error') : undefined}
             onConfirm={confirm}

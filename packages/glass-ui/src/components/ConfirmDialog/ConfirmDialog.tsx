@@ -16,7 +16,6 @@ export type ConfirmDialogProps = {
     /** Destructive by default; `primary` for a positive confirmation. */
     confirmTone?: 'danger' | 'primary';
     cancelLabel: string;
-    showCancelInSheet?: boolean;
     closeLabel?: string;
     loading?: boolean;
     confirmDisabled?: boolean;
@@ -37,7 +36,6 @@ export const ConfirmDialog = ({
     confirmAction,
     confirmTone = 'danger',
     cancelLabel,
-    showCancelInSheet,
     closeLabel,
     loading = false,
     confirmDisabled = false,
@@ -56,6 +54,8 @@ export const ConfirmDialog = ({
             onClose={close}
             onExited={onExited}
             size="s"
+            // A confirmation answers with its two buttons; a close control would be a third.
+            closeButton={false}
             closeLabel={closeLabel}
             disableOutsideClick={loading}
             disableVisuallyHiddenDismiss={loading}
@@ -87,7 +87,8 @@ export const ConfirmDialog = ({
                 onClickButtonApply={onConfirm}
                 textButtonApply={confirmLabel}
                 textButtonCancel={cancelLabel}
-                showCancelInSheet={showCancelInSheet ?? Boolean(confirmAction)}
+                // With no close control the cancel button is the way back on every device.
+                showCancelInSheet
                 applyAction={confirmAction}
                 loading={loading}
                 propsButtonCancel={{disabled: loading, size: 'lg'}}

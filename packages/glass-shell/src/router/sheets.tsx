@@ -229,7 +229,6 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
                                 message={t('discardChangesMessage')}
                                 confirmLabel={t('discard')}
                                 cancelLabel={t('keepEditing')}
-                                showCancelInSheet
                                 onConfirm={() => {
                                     setConfirming(false);
                                     handle.close();

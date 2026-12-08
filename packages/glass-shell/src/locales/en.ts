@@ -6,7 +6,7 @@ export const en: Dictionary = {
     back: 'Back',
     collapseSidebar: 'Collapse sidebar',
     discardChanges: 'Discard changes?',
-    discardChangesMessage: 'Your changes in this sheet are not saved.',
+    discardChangesMessage: 'Your changes are not saved.',
     discard: 'Discard',
     keepEditing: 'Keep editing',
     expandSidebar: 'Open sidebar',
