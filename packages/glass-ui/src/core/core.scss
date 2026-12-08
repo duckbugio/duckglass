@@ -2248,6 +2248,35 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 }
 
+.dg-table tbody tr[data-link='true'] > td:first-child {
+    position: relative;
+}
+
+/* A linked row: the anchor covers the row; the row's own controls stay above it. */
+.dg-table__row-link {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--dg-interaction-focus);
+        outline-offset: -2px;
+    }
+}
+
+.dg-table tbody tr[data-link='true']
+    :is(button, input, textarea, select, a:not(.dg-table__row-link), [role='button']) {
+    position: relative;
+    z-index: 1;
+}
+
+.dg-table tbody tr[data-active='true'] {
+    background: var(--dg-control-bg-subtle);
+}
+
 .dg-table tbody tr[data-disabled='true'] {
     opacity: 0.44;
 }

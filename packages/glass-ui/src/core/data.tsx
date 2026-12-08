@@ -10,8 +10,10 @@ import {
     createElement,
     isValidElement,
     memo,
+    useId,
     useMemo,
 } from 'react';
+import type {LinkProps} from '../navigation/NavigationContext';
 import {Check} from '../lib/icons';
 import {Checkbox} from './controls';
 import {useTableSelection} from './useTableSelection';
@@ -36,6 +38,13 @@ export type TableRowDescriptor = {
     classNames?: string[];
     disabled?: boolean;
     interactive?: boolean;
+    /**
+     * The row is a real link: an anchor over the row carries the `href`, so a plain click
+     * navigates in place, a modified click opens a new tab and the address shows on hover.
+     */
+    link?: LinkProps;
+    /** The row's record is open (its sheet): the row shows it and says so to assistive tech. */
+    active?: boolean;
 };
 
 type TableProps<T extends TableDataItem> = {
@@ -122,17 +131,39 @@ const TableDataCell = <T extends TableDataItem>({
     column,
     item,
     index,
+    link,
+    active,
 }: {
     column: TableColumnConfig<T>;
     item: T;
     index: number;
-}) => (
-    <td className={column.className} data-align={column.align} style={{width: column.width}}>
-        {column.template
-            ? column.template(item, index)
-            : (item as Record<string, ReactNode>)[column.id]}
-    </td>
-);
+    /** The row's link, drawn over the whole row from its first cell. */
+    link?: LinkProps;
+    active?: boolean;
+}) => {
+    const id = useId();
+    return (
+        <td
+            id={link ? id : undefined}
+            className={column.className}
+            data-align={column.align}
+            style={{width: column.width}}
+        >
+            {link ? (
+                // Named by the cell it covers: the row's title, token and meta line.
+                <a
+                    {...link}
+                    className="dg-table__row-link"
+                    aria-labelledby={id}
+                    aria-current={active ? 'true' : undefined}
+                />
+            ) : null}
+            {column.template
+                ? column.template(item, index)
+                : (item as Record<string, ReactNode>)[column.id]}
+        </td>
+    );
+};
 
 const TableFooter = ({children, span}: {children?: ReactNode; span: number}) =>
     children ? (
@@ -172,9 +203,14 @@ const TableRowContent = <T extends TableDataItem>({
             ...(descriptor?.classNames ?? []),
         )}
         data-disabled={descriptor?.disabled ? true : undefined}
-        data-interactive={descriptor?.interactive ?? (onRowClick ? true : undefined)}
+        data-interactive={
+            descriptor?.interactive ?? (onRowClick || descriptor?.link ? true : undefined)
+        }
+        data-link={descriptor?.link ? true : undefined}
+        data-active={descriptor?.active ? true : undefined}
         onClick={(event) => {
-            if (!descriptor?.disabled) onRowClick?.(item, index, event);
+            // A linked row navigates through its anchor.
+            if (!descriptor?.disabled && !descriptor?.link) onRowClick?.(item, index, event);
         }}
     >
         {selectable ? (
@@ -185,8 +221,15 @@ const TableRowContent = <T extends TableDataItem>({
                 selectRow={selectRow}
             />
         ) : null}
-        {columns.map((column) => (
-            <TableDataCell key={column.id} column={column} item={item} index={index} />
+        {columns.map((column, at) => (
+            <TableDataCell
+                key={column.id}
+                column={column}
+                item={item}
+                index={index}
+                link={at === 0 && !descriptor?.disabled ? descriptor?.link : undefined}
+                active={descriptor?.active}
+            />
         ))}
     </tr>
 );

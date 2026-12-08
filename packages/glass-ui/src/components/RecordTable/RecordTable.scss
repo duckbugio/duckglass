@@ -148,7 +148,7 @@
         padding-inline: var(--dg-space-2);
     }
 
-    .dg-table tbody tr.dg-table__row--selected td {
+    .dg-table tbody tr:is(.dg-table__row--selected, [data-active='true']) td {
         background: var(--dg-navigation-active-hover);
     }
 
@@ -174,6 +174,19 @@
 
     .dg-table tbody td:first-child {
         position: relative;
+    }
+
+    @media (min-width: 769px) {
+        .dg-table tbody tr[data-active='true'] td:first-child::before {
+            position: absolute;
+            inset: var(--dg-record-marker-top, 8px) auto var(--dg-record-marker-bottom, 8px) 0;
+            min-height: 8px;
+            max-height: calc(100% - 16px);
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--dg-fill-accent);
+            content: '';
+        }
     }
 
     @media (min-width: 769px) and (hover: hover) and (pointer: fine) {

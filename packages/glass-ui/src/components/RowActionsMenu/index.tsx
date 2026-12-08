@@ -42,7 +42,11 @@ function listenToRow(
             gesture.contextMenu({currentTarget: row, preventDefault: () => event.preventDefault()});
     };
     const click = (event: MouseEvent) => {
-        if (accepts(event.target) && gesture.suppressSelection(event)) event.stopPropagation();
+        if (accepts(event.target) && gesture.suppressSelection(event)) {
+            // The click that ends a long press opens nothing: not the row, not its link.
+            event.preventDefault();
+            event.stopPropagation();
+        }
     };
     const keydown = (event: KeyboardEvent) => {
         if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;

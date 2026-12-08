@@ -1,19 +1,33 @@
 import type {ReactNode} from 'react';
 import {Flex, Skeleton, type TableColumnConfig} from '../../core';
+import type {LinkProps} from '../../navigation/NavigationContext';
 import {RecordTableSkeleton} from './RecordTableSkeleton';
 import TableSelection from './TableSelection';
 
 export function RecordList<T extends {id: string}>({
     items,
     renderItem,
+    rowLink,
+    activeId,
     onOpen,
     canOpen,
+    footer,
 }: {
     items: T[];
     renderItem: (item: T) => ReactNode;
+    /**
+     * Each row is a real link to its record: `rowLink={(item) => sheet.link(item.id)}`. A plain
+     * click opens it in place, a modified click opens a new tab. Prefer it to `onOpen`.
+     */
+    rowLink?: (item: T) => LinkProps;
+    /** The record whose sheet is open (`sheet.id`): its row shows it. */
+    activeId?: string | null;
+    /** A click handler for rows that open no address. */
     onOpen?: (item: T) => void;
     /** A record that opens nothing stays a plain row; every record opens by default. */
     canOpen?: (item: T) => boolean;
+    /** Below the rows: `InfiniteListFooter` for a list that loads by page. */
+    footer?: ReactNode;
 }) {
     const columns: TableColumnConfig<T>[] = [{id: 'title', template: renderItem}];
     return (
@@ -24,10 +38,16 @@ export function RecordList<T extends {id: string}>({
             data={items}
             columns={columns}
             emptyMessage=""
-            getRowDescriptor={(item) => ({
-                id: item.id,
-                ...(canOpen ? {interactive: canOpen(item)} : {}),
-            })}
+            footer={footer}
+            getRowDescriptor={(item) => {
+                const opens = canOpen ? canOpen(item) : true;
+                return {
+                    id: item.id,
+                    ...(canOpen ? {interactive: opens} : {}),
+                    ...(rowLink && opens ? {link: rowLink(item)} : {}),
+                    ...(activeId === item.id ? {active: true} : {}),
+                };
+            }}
             onRowClick={onOpen && canOpen ? (item) => canOpen(item) && onOpen(item) : onOpen}
         />
     );
