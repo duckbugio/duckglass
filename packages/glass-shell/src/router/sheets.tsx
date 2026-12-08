@@ -1,4 +1,5 @@
 import {
+    ConfirmDialog,
     NavigationProvider,
     createNavigation,
     useAppStarting,
@@ -35,6 +36,7 @@ import {
 } from 'react-router';
 import {useAcceptedSheets} from '../app/context';
 import {DEV, warnOnce} from '../dev';
+import {t} from '../intl';
 import {readGlassHandle} from './glassRoute';
 import {type SpaLinkProps, buildSearchParamsHref, spaLinkClickHandler} from './links';
 import {
@@ -165,6 +167,21 @@ export function useSheetHeader(header: SheetHeader | null) {
     }, [set, title, subtitle, actions]);
 }
 
+const SheetGuardContext = createContext<((dirty: boolean) => void) | null>(null);
+
+/**
+ * Guards a sheet with unsaved changes: while `dirty`, a swipe down, the close button and Escape
+ * ask "Discard changes?" instead of closing (on iOS the native page sheet asks React before it
+ * dismisses). The `close` a sheet's component receives is not guarded: call it after saving.
+ */
+export function useSheetGuard(dirty: boolean) {
+    const set = useContext(SheetGuardContext);
+    useLayoutEffect(() => {
+        set?.(dirty);
+        return () => set?.(false);
+    }, [set, dirty]);
+}
+
 function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
     const handle = useSheet(sheet);
     // The sheet keeps its record while it slides away.
@@ -173,6 +190,8 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
         if (handle.id) setShown(handle.id);
     }, [handle.id]);
     const [header, setHeader] = useState<SheetHeader | null>(null);
+    const [dirty, setDirty] = useState(false);
+    const [confirming, setConfirming] = useState(false);
     const id = handle.id ?? shown;
     if (!id) return null;
     const Content = componentOf(sheet);
@@ -180,30 +199,46 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
     return (
         <SheetNavigation param={sheet.param}>
             <SheetHeaderContext value={setHeader}>
-                <MobileHeaderProviders>
-                    <SettingsLayerContext value={{label: title}}>
-                        <DetailSheet
-                            open={Boolean(handle.id)}
-                            size={sheet.size}
-                            scroll={sheet.scroll === 'own'}
-                            title={title}
-                            subtitle={header?.subtitle}
-                            headerActions={header?.actions}
-                            onClose={handle.close}
-                            onExited={() => setShown(null)}
-                        >
-                            <Suspense fallback={fallback}>
-                                {sheet.scroll === 'own' ? (
-                                    <Content id={id} close={handle.close} />
-                                ) : (
-                                    <ScrollArea>
+                <SheetGuardContext value={setDirty}>
+                    <MobileHeaderProviders>
+                        <SettingsLayerContext value={{label: title}}>
+                            <DetailSheet
+                                open={Boolean(handle.id)}
+                                size={sheet.size}
+                                scroll={sheet.scroll === 'own'}
+                                title={title}
+                                subtitle={header?.subtitle}
+                                headerActions={header?.actions}
+                                nativeDismissGuard={dirty}
+                                onClose={dirty ? () => setConfirming(true) : handle.close}
+                                onExited={() => setShown(null)}
+                            >
+                                <Suspense fallback={fallback}>
+                                    {sheet.scroll === 'own' ? (
                                         <Content id={id} close={handle.close} />
-                                    </ScrollArea>
-                                )}
-                            </Suspense>
-                        </DetailSheet>
-                    </SettingsLayerContext>
-                </MobileHeaderProviders>
+                                    ) : (
+                                        <ScrollArea>
+                                            <Content id={id} close={handle.close} />
+                                        </ScrollArea>
+                                    )}
+                                </Suspense>
+                            </DetailSheet>
+                            <ConfirmDialog
+                                open={confirming && Boolean(handle.id)}
+                                title={t('discardChanges')}
+                                message={t('discardChangesMessage')}
+                                confirmLabel={t('discard')}
+                                cancelLabel={t('keepEditing')}
+                                showCancelInSheet
+                                onConfirm={() => {
+                                    setConfirming(false);
+                                    handle.close();
+                                }}
+                                onOpenChange={setConfirming}
+                            />
+                        </SettingsLayerContext>
+                    </MobileHeaderProviders>
+                </SheetGuardContext>
             </SheetHeaderContext>
         </SheetNavigation>
     );

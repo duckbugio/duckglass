@@ -37,6 +37,7 @@ export {
     type SheetProps,
     defineSheet,
     useSheet,
+    useSheetGuard,
     useSheetHeader,
 } from './router/sheets';
 export {
@@ -47,3 +48,4 @@ export {
     useSearchParamsHref,
     useSpaLinkProps,
 } from './router/links';
+export {StandalonePage, type StandalonePageProps} from './chrome/StandalonePage';

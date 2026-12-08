@@ -1,4 +1,4 @@
-import {Button, Flex, Switch, Text, useNavigation} from '@duckbug/glass-ui';
+import {Button, Switch, Text, useNavigation} from '@duckbug/glass-ui';
 import {
     SettingsGroup,
     SettingsHub,
@@ -7,7 +7,7 @@ import {
 } from '@duckbug/glass-ui/settings';
 import {useState} from 'react';
 import {useParams, useSearchParams} from 'react-router';
-import {useSpaLinkProps} from '../../src';
+import {StandalonePage, useSpaLinkProps} from '../../src';
 import {
     INVOICE_SETTINGS,
     type InvoiceSettingsId,
@@ -112,10 +112,11 @@ export function LoginPage() {
     const [params] = useSearchParams();
     const navigation = useNavigation();
     return (
-        <Flex direction="column" gap={16} style={{maxWidth: 360, margin: '96px auto', padding: 24}}>
+        <StandalonePage>
             <Text variant="header-1">Billing</Text>
             <Text color="secondary">Sign in to see your invoices.</Text>
             <Button
+                tone="primary"
                 onClick={() => {
                     signIn();
                     navigation.navigate(params.get('returnTo') ?? '/', {replace: true});
@@ -123,7 +124,7 @@ export function LoginPage() {
             >
                 Sign in as Ada
             </Button>
-        </Flex>
+        </StandalonePage>
     );
 }
 
