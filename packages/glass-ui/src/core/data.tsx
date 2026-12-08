@@ -172,6 +172,15 @@ const TableFooter = ({children, span}: {children?: ReactNode; span: number}) =>
         </tr>
     ) : null;
 
+/** The row's data attributes: disabled, clickable, a link, the open record. */
+const rowState = (descriptor: TableRowDescriptor | undefined, clickable: boolean) => ({
+    'data-disabled': descriptor?.disabled ? true : undefined,
+    'data-interactive':
+        descriptor?.interactive ?? (clickable || descriptor?.link ? true : undefined),
+    'data-link': descriptor?.link ? true : undefined,
+    'data-active': descriptor?.active ? true : undefined,
+});
+
 const TableRowContent = <T extends TableDataItem>({
     item,
     index,
@@ -202,12 +211,7 @@ const TableRowContent = <T extends TableDataItem>({
             checked && 'dg-table__row--selected',
             ...(descriptor?.classNames ?? []),
         )}
-        data-disabled={descriptor?.disabled ? true : undefined}
-        data-interactive={
-            descriptor?.interactive ?? (onRowClick || descriptor?.link ? true : undefined)
-        }
-        data-link={descriptor?.link ? true : undefined}
-        data-active={descriptor?.active ? true : undefined}
+        {...rowState(descriptor, Boolean(onRowClick))}
         onClick={(event) => {
             // A linked row navigates through its anchor.
             if (!descriptor?.disabled && !descriptor?.link) onRowClick?.(item, index, event);

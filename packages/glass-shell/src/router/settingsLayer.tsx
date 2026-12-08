@@ -275,7 +275,7 @@ export function SettingsRoutes({
                                     size="compact"
                                     title={step ?? shown.entry.label}
                                     backButton={step !== null}
-                                    onBack={step !== null ? back : undefined}
+                                    onBack={step === null ? undefined : back}
                                     onClose={close}
                                     onExited={() => setLeaving(null)}
                                 >

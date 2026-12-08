@@ -17,10 +17,10 @@ import {
     ContextualDialogContent,
     DialogBody,
     DialogCancelButton,
+    DialogControls,
     DialogExit,
     DialogFooter,
     DialogHeader,
-    DialogControls,
     useDialogExit,
 } from './dialogParts';
 import {DialogSheetContext} from './dialogSheetContext';
@@ -66,7 +66,6 @@ export type DialogProps = Omit<OverlaySurfaceProps, 'open' | 'onOpenChange' | 't
     nativeDismissGuard?: boolean;
 };
 
-/** The one dialog shell of the app. `Drawer` is its contextual placement. */
 /** Where a dialog docks to the bottom edge (the phone layout) and becomes a sheet. */
 const SHEET_QUERY = getCompactMediaQuery();
 
@@ -126,12 +125,8 @@ const DialogBase = ({
         >
             <section ref={dialogRef} className="dg-dialog" data-size={size}>
                 <DialogControls
-                    sheet={sheet}
-                    backButton={backButton}
-                    closeLabel={closeLabel}
+                    {...{sheet, backButton, closeLabel, onBack, onClose}}
                     disabled={modalProps.disableVisuallyHiddenDismiss}
-                    onBack={onBack}
-                    onClose={onClose}
                 />
                 <DialogSheetContext value={sheet}>{children}</DialogSheetContext>
                 {onExited && <DialogExit onExited={onExited} />}
