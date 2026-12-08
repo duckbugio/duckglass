@@ -65,3 +65,16 @@ it('mixes every accent shade from the accent tone', () => {
     expect(shades.length).toBeGreaterThan(20);
     for (const [, value] of shades) expect(value).toMatch(/var\(--dg-accent-tone\)/);
 });
+
+it('lets a record row shrink, so a long title ellipsizes and keeps the token beside it', () => {
+    const {css} = compileString(`@use 'src/components/RecordTable/RecordTable';`, {
+        loadPaths: [root],
+        importers,
+    });
+    for (const selector of ['.dg-record', '.dg-record__main']) {
+        const rule = new RegExp(
+            `(^|\\})\\s*${selector.replace('.', '\\.')}\\s*\\{([^{}]*)\\}`,
+        ).exec(css);
+        expect(rule?.[2], selector).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+    }
+});

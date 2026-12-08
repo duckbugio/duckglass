@@ -1,7 +1,9 @@
 @use '../../styles/divider';
 
 .dg-record {
+    // One shrinkable track: an auto track grows to a nowrap title and pushes the amount out.
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--dg-space-1);
     min-width: 0;
     overflow-wrap: anywhere;
@@ -22,6 +24,7 @@
 
 .dg-record__main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--dg-space-1);
     min-width: 0;
 }
