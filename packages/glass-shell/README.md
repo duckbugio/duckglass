@@ -30,7 +30,7 @@ createGlassApp({
 - `createGlassRoutes(config)` is the route table `createGlassApp` uses, for tests and apps
   that build their own router.
 
-`examples/billing` is a two-section app (a list with a detail sheet, a settings hub with a
-nested page); `npm run dev -w @duckbug/glass-shell` serves it on port 5181 after
-`npm run build -w @duckbug/glass-ui`. The full contract is in `docs/ARCHITECTURE.md`,
-section 4.
+The app to copy is the template (`templates/app`, `npx degit duckbugio/duckglass/templates/app`).
+`test/fixtures/billing` is a small two-section app the shell's tests mount; it is a fixture
+(English literals, settings rows as list rows), not a model. The full contract is in
+`docs/ARCHITECTURE.md`, section 4.

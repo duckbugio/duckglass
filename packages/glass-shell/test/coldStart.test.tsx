@@ -1,7 +1,7 @@
 import {act, screen, waitFor} from '@testing-library/react';
 import {useSyncExternalStore} from 'react';
 import {afterEach, expect, it} from 'vitest';
-import {resetData} from '../examples/billing/data';
+import {resetData} from './fixtures/billing/data';
 import {renderApp} from './render';
 
 afterEach(resetData);

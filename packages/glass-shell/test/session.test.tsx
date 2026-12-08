@@ -2,7 +2,7 @@ import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {useSyncExternalStore} from 'react';
 import {expect, it} from 'vitest';
 import {type GlassManifest, type GlassRouteObject, glassRoute} from '../src';
-import {manifest as billing, routes as billingRoutes} from '../examples/billing/app';
+import {manifest as billing, routes as billingRoutes} from './fixtures/billing/app';
 import {renderApp} from './render';
 
 /** A session store as an app keeps one: restoring, then signed in, signed out or retrying. */

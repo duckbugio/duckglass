@@ -12,9 +12,9 @@ import {
     useSheet,
 } from '../src';
 import {resolveScreen} from '../src/manifest/screen';
-import {manifest as billing, routes as billingRoutes} from '../examples/billing/app';
-import {markPaid, resetData, useDueCount} from '../examples/billing/data';
-import {invoiceSheet} from '../examples/billing/sheets';
+import {manifest as billing, routes as billingRoutes} from './fixtures/billing/app';
+import {markPaid, resetData, useDueCount} from './fixtures/billing/data';
+import {invoiceSheet} from './fixtures/billing/sheets';
 import {renderApp} from './render';
 
 afterEach(() => {

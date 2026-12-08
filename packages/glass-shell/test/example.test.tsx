@@ -1,6 +1,6 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
-import {markPaid, resetData, signOut} from '../examples/billing/data';
+import {markPaid, resetData, signOut} from './fixtures/billing/data';
 import {renderApp} from './render';
 
 // The example is the typical app the starter copies: each piece of it works through the shell.

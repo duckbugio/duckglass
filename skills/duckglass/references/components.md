@@ -2,7 +2,7 @@
 
 The one lookup: need → component → what not to write. If no row fits, stop and ask; do
 not build a local piece. Props are in the package types; usage to copy is in the
-template app and `packages/glass-shell/examples/billing`.
+template app (`templates/app/src`).
 
 Entries (import from an entry, never a deep path):
 

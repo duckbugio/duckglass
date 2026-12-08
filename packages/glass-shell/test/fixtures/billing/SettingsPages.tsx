@@ -7,7 +7,7 @@ import {
 } from '@duckbug/glass-ui/settings';
 import {useState} from 'react';
 import {useParams, useSearchParams} from 'react-router';
-import {StandalonePage, useSpaLinkProps} from '../../src';
+import {StandalonePage, useSpaLinkProps} from '../../../src';
 import {
     INVOICE_SETTINGS,
     type InvoiceSettingsId,

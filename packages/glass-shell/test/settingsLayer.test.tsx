@@ -4,9 +4,9 @@ import {SettingsButton} from '@duckbug/glass-ui/page';
 import {afterEach, expect, it} from 'vitest';
 import {type GlassRouteObject, glassRoute, useSheet} from '../src';
 import {readSettingsEntry, withSettingsEntry} from '../src/router/settingsLayer';
-import {routes as billingRoutes} from '../examples/billing/app';
-import {resetData} from '../examples/billing/data';
-import {invoiceSheet} from '../examples/billing/sheets';
+import {routes as billingRoutes} from './fixtures/billing/app';
+import {resetData} from './fixtures/billing/data';
+import {invoiceSheet} from './fixtures/billing/sheets';
 import {renderApp} from './render';
 
 afterEach(resetData);

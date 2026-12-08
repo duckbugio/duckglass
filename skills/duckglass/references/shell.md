@@ -1,7 +1,7 @@
 # The shell contract: manifest, routes, sheets
 
-Everything is imported from `@duckbug/glass-shell`. The model is
-`packages/glass-shell/examples/billing/app.tsx` and `sheets.ts`.
+Everything is imported from `@duckbug/glass-shell`. The model is the template's
+`templates/app/src/manifest.ts`, `routes.tsx` and `sections/invoices/sheets.ts`.
 
 ## Who owns what
 

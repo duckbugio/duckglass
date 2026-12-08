@@ -2,7 +2,7 @@
 
 Declared once per section, placed by the shell. Where the controls stand on each
 device is in `chrome.md`; this file is the filter itself. The model is
-`useInvoiceFacets` in `packages/glass-shell/examples/billing/InvoicesPage.tsx`.
+`templates/app/src/sections/invoices/useInvoiceFacets.ts`.
 
 ## Anatomy
 

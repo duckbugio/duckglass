@@ -1,6 +1,6 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
-import {markPaid, resetData} from '../examples/billing/data';
+import {markPaid, resetData} from './fixtures/billing/data';
 import {renderApp} from './render';
 
 afterEach(() => {

@@ -93,8 +93,6 @@ the owner about a kit rule is a duckglass issue, not a local decision.
 ## A reference can be wrong
 
 Where the template's screen contradicts a blueprint or a rule of this skill, follow the
-blueprint, say so in the report, and report the template's defect to duckglass. The
-minimal example in `examples/billing` is deliberately small (its list rows are
-`SettingsRow`s and it has no entity menu): it is the model for the **wiring** (manifest,
-routes, sheets, toolbar, settings layer), while row anatomy, menus and states follow
-`../lists-and-rows.md`, `../menus.md` and `../states.md`.
+blueprint, say so in the report, and report the template's defect to duckglass. A
+reference capture whose row in `design/references/README.md` says `defect` shows a known
+defect: do not pair against it.

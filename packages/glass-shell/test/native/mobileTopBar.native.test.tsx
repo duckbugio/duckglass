@@ -10,7 +10,7 @@ import {
     useNativeSemanticItem,
     useNativeSemanticSurface,
 } from '@duckbug/glass-ui/native';
-import {resetData} from '../../examples/billing/data';
+import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {POSTER, native, stubPosterRaster} from './harness';
 

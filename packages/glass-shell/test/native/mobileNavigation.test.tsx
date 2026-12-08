@@ -3,9 +3,9 @@
 import {act, screen, waitFor} from '@testing-library/react';
 import {lazy} from 'react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
-import {resetData} from '../../examples/billing/data';
-import InvoicesPage from '../../examples/billing/InvoicesPage';
-import {routes} from '../../examples/billing/app';
+import {resetData} from '../fixtures/billing/data';
+import InvoicesPage from '../fixtures/billing/InvoicesPage';
+import {routes} from '../fixtures/billing/app';
 import {renderApp} from '../render';
 import {native} from './harness';
 

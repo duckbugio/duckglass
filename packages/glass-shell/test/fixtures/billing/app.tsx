@@ -1,6 +1,6 @@
 import {icons} from '@duckbug/glass-icons';
 import {lazy} from 'react';
-import {ACCOUNT_ID, type GlassRouteObject, defineManifest} from '../../src';
+import {ACCOUNT_ID, type GlassRouteObject, defineManifest} from '../../../src';
 import {
     INVOICE_SETTINGS,
     SETTINGS_PAGES,

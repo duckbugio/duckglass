@@ -6,7 +6,7 @@ import {
     type GlassStartup,
     createGlassRoutes,
 } from '../src';
-import {manifest as billing, routes as billingRoutes} from '../examples/billing/app';
+import {manifest as billing, routes as billingRoutes} from './fixtures/billing/app';
 import {setCompactViewport} from './setup';
 
 /** Mounts the example app (or another manifest) at `path` on a desktop or a phone. */

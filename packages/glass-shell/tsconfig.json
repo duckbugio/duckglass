@@ -11,8 +11,6 @@
   "include": [
     "src",
     "test",
-    "examples",
-    "demo",
     "vite.config.ts",
     "vitest.config.ts"
   ]

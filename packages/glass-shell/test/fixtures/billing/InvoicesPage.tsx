@@ -13,7 +13,7 @@ import {
 } from '@duckbug/glass-ui/page';
 import {SettingsGroup, SettingsRow} from '@duckbug/glass-ui/settings';
 import {useState} from 'react';
-import {useSheet} from '../../src';
+import {useSheet} from '../../../src';
 import {CUSTOMERS, type Invoice, createInvoice, markPaid, useDueCount, useInvoices} from './data';
 import {invoiceSheet} from './sheets';
 

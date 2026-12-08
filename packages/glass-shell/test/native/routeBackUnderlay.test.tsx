@@ -2,7 +2,7 @@
 // the destination route itself, with its own title, and never outlives the screen it covers.
 import {act, waitFor, within} from '@testing-library/react';
 import {afterEach, assert, beforeEach, expect, it, vi} from 'vitest';
-import {resetData} from '../../examples/billing/data';
+import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {native} from './harness';
 

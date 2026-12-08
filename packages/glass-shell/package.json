@@ -22,7 +22,6 @@
   ],
   "scripts": {
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
-    "dev": "vite --config demo/vite.config.ts",
     "test": "vitest run",
     "lint": "tsc -p tsconfig.json && eslint . && stylelint \"src/**/*.scss\""
   },

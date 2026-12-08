@@ -1,4 +1,4 @@
-import {defineSheet} from '../../src';
+import {defineSheet} from '../../../src';
 import {findInvoice} from './data';
 
 /**

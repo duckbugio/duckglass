@@ -3,7 +3,7 @@
 import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {SIDEBAR_COLLAPSED_STORAGE_KEY} from '../../src/chrome/sidebarState';
-import {resetData} from '../../examples/billing/data';
+import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {native} from './harness';
 
