@@ -6,7 +6,7 @@ edition = "2021"
 rust-version = "1.90"
 license = "MIT"
 links = "tauri-plugin-native-glass"
-repository = "https://github.com/duckbugio/duckbug"
+repository = "https://github.com/duckbugio/duckglass"
 include = ["src/**", "native/**", "permissions/**", "build.rs", "Cargo.toml", "README.md", "LICENSE", "NOTICE.md"]
 
 [dependencies]

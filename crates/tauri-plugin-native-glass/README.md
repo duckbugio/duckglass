@@ -40,7 +40,11 @@ filters. Actual native scroll views should retain the platform scroll-edge effec
 
 ```toml
 [dependencies]
-tauri-plugin-native-glass = { path = "../native-plugins/tauri-plugin-native-glass" }
+tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
+
+[patch.crates-io]
+# Only needed for live web presentations; see crates/wry/PATCH.md.
+wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
 ```
 
 ```rust
@@ -49,10 +53,10 @@ tauri::Builder::default()
 ```
 
 Add `native-glass:default` to the capability for the calling window, install
-`@duckbug/tauri-native-glass`, and use the framework-neutral controller:
+`@duckbug/glass-native`, and use the framework-neutral controller:
 
 ```js
-import {mountNavigation} from '@duckbug/tauri-native-glass';
+import {mountNavigation} from '@duckbug/glass-native';
 const anchor = document.querySelector('[data-toolbar-action]');
 const options = {
   id: 'settings-action',
@@ -118,8 +122,8 @@ moves, or leaves the DOM. UIKit presents the menu and lifts a WebKit snapshot
 of the source item; selection runs after UIKit dismisses the menu. Highlight and
 dismissal share one live preview. It fades with the system dismissal animator and
 releases its pixels on completion so scrolling cannot leave a fixed duplicate.
-Check this lifecycle on a QA simulator with
-`task frontend:native-glass:menu-check SIMULATOR_UDID=<udid>`.
+Check this lifecycle on a QA simulator with the smoke app's `--check-menu-preview`
+(see [Checks](#checks)).
 
 ## Native input models
 
@@ -202,7 +206,7 @@ the same native editor and do not replace an unchanged text value or caret.
 The Cargo crate includes its ARC Objective-C bridge, permissions and MIT license.
 Cargo's `cc` chooses the SDK for macOS, iOS devices and simulators. The npm package
 ships ESM, declarations and an optional React export without a compilation step.
-Both publication payloads are checked by `frontend:native-glass:package-check`.
+Both publication payloads are checked by the package check in [Checks](#checks).
 Research and implementation provenance are listed in `NOTICE.md`.
 
 Button, search and tab items can also provide `image` with the same bounded local PNG contract. Buttons and tabs render it as a template image, retaining system tint and disabled/selected feedback. `iconSize` optionally preserves the source glyph's point size (1–128). The mount adapter reads `[data-native-icon]` geometry and accepts an optional asynchronous `getItemImage(control, item)` provider; its first successful presentation waits for that surface's artwork before native acknowledgement. Updates, blocking and disposal cancel obsolete waits. The provider stays outside the plugin so application artwork and CSS remain application owned. Dynamic sources inside `[data-native-artwork-animated]` are ignored by the geometry observer; applications should supply their static poster instead.
@@ -228,7 +232,7 @@ still take that path. A slow first artwork read cannot hold a subsequent drag or
 
 Header search (`searchInHeader`) retains one glass material and the same editor while expanding or collapsing. UIKit animates its measured destination over 240ms, reverses from the current presentation when interrupted, and settles immediately with Reduce Motion. Hosts should send the final layout rather than interpolate its width with CSS. The shared search check also verifies intermediate native frames, interruption and material identity.
 
-On iPhone an editing search follows the keyboard natively: as its field becomes first responder the circle grows into a full-width field at the height of the system's floating search field (48pt, never taller than its resting frame) that rises with the keyboard on the keyboard's own curve and duration, then shrinks back to its resting frame as the keyboard leaves. Its text uses the Body style (17pt by default) and follows Dynamic Type, as a system search field does. While it rides the keyboard the native side owns its frame and ignores web geometry, which only learns the keyboard height after it has risen. The iOS tab bar fades with the keyboard rather than vanishing on its first frame. Keyboard geometry follows only `UIKeyboardWillChangeFrameNotification`; show/hide notifications do not start a second transition. Interrupted animations never release native ownership or apply a stale web frame. Exercise dismissal, paired notifications and interrupted transitions with `task frontend:native-glass:search-check SIMULATOR_UDID=<udid>`.
+On iPhone an editing search follows the keyboard natively: as its field becomes first responder the circle grows into a full-width field at the height of the system's floating search field (48pt, never taller than its resting frame) that rises with the keyboard on the keyboard's own curve and duration, then shrinks back to its resting frame as the keyboard leaves. Its text uses the Body style (17pt by default) and follows Dynamic Type, as a system search field does. While it rides the keyboard the native side owns its frame and ignores web geometry, which only learns the keyboard height after it has risen. The iOS tab bar fades with the keyboard rather than vanishing on its first frame. Keyboard geometry follows only `UIKeyboardWillChangeFrameNotification`; show/hide notifications do not start a second transition. Interrupted animations never release native ownership or apply a stale web frame. Exercise dismissal, paired notifications and interrupted transitions with the smoke app's `--check-search-dismissal` and `--check-header-search` (see [Checks](#checks)).
 
 A surface with `dimmed: true` stays visible under a web sheet's dim, non-interactive, with a veil of the same tint (black at 32%) over each control, in the control's shape; the host sets it for controls a half sheet's backdrop covers but its surface does not. The iOS tab bar's `layout` event also carries `platterHeight` and `platterBottom`: the glass platter UIKit floats the items on, in CSS pixels, so a search docked beside the bar can take its exact height and bottom edge.
 
@@ -292,8 +296,8 @@ and toast bounds in those regions so they remain visible outside the primary sur
 The full viewport and DOM event space remain intact on both platforms; native child controls
 are unmasked siblings and retain their system glass. No ancestor of a native control is masked.
 
-DuckBug's Tauri shell includes a narrowly patched Wry dependency for inherited custom-protocol
-requests from plain WKWebView children; see `frontend/src-tauri/vendor/wry/DUCKBUG_PATCH.md`.
+Live presentations need the narrowly patched Wry from this repository for inherited
+custom-protocol requests from plain WKWebView children; see `crates/wry/PATCH.md`.
 The plugin does not replace Wry's asset transport or add private WebKit transparency setters.
 
 ### System sheets
@@ -329,3 +333,28 @@ scrolling, separate count badges, and a Liquid Glass background on iOS, iPadOS,
 and macOS 26 or later. Items with `placement: 'trailing'` are native actions;
 other items use `selected` and optional `badgeText`. Retain the web fallback
 where the `segmented` capability is unavailable.
+
+## Checks
+
+Run from this folder on a Mac with Xcode 26+; `<udid>` is an explicit QA simulator.
+
+```sh
+npm test                                   # guest SDK unit tests (Vitest, jsdom)
+cargo test --lib && cargo fmt --check      # Rust side
+cargo run -p wry-protocol-check            # patched Wry child-request regression (repository root)
+
+# AppKit control geometry and interaction, without Rust dependencies
+xcrun --sdk macosx clang -Werror -fobjc-arc -fmodules -fblocks -mmacosx-version-min=12.0 \
+  tests/AppleInputs.m -framework Foundation -framework WebKit -framework QuartzCore \
+  -framework AppKit -o .tmp/input-checks && .tmp/input-checks
+
+# Public-API smoke apps for macOS and the iOS Simulator
+python3 examples/build-smoke.py macos .tmp
+python3 examples/build-smoke.py ios .tmp
+xcrun simctl install <udid> .tmp/NativeGlassSmoke-iOS.app
+xcrun simctl launch --terminate-running-process --console-pty <udid> \
+  io.duckbug.nativeglass.smoke --check-menu-preview   # or --check-search-dismissal, --check-header-search
+
+# Publication payloads
+npm pack --dry-run && cargo package --allow-dirty --no-verify
+```

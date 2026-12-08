@@ -23,10 +23,11 @@ the platform or reads a safe area. The shell places chrome; a page only register
 
 ```text
 crates/
-  tauri-plugin-native-glass/     Rust + ObjC/Swift plugin (already here, verbatim)
+  tauri-plugin-native-glass/     Rust + ObjC/Swift plugin; also the npm package @duckbug/glass-native
+                                 (plugin guest SDK: api, react adapter, presentations, scroll-edge.scss)
   wry/                           the patched wry (section 9)
+  wry-protocol-check/            macOS regression of the wry patch (not published)
 packages/
-  glass-native/   @duckbug/glass-native   plugin guest SDK: api, react adapter, presentations, scroll-edge.scss
   glass-intl/     @duckbug/glass-intl     i18n runtime, plurals, dates, numbers, time zones
   glass-icons/    @duckbug/glass-icons    icon set: SVG data + SF Symbol per icon
   glass-ui/       @duckbug/glass-ui       React kit: tokens, styles, components, native-glass hooks
@@ -41,8 +42,11 @@ gallery/                         the component catalogue app (every component, e
 docs/
 ```
 
-`glass-native` is the crate's own `guest-js/` and `styles/` (its `package.json` renamed);
-`packages/glass-native` is a workspace link to it, so there is one source.
+`@duckbug/glass-native` is published from the crate folder itself: its `package.json`
+ships `guest-js/` and `styles/`, and the folder is an npm workspace of the root, so there is
+one source and no `packages/glass-native` copy or link. The root `Cargo.toml` is a workspace
+of the plugin and the wry check; it patches `wry` to `crates/wry` and its `Cargo.lock` pins the
+Tauri version a release supports.
 
 ### Dependency direction
 
