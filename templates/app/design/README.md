@@ -8,8 +8,9 @@ is this product's own: its sections, product blueprints, owner decisions and wor
 A kit rule is never restated here. A correction that is about the kit is reported to
 duckglass ("fix the owner"), not written into `decisions.md`.
 
-This folder ships with the duckglass template app (`templates/app/design`), already
-valid; an app keeps it and fills it in.
+This folder ships with the duckglass template app, already valid
+(`node <duckscreen>/tools/validate.mjs --project design` from the app root); an app keeps
+it and fills it in.
 
 ## What good means here
 
@@ -48,7 +49,8 @@ a request there gets one question first, and its answer becomes a blueprint of t
 app in `blueprints/`.
 
 The captures of these references are listed in `references/README.md` (files in
-`templates/app/design/references/`).
+`design/references/`). They stay when the app deletes the template's sample sections:
+they are the kit's reference screens, not this app's.
 
 ## Policy
 

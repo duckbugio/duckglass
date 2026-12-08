@@ -34,7 +34,7 @@ alternative on one device.
 | `src/mock/` | `api.ts` (mock data and latency), `scenario.ts`, `session.ts` |
 | `src/locales/` | `en.ts`, `ru.ts`; only language files (Vite makes a chunk of each) |
 | `src-tauri/` | the Tauri app, capabilities, the overlay-titlebar window, `gen/apple` |
-| `design/` | `screen.config.json` and `sections.json` for duckscreen, `references/` captures |
+| `design/` | the duckscreen project config, complete: `screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`, and the reference captures in `references/` |
 
 ## Scenarios
 

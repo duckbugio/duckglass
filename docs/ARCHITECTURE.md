@@ -35,9 +35,10 @@ packages/
   glass-config/   @duckbug/glass-config   eslint, prettier, stylelint, tsconfig, browserslist, vite preset
 templates/
   app/                           starter Tauri app: shell + two sections + settings, runs on every device
+    design/                      its duckscreen project config, complete, with the reference captures
+  .cargo/config.toml             inside this repository: the template builds against crates/ (not copied)
 skills/
   duckglass/                     SKILL.md + references/ (see SKILL-OUTLINE.md)
-design/                          a ready duckscreen project config for apps built on the kit
 gallery/                         the component catalogue app (every component, every state); also the QA fixture host
 docs/
 ```

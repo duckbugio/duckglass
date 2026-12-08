@@ -6,7 +6,7 @@ against this file before changing code or blaming the kit. What must be true on 
 platform, and why, is in the `duckglass` skill (`references/environment.md`); this file
 holds this app's exact commands.
 
-Every command below is the template's (`templates/app/package.json`); an app made from
+Every command below is the template's (`package.json`); an app made from
 it keeps them.
 
 ## Web

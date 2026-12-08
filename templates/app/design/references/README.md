@@ -30,7 +30,7 @@ Captured with synthetic data only. Stored as
 | filters | strip, a facet menu, `FilterSheet` (on the iPhone see `menus/filter-picker-iphone-light` and `list-detail-sheet/filtered-iphone-light`) | `/invoices` | web-1280, web-390 | to capture |
 | filters | the iPad rail | `/invoices` | ipad | to capture |
 
-Files are in `templates/app/design/references/<blueprint>/`, named
+Files are in `design/references/<blueprint>/`, named
 `<screen>-<device>-<theme>.png`; `*` stands for `light` and `dark`. Set a row to `ready`
 after opening the screen and seeing the current version of it.
 

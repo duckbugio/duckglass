@@ -36,8 +36,9 @@ skills/duckglass/
 **duckscreen is the method, duckglass is the knowledge about one kit.** They do not
 overlap and neither is copied into the other.
 
-- duckglass ships a **ready duckscreen project config** at `design/` (copied into an
-  app by the template): `screen.config.json` (`kit: "duckglass"`, `nativeSkill:
+- duckglass ships a **ready duckscreen project config** at `templates/app/design/`
+  (copied into an app with the template; since the step 4 review there is no root
+  `design/`): `screen.config.json` (`kit: "duckglass"`, `nativeSkill:
   "duckglass"`), `components.md` (points to `references/components.md`), the generic
   `blueprints/` as links to the skill's blueprints, `scan.json` with the kit's search
   patterns, `environment.md`, an empty `sections.json`, `decisions.md` and
@@ -275,7 +276,8 @@ columns.
 - **SKILL.md** is under 200 lines (not 150): each rule names the `glass-config` guard
   that enforces it. Rule 10 is "guards pass, doctor passes, every state, every device
   next to the template reference".
-- **`design/`** is a config that passes duckscreen's `validate.mjs` (0 errors). Because
+- **`design/`** (now `templates/app/design/`, ruling 5 of the step 4 review) is a config
+  that passes duckscreen's `validate.mjs` (0 errors). Because
   the validator requires the blueprint headings in `design/blueprints/<id>.md`, those
   files are short stubs with the headings that point to the skill's blueprint, not bare
   links. `sections.json` ships with no sections and a `sectionTemplate`; the template's

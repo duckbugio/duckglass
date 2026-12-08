@@ -6,81 +6,21 @@
     "legacy": "Not a reference. Never copy from it."
   },
   "blueprints": [
-    {
-      "id": "list-detail-sheet",
-      "title": "List with a detail sheet",
-      "references": ["invoices"]
-    },
-    {
-      "id": "entity-detail-sheet",
-      "title": "Entity detail sheet",
-      "references": ["invoices"]
-    },
-    {
-      "id": "settings-hub",
-      "title": "Settings hub and stack",
-      "references": ["settings"]
-    },
-    {
-      "id": "settings-form-sheet",
-      "title": "Settings form in a sheet",
-      "references": ["invoices"]
-    },
-    {
-      "id": "short-form-dialog",
-      "title": "Short form dialog",
-      "references": ["invoices"]
-    },
-    {
-      "id": "standalone-page",
-      "title": "Standalone page",
-      "references": ["login"]
-    },
-    {
-      "id": "chrome-navigation",
-      "title": "Chrome and navigation",
-      "block": true
-    },
-    {
-      "id": "sheet-chrome",
-      "title": "Sheet chrome",
-      "block": true
-    },
-    {
-      "id": "entity-row-and-menu",
-      "title": "Entity row and entity menu",
-      "block": true
-    },
-    {
-      "id": "menus",
-      "title": "Menus",
-      "block": true
-    },
-    {
-      "id": "filters",
-      "title": "Filters",
-      "block": true
-    },
-    {
-      "id": "states",
-      "title": "States and feature state",
-      "block": true
-    },
-    {
-      "id": "popups-and-feedback",
-      "title": "Popups and feedback",
-      "block": true
-    },
-    {
-      "id": "icons",
-      "title": "Icon synchronisation",
-      "block": true
-    },
-    {
-      "id": "performance",
-      "title": "Performance and stability",
-      "block": true
-    }
+    {"id": "list-detail-sheet", "title": "List with a detail sheet", "references": ["invoices"]},
+    {"id": "entity-detail-sheet", "title": "Entity detail sheet", "references": ["invoices"]},
+    {"id": "settings-hub", "title": "Settings hub and stack", "references": ["settings"]},
+    {"id": "settings-form-sheet", "title": "Settings form in a sheet", "references": ["invoices"]},
+    {"id": "short-form-dialog", "title": "Short form dialog", "references": ["invoices"]},
+    {"id": "standalone-page", "title": "Standalone page", "references": ["login"]},
+    {"id": "chrome-navigation", "title": "Chrome and navigation", "block": true},
+    {"id": "sheet-chrome", "title": "Sheet chrome", "block": true},
+    {"id": "entity-row-and-menu", "title": "Entity row and entity menu", "block": true},
+    {"id": "menus", "title": "Menus", "block": true},
+    {"id": "filters", "title": "Filters", "block": true},
+    {"id": "states", "title": "States and feature state", "block": true},
+    {"id": "popups-and-feedback", "title": "Popups and feedback", "block": true},
+    {"id": "icons", "title": "Icon synchronisation", "block": true},
+    {"id": "performance", "title": "Performance and stability", "block": true}
   ],
   "sections": [
     {
@@ -88,40 +28,23 @@
       "name": "Invoices",
       "aliases": ["Invoices", "Счета"],
       "routes": ["/invoices", "/invoices?invoice=<id>", "/invoices/settings/:page?"],
-      "blueprints": [
-        "list-detail-sheet",
-        "entity-detail-sheet",
-        "short-form-dialog",
-        "settings-form-sheet"
-      ],
+      "blueprints": ["list-detail-sheet", "entity-detail-sheet", "short-form-dialog", "settings-form-sheet"],
       "status": "reference",
       "files": ["src/sections/invoices/**"],
       "exclude": [],
       "excludeSections": [],
-      "fixture": "?scenario=loading|empty|filtered|error|no-access|locked|long",
-      "notes": "Row InvoiceRow, items builder useInvoiceActions (invoiceItems), facets useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
+      "fixture": "src/mock/scenario.ts",
+      "notes": "States by ?scenario=loading|empty|filtered|error|no-access|locked|long (VITE_SCENARIO on a device); mock data in src/mock/api.ts. Row InvoiceRow, items builder useInvoiceActions (invoiceItems), facets useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
       "knownDefects": [],
       "crud": {
         "entity": "invoice",
         "testPrefix": "duckscreen-test",
         "actions": [
-          {
-            "id": "create",
-            "how": "CreateButton in the toolbar",
-            "production": "safe"
-          },
-          {
-            "id": "markPaid",
-            "how": "row or sheet menu",
-            "production": "safe"
-          },
-          {
-            "id": "delete",
-            "how": "row or sheet menu, confirmed",
-            "production": "safe"
-          }
+          {"id": "create", "how": "CreateButton in the toolbar", "production": "safe"},
+          {"id": "markPaid", "how": "row or sheet menu", "production": "safe"},
+          {"id": "delete", "how": "row or sheet menu, confirmed", "production": "safe"}
         ],
-        "failures": "?scenario=error (first load fails, Retry succeeds)"
+        "failures": "?scenario=error (the first load fails, Retry succeeds)"
       }
     },
     {
@@ -135,7 +58,7 @@
       "exclude": [],
       "excludeSections": [],
       "fixture": "",
-      "notes": "",
+      "notes": "Hub SettingsHubPage, nested pages SettingsDetailPage (pages.ts), AccountPage, PlanFooter in the desktop sidebar.",
       "knownDefects": []
     },
     {
@@ -148,9 +71,34 @@
       "files": ["src/login/**"],
       "exclude": [],
       "excludeSections": [],
-      "fixture": "Sign out from the account menu",
-      "notes": "StandalonePage frame from @duckbug/glass-shell",
+      "fixture": "src/mock/session.ts",
+      "notes": "Reached by signing out from the account menu. StandalonePage frame from @duckbug/glass-shell.",
       "knownDefects": []
     }
-  ]
+  ],
+  "sectionTemplate": {
+    "id": "<section id, the manifest's>",
+    "name": "<Name in the interface>",
+    "aliases": ["<what the owner calls it, in every language they use>"],
+    "routes": ["/<path>"],
+    "blueprints": ["list-detail-sheet", "entity-detail-sheet"],
+    "status": "conforming",
+    "files": ["src/sections/<id>/**"],
+    "exclude": [],
+    "excludeSections": [],
+    "fixture": "",
+    "notes": "",
+    "knownDefects": [],
+    "crud": {
+      "entity": "<entity>",
+      "testPrefix": "duckscreen-test",
+      "actions": [
+        {"id": "create", "how": "CreateButton in the toolbar", "production": "safe"},
+        {"id": "rename", "production": "safe"},
+        {"id": "delete", "production": "safe"}
+      ],
+      "failures": "<scenarios that reach server error, offline, double submit>"
+    }
+  },
+  "crudNote": "Per section: the actions on its entity and whether each is safe on production. The CRUD pass runs them only on entities the agent created (testPrefix), never on existing data."
 }

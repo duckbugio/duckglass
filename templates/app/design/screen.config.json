@@ -9,12 +9,22 @@
     "name": "duckglass",
     "skill": "duckglass",
     "doc": null,
-    "paths": ["node_modules/@duckbug/glass-ui", "node_modules/@duckbug/glass-shell"],
-    "importPrefixes": ["@duckbug/glass-ui", "@duckbug/glass-shell", "@duckbug/glass-intl"],
+    "paths": [
+      "node_modules/@duckbug/glass-ui",
+      "node_modules/@duckbug/glass-shell"
+    ],
+    "importPrefixes": [
+      "@duckbug/glass-ui",
+      "@duckbug/glass-shell",
+      "@duckbug/glass-intl"
+    ],
     "gallery": null
   },
   "icons": {
-    "importPrefixes": ["@duckbug/glass-icons", "src/icons"],
+    "importPrefixes": [
+      "@duckbug/glass-icons",
+      "src/icons"
+    ],
     "itemIconProp": "icon",
     "nativeSymbolProp": "symbol",
     "nativeArtworkProp": "nativeIconSelector",
@@ -27,8 +37,18 @@
     "itemBuilders": "^(\\w*ActionItems\\w*|use\\w*Actions|\\w*MenuItems)$"
   },
   "inventory": {
-    "sliceRoots": ["^src/sections/[^/]+"],
-    "rawElements": ["button", "input", "textarea", "select", "table", "dialog", "svg"],
+    "sliceRoots": [
+      "^src/sections/[^/]+"
+    ],
+    "rawElements": [
+      "button",
+      "input",
+      "textarea",
+      "select",
+      "table",
+      "dialog",
+      "svg"
+    ],
     "overlays": [
       "Dialog",
       "DetailSheet",
@@ -38,7 +58,12 @@
       "FilterSheet",
       "Popup"
     ],
-    "menus": ["DropdownMenu", "RowActionsMenu", "ActionsMenu", "Menu"],
+    "menus": [
+      "DropdownMenu",
+      "RowActionsMenu",
+      "ActionsMenu",
+      "Menu"
+    ],
     "states": [
       "EmptyState",
       "FeatureState",
@@ -49,9 +74,15 @@
       "ItemCardTwoRowsSkeleton"
     ]
   },
-  "themes": ["light", "dark"],
+  "themes": [
+    "light",
+    "dark"
+  ],
   "themeParam": null,
-  "locales": ["en", "ru"],
+  "locales": [
+    "en",
+    "ru"
+  ],
   "viewports": [
     {
       "id": "web-1280",
@@ -81,12 +112,16 @@
     {
       "id": "web-desktop",
       "kind": "web",
-      "viewports": ["web-1280"]
+      "viewports": [
+        "web-1280"
+      ]
     },
     {
       "id": "web-phone",
       "kind": "web",
-      "viewports": ["web-390"]
+      "viewports": [
+        "web-390"
+      ]
     },
     {
       "id": "macos",
@@ -109,8 +144,19 @@
       "note": "iPhone Duo simulator: closed, half open, open, and folded with a sheet open"
     }
   ],
-  "minimumCheck": ["web-desktop", "web-phone", "iphone"],
-  "fullCheck": ["web-desktop", "web-phone", "macos", "iphone", "ipad", "iphone-duo"],
+  "minimumCheck": [
+    "web-desktop",
+    "web-phone",
+    "iphone"
+  ],
+  "fullCheck": [
+    "web-desktop",
+    "web-phone",
+    "macos",
+    "iphone",
+    "ipad",
+    "iphone-duo"
+  ],
   "fullCheckWhen": "the change touches navigation, a header, a toolbar or a sheet",
   "stability": {
     "shiftBudget": 0,
