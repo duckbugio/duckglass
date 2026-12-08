@@ -1,4 +1,4 @@
-import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {existsSync, readdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {
     ACCENT_COLOR_SET,
@@ -8,26 +8,25 @@ import {
     nativeColors,
     readTheme,
 } from './native.js';
+import {
+    type DoctorCheck,
+    type PackageJson,
+    checkCopies,
+    checkEntry,
+    checkForeignUi,
+    checkIndexHtml,
+    checkLintConfig,
+    checkSkill,
+    checkVite,
+    fail,
+    pass,
+    read,
+    readJson,
+} from './doctorApp.js';
 
-/** One finding of `glass doctor`. */
-export type DoctorCheck = {id: string; ok: boolean; message: string; skipped?: boolean};
-
-const pass = (id: string, message: string): DoctorCheck => ({id, ok: true, message});
-const fail = (id: string, message: string): DoctorCheck => ({id, ok: false, message});
 const skip = (id: string, message: string): DoctorCheck => ({id, ok: true, skipped: true, message});
 
-const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
-const readJson = <T>(path: string): T | null => {
-    const text = read(path);
-    return text === null ? null : (JSON.parse(text) as T);
-};
-
-type PackageJson = {
-    name?: string;
-    version?: string;
-    dependencies?: Record<string, string>;
-    devDependencies?: Record<string, string>;
-};
+export type {DoctorCheck} from './doctorApp.js';
 
 /** The installed `package.json` of `name`, looked up from `root` the way Node resolves it. */
 function installed(root: string, name: string): PackageJson | null {
@@ -55,10 +54,23 @@ export function lockPackages(
         }));
 }
 
-/** The npm packages of the stack: one version for all, and the crate's. */
-function checkVersions(root: string, lock: string | null): DoctorCheck {
-    const app = readJson<PackageJson>(join(root, 'package.json'));
-    if (!app) return fail('versions', 'no package.json');
+const DEPENDENCIES = ['glass-shell', 'glass-ui', 'glass-icons', 'glass-intl'].map(
+    (name) => `@duckbug/${name}`,
+);
+
+/** The npm packages of the stack, from the registry's names, at one version with the crate. */
+function checkVersions(root: string, app: PackageJson, lock: string | null): DoctorCheck {
+    const problems = DEPENDENCIES.filter((name) => !app.dependencies?.[name]).map(
+        (name) => `${name} must be a dependency`,
+    );
+    if (!app.devDependencies?.['@duckbug/glass-config'])
+        problems.push('@duckbug/glass-config must be a devDependency');
+    if (
+        app.dependencies?.['@duckbug/glass-native'] ||
+        app.devDependencies?.['@duckbug/glass-native']
+    )
+        problems.push('@duckbug/glass-native comes with @duckbug/glass-ui: do not list it');
+    if (problems.length) return fail('versions', problems.join('; '));
     const names = Object.keys({...app.dependencies, ...app.devDependencies}).filter((name) =>
         name.startsWith('@duckbug/glass-'),
     );
@@ -74,7 +86,7 @@ function checkVersions(root: string, lock: string | null): DoctorCheck {
     const distinct = new Set(versions.values());
     const list = [...versions].map(([name, version]) => `${name} ${version}`).join(', ');
     return distinct.size <= 1
-        ? pass('versions', `one version: ${[...distinct][0] ?? 'none'}`)
+        ? pass('versions', `one version: ${[...distinct][0]}`)
         : fail('versions', `the packages and the crate must share one version: ${list}`);
 }
 
@@ -88,23 +100,36 @@ function checkPlugin(root: string): DoctorCheck[] {
         ? pass('plugin', 'tauri_plugin_native_glass::init() is registered')
         : fail('plugin', 'register the plugin: .plugin(tauri_plugin_native_glass::init())');
     const dir = join(tauri, 'capabilities');
+    type Capability = {permissions?: unknown[]; platforms?: string[]; windows?: string[]};
     const capabilities = existsSync(dir)
         ? readdirSync(dir)
               .filter((file) => file.endsWith('.json'))
-              .map((file) =>
-                  readJson<{permissions?: unknown[]; platforms?: string[]}>(join(dir, file)),
-              )
+              .map((file) => readJson<Capability>(join(dir, file)) ?? {})
         : [];
+    const ids = (cap: Capability) =>
+        (cap.permissions ?? []).map((permission) =>
+            typeof permission === 'string'
+                ? permission
+                : (permission as {identifier?: string}).identifier,
+        );
     const permissions = (platform?: string) =>
         capabilities
-            .filter((cap) => !platform || !cap?.platforms || cap.platforms.includes(platform))
-            .flatMap((cap) => cap?.permissions ?? [])
-            .map((permission) =>
-                typeof permission === 'string'
-                    ? permission
-                    : (permission as {identifier?: string}).identifier,
-            );
-    const all = permissions();
+            .filter((cap) => !platform || !cap.platforms || cap.platforms.includes(platform))
+            .flatMap(ids);
+    // The plugin's permission must reach the main window on every platform it runs on.
+    const label =
+        readJson<{app?: {windows?: Array<{label?: string}>}}>(join(tauri, 'tauri.conf.json'))?.app
+            ?.windows?.[0]?.label ?? 'main';
+    const glass = capabilities.filter(
+        (cap) =>
+            ids(cap).includes('native-glass:default') &&
+            (!cap.windows || cap.windows.includes(label) || cap.windows.includes('*')),
+    );
+    const everywhere =
+        glass.some((cap) => !cap.platforms) ||
+        ['macOS', 'iOS'].every((platform) =>
+            glass.some((cap) => cap.platforms?.includes(platform)),
+        );
     const mac = permissions('macOS');
     const missingMac = [
         'core:window:allow-set-theme',
@@ -112,29 +137,47 @@ function checkPlugin(root: string): DoctorCheck[] {
     ].filter((permission) => !mac.includes(permission));
     return [
         registered,
-        all.includes('native-glass:default')
-            ? pass('capability', 'native-glass:default is granted')
-            : fail('capability', 'add "native-glass:default" to a capability of the main window'),
+        everywhere
+            ? pass('capability', `native-glass:default is granted to "${label}" on every platform`)
+            : fail(
+                  'capability',
+                  `grant "native-glass:default" to the "${label}" window in a capability with no platforms`,
+              ),
         missingMac.length
             ? fail('macos-capability', `the macOS window needs ${missingMac.join(', ')}`)
             : pass('macos-capability', 'the macOS window may set its theme and background'),
     ];
 }
 
-/** Cargo resolves wry to the patched crate: a path (in this repository) or duckglass's git. */
-function checkWry(lock: string | null): DoctorCheck {
-    if (lock === null) return skip('wry', 'no src-tauri/Cargo.lock yet (build once)');
-    const wry = lockPackages(lock).filter((item) => item.name === 'wry');
-    if (wry.length !== 1)
-        return fail('wry', `Cargo.lock has ${wry.length} wry packages, expected one`);
-    const [{source, version}] = wry;
-    if (!source) return pass('wry', `wry ${version} resolves to a path (the patched crate)`);
-    if (/^git\+https:\/\/github\.com\/duckbugio\/duckglass/.test(source))
-        return pass('wry', `wry ${version} resolves to duckglass's patched crate`);
-    return fail(
-        'wry',
-        `wry ${version} resolves to ${source}: add [patch.crates-io] wry from duckglass (without the patch a live presentation aborts the app)`,
-    );
+const DUCKGLASS_GIT = /^git\+https:\/\/github\.com\/duckbugio\/duckglass(?:[?#]|$)/;
+
+/**
+ * Cargo takes the plugin and the patched wry from duckglass's repository. A path (a copy in the
+ * app, or this repository's crates) passes only with `--monorepo`.
+ */
+function checkCrates(lock: string | null, monorepo: boolean): DoctorCheck {
+    if (lock === null) return skip('crates', 'no src-tauri/Cargo.lock yet (build once)');
+    const problems: string[] = [];
+    const found: string[] = [];
+    for (const name of ['wry', 'tauri-plugin-native-glass']) {
+        const entries = lockPackages(lock).filter((item) => item.name === name);
+        if (entries.length !== 1) {
+            problems.push(`Cargo.lock has ${entries.length} ${name} packages, expected one`);
+            continue;
+        }
+        const [{source, version}] = entries;
+        if (source && DUCKGLASS_GIT.test(source)) found.push(`${name} ${version} from duckglass`);
+        else if (!source && monorepo) found.push(`${name} ${version} from this repository`);
+        else if (source)
+            problems.push(
+                `${name} ${version} resolves to ${source}: take it from duckglass${name === 'wry' ? ' ([patch.crates-io]; without the patch a live presentation aborts the app)' : ''}`,
+            );
+        else
+            problems.push(
+                `${name} ${version} is a path: take it from git https://github.com/duckbugio/duckglass at the release tag (a copy in the app drifts from the kit)`,
+            );
+    }
+    return problems.length ? fail('crates', problems.join('; ')) : pass('crates', found.join(', '));
 }
 
 /** The macOS window: an overlay titlebar the shell draws its one drag region into. */
@@ -155,6 +198,25 @@ function checkWindow(root: string): DoctorCheck {
     return wrong.length
         ? fail('window', `the main window needs ${wrong.join(', ')}`)
         : pass('window', 'overlay titlebar, hidden title, first-mouse clicks');
+}
+
+/** No window or web view is transparent: the canvas behind the app is the shell's colour. */
+function checkTransparency(root: string): DoctorCheck {
+    const transparent = ['tauri.conf.json', 'tauri.ios.conf.json', 'tauri.macos.conf.json']
+        .map((file) => ({
+            file,
+            conf: readJson<{app?: {windows?: Array<{transparent?: boolean}>}}>(
+                join(root, 'src-tauri', file),
+            ),
+        }))
+        .filter(({conf}) => conf?.app?.windows?.some((window) => window.transparent))
+        .map(({file}) => file);
+    return transparent.length
+        ? fail(
+              'ios-window',
+              `a transparent window in ${transparent.join(', ')}: the system shows through on launch and under sheets`,
+          )
+        : pass('ios-window', 'no transparent window');
 }
 
 const check = (id: string, ok: boolean, good: string, bad: string): DoctorCheck =>
@@ -225,33 +287,28 @@ function checkIos(root: string, theme: ReturnType<typeof readTheme>): DoctorChec
     ];
 }
 
-const KIT_CLASS = /(?:^|\s)(g-[\w-]+|dg-[\w-]+|db-[\w-]+)/;
-
-/** `index.html` names no kit or Gravity class: the preset and the shell put them on. */
-function checkIndexHtml(root: string): DoctorCheck {
-    const html = read(join(root, 'index.html'));
-    if (html === null) return fail('index-html', 'no index.html');
-    const classes = [...html.matchAll(/\sclass\s*=\s*["']([^"']*)["']/g)]
-        .map((match) => KIT_CLASS.exec(match[1])?.[1])
-        .filter(Boolean);
-    return classes.length
-        ? fail('index-html', `index.html uses kit or Gravity classes: ${classes.join(', ')}`)
-        : pass('index-html', 'index.html uses no kit or Gravity class');
-}
-
-/** Every check of `glass doctor` for the app at `root`. */
+/** Every check of `glass doctor` for the app at `root`; `monorepo`: inside duckglass itself. */
 export function doctor(
     root: string,
-    {theme: themeFile}: {theme?: string; monorepo?: boolean} = {},
+    {theme: themeFile, monorepo = false}: {theme?: string; monorepo?: boolean} = {},
 ): DoctorCheck[] {
+    const app = readJson<PackageJson>(join(root, 'package.json'));
+    if (!app) return [fail('versions', 'no package.json')];
     const lock = read(join(root, 'src-tauri/Cargo.lock'));
     const theme = readTheme(root, themeFile);
     return [
-        checkVersions(root, lock),
+        checkVersions(root, app, lock),
         ...checkPlugin(root),
-        checkWry(lock),
+        checkCrates(lock, monorepo),
         checkWindow(root),
+        checkTransparency(root),
         ...checkIos(root, theme),
         checkIndexHtml(root),
+        checkForeignUi(app),
+        checkEntry(root),
+        checkVite(root),
+        checkLintConfig(root, app),
+        checkCopies(root),
+        checkSkill(root, installed(root, '@duckbug/glass-shell')?.version, monorepo),
     ];
 }

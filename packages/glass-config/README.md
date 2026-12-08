@@ -69,7 +69,7 @@ SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glas
 
 HTML files are parsed with `postcss-html`: `<style>` blocks and `style` attributes of `index.html`
 get the same guards (`stylelint "src/**/*.scss" index.html`). A page with no style at all is not
-seen by stylelint; `glass doctor` checks its `class` attributes.
+seen by stylelint; `glass doctor` refuses any class, style, extra script or content in it.
 
 ## TypeScript
 
@@ -113,17 +113,29 @@ returns the same pair.
 ## glass doctor and glass native
 
 ```sh
-npx glass doctor [--root dir] [--theme file]   # exit 0 when every check passes, 1 otherwise
+npx glass doctor [--root dir] [--theme file] [--monorepo]  # exit 0 when every check passes
 npx glass native [--root dir] [--theme file]   # write the theme into the native projects
 ```
 
-`doctor` checks one version of the packages, the plugin registration and its capability, the
-macOS window capability, that `Cargo.lock` resolves wry to the patched crate, the overlay
-titlebar window, the iOS project (no `UIRequiresFullScreen`, every iPad orientation, the scene
-manifest, `AccentColor` and `LaunchBackground` matching the theme, the launch screen painting
-`LaunchBackground`) and that `index.html` uses no kit or Gravity class. `native` reads
-`src/theme.json` (`{accent, accentDark}`) and writes the `AccentColor` and `LaunchBackground`
-colour sets and the window `backgroundColor` in `tauri.conf.json`.
+`doctor` checks, by id:
+
+| Check | Fails when |
+| --- | --- |
+| `versions` | `glass-shell`, `glass-ui`, `glass-icons`, `glass-intl` are not dependencies, `glass-config` not a devDependency, `glass-native` is listed directly, or the packages and the crate differ in version |
+| `plugin`, `capability`, `macos-capability` | the plugin is not registered; `native-glass:default` does not reach the main window on every platform; the macOS window may not set its theme and background |
+| `crates` | `Cargo.lock` takes `wry` or `tauri-plugin-native-glass` from anywhere but `git+https://github.com/duckbugio/duckglass` (a path passes only with `--monorepo`: the template inside this repository) |
+| `window`, `ios-window` | the main window has no overlay titlebar; a window is transparent |
+| `ios-*`, `accent-color`, `launch-background`, `launch-screen` | `UIRequiresFullScreen`, a missing iPad orientation or scene manifest, colour sets behind the theme, a launch screen without `LaunchBackground` |
+| `index-html` | a kit class, a `<style>`, a stylesheet link, an inline style, a second script, content in `#root` or `<body>` beyond `#root`, `<noscript>` and the module script, a viewport without `viewport-fit=cover` |
+| `foreign-ui` | `@gravity-ui/*`, `lucide-react`, `@mui/*`, `antd`, `@radix-ui/*`, `@headlessui/*` in `package.json` |
+| `entry` | the module script does not call `createGlassApp`; `frontendDist` is not `../dist` |
+| `vite` | the Vite config does not use `glass()` or has `resolve.alias` |
+| `lint-config` | ESLint does not spread `app` or ignores more than `dist`, `src-tauri`, `scripts`; stylelint does not extend the preset; `lint` does not run stylelint over `src/**/*.{css,scss}`; an `eslint-disable` or `stylelint-disable` in `src` |
+| `copies` | a file or folder named `*native-glass*`, `*glass-sdk*` or `vendor*.js` outside `node_modules`; an app stylesheet styling `.dg-` or `.g-` classes |
+| `skill` | `AGENTS.md` does not name the duckglass skill; `.claude/skills/duckglass` is missing or of another version than the packages (`--monorepo` accepts the repository's `skills/`) |
+
+`native` reads `src/theme.json` (`{accent, accentDark}`) and writes the `AccentColor` and
+`LaunchBackground` colour sets and the window `backgroundColor` in `tauri.conf.json`.
 
 ## Codemods
 

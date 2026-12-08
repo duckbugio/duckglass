@@ -14,16 +14,22 @@ const write = (file: string, content: string) => {
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const theme = {accent: '#1f8a70', accentDark: '#3cc79b'};
 
-const lock = (wrySource?: string, plugin = '0.1.0') => `version = 4
+const GIT = 'git+https://github.com/duckbugio/duckglass?tag=v0.1.0#abc';
+const sourceLine = (source: string | null) => (source ? `source = "${source}"\n` : '');
+const lock = (
+    wrySource: string | null = GIT,
+    plugin = '0.1.0',
+    pluginSource: string | null = GIT,
+) => `version = 4
 
 [[package]]
 name = "tauri-plugin-native-glass"
 version = "${plugin}"
-
+${sourceLine(pluginSource)}
 [[package]]
 name = "wry"
 version = "0.57.0"
-${wrySource ? `source = "${wrySource}"\n` : ''}checksum = "abc"
+${sourceLine(wrySource)}checksum = "abc"
 `;
 
 const PROJECT = `targets:
@@ -39,21 +45,64 @@ const PROJECT = `targets:
           - UIInterfaceOrientationLandscapeRight
 `;
 
+const PACKAGES = [
+    'glass-ui',
+    'glass-shell',
+    'glass-icons',
+    'glass-intl',
+    'glass-config',
+    'glass-native',
+];
+const INDEX = `<!doctype html>
+<html lang="en">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    </head>
+    <body>
+        <!-- the static splash -->
+        <div id="root"></div>
+        <noscript>Needs JavaScript.</noscript>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>
+`;
+
 /** A healthy app, as the template is. */
 function healthyApp() {
     write(
         'package.json',
-        json({dependencies: {'@duckbug/glass-ui': '0.1.0', '@duckbug/glass-shell': '0.1.0'}}),
+        json({
+            scripts: {lint: 'tsc && eslint . && stylelint "src/**/*.{css,scss}" index.html'},
+            dependencies: Object.fromEntries(
+                ['glass-ui', 'glass-shell', 'glass-icons', 'glass-intl'].map((name) => [
+                    `@duckbug/${name}`,
+                    '0.1.0',
+                ]),
+            ),
+            devDependencies: {'@duckbug/glass-config': '0.1.0'},
+        }),
     );
-    for (const name of ['glass-ui', 'glass-shell', 'glass-native'])
+    for (const name of PACKAGES)
         write(`node_modules/@duckbug/${name}/package.json`, json({name, version: '0.1.0'}));
     write('src/theme.json', json(theme));
-    write('index.html', '<html><body><div id="root"></div></body></html>');
+    write('src/main.tsx', "createGlassApp({manifest, routes}).mount('#root');");
+    write('index.html', INDEX);
+    write(
+        'vite.config.ts',
+        "import {glass} from '@duckbug/glass-config/vite';\nexport default {plugins: [glass()]};",
+    );
+    write(
+        'eslint.config.js',
+        "import {app} from '@duckbug/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src-tauri/**', 'scripts/**']}, ...app];",
+    );
+    write('stylelint.config.mjs', "export default {extends: ['@duckbug/glass-config/stylelint']};");
+    write('AGENTS.md', 'Build screens with the duckglass skill.');
+    write('.claude/skills/duckglass/SKILL.md', '---\nname: duckglass\nversion: 0.1.0\n---\n');
     write('src-tauri/src/lib.rs', '.plugin(tauri_plugin_native_glass::init())');
     write('src-tauri/Cargo.lock', lock());
     write(
         'src-tauri/capabilities/default.json',
-        json({permissions: ['core:default', 'native-glass:default']}),
+        json({windows: ['main'], permissions: ['core:default', 'native-glass:default']}),
     );
     write(
         'src-tauri/capabilities/macos-window.json',
@@ -65,7 +114,17 @@ function healthyApp() {
     write(
         'src-tauri/tauri.conf.json',
         json({
-            app: {windows: [{titleBarStyle: 'Overlay', hiddenTitle: true, acceptFirstMouse: true}]},
+            build: {frontendDist: '../dist'},
+            app: {
+                windows: [
+                    {
+                        label: 'main',
+                        titleBarStyle: 'Overlay',
+                        hiddenTitle: true,
+                        acceptFirstMouse: true,
+                    },
+                ],
+            },
         }),
     );
     write('src-tauri/gen/apple/project.yml', PROJECT);
@@ -74,8 +133,8 @@ function healthyApp() {
     syncNative(root, theme);
 }
 
-const failing = () =>
-    doctor(root)
+const failing = (options: {monorepo?: boolean} = {}) =>
+    doctor(root, options)
         .filter((check) => !check.ok)
         .map((check) => check.id);
 
@@ -93,21 +152,90 @@ describe('glass doctor', () => {
         expect(lines.at(-1)).toContain('All checks passed');
     });
 
-    it('accepts wry from duckglass by git tag and refuses crates.io', () => {
-        write(
-            'src-tauri/Cargo.lock',
-            lock('git+https://github.com/duckbugio/duckglass?tag=v0.1.0#abc'),
-        );
-        expect(failing()).toEqual([]);
+    it('takes wry and the plugin from duckglass, a path only inside the repository', () => {
         write(
             'src-tauri/Cargo.lock',
             lock('registry+https://github.com/rust-lang/crates.io-index'),
         );
-        expect(failing()).toEqual(['wry']);
+        expect(failing()).toEqual(['crates']);
+        // A plugin copied into the app (kvitno's ios/native-glass) is a path.
+        write('src-tauri/Cargo.lock', lock(GIT, '0.1.0', null));
+        expect(failing()).toEqual(['crates']);
+        write('src-tauri/Cargo.lock', lock(null, '0.1.0', null));
+        expect(failing()).toEqual(['crates']);
+        expect(failing({monorepo: true})).toEqual([]);
+    });
+
+    it('requires the four packages, glass-config as a dev tool and no direct glass-native', () => {
+        const app = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+        write('package.json', json({...app, dependencies: {}}));
+        expect(failing()).toEqual(['versions']);
+        write(
+            'package.json',
+            json({...app, dependencies: {...app.dependencies, '@duckbug/glass-native': '0.1.0'}}),
+        );
+        expect(failing()).toEqual(['versions']);
+    });
+
+    it('fails on another UI library', () => {
+        const app = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+        write(
+            'package.json',
+            json({...app, dependencies: {...app.dependencies, '@gravity-ui/uikit': '7.0.0'}}),
+        );
+        expect(failing()).toEqual(['foreign-ui']);
+    });
+
+    it('fails on an entry without createGlassApp or a dist Tauri does not ship', () => {
+        write('src/main.tsx', "createRoot(document.getElementById('root')).render(<App />);");
+        expect(failing()).toEqual(['entry']);
+    });
+
+    it('fails on a Vite config without the preset or with aliases', () => {
+        write(
+            'vite.config.ts',
+            "export default {resolve: {alias: {'@duckbug/glass-ui': './vendor'}}};",
+        );
+        expect(failing()).toEqual(['vite']);
+    });
+
+    it('fails on lint that skips sources, stylesheets or turns rules off', () => {
+        write(
+            'eslint.config.js',
+            "import {app} from '@duckbug/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src/legacy/**']}, ...app];",
+        );
+        expect(failing()).toEqual(['lint-config']);
+        healthyApp();
+        write('src/Page.tsx', '// eslint-disable-next-line glass/no-raw-controls');
+        expect(failing()).toEqual(['lint-config']);
+    });
+
+    it('fails on a copy of the plugin, the SDK or the kit styles', () => {
+        write('ios/native-glass/Package.swift', '');
+        expect(failing()).toEqual(['copies']);
+        rmSync(join(root, 'ios'), {recursive: true});
+        write('src/app.scss', '.dg-sidebar { width: 200px; }');
+        expect(failing()).toEqual(['copies']);
+    });
+
+    it('fails without AGENTS.md or with a skill of another version', () => {
+        write('AGENTS.md', 'Read the README.');
+        write('.claude/skills/duckglass/SKILL.md', '---\nname: duckglass\nversion: 0.0.9\n---\n');
+        const [skill] = doctor(root).filter((item) => item.id === 'skill');
+        expect(skill.ok).toBe(false);
+        expect(skill.message).toContain('AGENTS.md');
+        expect(skill.message).toContain('0.0.9');
+    });
+
+    it('fails on a transparent window', () => {
+        const conf = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+        conf.app.windows[0].transparent = true;
+        write('src-tauri/tauri.conf.json', json(conf));
+        expect(failing()).toEqual(['ios-window']);
     });
 
     it('fails on a crate version other than the packages', () => {
-        write('src-tauri/Cargo.lock', lock(undefined, '0.2.0'));
+        write('src-tauri/Cargo.lock', lock(GIT, '0.2.0'));
         expect(failing()).toEqual(['versions']);
     });
 
@@ -121,8 +249,24 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['plugin', 'capability', 'macos-capability']);
     });
 
+    it('fails when the plugin is granted on one platform or to another window', () => {
+        write(
+            'src-tauri/capabilities/default.json',
+            json({windows: ['main'], platforms: ['iOS'], permissions: ['native-glass:default']}),
+        );
+        expect(failing()).toEqual(['capability']);
+        write(
+            'src-tauri/capabilities/default.json',
+            json({windows: ['settings'], permissions: ['native-glass:default']}),
+        );
+        expect(failing()).toEqual(['capability']);
+    });
+
     it('fails on a window without the overlay titlebar', () => {
-        write('src-tauri/tauri.conf.json', json({app: {windows: [{title: 'x'}]}}));
+        write(
+            'src-tauri/tauri.conf.json',
+            json({build: {frontendDist: '../dist'}, app: {windows: [{label: 'main', title: 'x'}]}}),
+        );
         expect(failing()).toEqual(['window']);
     });
 
@@ -143,9 +287,23 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['accent-color', 'launch-background']);
     });
 
-    it('fails on kit or Gravity classes in index.html', () => {
-        write('index.html', '<html class="dg-root"><body class="g-root"></body></html>');
-        expect(failing()).toEqual(['index-html']);
+    it('fails on kit classes, styles, extra scripts or content in index.html', () => {
+        for (const html of [
+            INDEX.replace('<html lang="en">', '<html class="dg-root">'),
+            INDEX.replace('</head>', '<style>body{margin:0}</style></head>'),
+            INDEX.replace('</head>', '<link rel="stylesheet" href="/x.css"></head>'),
+            INDEX.replace('<div id="root">', '<div id="root" style="height:100%">'),
+            INDEX.replace('</body>', '<script src="/vendor.js"></script></body>'),
+            INDEX.replace(
+                '<div id="root"></div>',
+                '<div id="root"><div class="splash"></div></div>',
+            ),
+            INDEX.replace('<noscript>', '<header>Billing</header><noscript>'),
+            INDEX.replace(', viewport-fit=cover', ''),
+        ]) {
+            write('index.html', html);
+            expect(failing(), html).toEqual(['index-html']);
+        }
     });
 
     it('skips the native checks of an app without a Tauri build yet', () => {
@@ -153,7 +311,7 @@ describe('glass doctor', () => {
         rmSync(join(root, 'src-tauri/gen'), {recursive: true});
         const checks = doctor(root);
         expect(checks.filter((check) => check.skipped).map((check) => check.id)).toEqual([
-            'wry',
+            'crates',
             'ios',
         ]);
         expect(checks.every((check) => check.ok)).toBe(true);
@@ -190,7 +348,7 @@ describe('glass native', () => {
 });
 
 it('reads Cargo.lock packages', () => {
-    expect(lockPackages(lock('git+x'))).toEqual([
+    expect(lockPackages(lock('git+x', '0.1.0', null))).toEqual([
         {name: 'tauri-plugin-native-glass', version: '0.1.0', source: undefined},
         {name: 'wry', version: '0.57.0', source: 'git+x'},
     ]);

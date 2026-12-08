@@ -28,6 +28,8 @@ jobs:
       # or state library, no foreign UI kit), glass-ui's tests check its entry imports.
       - run: npm run lint
       - run: npm test
+      # The template against glass doctor; --monorepo accepts its path crates and the repo's skill.
+      - run: npm run doctor
 
   rust:
     name: Plugin and the wry patch (macOS)

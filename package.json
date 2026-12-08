@@ -19,6 +19,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "doctor": "glass doctor --monorepo --root templates/app",
     "format": "prettier --write \"packages/*/{src,test,scripts}/**/*.{ts,mjs}\""
   },
   "prettier": "@duckbug/glass-config/prettier",

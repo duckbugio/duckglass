@@ -7,8 +7,9 @@ const USAGE = `glass <command> [--root <dir>] [--theme <file>] [--monorepo]
 
   init     make the template yours: glass init --name "My App" --id com.example.myapp
            rewrites the product name, bundle id, package and crate names and the Xcode project
-  doctor   check the app: versions, plugin and capabilities, the patched wry, the macOS
-           window, the iOS project (scenes, AccentColor, launch colour), index.html
+  doctor   check the app: packages and versions, plugin, capabilities and crates, the
+           windows and the iOS project, index.html, entry, Vite, lint, copies, the skill
+           (--monorepo: the template inside duckglass, path crates allowed)
   native   write the theme (src/theme.json) into the native projects: the iOS AccentColor
            and LaunchBackground colour sets and the window backgroundColor`;
 
