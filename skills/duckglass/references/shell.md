@@ -122,14 +122,20 @@ beneath keeps its header, Menu and scroll.
 export const invoiceSheet = defineSheet({
     param: 'invoice',                     // /invoices?invoice=1042
     size: 'compact',                      // 'wide' (default) | 'compact'
+    scroll: 'own',                        // the sheet scrolls its groups; its footer stays
     load: () => import('./InvoiceSheet'), // default export: (props: SheetProps) => JSX
-    title: (id) => t('invoice.titleWithId', {id}),
+    title: (id) => t('invoice.title', {id}),
 });
 ```
 
 ```tsx
 const sheet = useSheet(invoiceSheet);
-<SettingsRow {...sheet.link(invoice.id)} active={sheet.id === invoice.id} ... />
+<RecordList
+    items={list.invoices}
+    rowLink={(invoice) => sheet.link(invoice.id)}   // every row a real link
+    activeId={sheet.id}                             // the open record is marked
+    ...
+/>
 
 export default function InvoiceSheet({id, close}: SheetProps) {
     useSheetHeader(invoice ? {title, subtitle, actions: <ActionsMenu ... />} : null);

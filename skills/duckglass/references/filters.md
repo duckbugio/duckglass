@@ -7,19 +7,30 @@ device is in `chrome.md`; this file is the filter itself. The model is
 ## Anatomy
 
 ```tsx
+import {useSearchParamsHref} from '@duckbug/glass-shell';
+import {useNavigation} from '@duckbug/glass-ui';
 import {FILTER_ICONS, type FilterFacet, Filters} from '@duckbug/glass-ui/filters';
 
+// The filters live in the URL (`/invoices?status=due,overdue&customer=…`): a filtered list
+// is a link, and changing a filter replaces the entry.
+const href = useSearchParamsHref();
+const {navigate} = useNavigation();
+const update = (updates: SearchParamsUpdate) => navigate(href(updates), {replace: true});
+
 const facets: FilterFacet[] = [
-    {id: 'status', label: t('invoices.filter.status'), icon: FILTER_ICONS.status,
-     value: status, active: status.length > 0, options: STATUS,
-     onChange: setStatus, onClear: () => setStatus([])},
-    {id: 'customer', label: t('invoices.filter.customer'), icon: FILTER_ICONS.people,
-     value: customers, active: customers.length > 0, options: customerOptions,
-     onChange: setCustomers, onClear: () => setCustomers([]), searchable: true},
+    {id: 'status', label: t('filters.status'), icon: FILTER_ICONS.status,
+     value: query.status, active: query.status.length > 0,
+     options: STATUS_ORDER.map((value) => ({value, content: t(INVOICE_STATUS[value].label)})),
+     onChange: (next) => update({status: joined(next)}), onClear: () => update({status: null})},
+    {id: 'customer', label: t('filters.customer'), icon: FILTER_ICONS.people,
+     value: query.customers, active: query.customers.length > 0,
+     options: CUSTOMERS.map((name) => ({value: name, content: name})),
+     onChange: (next) => update({customer: joined(next)}), onClear: () => update({customer: null}),
+     searchable: true},
 ];
 
 <Toolbar>
-    <Filters facets={facets} onClear={clearAll} />
+    <Filters facets={facets} onClear={clear} />
     ...
 </Toolbar>
 ```

@@ -106,7 +106,7 @@ export const invoice = defineIcon({
 
 `defineIcon` validates it: one 24 px `<svg>`, no scripts, a valid symbol name. Keep the
 shared grid and stroke (copy the root element above). Keep all the app's icons in one
-module (`src/icons.ts`), one export per meaning. Choose the symbol that means the same
+module (`src/icons/index.ts`, as the template's `appIcons`), one export per meaning. Choose the symbol that means the same
 thing, not the one that looks the same.
 
 **To the kit** (a meaning other apps share): in the duckglass repository, in

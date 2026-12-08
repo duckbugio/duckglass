@@ -43,13 +43,20 @@ The entry is the whole wiring; an app has no `Layout` component of its own:
 import '@duckbug/glass-ui/styles.css';
 import '@duckbug/glass-shell/styles.css';
 import {createGlassApp} from '@duckbug/glass-shell';
+import {manifest} from './manifest';
+import {routes} from './routes';
+import theme from './theme.json';               // {accent, accentDark}: also read by Vite and `glass native`
 
 createGlassApp({
     manifest,
     routes,
-    theme: {accent: '#2f6fed'},                 // optional accentDark
-    intl: {languages: ['en', 'ru'], load: (lang) => import(`./locales/${lang}.ts`)},
-    providers: ({children}) => <DataProvider>{children}</DataProvider>,   // the app's data layer
+    theme,
+    intl: {
+        languages: ['en', 'ru'],
+        fallback: 'en',
+        load: (language) => import(`./locales/${language}.ts`),
+    },
+    // providers: ({children}) => <DataProvider>{children}</DataProvider>,   // the app's data layer, when it has one
 }).mount('#root');
 ```
 
@@ -228,7 +235,7 @@ projects and prints `wrote <file>` per file, or `Up to date`.
 ```js
 // eslint.config.js
 import {app} from '@duckbug/glass-config/eslint';
-export default [{ignores: ['dist/**']}, ...app];
+export default [{ignores: ['dist/**', 'src-tauri/**', 'scripts/**']}, ...app];
 ```
 
 ```js
@@ -255,6 +262,24 @@ effect that must not re-run on a value reads it through `useEffectEvent`.
 | `npm run ios:sim -- --device "iPhone Duo"` | the same on the iPhone Duo |
 | `npm run ios:sim -- --no-build` | reinstall the last build |
 | `npm run doctor`, `npm run native` | `glass doctor`, `glass native` |
+
+## Adding to the app
+
+- **Styles.** The template has no stylesheet: the kit and the shell draw every surface.
+  When a section needs layout of its own content, it gets one `.scss` next to it
+  (`src/sections/<id>/<id>.scss`), with layout only and colours only from tokens
+  (`theming.md`, "Colours in the app's own styles"). No chrome (radius, offsets, glass,
+  shadows of the kit's surfaces): the stylelint preset refuses it.
+- **A language.** Add `src/locales/<code>.ts` with every key of `en.ts`, and the code to
+  `intl.languages` in `src/main.tsx`. `src/locales.test.ts` (`checkParity`) fails until
+  the keys and their parameters match. The Preferences page lists it by itself.
+- **An icon.** Only for a meaning the kit's set lacks: a `defineIcon` export in
+  `src/icons/index.ts` (`icons.md`, "Adding an icon"). `design/screen.config.json`
+  already lists `src/icons` in `icons.importPrefixes`, so the icon audit sees it.
+- **Data the mock does not model.** Replace `src/mock/api.ts` (and `session.ts`) with the
+  real client; keep the hooks of `src/sections/<id>/data.ts` and their shapes, so no
+  screen changes. Each `?scenario=` becomes a state the real data reaches; drop
+  `scenario.ts` when the last one is gone.
 
 ## Before the first screen
 
