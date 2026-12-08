@@ -90,6 +90,18 @@ it('gives every settings page the same top clearance under the header', () => {
     expect(css).not.toMatch(/\.dg-detail-sheet__body\s*>\s*\.dg-settings-hub/);
 });
 
+it('sets a desktop settings page in a readable column, clear of the window edges', () => {
+    const {css} = compileString(`@use 'src/settings/SettingsHub/SettingsHub';`, {
+        loadPaths: [root],
+        importers,
+    });
+    const desktop = css.match(/@media \(min-width: 769px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(desktop).toMatch(/\.dg-settings-hub:not\(/);
+    expect(desktop).toMatch(/max-width:\s*calc\(720px/);
+    expect(desktop).toMatch(/margin-inline:\s*auto/);
+    expect(desktop).toMatch(/padding-inline:\s*var\(--dg-space-6\)/);
+});
+
 it('paints a warning text in the warning hue, not the accent', () => {
     const {css} = compileString(`@use 'src/core/core';`, {loadPaths: [root], importers});
     expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);

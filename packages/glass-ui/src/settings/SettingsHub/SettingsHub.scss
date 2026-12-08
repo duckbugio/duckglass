@@ -21,6 +21,17 @@
     flex-direction: column;
     gap: var(--dg-space-6);
 
+    // On desktop a page of groups is a readable column in the window, clear of its edges and
+    // of the titlebar; in a sheet the sheet owns the width and the gutters.
+    @media (min-width: calc(app-vars.$app-layout-mobile-max-width + 1px)) {
+        &:not(:is(.dg-drawer, .dg-dialog, .dg-detail-sheet__body) *) {
+            max-width: calc(720px + 2 * var(--dg-space-6));
+            margin-inline: auto;
+            padding-top: var(--dg-space-6);
+            padding-inline: var(--dg-space-6);
+        }
+    }
+
     @media (max-width: app-vars.$app-layout-mobile-max-width) {
         --dg-settings-hub-width: calc(
             100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
