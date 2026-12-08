@@ -1,15 +1,150 @@
+import type {Plugin as PostcssPlugin} from 'postcss';
+import type {HtmlTagDescriptor, Plugin, UserConfig} from 'vite';
+import {type GlassThemeInput, assertTheme, canvasColors} from './theme.js';
+
+export {type GlassThemeInput, canvasColors} from './theme.js';
+
 /** Options of the `glass()` Vite preset. */
-export type GlassViteOptions = Record<string, never>;
+export type GlassViteOptions = {
+    /** The app's accent, the same object `createGlassApp({theme})` takes. */
+    theme?: GlassThemeInput;
+    /**
+     * Multiply every text size by `--dg-text-scale` (Dynamic Type on iPad, whose WebKit ignores
+     * `-webkit-text-size-adjust`). `'ios'` (default): only in the iOS bundle
+     * (`TAURI_ENV_PLATFORM=ios`), so the web and macOS bundles do not pay for it.
+     */
+    textScale?: 'ios' | boolean;
+    /** The dev server port `tauri dev` loads (`build.devUrl` in tauri.conf.json). Default 5173. */
+    port?: number;
+    /** Packages to dedupe besides the kit's own and React. */
+    dedupe?: string[];
+};
+
+/** Packages that must resolve to one copy: two copies of a context provider break the app. */
+export const GLASS_DEDUPE = [
+    'react',
+    'react-dom',
+    'react-router',
+    '@duckbug/glass-intl',
+    '@duckbug/glass-ui',
+    '@duckbug/glass-native',
+    '@duckbug/glass-icons',
+    '@duckbug/glass-shell',
+    '@tauri-apps/api',
+];
+
+/** The kit's storage key of the theme preference (`@duckbug/glass-ui/appearance`). */
+const THEME_KEY = 'dg.appearance.theme';
+/** The shell's canvas class (`SHELL_CANVAS_CLASS`). */
+const CANVAS_CLASS = 'dg-shell-canvas';
+
+const TEXT_PROPS =
+    /^(font|font-size|line-height|--dg-type-[\w-]+|--[\w-]*(font-size|line-height))$/;
+const PX = /(?<![\w.-])(\d*\.?\d+)px/g;
 
 /**
- * The Vite preset: the Dynamic Type text-scale PostCSS step and the pre-paint theme script
- * (docs/ARCHITECTURE.md section 5).
- *
- * TODO(step 4): implement together with `glass doctor` and the template app. Until then this
- * throws, so a config cannot silently run without the preset's steps.
+ * The Dynamic Type PostCSS step: `17px` in a text property becomes
+ * `calc(17px * var(--dg-text-scale, 1))`. The kit's `installDynamicType` sets the scale on iPad;
+ * everywhere else the fallback keeps sizes as written.
  */
-export function glass(_options: GlassViteOptions = {}): never {
-    throw new Error(
-        '@duckbug/glass-config/vite: glass() is not implemented yet (migration step 4)',
-    );
+export const textScale = (): PostcssPlugin => ({
+    postcssPlugin: 'glass-text-scale',
+    Declaration(declaration) {
+        if (!TEXT_PROPS.test(declaration.prop)) return;
+        if (declaration.value.includes('--dg-text-scale')) return;
+        PX.lastIndex = 0;
+        if (!PX.test(declaration.value)) return;
+        PX.lastIndex = 0;
+        declaration.assign({
+            value: declaration.value.replace(
+                PX,
+                (_match, size: string) => `calc(${size}px * var(--dg-text-scale, 1))`,
+            ),
+        });
+    },
+});
+
+/**
+ * The style and script the preset puts in `<head>` (after `<meta charset>`, before `<body>`): the
+ * shell's canvas in both themes and the theme class resolved from the stored preference, before
+ * the first paint. So the first frame is already the colour the shell paints (the native window
+ * and launch screen use the same pair through `glass native`).
+ */
+export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
+    assertTheme(theme);
+    const canvas = canvasColors(theme);
+    const accent = [
+        theme.accent ? `--dg-accent:${theme.accent};` : '',
+        theme.accentDark ? `--dg-accent-dark:${theme.accentDark};` : '',
+    ].join('');
+    const style = [
+        accent ? `:root{${accent}}` : '',
+        `html.${CANVAS_CLASS}{background:${canvas.light};color-scheme:light}`,
+        `html.${CANVAS_CLASS}.dg-root_theme_dark{background:${canvas.dark};color-scheme:dark}`,
+        `html.${CANVAS_CLASS} body{background:transparent}`,
+        'body{margin:0}',
+        // Without script (or before it runs) the device scheme decides.
+        `@media (prefers-color-scheme:dark){html:not(.dg-root_theme_light){background:${canvas.dark}}}`,
+    ].join('');
+    const script = [
+        '(function(){var d=document.documentElement,p=null;',
+        `try{p=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}`,
+        "var m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');",
+        "var t=p==='dark'||(p!=='light'&&!!(m&&m.matches))?'dark':'light';",
+        `d.classList.add('dg-root','dg-root_theme_'+t,${JSON.stringify(CANVAS_CLASS)});`,
+        'd.style.colorScheme=t})();',
+    ].join('');
+    return [
+        {tag: 'style', attrs: {'data-glass': 'canvas'}, children: style, injectTo: 'head'},
+        {tag: 'script', attrs: {'data-glass': 'theme'}, children: script, injectTo: 'head'},
+    ];
+}
+
+/** The config the preset merges into the app's own. */
+export function glassConfig(options: GlassViteOptions = {}): UserConfig {
+    const platform = process.env.TAURI_ENV_PLATFORM;
+    const scale = options.textScale ?? 'ios';
+    const scaled = scale === 'ios' ? platform === 'ios' : scale;
+    const host = process.env.TAURI_DEV_HOST;
+    const port = options.port ?? 5173;
+    return {
+        clearScreen: false,
+        // TAURI_ENV_PLATFORM tells the kit which native presentation to draw.
+        envPrefix: ['VITE_', 'TAURI_ENV_'],
+        resolve: {dedupe: [...GLASS_DEDUPE, ...(options.dedupe ?? [])]},
+        ...(scaled ? {css: {postcss: {plugins: [textScale()]}}} : {}),
+        server: {
+            port,
+            strictPort: true,
+            ...(host ? {host, hmr: {protocol: 'ws', host, port: port + 1}} : {}),
+            watch: {ignored: ['**/src-tauri/**']},
+        },
+        build: {
+            // The system WebKit of the native shells; the browsers follow the app's browserslist.
+            ...(platform ? {target: 'safari18'} : {}),
+            sourcemap: Boolean(process.env.TAURI_ENV_DEBUG),
+            // The kit and the shell are one chunk of about 600 kB, loaded from the app bundle.
+            chunkSizeWarningLimit: 1024,
+        },
+    };
+}
+
+/**
+ * The duckglass Vite preset: the Dynamic Type text-scale PostCSS step for the iOS bundle, the
+ * pre-paint theme and canvas in `index.html`, one copy of React, the router and the kit, and the
+ * dev server `tauri dev` expects.
+ *
+ * ```ts
+ * export default defineConfig({plugins: [glass({theme})]});
+ * ```
+ */
+export function glass(options: GlassViteOptions = {}): Plugin[] {
+    assertTheme(options.theme ?? {});
+    return [
+        {name: 'glass:config', config: () => glassConfig(options)},
+        {
+            name: 'glass:pre-paint',
+            transformIndexHtml: {order: 'pre', handler: () => prePaintTags(options.theme)},
+        },
+    ];
 }

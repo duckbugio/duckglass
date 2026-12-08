@@ -45,10 +45,19 @@
     "./codemods/apply.mjs": "./codemods/apply.mjs",
     "./codemods/tokens.json": "./codemods/tokens.json",
     "./codemods/names.json": "./codemods/names.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./doctor": {
+      "types": "./dist/doctor.d.ts",
+      "import": "./dist/doctor.js"
+    },
+    "./native": {
+      "types": "./dist/native.d.ts",
+      "import": "./dist/native.js"
+    }
   },
   "files": [
     "dist",
+    "bin",
     "src",
     "browserslist",
     "tsconfig",
@@ -84,10 +93,14 @@
     "eslint": "^10.0.0",
     "prettier": "^3.0.0",
     "stylelint": "^18.0.0",
-    "typescript": ">=5.8 <6.1"
+    "typescript": ">=5.8 <6.1",
+    "vite": ">=7"
   },
   "peerDependenciesMeta": {
     "stylelint": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   },
@@ -100,7 +113,8 @@
     "prettier": "3.10.1",
     "stylelint": "18.1.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "vite": "8.4.2"
   },
   "repository": {
     "type": "git",
@@ -108,6 +122,7 @@
     "directory": "packages/glass-config"
   },
   "bin": {
+    "glass": "./bin/glass.js",
     "glass-codemod": "./codemods/apply.mjs"
   }
 }

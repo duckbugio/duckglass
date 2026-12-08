@@ -23,3 +23,14 @@ it('leaves the kit default and clears the native tint without an accent', () => 
     expect(document.documentElement.style.getPropertyValue('--dg-accent')).toBe('');
     expect(native.setTint).toHaveBeenLastCalledWith(undefined, undefined);
 });
+
+it('computes the same canvas as the Vite preset and glass native', async () => {
+    const {canvasColors} = await import('../src');
+    const preset = await import('@duckbug/glass-config/vite');
+    for (const theme of [
+        undefined,
+        {accent: '#1f8a70'},
+        {accent: '#9555f6', accentDark: '#b58bff'},
+    ])
+        expect(canvasColors(theme)).toEqual(preset.canvasColors(theme));
+});
