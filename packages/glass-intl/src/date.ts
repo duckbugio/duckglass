@@ -54,6 +54,8 @@ export function formatDate(
               hour: options.hour ?? '2-digit',
               minute: options.minute ?? '2-digit',
               second: options.second,
+              // One clock in the product: the 24-hour time every row and bubble shows.
+              ...(options.hour12 === undefined && {hourCycle: options.hourCycle ?? 'h23'}),
           }
         : dateOptions;
     return dateFormatter(locale, full).format(date);

@@ -45,6 +45,16 @@ describe('humanDateTime', () => {
         expect(compact.length).toBeLessThan(humanDateTime('2026-11-26T17:27:00Z').length);
     });
 
+    it('uses one hour cycle in every form of a moment', () => {
+        const long = humanDateTime('2026-11-26T17:27:00Z');
+        expect(long).toContain('17:27');
+        expect(long).not.toMatch(/AM|PM/);
+        expect(formatDateTime('2026-11-26T09:05:00Z')).not.toMatch(/AM|PM/);
+        expect(
+            formatDateTime('2026-11-26T17:05:00Z', 'en-US', {hour: 'numeric', hour12: true}),
+        ).toMatch(/PM/);
+    });
+
     it('names the year of a compact date from another year', () => {
         expect(humanDateTime('2025-03-04T08:15:00Z', {compact: true})).toContain('2025');
     });
