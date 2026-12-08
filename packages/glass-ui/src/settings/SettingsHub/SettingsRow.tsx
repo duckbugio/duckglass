@@ -1,6 +1,6 @@
 import type {FC, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 
-import {ChevronRight} from '../../lib/icons';
+import {ChevronRight, type IconSource} from '../../lib/icons';
 import {Icon} from '../../core';
 
 export type SettingsRowProps = {
@@ -9,6 +9,8 @@ export type SettingsRowProps = {
     /** A choice: whether the row is the selected one. */
     pressed?: boolean;
     onClick?: (event: ReactMouseEvent) => void;
+    /** The row's leading icon (a `GlassIcon`): what a hub row opens, what an action row does. */
+    icon?: IconSource;
     left: ReactNode;
     right?: ReactNode;
     /** Shows the system chevron on the right, as a row that opens a page on iOS; on by default. */
@@ -25,12 +27,16 @@ export type SettingsRowProps = {
 };
 
 const RowContent = ({
+    icon,
     left,
     right,
     chevron,
-}: Pick<SettingsRowProps, 'left' | 'right'> & {chevron: boolean}) => (
+}: Pick<SettingsRowProps, 'icon' | 'left' | 'right'> & {chevron: boolean}) => (
     <>
-        <span className="dg-settings-row__main">{left}</span>
+        <span className="dg-settings-row__main">
+            {icon ? <Icon data={icon} size={22} /> : null}
+            {left}
+        </span>
         {right ? <span className="dg-settings-row__accessory">{right}</span> : null}
         {chevron ? (
             <Icon data={ChevronRight} size={22} className="dg-settings-row__chevron" />
@@ -42,6 +48,7 @@ const RowContent = ({
 export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
     onClick,
+    icon,
     left,
     right,
     showChevron = true,
@@ -54,7 +61,12 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     const interactive = Boolean(href ?? onClick);
     const className = `dg-settings-row${active ? ' dg-settings-row_active' : ''}${destructive ? ' dg-settings-row_destructive' : ''}`;
     const content = (
-        <RowContent left={left} right={right} chevron={showChevron && !disabled && interactive} />
+        <RowContent
+            icon={icon}
+            left={left}
+            right={right}
+            chevron={showChevron && !disabled && interactive}
+        />
     );
 
     if (href && !disabled) {

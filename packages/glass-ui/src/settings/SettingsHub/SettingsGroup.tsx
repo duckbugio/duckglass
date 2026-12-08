@@ -1,7 +1,7 @@
 import type {FC, ReactNode} from 'react';
 
 export type SettingsGroupProps = {
-    /** Section subtitle (caps), as in iOS Settings. */
+    /** The group's name, in sentence case like every heading. */
     title?: ReactNode;
     children: ReactNode;
     hint?: ReactNode;
