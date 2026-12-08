@@ -16,12 +16,9 @@ const isOwnClass = (scope: TSESLint.Scope.Scope, name: string): boolean => {
         return variable.defs.some((def) => {
             if (def.type !== 'Variable') return true;
             const init = def.node.init;
-            const alias =
-                init?.type === 'MemberExpression'
-                    ? propertyName(init)
-                    : init?.type === 'Identifier'
-                      ? init.name
-                      : undefined;
+            let alias: string | undefined;
+            if (init?.type === 'MemberExpression') alias = propertyName(init);
+            else if (init?.type === 'Identifier') alias = init.name;
             return !(alias && DOM_CLASS.test(alias));
         });
     }
