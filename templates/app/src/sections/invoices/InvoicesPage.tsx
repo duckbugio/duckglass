@@ -170,8 +170,10 @@ export default function InvoicesPage() {
     const payAll = usePayAll(list);
     const [creating, setCreating] = useState(false);
     const subtitle = summary.due ? countText('invoices.due', summary.due) : t('invoices.allPaid');
-    // "All paid" says something only when there are invoices to be paid.
-    const counted = summary.status === 'ready' && summary.total > 0;
+    // "All paid" says something only when there are invoices to be paid, and a count only beside
+    // a list that loads: not above "could not be loaded", no access or the plan's lock.
+    const listShown = list.status === 'ready' || list.status === 'loading';
+    const counted = listShown && summary.status === 'ready' && summary.total > 0;
     useHeaderTitle(t('invoices.title'), counted ? subtitle : undefined);
     return (
         <InvoiceActionsProvider>
