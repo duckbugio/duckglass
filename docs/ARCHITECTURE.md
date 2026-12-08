@@ -608,10 +608,23 @@ the `glass doctor` command (section 8).
 | `--sheet-inset`, `--sheet-group-bg` | `--dg-sheet-inset`, `--dg-sheet-group-bg` |
 | `--native-*` | `--dg-native-*` |
 | classes `.db-*`, `.workspace-*`, `.app-mobile-*`, `.sheet-*`, `g-root` | `.dg-*` with the same suffix, `dg-root` |
-| `--ui-*`, `--kanban-*`, `--observability-*`, feature families | stay in DuckBug, as fallbacks to `--dg-*` |
+| `--ui-*` and `--observability-*` names the kit declares (`--ui-accent`, `--ui-card-*`, `--observability-row-radius`, …), class `observability-table*` | `--dg-ui-*`, `--dg-record-*`, `dg-record-table*` (exact keys) |
+| `--ui-*` an app screen declares for itself, `--kanban-*`, feature families | keep their names |
 
 The codemod (`glass-config/codemods/apply.mjs`, bin `glass-codemod`) rewrites SCSS, TSX and tests from this
-table; the table is a JSON file, the single source for the codemod and this document.
+table; the table is a JSON file, the single source for the codemod and this document. One table
+serves both the kit's extraction and DuckBug (there is no `--kit` mode). Module keys are per file
+where one DuckBug folder split across entries (`shared/lib/layout` goes to the root, `/page` and
+`/internal`), and a key that maps to itself keeps a file that stays in DuckBug. A run on a scratch
+copy of DuckBug's `src` resolves every `@/shared/*` import and token except the hand edits listed
+in `glass-config/codemods/MANUAL-EDITS.md`.
+
+**DuckBug's palette.** The kit derives about 70 accent tokens from `--dg-accent` with
+`color-mix()`; with `#9555f6` they land near DuckBug's hand-tuned values but not on them
+(light `--dg-text-accent` `#6f32d2` becomes about `#7945c7`). `glass-config/codemods/duckbug-theme.scss`
+restores the original literals, plus DuckBug's fluid heading sizes (the kit's are stepped), and
+is imported after `styles.css` in step 7. `glass-ui/test/duckbugTheme.test.ts` fails when the kit
+derives an accent token the sheet does not restore.
 
 ## 7. Router
 

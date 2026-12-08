@@ -11,11 +11,11 @@ import {loadMaps, rewrite} from '../codemods/apply.mjs';
 
 type Maps = ReturnType<typeof loadMaps>;
 const all = {tokens: true, classes: true, names: true, modules: true};
-const run = (text: string, extension: string, kit = false) =>
+const run = (text: string, extension: string) =>
     (rewrite as (t: string, e: string, m: Maps, w: typeof all) => string)(
         text,
         extension,
-        (loadMaps as (o: {kit: boolean}) => Maps)({kit}),
+        (loadMaps as () => Maps)(),
         all,
     );
 
@@ -64,25 +64,44 @@ describe('migration codemod', () => {
         ).toBe("const c = cn('dg-field', `dg-page ${x}`, 'dg-root'); const db = 1;\n");
     });
 
-    it('keeps the --ui-* family outside the kit and renames it inside', () => {
-        expect(run('color: var(--ui-text);', '.scss')).toBe('color: var(--ui-text);');
-        expect(run('color: var(--ui-text);', '.scss', true)).toBe('color: var(--dg-ui-text);');
+    it('renames the --ui-* names the kit declares and keeps the ones an app declares', () => {
+        expect(run('color: var(--ui-text);', '.scss')).toBe('color: var(--dg-ui-text);');
+        expect(run('--ui-empty-copy: red;', '.scss')).toBe('--ui-empty-copy: red;');
+    });
+
+    it('sends each shared/lib/layout module to its own entry', () => {
+        const source = [
+            "import {useMobileHeaderAction} from '@/shared/lib/layout/mobileHeaderActionContext';",
+            "import {MobileHeaderProviders} from '@/shared/lib/layout/mobileHeaderProviders';",
+            "import {useAppLayoutMedia} from '@/shared/lib/layout/appLayoutMediaContext';",
+            "import {ProjectHeaderActions} from '@/shared/lib/layout/projectHeaderActionsContext';",
+            '',
+        ].join('\n');
+        expect(run(source, '.tsx')).toBe(
+            [
+                "import {useHeaderAction} from '@duckbug/glass-ui/page';",
+                "import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';",
+                "import {useLayoutMedia} from '@duckbug/glass-ui';",
+                "import {ProjectHeaderActions} from '@/shared/lib/layout/projectHeaderActionsContext';",
+                '',
+            ].join('\n'),
+        );
     });
 
     it('renames public names and module specifiers', () => {
         const source = [
             "import {WorkspacePage, type WorkspacePageProps} from '@/shared/ui/WorkspaceFrame';",
-            "import {WorkspacePageHeader} from '@/shared/ui/WorkspacePageHeader/WorkspaceBackLink';",
+            "import {WorkspaceBackLink} from '@/shared/ui/WorkspacePageHeader/WorkspaceBackLink';",
             "import {Button} from './WorkspaceList';",
-            'export const x = <WorkspacePage /> as WorkspacePageProps & WorkspaceListItem;',
+            'export const x = <WorkspacePage /> as WorkspacePageProps & WorkspacePageSchema;',
             '',
         ].join('\n');
         expect(run(source, '.tsx')).toBe(
             [
                 "import {Page, type PageProps} from '@duckbug/glass-ui/page';",
-                "import {PageHeader} from '@duckbug/glass-ui/page';",
+                "import {BackLink} from '@duckbug/glass-ui/page';",
                 "import {Button} from './WorkspaceList';",
-                'export const x = <Page /> as PageProps & ListItem;',
+                'export const x = <Page /> as PageProps & PageSchema;',
                 '',
             ].join('\n'),
         );

@@ -3,11 +3,10 @@
 // names and import specifiers from DuckBug's names to duckglass ones, driven by tokens.json and
 // names.json (the single source, also quoted by docs/ARCHITECTURE.md sections 3 and 6).
 //
-//   node codemods/apply.mjs [--tokens] [--classes] [--names] [--modules] [--kit] [--dry] [--report]
+//   node codemods/apply.mjs [--tokens] [--classes] [--names] [--modules] [--dry] [--report]
 //                           <file or directory>...
 //
-// With no map flag every map is applied. --kit adds the rules for the extraction of the kit
-// itself (DuckBug keeps its --ui-* family). --dry writes nothing. --report prints every rename
+// With no map flag every map is applied. --dry writes nothing. --report prints every rename
 // seen and fails when two different old names become one new name, unless the duplicates are
 // listed as aliases by tokens.json (their definitions then collapse to one).
 
@@ -23,14 +22,11 @@ const STYLE_EXTENSIONS = new Set(['.scss', '.css', '.sass']);
 const TEXT_EXTENSIONS = new Set([...SOURCE_EXTENSIONS, ...STYLE_EXTENSIONS, '.html', '.md']);
 
 /**
- * @param {{exact: Record<string, string>, prefixes: [string, string][], kit?: {exact: Record<string, string>, prefixes: [string, string][]}}} table
- * @param {boolean} kit
+ * @param {{exact: Record<string, string>, prefixes: [string, string][]}} table
  */
-function makeRenamer(table, kit) {
-    const exact = {...table.exact, ...(kit ? table.kit?.exact : {})};
-    const prefixes = [...table.prefixes, ...(kit ? (table.kit?.prefixes ?? []) : [])].sort(
-        (a, b) => b[0].length - a[0].length,
-    );
+function makeRenamer(table) {
+    const {exact} = table;
+    const prefixes = [...table.prefixes].sort((a, b) => b[0].length - a[0].length);
     return (name) => {
         if (Object.hasOwn(exact, name)) return exact[name];
         for (const [from, to] of prefixes) {
@@ -40,22 +36,17 @@ function makeRenamer(table, kit) {
     };
 }
 
-/**
- * Builds the rewriters from the JSON maps.
- * @param root0
- * @param root0.kit
- */
-export function loadMaps({kit = false} = {}) {
+/** Builds the rewriters from the JSON maps. */
+export function loadMaps() {
     const tokens = readJson('tokens.json');
     const names = readJson('names.json');
     const identifierKeys = Object.keys(names.identifiers).sort((a, b) => b.length - a.length);
     const moduleKeys = Object.keys(names.modules).sort((a, b) => b.length - a.length);
     return {
-        property: makeRenamer(tokens.properties, kit),
-        className: makeRenamer(tokens.classes, kit),
+        property: makeRenamer(tokens.properties),
+        className: makeRenamer(tokens.classes),
         classPrefixes: [
             ...tokens.classes.prefixes.map(([from]) => from),
-            ...(kit ? (tokens.classes.kit?.prefixes ?? []).map(([from]) => from) : []),
             ...Object.keys(tokens.classes.exact),
         ],
         identifier(name) {
@@ -170,7 +161,7 @@ function* walk(target) {
 }
 
 const USAGE =
-    'usage: apply.mjs [--tokens] [--classes] [--names] [--modules] [--kit] [--dry] [--report] <path>...';
+    'usage: apply.mjs [--tokens] [--classes] [--names] [--modules] [--dry] [--report] <path>...';
 
 function selectedMaps(flags) {
     const all = !['--tokens', '--classes', '--names', '--modules'].some((f) => flags.has(f));
@@ -203,7 +194,7 @@ function main(argv) {
         return 2;
     }
     const what = selectedMaps(flags);
-    const maps = loadMaps({kit: flags.has('--kit')});
+    const maps = loadMaps();
     /** @type {Map<string, Map<string, Set<string>>>} kind -> new -> old names */
     const renames = new Map();
     const seen = (kind, from, to) => {
