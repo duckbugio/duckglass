@@ -43,3 +43,44 @@ jobs:
       - run: cargo test --locked -p tauri-plugin-native-glass
       # The child-request regression of the patched wry: reruns on every Tauri or wry bump.
       - run: cargo run --locked -p wry-protocol-check
+
+  template:
+    name: A copy of the template, as an app starts (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ runner.temp }}/my-app/src-tauri
+      - run: npm ci && npm run build
+      # The pre-publish path of skills/duckglass/references/start-app.md, step by step: the
+      # template's tracked files (what degit copies), the six packages as tarballs, glass init,
+      # the skill, the crates from this checkout.
+      - name: Copy the template and install the packed kit
+        env:
+          APP: ${{ runner.temp }}/my-app
+        run: |
+          git archive HEAD templates/app | tar -x -C "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/templates/app" "$APP"
+          node scripts/pack.mjs "$RUNNER_TEMP/packs" --app "$APP"
+          cd "$APP"
+          npm install
+          npx glass init --name "My App" --id com.example.myapp
+          mkdir -p .claude/skills && cp -R "$GITHUB_WORKSPACE/skills/duckglass" .claude/skills/duckglass
+          mkdir -p .cargo
+          printf '[patch.crates-io]\nwry = { path = "%s/crates/wry" }\n\n[patch."https://github.com/duckbugio/duckglass"]\ntauri-plugin-native-glass = { path = "%s/crates/tauri-plugin-native-glass" }\n' "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > .cargo/config.toml
+          npm install
+      - name: Doctor, lint, test, build and the Rust side
+        working-directory: ${{ runner.temp }}/my-app
+        run: |
+          npx glass native
+          npx glass doctor --monorepo
+          npm run lint
+          npm test
+          npm run build
+          cd src-tauri && cargo check --locked
