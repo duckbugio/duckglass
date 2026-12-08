@@ -1,22 +1,34 @@
 import {t} from '@duckbug/glass-intl';
 import {useSpaLinkProps} from '@duckbug/glass-shell';
-import {
-    SettingsGroup,
-    SettingsHub,
-    SettingsIdentity,
-    SettingsRow,
-} from '@duckbug/glass-ui/settings';
-import {SETTINGS_PAGES} from './pages';
+import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbug/glass-ui/settings';
+import {SETTINGS_PAGES, SETTINGS_PAGE_IDS} from './pages';
 
-/** The settings hub: rows that push a nested page with Back. */
+/**
+ * The settings hub: rows with icons that push a nested page with Back. The person's identity
+ * lives on the account page, not here.
+ */
 export default function SettingsHubPage() {
     const link = useSpaLinkProps();
     return (
         <SettingsHub>
-            <SettingsIdentity name="Ada Lovelace" subtitle="ada@example.com" />
+            <SettingsGroup title={t('settings.you')}>
+                {SETTINGS_PAGE_IDS.slice(0, 2).map((id) => (
+                    <SettingsRow
+                        key={id}
+                        {...link(`/settings/${id}`)}
+                        icon={SETTINGS_PAGES[id].icon}
+                        left={t(SETTINGS_PAGES[id].title)}
+                    />
+                ))}
+            </SettingsGroup>
             <SettingsGroup title={t('settings.workspace')}>
-                {SETTINGS_PAGES.map((id) => (
-                    <SettingsRow key={id} {...link(`/settings/${id}`)} left={t(`settings.${id}`)} />
+                {SETTINGS_PAGE_IDS.slice(2).map((id) => (
+                    <SettingsRow
+                        key={id}
+                        {...link(`/settings/${id}`)}
+                        icon={SETTINGS_PAGES[id].icon}
+                        left={t(SETTINGS_PAGES[id].title)}
+                    />
                 ))}
             </SettingsGroup>
         </SettingsHub>

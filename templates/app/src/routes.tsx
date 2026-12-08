@@ -2,9 +2,9 @@ import {t} from '@duckbug/glass-intl';
 import {ACCOUNT_ID, type GlassRouteObject} from '@duckbug/glass-shell';
 import {lazy} from 'react';
 import {manifest} from './manifest';
-import {isInvoiceSettings} from './sections/invoices/data';
-import {invoiceSheet} from './sections/invoices/sheets';
-import {isSettingsPage} from './sections/settings/pages';
+import {INVOICE_SETTINGS, isInvoiceSettings} from './sections/invoices/data';
+import {historySheet, invoiceSheet} from './sections/invoices/sheets';
+import {SETTINGS_PAGES, isSettingsPage} from './sections/settings/pages';
 
 // Code splitting is React.lazy in `element`: the shell renders plain route objects.
 const InvoicesPage = lazy(() => import('./sections/invoices/InvoicesPage'));
@@ -18,7 +18,7 @@ export const routes: GlassRouteObject[] = [
     {
         path: 'invoices',
         element: <InvoicesPage />,
-        handle: manifest.route({section: 'invoices', sheets: [invoiceSheet]}),
+        handle: manifest.route({section: 'invoices', sheets: [invoiceSheet, historySheet]}),
     },
     {
         // The gear opens it as a layer over the list; a cold link opens it over `parent`.
@@ -29,7 +29,7 @@ export const routes: GlassRouteObject[] = [
             layer: 'settings',
             title: ({params}) =>
                 isInvoiceSettings(params.page)
-                    ? t(`invoiceSettings.${params.page}`)
+                    ? t(INVOICE_SETTINGS[params.page])
                     : t('invoices.settings'),
             parent: () => '/invoices',
         }),
@@ -46,7 +46,9 @@ export const routes: GlassRouteObject[] = [
         handle: manifest.route({
             section: 'settings',
             title: ({params}) =>
-                isSettingsPage(params.page) ? t(`settings.${params.page}`) : t('nav.settings'),
+                isSettingsPage(params.page)
+                    ? t(SETTINGS_PAGES[params.page].title)
+                    : t('nav.settings'),
             parent: () => '/settings',
         }),
     },

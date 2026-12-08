@@ -1,7 +1,7 @@
 import {icons} from '@duckbug/glass-icons';
 import {t} from '@duckbug/glass-intl';
 import {defineManifest} from '@duckbug/glass-shell';
-import {signOut, useSignedOut} from './mock/session';
+import {signOut, useSessionRestoring, useSignedOut, useUser} from './mock/session';
 import {useDueCount} from './sections/invoices/data';
 import {PlanFooter} from './sections/settings/PlanFooter';
 
@@ -34,8 +34,8 @@ export const manifest = defineManifest({
     home: 'invoices',
     account: {
         title: () => t('nav.account'),
-        useSubtitle: () => 'ada@example.com',
-        useAvatar: () => ({name: 'Ada Lovelace'}),
+        useSubtitle: () => useUser().email,
+        useAvatar: () => ({name: useUser().name}),
         path: '/account',
         useMenu: () => [
             {id: 'signOut', text: t('account.signOut'), theme: 'danger', action: signOut},
@@ -43,6 +43,8 @@ export const manifest = defineManifest({
     },
     signedOut: {
         useSignedOut,
+        // While the stored session is restored the shell waits instead of showing sign-in.
+        usePending: useSessionRestoring,
         redirect: (returnTo) => `/login?returnTo=${encodeURIComponent(returnTo)}`,
     },
     // Desktop only (the web and macOS sidebar), as in DuckBug.

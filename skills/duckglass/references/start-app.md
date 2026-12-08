@@ -23,10 +23,11 @@ from one `vX.Y.Z`.
 | `src/manifest.ts` | `defineManifest`: groups, sections, home, account, signed-out redirect |
 | `src/routes.tsx` | plain route objects with `manifest.route(...)` handles; `React.lazy` pages |
 | `src/theme.json` | `{accent, accentDark}`: the one brand input (app, Vite preset, `glass native`) |
-| `src/sections/invoices/` | `InvoicesPage.tsx`, `InvoiceRow.tsx`, `useInvoiceActions.tsx` (the items builder), `useInvoiceFacets.ts`, `sheets.ts` + `InvoiceSheet.tsx`, `NewInvoiceDialog.tsx`, `InvoiceSettingsPage.tsx`, `invoiceStatus.tsx`, `data.ts`, `format.ts` |
-| `src/sections/settings/` | `SettingsHubPage.tsx`, `SettingsDetailPage.tsx`, `AccountPage.tsx`, `PlanFooter.tsx`, `pages.ts` |
+| `src/sections/invoices/` | `InvoicesPage.tsx`, `InvoiceRow.tsx`, `useInvoiceActions.tsx` (the items builder and `InvoiceActionsProvider`), `useInvoiceFacets.ts` (filters in the URL), `sheets.ts` + `InvoiceSheet.tsx` + `HistorySheet.tsx` (a sheet over a sheet), `NewInvoiceDialog.tsx`, `InvoiceSettingsPage.tsx`, `invoiceStatus.tsx`, `data.ts`, `format.ts` |
+| `src/sections/settings/` | `SettingsHubPage.tsx`, `SettingsDetailPage.tsx` (notifications, billing details), `ProfilePage.tsx` (a form), `PreferencesPage.tsx` (language and appearance), `AccountPage.tsx`, `PlanFooter.tsx`, `pages.ts` |
 | `src/login/LoginPage.tsx` | the standalone sign-in |
-| `src/mock/` | `api.ts` (mock data and latency), `scenario.ts`, `session.ts` |
+| `src/mock/` | `api.ts` (mock data, pages and latency), `scenario.ts`, `session.ts` (`useUser`, a sign-in that can fail) |
+| `src/icons/` | the app's own icons (`defineIcon`), for meanings the kit's set lacks |
 | `src/locales/<lang>.ts` | flat dictionaries, one per language (`en.ts`, `ru.ts`); nothing else in the folder |
 | `src/locales.test.ts` | locale parity |
 | `scripts/ios-sim.mjs` | build, install and launch on one simulator |

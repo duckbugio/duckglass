@@ -42,15 +42,18 @@ alternative on one device.
 | `src/sections/invoices/` | list page, entity row, one items builder for the row and sheet menus, the record sheet (`defineSheet`) with an unsaved-changes guard, filters |
 | `src/sections/settings/` | settings hub, detail pages, account, plan footer |
 | `src/login/LoginPage.tsx` | standalone page in the shell's `StandalonePage` frame |
-| `src/mock/` | `api.ts` (mock data and latency), `scenario.ts`, `session.ts` |
+| `src/mock/` | `api.ts` (mock data, pages and latency), `scenario.ts`, `session.ts` (`useUser`, a sign-in that can fail) |
+| `src/icons/` | the app's own icons (`defineIcon`), for meanings the kit's set lacks |
 | `src/locales/` | `en.ts`, `ru.ts`; only language files (Vite makes a chunk of each) |
 | `src-tauri/` | the Tauri app, capabilities, the overlay-titlebar window, `gen/apple` |
 | `design/` | the duckscreen project config, complete: `screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`, and the reference captures in `references/` |
 
 ## Scenarios
 
-Every list has five states. `?scenario=loading|empty|filtered|error|no-access|locked|long` starts
-the mock data in one of them for the tab's session; `?scenario=` returns to the normal data. A
+`?scenario=loading|empty|filtered|error|no-access|locked|long|save-error` starts the mock data
+in one state of the list (loading, empty collection, filtered zero, failed, no access, locked
+feature), with long names, or with every change failing once (`save-error`), for the tab's
+session; `?scenario=` returns to the normal data. A
 native build has no address bar: `VITE_SCENARIO=empty npm run ios:sim` bakes one in.
 
 ## The plugin and the patched wry

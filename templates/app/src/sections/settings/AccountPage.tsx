@@ -5,13 +5,14 @@ import {
     SettingsIdentity,
     SettingsRow,
 } from '@duckbug/glass-ui/settings';
-import {signOut} from '../../mock/session';
+import {signOut, useUser} from '../../mock/session';
 
 /** The account's hub: the dock's last item on a phone, the sidebar card's target on desktop. */
 export default function AccountPage() {
+    const user = useUser();
     return (
         <SettingsHub>
-            <SettingsIdentity name="Ada Lovelace" subtitle="ada@example.com" />
+            <SettingsIdentity name={user.name} subtitle={user.email} />
             <SettingsGroup>
                 <SettingsRow left={t('account.signOut')} destructive onClick={signOut} />
             </SettingsGroup>

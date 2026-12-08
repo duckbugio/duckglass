@@ -1,27 +1,57 @@
 import {t} from '@duckbug/glass-intl';
-import {StandalonePage} from '@duckbug/glass-shell';
-import {Button, Text} from '@duckbug/glass-ui';
-import {useNavigate, useSearchParams} from 'react-router';
-import {signIn} from '../mock/session';
+import {StandalonePage, useManifest, useReturnTo} from '@duckbug/glass-shell';
+import {Alert, Button, Text, TextInput, useNavigation} from '@duckbug/glass-ui';
+import {useState} from 'react';
+import {DEMO_EMAIL, signIn} from '../mock/session';
 
 /**
  * The standalone sign-in page (`layout: 'standalone'`): no chrome, the kit's centred frame, the
- * brand as the header; signing in returns to where the visitor was going.
+ * brand as the header. Signing in is a request and then a move to where the visitor was going
+ * (`useReturnTo` accepts paths of this app only).
  */
 export default function LoginPage() {
-    const [params] = useSearchParams();
-    const navigate = useNavigate();
+    const {app} = useManifest();
+    const returnTo = useReturnTo();
+    const {navigate} = useNavigation();
+    const [email, setEmail] = useState(DEMO_EMAIL);
+    const [password, setPassword] = useState('');
+    const [pending, setPending] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const submit = () => {
+        if (pending) return;
+        setPending(true);
+        setFailed(false);
+        signIn(email, password).then(
+            () => navigate(returnTo, {replace: true}),
+            () => {
+                setPending(false);
+                setFailed(true);
+            },
+        );
+    };
     return (
         <StandalonePage>
-            <Text variant="header-1">{t('app.name')}</Text>
+            <Text variant="header-1">{app.name}</Text>
             <Text color="secondary">{t('login.lead')}</Text>
-            <Button
-                tone="primary"
-                onClick={() => {
-                    signIn();
-                    navigate(params.get('returnTo') ?? '/', {replace: true});
-                }}
-            >
+            <TextInput
+                label={t('login.email')}
+                type="email"
+                autoComplete="username"
+                placeholder={t('login.emailPlaceholder')}
+                value={email}
+                onUpdate={setEmail}
+            />
+            <TextInput
+                label={t('login.password')}
+                type="password"
+                autoComplete="current-password"
+                placeholder={t('login.passwordPlaceholder')}
+                value={password}
+                onUpdate={setPassword}
+                onKeyDown={(event) => event.key === 'Enter' && submit()}
+            />
+            {failed ? <Alert theme="danger" message={t('login.failed')} /> : null}
+            <Button tone="primary" loading={pending} onClick={submit}>
                 {t('login.action')}
             </Button>
         </StandalonePage>
