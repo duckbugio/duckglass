@@ -27,7 +27,8 @@
     "build": "node scripts/build.mjs",
     "pretest": "node scripts/build.mjs --generate",
     "test": "vitest run",
-    "lint": "node scripts/build.mjs --generate && tsc -p tsconfig.json && eslint ."
+    "lint": "node scripts/build.mjs --generate && tsc -p tsconfig.json && eslint .",
+    "icon:add": "node scripts/add-icon.mjs"
   },
   "devDependencies": {
     "@duckbug/glass-config": "0.1.0",

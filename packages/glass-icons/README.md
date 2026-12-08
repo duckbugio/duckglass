@@ -38,3 +38,14 @@ Put the drawing in `icons/<name>.svg` with the shared root element (see any exis
 list it in `icons/icons.json` with its SF Symbol, and run `npm run build`. The build rejects
 another grid or stroke and anything but plain shapes. Lucide drawings keep their name and are
 credited in `NOTICE` (ISC).
+
+A Lucide drawing is imported by name with its SF Symbol:
+
+```sh
+npm run icon:add -- bell bell                         # lucide-static 1.82.0
+npm run icon:add -- bell bell --file ~/Downloads/bell.svg
+```
+
+The script takes the drawing from an installed `lucide-static` of the pinned version, else from
+its jsDelivr copy, puts it on the shared root, lists it in `icons/icons.json`, credits it in
+`NOTICE` and refuses a name already in `icons/`. Then run `npm run build`.
