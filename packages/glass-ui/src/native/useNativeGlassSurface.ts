@@ -16,6 +16,7 @@ import type {
 import {readNativeControlArtwork} from './nativeControlArtwork';
 import {NativeGlassPassiveContext, NativeGlassScrollContext} from './NativeGlassScrollContent';
 import {isTauriShell} from '../platform/isTauriShell';
+import {useAppStarting} from '../components/AppStartupBoundary/AppStartupBoundary';
 import {useLiquidGlass} from '../appearance/index';
 import {
     blocksNativeControl,
@@ -42,6 +43,9 @@ function useNativeOverlayPolicy(
     options: MountOptions,
     supported: boolean,
 ) {
+    // Under the startup splash the page is hidden: its native controls wait for the reveal
+    // instead of standing over the splash.
+    const starting = useAppStarting();
     const revision = useSyncExternalStore(
         supported ? subscribeOverlayDepth : subscribeInactive,
         supported ? getOverlayRevision : inactiveSnapshot,
@@ -52,6 +56,7 @@ function useNativeOverlayPolicy(
         const layered = supported && getOverlayDepth() > 0;
         const blocked =
             options.blocked === true ||
+            starting ||
             (layered && obscuresNativeControl(anchor.current, navigation));
         return {
             blocked,
@@ -61,7 +66,7 @@ function useNativeOverlayPolicy(
             // Under a half sheet's dim the glass stays, dimmed with the page behind it.
             dimmed: layered && !blocked && dimsNativeControl(anchor.current),
         };
-    }, [options, revision, anchor, supported]);
+    }, [options, revision, anchor, supported, starting]);
 }
 
 /** Native siblings cannot be covered by a web portal. Keep one shared overlay policy. */

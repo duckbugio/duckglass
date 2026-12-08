@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {setLiquidGlass} from '../appearance/index';
 import {NativeGlassPassiveContext, NativeGlassScrollContext} from './NativeGlassScrollContent';
 import {useNativeGlassSurface} from './useNativeGlassSurface';
+import {AppStartupBoundary} from '../components/AppStartupBoundary/AppStartupBoundary';
 
 const state = vi.hoisted(() => ({
     native: true,
@@ -201,5 +202,22 @@ describe('native surface eligibility subscription', () => {
         view.unmount();
         expect(state.subscribers.size).toBe(0);
         expect(state.release).toHaveBeenCalled();
+    });
+
+    it('keeps the controls of a page under the startup splash hidden until the reveal', async () => {
+        const view = render(
+            <AppStartupBoundary ready={false}>
+                <Probe />
+            </AppStartupBoundary>,
+        );
+        expect(state.navigation.mock.lastCall?.[1]).toMatchObject({blocked: true});
+        view.rerender(
+            <AppStartupBoundary ready>
+                <Probe />
+            </AppStartupBoundary>,
+        );
+        await vi.waitFor(() =>
+            expect(state.navigation.mock.lastCall?.[1]).toMatchObject({blocked: false}),
+        );
     });
 });

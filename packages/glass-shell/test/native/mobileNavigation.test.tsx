@@ -77,7 +77,8 @@ it('hides the native tab bar while the docked search expands and restores it on 
     renderApp('/invoices', {phone: true});
     await screen.findAllByText('#1040 · Ada Lovelace');
     await waitFor(() => expect(tabBar()?.trailingInset).toBe(78));
-    expect(tabBar()?.blocked).toBe(false);
+    // The bar waits for the startup splash to go.
+    await waitFor(() => expect(tabBar()?.blocked).toBe(false));
     const dock = document.querySelector('.dg-mobile-search-dock');
     const search = dock?.querySelector('input');
     if (!search) throw new Error('The dock has no search field');
