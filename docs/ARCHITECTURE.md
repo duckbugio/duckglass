@@ -171,6 +171,63 @@ are registered by the kit itself.
 CSS classes `.workspace-*` become `.dg-*` with the short name (`.dg-page`, `.dg-toolbar`,
 `.dg-detail-sheet`). Elsewhere in this document the old names describe the source.
 
+### Step 2 as built (2026-12-08)
+
+Where the kit differs from the plan above:
+
+- **Build.** Vite library mode builds `src/entries/*.ts` into one bundle per entry and one
+  `dist/styles.css`; `tsc -p tsconfig.build.json` writes declarations; the TypeScript base is
+  `glass-config/tsconfig/kit.json`. `glass-intl` is a peer. `/scss` is
+  `src/styles/_mixins.scss` (`scroll-edge-*`, `divider-*`, `scale-*`).
+- **App-supplied pieces are contexts or slots, never imports:** `NavigationProvider` /
+  `createNavigation`, `LayoutMediaProvider`, `FilterShortcutStoreContext` (a
+  `UseSavedShortcuts` hook instead of react-query), `SettingsLayerContext` /
+  `SettingsOpenerContext`, `HeaderTitleContext` / `SheetTitleContext`,
+  `MarkdownLinkResolverContext`, `AvatarImageProvider`; slots `TableSelection empty`,
+  `AppStartupBoundary pending|indicator|recoveryAction`, `RouteErrorPage error`,
+  `ErrorBoundary onError`, `BackUnderlay onEnter`, `PullToRefresh indicator`;
+  `useRailWidth(storageKey)`.
+- **Product selectors became data attributes** the app sets: `[data-filter-sheet-option]`,
+  `[data-filter-sheet-options]`, `[data-settings-form]`, `[data-page-viewport]`,
+  `[data-page-own-chrome]`, `[data-own-title-bar]`. Product rules that styled DuckBug
+  features from kit files (task form pickers, sticker chips, issue quick actions, roadmap
+  paging, project menu width, knowledge help, signals and pull-request toolbars, kanban and
+  chat selectors) stay in DuckBug.
+- **Strings.** Kit keys are product-neutral (`search.placeholder`, `filters.title`,
+  `filters.reset`, `layout.resizeSidebar`, `help.action`, `common.actions`, `list.loadMore`);
+  92 keys in six languages. `CopyInput` takes `copyLabel`.
+- **Names and classes.** Besides the table above: `WorkspaceRecord` → `RecordItem`,
+  `WorkspaceFilterOption` → `FilterOption`, `WorkspaceFilterControls` → `FilterControls`,
+  `FilterParticipantMetadata` → `FilterPersonMetadata`, `WorkspaceDetailSize` →
+  `DetailSheetSize`, `WORKSPACE_RIGHT_RAIL_WIDTH_*` → `RAIL_WIDTH_*`,
+  `useMobileHeaderPageTitle` → `useHeaderTitle`; `.workspace-right-rail-layout__workspace`
+  → `.dg-rail-layout__main`; `observability-select` → `dg-filter-select`,
+  `observability-period` → `dg-date-range`, `settings-mobile-hub-row` → `dg-settings-row`,
+  `settings-nav-group` → `dg-settings-nav-group`, `line2..4` → `dg-line-clamp-N`. The kit's
+  own `--ui-*` family is `--dg-ui-*`; `--workspace-surface-solid` is `--dg-surface-solid`
+  (kept apart from `--dg-surface`). All of it is in `codemods/tokens.json` and
+  `names.json`, applied by `codemods/apply.mjs` (bin `glass-codemod`).
+- **Exports.** `Table` from `RecordTable` is `CardTable`; `TableSelection` and `CardTable`
+  are named exports (DuckBug's default imports of them need a manual edit);
+  `TableSelection variant` is `'records'`. `WorkspaceList` is styles only
+  (`src/styles/list`), so there is no `List` component; `WorkspacePageHeader` is `BackLink`.
+  `DurationSlider` is the stylesheet of `DiscreteSlider`.
+- **Moves.** `FilterSelect` (the select-backed filter) moved with filters; `EmptyState`
+  moved with lists, because `TableSelection` draws it; `Breadcrumbs` did not move (no kit
+  consumer). Native files the page frame needs went in with the page frame. `/markdown`
+  imports Prism's theme and line-number CSS from the `prismjs` peer (not in `styles.css`).
+- **Defaults.** `--dg-accent` defaults to `#2f6fed`. Startup and pull-to-refresh use a
+  neutral spinner; no Lottie, no `bem-cn-lite`, no effector.
+- **Guards** (`glass-ui/test/imports.test.ts`): no router, react-query, effector, lottie,
+  bem, axios or zod import in `src` or the manifest; a folder that shares a name with a
+  bundle (`page`, `media`, `appearance`, ...) is imported by its `index`, or apps with
+  `allowJs` resolve the declaration to the JS bundle; stylesheets are imported by
+  components, because the library build drops re-export-only modules with their CSS.
+- **Gallery.** `gallery/` (workspace `@duckbug/glass-gallery`, port 5180,
+  `.claude/launch.json`) renders the built kit with theme, Liquid Glass and language
+  switches; `?theme=light|dark` pins the theme. Checked at 1280 and 390 in both themes with
+  a clean console.
+
 ## 4. `@duckbug/glass-shell`: the app shell
 
 The piece the first consumer lacked. It is `widgets/Layout` with every product concept
@@ -433,7 +490,7 @@ the `glass doctor` command (section 8).
 | classes `.db-*`, `.workspace-*`, `.app-mobile-*`, `.sheet-*`, `g-root` | `.dg-*` with the same suffix, `dg-root` |
 | `--ui-*`, `--kanban-*`, `--observability-*`, feature families | stay in DuckBug, as fallbacks to `--dg-*` |
 
-The codemod (`glass-config/codemods/tokens.mjs`) rewrites SCSS, TSX and tests from this
+The codemod (`glass-config/codemods/apply.mjs`, bin `glass-codemod`) rewrites SCSS, TSX and tests from this
 table; the table is a JSON file, the single source for the codemod and this document.
 
 ## 7. Router
