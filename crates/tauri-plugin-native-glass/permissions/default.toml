@@ -1,3 +1,3 @@
 [default]
 description = "Allow native navigation, live presentations, system sheets and capability discovery in the calling webview."
-permissions = ["allow-capabilities", "allow-set-navigation", "allow-move-navigation", "allow-position-segments", "allow-remove-navigation", "allow-focus-element", "allow-focus-navigation-item", "allow-open-picker", "allow-present-sheet", "allow-cancel-menu-gesture", "allow-prepare-presentation", "allow-show-presentation", "allow-update-presentation", "allow-close-presentation", "allow-frame-presentation"]
+permissions = ["allow-capabilities", "allow-set-tint", "allow-set-navigation", "allow-move-navigation", "allow-position-segments", "allow-remove-navigation", "allow-focus-element", "allow-focus-navigation-item", "allow-open-picker", "allow-present-sheet", "allow-cancel-menu-gesture", "allow-prepare-presentation", "allow-show-presentation", "allow-update-presentation", "allow-close-presentation", "allow-frame-presentation"]

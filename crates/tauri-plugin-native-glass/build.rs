@@ -1,6 +1,7 @@
 fn main() {
     tauri_plugin::Builder::new(&[
         "capabilities",
+        "set_tint",
         "set_navigation",
         "move_navigation",
         "position_segments",

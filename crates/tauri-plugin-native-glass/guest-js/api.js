@@ -490,6 +490,8 @@ const layoutOf = (report) => ({
 const mountedSurfaces = new Map();
 /** The app accent as a packed 24-bit sRGB colour; native falls back to its own when unset. */
 let appTint;
+/** The accent on dark surfaces, when the app gives one. */
+let appTintDark;
 let nextGeneration = 0;
 
 // Controllers with a native update still to send: a first apply, artwork being read, a change.
@@ -526,16 +528,93 @@ export const whenNativeIdle = (ownerDocument) =>
           })
         : Promise.resolve();
 
+const HEX = /^#[\da-f]{6}$/i;
+const packHex = (color) => {
+    const value = typeof color === 'string' ? color.trim() : '';
+    return HEX.test(value) ? parseInt(value.slice(1), 16) : undefined;
+};
+
 /**
  * Set the app accent native controls paint prominent buttons, counters and tab selection with,
- * as a six-digit hex colour. Anything else clears it. Mounted surfaces republish with it.
+ * as a six-digit hex colour, and optionally its dark-appearance counterpart. Anything else
+ * clears it. On iOS every window takes it as its tint, so system sheets, pickers, menus, alerts
+ * and the caret follow the app instead of the system blue. Mounted surfaces republish with it.
  */
-export const setTint = (color) => {
-    const value = typeof color === 'string' ? color.trim() : '';
-    const next = /^#[\da-f]{6}$/i.test(value) ? parseInt(value.slice(1), 16) : undefined;
-    if (next === appTint) return;
+export const setTint = (color, dark) => {
+    const next = packHex(color);
+    const nextDark = next === undefined ? undefined : packHex(dark);
+    if (next === appTint && nextDark === appTintDark) return;
     appTint = next;
+    appTintDark = nextDark;
+    if (isTauri())
+        // A shell without the command (an older plugin) keeps the system tint.
+        invoke('plugin:native-glass|set_tint', {light: next ?? null, dark: nextDark ?? null}).catch(
+            () => undefined,
+        );
     for (const entry of mountedSurfaces.values()) entry.retint?.();
+};
+
+const channel = (value, scale) => {
+    const number = Number.parseFloat(value);
+    if (!Number.isFinite(number)) return undefined;
+    const unit = value.trim().endsWith('%') ? number / 100 : number / scale;
+    return Math.round(Math.min(1, Math.max(0, unit)) * 255);
+};
+
+/**
+ * A computed CSS colour as a packed 24-bit sRGB integer: `#rgb`, `#rrggbb`, `rgb()`/`rgba()`
+ * (comma or space syntax) or `color(srgb …)`, which is how engines report a `color-mix()` in
+ * sRGB. Alpha is ignored; anything else is undefined.
+ */
+export const parseSrgb = (input) => {
+    const value = typeof input === 'string' ? input.trim().toLowerCase() : '';
+    if (/^#[\da-f]{3}$/.test(value))
+        return parseInt(
+            value
+                .slice(1)
+                .split('')
+                .map((digit) => digit + digit)
+                .join(''),
+            16,
+        );
+    if (/^#[\da-f]{6}([\da-f]{2})?$/.test(value)) return parseInt(value.slice(1, 7), 16);
+    const match =
+        /^rgba?\(([^)]*)\)$/.exec(value) ?? /^color\(\s*srgb\s+([^)]*)\)$/.exec(value);
+    if (!match) return undefined;
+    const scale = value.startsWith('color(') ? 1 : 255;
+    const parts = match[1]
+        .split('/')[0]
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .slice(0, 3);
+    if (parts.length !== 3) return undefined;
+    const [r, g, b] = parts.map((part) => channel(part, scale));
+    if ([r, g, b].some((part) => part === undefined)) return undefined;
+    return (r << 16) | (g << 8) | b;
+};
+
+/**
+ * The colour a custom property resolves to where `anchor` stands. Kit tokens are `color-mix()`
+ * expressions, so the value is read back from a probe's computed `color` beside the anchor (it
+ * inherits the anchor's theme and scope); a plain hex value needs no probe.
+ */
+const resolveTint = (anchor, token, style, getComputedStyle) => {
+    const raw = style.getPropertyValue(token).trim();
+    if (!raw) return undefined;
+    const direct = parseSrgb(raw);
+    if (direct !== undefined) return direct;
+    const probe = anchor.ownerDocument.createElement('span');
+    probe.style.cssText =
+        'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+    probe.style.color = `var(${token})`;
+    // A sibling, not a child: the anchor's own subtree is observed for content changes.
+    if (anchor.parentElement) anchor.after(probe);
+    else anchor.ownerDocument.body.append(probe);
+    try {
+        return parseSrgb(getComputedStyle(probe).color);
+    } finally {
+        probe.remove();
+    }
 };
 
 /** Advance external clipping and dimming on the same clock as the element they follow. */
@@ -905,9 +984,9 @@ export function mountNavigation(anchor, initialOptions) {
                     ];
                 });
                 const style = getComputedStyle(anchor);
-                const tint = options.selectedTintToken
-                    ? style.getPropertyValue(options.selectedTintToken).trim()
-                    : '';
+                const selectedTint = options.selectedTintToken
+                    ? resolveTint(anchor, options.selectedTintToken, style, getComputedStyle)
+                    : undefined;
                 const filterRailInset =
                     options.presentation === 'filterRail'
                         ? Number.parseFloat(style.paddingInlineStart)
@@ -924,9 +1003,7 @@ export function mountNavigation(anchor, initialOptions) {
                     header: options.header,
                     items,
                     selectedId: options.selectedId,
-                    selectedTint: /^#[\da-f]{6}$/i.test(tint)
-                        ? parseInt(tint.slice(1), 16)
-                        : undefined,
+                    selectedTint,
                     tint: appTint,
                     compact: options.compact,
                     minimized: options.minimized,

@@ -281,8 +281,14 @@ export interface Sheet {
 /** Resolves after pending native updates in the given document, or across all documents if omitted. */
 export function whenNativeIdle(ownerDocument?: Document): Promise<void>;
 export function syncNavigationPresentation(): void;
-/** App accent for prominent native controls, counters and tab selection: a six-digit hex color, anything else clears it. */
-export function setTint(color: string | undefined): void;
+/**
+ * App accent for prominent native controls, counters and tab selection, and on iOS the tint of
+ * every window (system sheets, pickers, menus, alerts, the caret): a six-digit hex color, with an
+ * optional one for the dark appearance. Anything else clears it.
+ */
+export function setTint(color: string | undefined, dark?: string): void;
+/** A computed CSS color (hex, rgb(), color(srgb …)) as a packed 24-bit sRGB integer. */
+export function parseSrgb(value: string): number | undefined;
 /** Resolves with the chosen action's ID, or null when cancelled. */
 export function presentSheet(sheet: Sheet, ownerDocument?: Document): Promise<string | null>;
 /** Arms UIKit's long press for a visible source rectangle and returns a cancellation function. */
@@ -337,7 +343,11 @@ export interface MountOptions {
         item: NavigationItem,
     ) => string | undefined | Promise<string | undefined>;
     selectedId?: string;
-    /** CSS custom property on the tab bar or filter rail anchor resolving to a six-digit hex color. */
+    /**
+     * CSS custom property of the tab bar or filter rail selection, read where the anchor stands:
+     * any sRGB colour, `color-mix()` included. Native uses the app tint when it is unset or does
+     * not resolve.
+     */
     selectedTintToken?: string;
     compact?: boolean;
     minimized?: boolean;

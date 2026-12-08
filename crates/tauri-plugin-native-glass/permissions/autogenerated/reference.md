@@ -5,6 +5,7 @@ Allow native navigation, live presentations, system sheets and capability discov
 #### This default permission set includes the following:
 
 - `allow-capabilities`
+- `allow-set-tint`
 - `allow-set-navigation`
 - `allow-move-navigation`
 - `allow-position-segments`
@@ -363,6 +364,32 @@ Enables the set_navigation command without any pre-configured scope.
 <td>
 
 Denies the set_navigation command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:allow-set-tint`
+
+</td>
+<td>
+
+Enables the set_tint command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:deny-set-tint`
+
+</td>
+<td>
+
+Denies the set_tint command without any pre-configured scope.
 
 </td>
 </tr>

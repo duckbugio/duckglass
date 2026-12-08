@@ -821,6 +821,40 @@ async fn update_presentation<R: Runtime>(
     }
 }
 
+/// A packed 24-bit sRGB colour, or none.
+fn validate_tint(light: Option<u32>, dark: Option<u32>) -> Result<(), String> {
+    if light.is_some_and(|tint| tint > 0xffffff) || dark.is_some_and(|tint| tint > 0xffffff) {
+        return Err("Invalid native tint".into());
+    }
+    Ok(())
+}
+
+/// The app accent of every window: native controls, and on iOS the window tint that system
+/// sheets, pickers, menus, alerts and the caret inherit. `dark` is the dark-appearance colour.
+#[tauri::command]
+async fn set_tint<R: Runtime>(
+    webview: Webview<R>,
+    light: Option<u32>,
+    dark: Option<u32>,
+) -> Result<(), String> {
+    validate_tint(light, dark)?;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        apple::call(
+            webview,
+            "tint",
+            serde_json::json!({"light": light, "dark": dark}),
+        )
+        .await
+        .map(|_| ())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        let _ = webview;
+        Ok(())
+    }
+}
+
 #[tauri::command]
 async fn set_navigation<R: Runtime>(
     webview: Webview<R>,
@@ -1015,6 +1049,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         })
         .invoke_handler(tauri::generate_handler![
             capabilities,
+            set_tint,
             set_navigation,
             move_navigation,
             position_segments,
@@ -1395,6 +1430,14 @@ mod tests {
         assert!(encoded["header"].get("subtitle").is_none());
         assert!(encoded["header"].get("subtitleSymbol").is_none());
         assert!(encoded["header"].get("titleActionId").is_none());
+    }
+
+    #[test]
+    fn validates_window_tint() {
+        assert!(validate_tint(None, None).is_ok());
+        assert!(validate_tint(Some(0x2f6fed), Some(0xffffff)).is_ok());
+        assert!(validate_tint(Some(0x1000000), None).is_err());
+        assert!(validate_tint(Some(0x2f6fed), Some(0x1000000)).is_err());
     }
 
     #[test]

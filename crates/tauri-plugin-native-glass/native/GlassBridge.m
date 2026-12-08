@@ -642,13 +642,44 @@ static char *NGJSON(NSDictionary *value) {
 }
 // The app accent (setTint in the guest SDK). AppKit and UIKit would otherwise paint prominent
 // buttons and counters with the system accent; without an app tint the plugin keeps its default.
-static NSUInteger NGTintRGB = 0x8839ed;
+static const NSUInteger NGDefaultTintRGB = 0x8839ed;
+static NSUInteger NGTintRGB = NGDefaultTintRGB;
+// The dark-appearance accent of the window tint; NSNotFound uses the light one.
+static NSUInteger NGTintDarkRGB = NSNotFound;
+static BOOL NGWindowTintSet = NO;
 static void NGApplyTint(id value) {
     if ([value isKindOfClass:NSNumber.class] && [value unsignedIntegerValue] <= 0xffffff) NGTintRGB = [value unsignedIntegerValue];
 }
 #if !TARGET_OS_OSX
+static UIColor *NGColorRGB(NSUInteger rgb) {
+    return [UIColor colorWithRed:((rgb >> 16) & 0xff) / 255.0 green:((rgb >> 8) & 0xff) / 255.0 blue:(rgb & 0xff) / 255.0 alpha:1.0];
+}
 static UIColor *NGBrandColor(void) {
-    return [UIColor colorWithRed:((NGTintRGB >> 16) & 0xff) / 255.0 green:((NGTintRGB >> 8) & 0xff) / 255.0 blue:(NGTintRGB & 0xff) / 255.0 alpha:1.0];
+    return NGColorRGB(NGTintRGB);
+}
+// The app accent as every window's tint, so system sheets, pickers, menu checkmarks, alerts and
+// the caret follow the app instead of the system blue. Light and dark are resolved per trait.
+static UIColor *NGWindowTint(void) {
+    if (!NGWindowTintSet) return nil;
+    NSUInteger light = NGTintRGB, dark = NGTintDarkRGB == NSNotFound ? NGTintRGB : NGTintDarkRGB;
+    if (light == dark) return NGColorRGB(light);
+    return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        return NGColorRGB(traits.userInterfaceStyle == UIUserInterfaceStyleDark ? dark : light);
+    }];
+}
+static void NGTintWindows(void) {
+    UIColor *tint = NGWindowTint();
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        for (UIWindow *window in ((UIWindowScene *)scene).windows) window.tintColor = tint;
+    }
+    // A window that appears later (another scene, an alert) takes the same tint.
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        [NSNotificationCenter.defaultCenter addObserverForName:UIWindowDidBecomeVisibleNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+            if (NGWindowTintSet && [note.object isKindOfClass:UIWindow.class]) ((UIWindow *)note.object).tintColor = NGWindowTint();
+        }];
+    });
 }
 #else
 static NSColor *NGBrandColor(void) {
@@ -1459,14 +1490,8 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         self.host.onLayout = ^{ [weakSelf measureTabBar]; [weakSelf updateTabBarMinimizedAnimated:NO]; };
     }
     NSNumber *selectedTint = configuration[@"selectedTint"];
-    UIColor *tint = nil;
-    if ([selectedTint isKindOfClass:NSNumber.class]) {
-        NSUInteger rgb = selectedTint.unsignedIntegerValue;
-        tint = [UIColor colorWithRed:((rgb >> 16) & 0xff) / 255.0
-                               green:((rgb >> 8) & 0xff) / 255.0
-                                blue:(rgb & 0xff) / 255.0
-                               alpha:1.0];
-    }
+    // A selection without its own tint takes the app accent, never the system blue.
+    UIColor *tint = [selectedTint isKindOfClass:NSNumber.class] ? NGColorRGB(selectedTint.unsignedIntegerValue) : NGBrandColor();
     if (![self.tabBar.tintColor isEqual:tint]) {
         self.tabBar.tintColor = tint;
         self.tabController.view.tintColor = tint;
@@ -1580,7 +1605,7 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         NSMutableDictionary *appearance = [item mutableCopy];
         [appearance removeObjectsForKeys:@[@"frame", @"picker"]];
         appearance[@"compact"] = @(compact); appearance[@"header"] = @([configuration[@"presentation"] isEqual:@"header"]); appearance[@"dark"] = @([configuration[@"dark"] boolValue]); appearance[@"grouped"] = @(grouped);
-        appearance[@"iconSize"] = @(iconSize); appearance[@"large"] = @(rect.size.height >= 36);
+        appearance[@"iconSize"] = @(iconSize); appearance[@"large"] = @(rect.size.height >= 36); appearance[@"appTint"] = @(NGTintRGB);
         BOOL filterRail = [configuration[@"presentation"] isEqual:@"filterRail"];
 #if TARGET_OS_OSX
         id tint = filterRail || [configuration[@"presentation"] isEqual:@"buttons"] ? configuration[@"selectedTint"] : nil;
@@ -1604,8 +1629,9 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         if (!configured) {
 #if TARGET_OS_OSX
         NSColor *accent = nil;
-        if (usesFilterTint && (selected || badge)) {
-            NSUInteger rgb = [tint unsignedIntegerValue];
+        if ((usesFilterTint || filterRail) && (selected || badge)) {
+            // A rail without its own tint takes the app accent.
+            NSUInteger rgb = usesFilterTint ? [tint unsignedIntegerValue] : NGTintRGB;
             accent = [NSColor colorWithSRGBRed:((rgb >> 16) & 0xff) / 255.0 green:((rgb >> 8) & 0xff) / 255.0 blue:(rgb & 0xff) / 255.0 alpha:1];
             // The brand purple is too dark for text on dark glass: lift it towards white there.
             if ([configuration[@"dark"] boolValue]) accent = [accent blendedColorWithFraction:0.45 ofColor:NSColor.whiteColor] ?: accent;
@@ -1655,11 +1681,8 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         if (@available(iOS 26.0, *)) {
             BOOL prominent = !filterControl && [item[@"prominent"] boolValue];
             NSNumber *tint = filterControl ? configuration[@"selectedTint"] : nil;
-            UIColor *accent = nil;
-            if ([tint isKindOfClass:NSNumber.class]) {
-                NSUInteger rgb = tint.unsignedIntegerValue;
-                accent = [UIColor colorWithRed:((rgb >> 16) & 0xff) / 255.0 green:((rgb >> 8) & 0xff) / 255.0 blue:(rgb & 0xff) / 255.0 alpha:1.0];
-            }
+            // A rail without its own tint takes the app accent.
+            UIColor *accent = [tint isKindOfClass:NSNumber.class] ? NGColorRGB(tint.unsignedIntegerValue) : filterRail ? NGBrandColor() : nil;
             id weight = filterControl && !filterRail ? nil : item[@"fontWeight"];
             BOOL activeFilter = accent && (selected || badge) && ![item[@"disabled"] boolValue];
             UIButtonConfiguration *style = grouped ? [UIButtonConfiguration plainButtonConfiguration] :
@@ -2651,6 +2674,16 @@ char *native_glass_call(void *view, const char *request, void *context, NGAction
             NSDictionary *value = message[@"value"];
             if ([@[@"preparePresentation", @"showPresentation", @"updatePresentation", @"closePresentation", @"framePresentation"] containsObject:operation])
                 return NGJSON(NGPresentationCall(webview, operation, value));
+            if ([operation isEqualToString:@"tint"]) {
+                id light = value[@"light"], dark = value[@"dark"];
+                NGWindowTintSet = [light isKindOfClass:NSNumber.class] && [light unsignedIntegerValue] <= 0xffffff;
+                NGTintRGB = NGWindowTintSet ? [light unsignedIntegerValue] : NGDefaultTintRGB;
+                NGTintDarkRGB = NGWindowTintSet && [dark isKindOfClass:NSNumber.class] && [dark unsignedIntegerValue] <= 0xffffff ? [dark unsignedIntegerValue] : NSNotFound;
+#if !TARGET_OS_OSX
+                NGTintWindows();
+#endif
+                return NGJSON(@{@"tinted": @(NGWindowTintSet)});
+            }
             if ([operation isEqualToString:@"capabilities"]) {
 #if !TARGET_OS_OSX
                 NGInstallMenuInteraction(webview);

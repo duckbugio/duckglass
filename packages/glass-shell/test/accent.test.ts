@@ -15,11 +15,11 @@ it('puts the accent on the kit tokens and on the native controls', () => {
     const root = document.documentElement.style;
     expect(root.getPropertyValue('--dg-accent')).toBe('#2f6fed');
     expect(root.getPropertyValue('--dg-accent-dark')).toBe('#6b9bff');
-    expect(native.setTint).toHaveBeenLastCalledWith('#2f6fed');
+    expect(native.setTint).toHaveBeenLastCalledWith('#2f6fed', '#6b9bff');
 });
 
 it('leaves the kit default and clears the native tint without an accent', () => {
     applyAccent(undefined);
     expect(document.documentElement.style.getPropertyValue('--dg-accent')).toBe('');
-    expect(native.setTint).toHaveBeenLastCalledWith(undefined);
+    expect(native.setTint).toHaveBeenLastCalledWith(undefined, undefined);
 });

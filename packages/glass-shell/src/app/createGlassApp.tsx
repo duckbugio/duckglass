@@ -44,11 +44,14 @@ export type GlassApp = {
 
 const PassThrough = ({children}: {children: ReactNode}) => children;
 
-/** The accent goes to the kit's tokens before first paint and to the native controls. */
+/**
+ * The accent goes to the kit's tokens before first paint and to the native controls and window
+ * tint (with its dark counterpart).
+ */
 export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
     if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
     if (theme?.accentDark) root.style.setProperty('--dg-accent-dark', theme.accentDark);
-    setTint(theme?.accent);
+    setTint(theme?.accent, theme?.accentDark);
 }
 
 /** The resolved theme on `<html>` and on the macOS window. */
