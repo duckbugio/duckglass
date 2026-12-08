@@ -413,6 +413,13 @@ t('invoices.title'); countText('invoices.count', 3);   // .one/.few/.many/.other
   `formatCompactCount`.
 - Product-specific helpers stay in the app: DuckBug's language list and cookie/storage
   initialiser, `activeTime`, `formatCompactNumber`.
+- Deviations from DuckBug that its wrappers absorb in step 7: a date or date-time string
+  without a zone (`2026-03-08`, `2026-03-08T09:30`) is a **wall time in the display zone**,
+  while DuckBug passed it to `new Date(str)` (UTC for a date, the machine zone for a
+  date-time); `formatNumber` defaults to the app's locale, and DuckBug's wrapper pins
+  `ru-RU`; `pt` resolves to `pt-PT` only through `createIntl({locales: {pt: 'pt-PT'}})`
+  (the bare `pt` tag formats as Brazilian Portuguese). `relativeTime` counts calendar days
+  in the display zone from a day on (47 hours back can be "2 days ago", not "yesterday").
 - Dates are built on `Intl.DateTimeFormat` with an explicit `timeZone` and millisecond
   timestamps. No `Temporal` at runtime and no polyfill: WebKit support is not a given on
   the minimum OS. Signatures take and return plain values, so the internals can move to
@@ -443,11 +450,31 @@ that wires the Dynamic Type text-scale PostCSS step and the pre-paint theme scri
 the `glass doctor` command (section 8).
 
 - Presets: `app` turns every guard on as an error; `kit` keeps only the ones that apply
-  inside a UI kit (`no-foreign-ui`; in stylelint, hover media and font-size units). The
+  inside a UI kit (`no-foreign-ui`, `no-dom-instanceof`, the router/data/state import ban;
+  in stylelint, hover media and font-size units). The
   guards ship as `@duckbug/glass-config/eslint-plugin` (namespace `glass/`) and
   `/stylelint-plugin`.
-- React linting is `eslint-plugin-react-hooks` only: `eslint-plugin-react` does not
-  support ESLint 10. The JSX rules DuckBug got from it are not replaced yet.
+- React linting is `eslint-plugin-react-hooks`, which DuckBug did not have: its Gravity
+  config carried neither `eslint-plugin-react` nor `eslint-plugin-react-hooks`, so nothing
+  DuckBug linted is lost. `eslint-plugin-react` is not added (it does not support ESLint 10).
+- `react-hooks/exhaustive-deps` (decision 2026-12-08): an **error in `app`**, with no inline
+  waiver since `eslint-disable` is banned; an effect that must not re-run on a value reads it
+  through `useEffectEvent`. It is **not in `base` or `kit`**: the kit omits dependencies on
+  purpose in 16 places (effects keyed to a sheet's identity, refs and stable callbacks
+  passed as props), and a warning that can never be fixed or waived is noise.
+- Guards are named by what they protect: no raw controls (`<input type="file|hidden">`
+  exempt), no DOM building (`innerHTML`, `document.createElement`, `dangerouslySetInnerHTML`),
+  no chrome imports (`@duckbug/glass-native`, `@tauri-apps/api/window|webview`,
+  `@duckbug/glass-ui/platform`), no kit classes (`g-*`, `dg-*`, `db-*` in strings and
+  selectors), no kit tokens (`--g-*`, `--db-*`, reads of `--dg-safe|nav|native-*`,
+  declarations of `--dg-*` other than `--dg-accent[-dark]`), no history calls, and platform
+  checks flagged by their sources (navigator facts, `__TAURI*__`, the OS plugin, pointer and
+  width media, `innerWidth < N`, own detectors), not by names: the kit's own API such as
+  `useLayoutMedia().isMobile` is the sanctioned answer.
+- `@duckbug/glass-ui/platform` is for the kit and the shell; apps do not import it (the
+  `no-chrome-imports` guard), as section 1 says a page never branches on the platform.
+- `index.html` is linted by stylelint through `postcss-html` (style blocks and attributes);
+  `glass doctor` adds the check of `class` attributes in a page with no style.
 - Browserslist refuses `extends` for packages not named `browserslist-config-*`, so the
   query is exported as an array (`@duckbug/glass-config/browserslist`) and the README
   shows the one-line query to copy into `package.json`.
@@ -527,7 +554,8 @@ else.**
   web, macOS and the iPhone, iPad and iPhone Duo simulators, and `design/`. Start with
   `npx degit duckbugio/duckglass/templates/app my-app`.
 - **`npx glass doctor`**: JS and crate versions match, the capability is present,
-  `Cargo.lock` resolves `wry` to the patched source, the project settings above hold.
+  `Cargo.lock` resolves `wry` to the patched source, the project settings above hold,
+  `index.html` uses no kit or Gravity classes (`g-root` and the like).
 
 ## 9. The patched wry
 
