@@ -59,6 +59,8 @@ extern "C" {
     pub(crate) fn native_glass_reset(view: *mut c_void);
     #[cfg(target_os = "ios")]
     pub(crate) fn native_glass_install_status_bar_scroll(view: *mut c_void);
+    #[cfg(target_os = "ios")]
+    pub(crate) fn native_glass_paint_canvas(view: *mut c_void);
 }
 
 unsafe extern "C" fn action<R: Runtime>(context: *mut c_void, payload: *const c_char) {

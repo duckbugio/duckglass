@@ -461,6 +461,20 @@ static UIFont *NGHeaderFont(UIFontTextStyle style) {
 }
 #endif
 
+// The canvas under the page: the app's LaunchBackground colour set (light and dark, written by
+// `glass native`), so the window seen through the status bar's scroll-edge fade, a rubber-band
+// overscroll or a sheet's gap follows the appearance. tauri.conf.json can hold only one static
+// colour, the light one.
+void native_glass_paint_canvas(void *view) {
+    WKWebView *webview = (__bridge WKWebView *)view;
+    UIColor *canvas = [UIColor colorNamed:@"LaunchBackground"];
+    if (!canvas) return;
+    webview.backgroundColor = canvas;
+    webview.scrollView.backgroundColor = canvas;
+    webview.superview.backgroundColor = canvas;
+    webview.window.backgroundColor = canvas;
+}
+
 void native_glass_install_status_bar_scroll(void *view) {
     static char statusBarScrollKey;
     WKWebView *webview = (__bridge WKWebView *)view;

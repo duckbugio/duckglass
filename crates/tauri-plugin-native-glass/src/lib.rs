@@ -1073,10 +1073,16 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     .clear_view(webview.label());
                 let _ =
                     webview.with_webview(|view| unsafe { apple::native_glass_reset(view.inner()) });
+                // The window behind the page is the launch screen's colour in both appearances,
+                // not tauri.conf.json's one static backgroundColor.
+                #[cfg(target_os = "ios")]
+                let _ = webview
+                    .with_webview(|view| unsafe { apple::native_glass_paint_canvas(view.inner()) });
             }
             #[cfg(target_os = "ios")]
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                 let _ = webview.with_webview(|view| unsafe {
+                    apple::native_glass_paint_canvas(view.inner());
                     apple::native_glass_install_status_bar_scroll(view.inner());
                 });
             }
