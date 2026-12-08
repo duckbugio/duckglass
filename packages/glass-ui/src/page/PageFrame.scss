@@ -1,0 +1,773 @@
+@use '../styles/variables' as app-vars;
+@use '../styles/scrollEdge';
+@use '../styles/pageEntry';
+@use '../styles/settings-navigation';
+@use '../styles/list/controls' as workspace-controls;
+
+.dg-rail-layout {
+    --dg-page-inset: var(--dg-page-gutter, 20px);
+    --dg-block-inset: 8px;
+    --dg-content-inset: 8px;
+    --dg-toolbar-block-size: 40px;
+    --dg-toolbar-content-gap: 16px;
+    --dg-rail-toggle-edge-gap: 8px;
+    --dg-toolbar-inline-end: var(--dg-page-inset);
+    --dg-rail-toggle-inline-end: var(--dg-page-inset);
+    --dg-rail-outer-inset: calc(var(--dg-page-inset) - var(--dg-rail-toggle-edge-gap));
+    --dg-collapsed-toolbar-toggle-reservation: calc(
+        var(--dg-toolbar-control-size, 40px) + var(--dg-toolbar-control-gap, 8px) +
+            var(--dg-rail-toggle-inline-end) - var(--dg-toolbar-inline-end)
+    );
+    --dg-min-content: 420px;
+    --dg-rail-available: calc(100% - var(--dg-min-content) - var(--dg-rail-outer-inset));
+    --dg-rail-panel-width: min(
+        var(--dg-right-rail-width, 264px),
+        max(240px, var(--dg-rail-available))
+    );
+    --dg-rail-effective-width: calc(var(--dg-rail-panel-width) + var(--dg-rail-outer-inset));
+    --dg-motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
+    --dg-scroll-edge-fade-size: 22px;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    isolation: isolate;
+    overflow: clip;
+}
+
+.dg-rail-layout__main {
+    box-sizing: border-box;
+    display: flex;
+    width: 0;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    padding: var(--dg-shell-workspace-top-gap, 16px) var(--dg-page-inset)
+        var(--dg-bottom-inset, 0px);
+}
+
+/* Split panes reserve the same visual edge as Settings. Scroll viewports own
+   their own edge and dock clearance; content marked [data-page-viewport] (a board,
+   a chat) keeps its own underlay. */
+
+.dg-rail-layout__main:not(:has(.dg-scroll-area, [data-page-viewport])) {
+    --dg-bottom-inset: var(--dg-content-bottom-gap, 16px);
+}
+
+.dg-rail-layout__toolbar,
+.dg-toolbar {
+    box-sizing: border-box;
+}
+
+.dg-toolbar {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--dg-toolbar-block-size, 40px);
+    align-items: center;
+    gap: var(--dg-toolbar-control-gap);
+}
+
+.dg-toolbar__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--dg-toolbar-control-gap);
+    margin-inline-start: auto;
+}
+
+// UIKit's own vertical bar: 48pt buttons, 12pt apart, centred 48pt from the edge.
+
+.dg-side-bar-toolbar {
+    --dg-toolbar-control-size: 48px;
+    --dg-toolbar-control-gap: 12px;
+
+    position: fixed;
+    z-index: 30;
+    top: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--dg-toolbar-control-gap);
+
+    .dg-header-action-group {
+        flex-direction: column;
+        gap: var(--dg-space-1);
+    }
+
+    .dg-search-field {
+        order: -1;
+    }
+}
+
+html[data-side-bar='right'] .dg-side-bar-toolbar {
+    right: 24px;
+}
+
+html[data-side-bar='left'] .dg-side-bar-toolbar {
+    left: 24px;
+    align-items: flex-start;
+}
+
+.dg-toolbar .dg-filter-select__trigger {
+    @include workspace-controls.secondary;
+
+    height: var(--dg-toolbar-block-size, 40px);
+    min-height: var(--dg-toolbar-block-size, 40px);
+}
+
+.dg-page-content {
+    /* Toolbars follow the workspace inset; primary content and its edge fades
+       extend to the frame boundary. Inner components own their shadow gutters. */
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    margin-inline: calc(var(--dg-page-inset, 8px) * -1);
+    overflow: visible;
+}
+
+.dg-rail-layout--closed.dg-rail-layout--toggle-enabled .dg-rail-layout__toolbar {
+    padding-inline-end: var(--dg-collapsed-toolbar-toggle-reservation);
+}
+
+/* Without a toolbar, reserve a control row instead of covering the content. */
+
+.dg-rail-layout--closed.dg-rail-layout--toggle-enabled
+    .dg-rail-layout__main:not(:has(.dg-rail-layout__toolbar)) {
+    padding-top: calc(
+        var(--dg-shell-workspace-top-gap, 16px) + var(--dg-toolbar-control-size, 40px) +
+            var(--dg-toolbar-control-gap, 8px)
+    );
+}
+
+.dg-rail-layout--left.dg-rail-layout--closed.dg-rail-layout--toggle-enabled
+    .dg-rail-layout__toolbar {
+    padding-inline: var(--dg-collapsed-toolbar-toggle-reservation) 0;
+}
+
+.dg-rail-layout__rail {
+    box-sizing: border-box;
+    width: var(--dg-rail-effective-width);
+    min-width: 0;
+    min-height: 0;
+    flex: 0 0 var(--dg-rail-effective-width);
+    padding: var(--dg-right-rail-top-inset, var(--dg-block-inset)) var(--dg-rail-outer-inset)
+        var(--dg-block-inset) 0;
+    opacity: 0;
+    transform: translateX(10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        width 240ms var(--dg-motion-curve),
+        flex-basis 240ms var(--dg-motion-curve),
+        transform 220ms var(--dg-motion-curve),
+        opacity 150ms ease-out,
+        visibility 0s linear 240ms;
+}
+
+.dg-rail-layout__rail--open {
+    opacity: 1;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
+.dg-rail-layout__rail > .dg-side-island {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    flex: none;
+}
+
+.dg-rail-layout--closed {
+    --dg-rail-effective-width: 0px;
+}
+
+/* Mirror the shared rail without mirroring its content or controls. */
+
+.dg-rail-layout--left {
+    flex-direction: row-reverse;
+
+    .dg-rail-layout__rail {
+        padding-inline: var(--dg-rail-outer-inset) 0;
+        transform: translateX(-10px);
+    }
+
+    .dg-rail-layout__rail--open {
+        transform: translateX(0);
+    }
+
+    .dg-rail-layout__toggle-shell {
+        right: auto;
+        left: var(--dg-rail-toggle-inline-end);
+    }
+
+    .dg-rail-layout__tooltip {
+        right: auto;
+        left: calc(100% + 10px);
+        text-align: left;
+        transform-origin: left center;
+    }
+
+    .dg-side-island__header {
+        padding-inline: 44px 0;
+        margin-inline-end: calc(
+            var(--dg-rail-toggle-edge-gap, 8px) - var(--dg-right-island-padding-inline, 14px) - 1px
+        );
+    }
+}
+
+.dg-rail-layout--closed .dg-rail-layout__rail {
+    width: 0;
+    flex-basis: 0;
+    padding: var(--dg-right-rail-top-inset, var(--dg-block-inset)) 0 var(--dg-block-inset);
+}
+
+.dg-rail-layout--resizing,
+.dg-rail-layout--resizing * {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.dg-rail-layout--resizing .dg-rail-layout__rail {
+    transition: none;
+}
+
+.dg-rail-layout__toggle-shell {
+    position: absolute;
+    z-index: 32;
+    top: var(--dg-shell-workspace-top-gap, 16px);
+    right: var(--dg-rail-toggle-inline-end);
+    width: var(--dg-toolbar-control-size, 40px);
+    height: var(--dg-toolbar-control-size, 40px);
+}
+
+.dg-icon-button.dg-icon-button--toolbar {
+    flex: 0 0 var(--dg-toolbar-control-size, 40px);
+    width: var(--dg-toolbar-control-size, 40px);
+    height: var(--dg-toolbar-control-size, 40px);
+}
+
+.dg-rail-layout__tooltip {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 10px);
+    display: block;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 16px));
+    padding: var(--dg-space-2) var(--dg-space-3);
+    border: 1px solid var(--dg-tooltip-line, rgba(255, 255, 255, 0.055));
+    border-radius: var(--dg-radius-sm);
+    color: var(--dg-tooltip-text);
+    background: var(--dg-tooltip-bg);
+    box-shadow: var(--dg-tooltip-shadow, 0 14px 34px rgba(8, 6, 11, 0.3));
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: right;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) translateX(4px) scale(0.98);
+    transform-origin: right center;
+    transition:
+        opacity 120ms ease-out,
+        transform 160ms var(--dg-motion-curve);
+}
+
+[data-native-glass-active='true'] + .dg-rail-layout__tooltip {
+    display: none;
+}
+
+.dg-rail-layout__toggle:focus-visible + .dg-rail-layout__tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+}
+
+@media (hover: hover) {
+    .dg-rail-layout__toggle-shell:hover .dg-rail-layout__tooltip {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0) scale(1);
+    }
+}
+
+.dg-rail-layout__tooltip .dg-shortcut-hint {
+    justify-content: flex-end;
+}
+
+.dg-rail-layout__indicators {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    gap: var(--dg-space-1);
+    pointer-events: none;
+}
+
+.dg-rail-layout__indicator {
+    width: 7px;
+    height: 7px;
+    border: 2px solid var(--dg-toolbar-control-bg);
+    border-radius: 50%;
+    animation: workspace-indicator-enter 180ms var(--dg-motion-curve) both;
+}
+
+.dg-rail-layout__indicator--attention {
+    background: var(--dg-fill-danger);
+}
+
+.dg-rail-layout__indicator--filter {
+    background: var(--dg-fill-accent);
+}
+
+.dg-rail-resize-handle {
+    position: relative;
+    z-index: 7;
+    flex: 0 0 12px;
+    margin-inline: -6px;
+}
+
+.dg-scroll-area {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    overflow: clip;
+}
+
+.dg-scroll-area__viewport {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior-x: none;
+    padding-block: var(--dg-scroll-top, var(--dg-content-inset, 8px))
+        calc(
+            var(--dg-scroll-bottom, 36px) +
+                var(--dg-scroll-dock-inset, var(--dg-native-bottom-inset, 0px)) +
+                var(--dg-search-keyboard-overlap, 0px)
+        );
+    /* Keep the content grid aligned with both toolbar edges. The frame inset
+       also provides enough breathing room for the deliberately tight card elevation. */
+    padding-inline: var(--dg-page-inset, var(--dg-space-5));
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in sRGB, var(--dg-text-secondary) 24%, transparent) transparent;
+}
+
+/* A terminal table already contains its pagination footer; reserve only the
+   shared content gutter, plus the viewport's separate native dock inset. */
+
+.dg-scroll-area__viewport:has(> .dg-scroll-area__content > .dg-record-table:last-child) {
+    --dg-scroll-bottom: var(--dg-scroll-terminal-bottom, var(--dg-content-bottom-gap, 16px));
+}
+
+.dg-scroll-area__content > .dg-record-table:last-child {
+    margin-bottom: 0;
+}
+
+.dg-scroll-area__content {
+    @include pageEntry.content;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 100%;
+}
+
+.dg-scroll-area__content:has(.dg-empty-state--fill) {
+    display: flex;
+    flex-direction: column;
+}
+
+.dg-scroll-area__viewport:has(.dg-empty-state--fill) {
+    --dg-scroll-bottom: var(--dg-scroll-terminal-bottom, var(--dg-content-bottom-gap, 16px));
+}
+
+.dg-scroll-area__content :has(.dg-empty-state--fill) {
+    display: flex;
+    min-height: 0;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.dg-scroll-area::before,
+.dg-scroll-area::after {
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    left: 0;
+    height: var(--dg-scroll-edge-fade-size, 22px);
+    content: '';
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+}
+
+.dg-scroll-area::before {
+    top: 0;
+    background: var(--dg-canvas);
+    mask-image: scrollEdge.mask(bottom);
+}
+
+.dg-scroll-area::after {
+    bottom: 0;
+    background: var(--dg-canvas);
+    mask-image: scrollEdge.mask(top);
+}
+
+.dg-scroll-area--fade-top::before,
+.dg-scroll-area--fade-bottom::after {
+    opacity: 0.92;
+}
+
+@media (min-width: app-vars.$app-layout-mobile-max-width + 1) {
+    .dg-rail-layout--toolbar-overlay {
+        --dg-overlay-toolbar-height: var(--dg-toolbar-block-size);
+        --dg-overlay-toolbar-fade-lift: 0px;
+        --dg-toolbar-inline-end: var(--dg-page-inset);
+    }
+
+    .dg-rail-layout--toolbar-overlay[data-glass-material='true'] {
+        --dg-overlay-toolbar-fade-lift: 8px;
+    }
+
+    .dg-rail-layout--toolbar-overlay .dg-rail-layout__main {
+        isolation: isolate;
+        position: relative;
+    }
+
+    .dg-rail-layout--toolbar-overlay .dg-rail-layout__main::before {
+        position: absolute;
+        z-index: 5;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: calc(
+            var(--dg-shell-workspace-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
+                var(--dg-toolbar-content-gap) - var(--dg-overlay-toolbar-fade-lift)
+        );
+        @include scrollEdge.soft(bottom);
+        content: '';
+        pointer-events: none;
+    }
+
+    // The web's toolbar is a bar (scrollEdge.toolbar-bar): its lower edge is the hairline
+    // under the chips' bottom room; a layout with [data-own-title-bar] keeps its own plane.
+    html:not(.dg-native-shell_apple)
+        .dg-rail-layout--toolbar-overlay:not([data-own-title-bar])
+        > .dg-rail-layout__main::before {
+        height: calc(
+            var(--dg-shell-workspace-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
+                var(--dg-toolbar-content-gap)
+        );
+        @include scrollEdge.toolbar-bar;
+    }
+
+    // Content scrolled under the chips (the list's scroll area left its top): the bar fades in.
+    html:not(.dg-native-shell_apple)
+        .dg-rail-layout--toolbar-overlay:not([data-own-title-bar])
+        > .dg-rail-layout__main:has(.dg-scroll-area--fade-top)::before {
+        @include scrollEdge.toolbar-bar-under;
+    }
+
+    .dg-rail-layout--toolbar-overlay .dg-rail-layout__toolbar {
+        position: absolute;
+        z-index: 6;
+        top: var(--dg-shell-workspace-top-gap, 16px);
+        right: var(--dg-toolbar-inline-end);
+        left: var(--dg-page-inset);
+        width: auto;
+    }
+
+    .dg-rail-layout--toolbar-overlay .dg-scroll-area__viewport {
+        --dg-scroll-top: calc(var(--dg-overlay-toolbar-height) + var(--dg-toolbar-content-gap));
+    }
+
+    .dg-rail-layout--toolbar-overlay .dg-scroll-area::before {
+        display: none;
+    }
+}
+
+@keyframes workspace-indicator-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-rail-layout__rail,
+    .dg-rail-layout__tooltip,
+    .dg-icon-button,
+    .dg-rail-layout__toggle {
+        transition-duration: 1ms;
+    }
+
+    .dg-rail-layout__indicator {
+        animation: none;
+    }
+}
+
+@media (hover: none) {
+    .dg-rail-layout__tooltip {
+        display: none;
+    }
+}
+
+.dg-rail-layout__toggle-shell .dg-rail-layout__toggle {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: app-vars.$app-layout-mobile-max-width) {
+    .dg-app-shell--mobile .dg-rail-layout,
+    .dg-detail-sheet .dg-rail-layout {
+        --dg-page-inset: var(--dg-mobile-screen-padding, 16px);
+        --dg-toolbar-block-size: 32px;
+    }
+
+    // Direct flex workspaces reserve the same dock clearance as scroll viewports.
+    .dg-app-shell--mobile .dg-rail-layout__main:not(:has(.dg-scroll-area, [data-page-viewport])) {
+        --dg-bottom-inset: calc(var(--dg-mobile-dock-inset) + var(--dg-content-bottom-gap, 16px));
+    }
+
+    // Viewport-owned workspaces share the shell's overlay chrome contract.
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(
+            :has([data-page-own-chrome])
+        ):has(.dg-rail-layout) {
+        padding-top: 0;
+    }
+
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
+        .dg-rail-layout {
+        --dg-shell-workspace-top-gap: calc(var(--dg-mobile-header-inset) + 4px);
+        --dg-overlay-toolbar-height: var(--dg-toolbar-block-size);
+    }
+
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
+        .dg-rail-layout--toolbar-overlay
+        > .dg-rail-layout__main {
+        position: relative;
+        padding-top: 0;
+    }
+
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
+        .dg-rail-layout--toolbar-overlay
+        .dg-rail-layout__toolbar {
+        position: absolute;
+        z-index: 6;
+        top: var(--dg-shell-workspace-top-gap);
+        right: var(--dg-toolbar-inline-end);
+        left: var(--dg-page-inset);
+        width: auto;
+    }
+
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
+        .dg-rail-layout--toolbar-overlay
+        .dg-scroll-area__viewport {
+        --dg-scroll-top: calc(
+            var(--dg-shell-workspace-top-gap) + var(--dg-overlay-toolbar-height) +
+                var(--dg-toolbar-content-gap)
+        );
+
+        scroll-padding-block: var(--dg-scroll-top)
+            calc(var(--dg-scroll-dock-inset) + var(--dg-search-keyboard-overlap, 0px));
+    }
+
+    .dg-app-shell--mobile .dg-scroll-area::before,
+    .dg-app-shell--mobile .dg-scroll-area::after {
+        display: none;
+    }
+
+    .dg-app-shell--mobile
+        .dg-rail-layout:not(:has(.dg-toolbar :is(button, input, select, summary, [role='button'])))
+        .dg-scroll-area__viewport {
+        --dg-overlay-toolbar-height: 0px;
+        --dg-toolbar-content-gap: 10px;
+    }
+}
+
+@media (max-width: app-vars.$app-layout-phone-max-width) {
+    .dg-app-shell--mobile .dg-rail-layout,
+    .dg-detail-sheet .dg-rail-layout {
+        --dg-page-inset: var(
+            --dg-mobile-inline-gutter,
+            var(--dg-mobile-screen-padding-narrow, 12px)
+        );
+    }
+}
+
+@media (max-width: 768px) {
+    .dg-app-shell--mobile .dg-toolbar {
+        --dg-toolbar-control-size: 32px;
+        --dg-toolbar-control-radius: 999px;
+        --dg-toolbar-control-shadow: none;
+
+        // The scroll viewport reaches the screen edges; only its resting content is inset.
+        width: calc(100% + var(--dg-page-inset) * 2);
+        margin-inline: calc(var(--dg-page-inset) * -1);
+        padding-inline: var(--dg-page-inset);
+        flex-wrap: nowrap;
+        overflow: auto hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        &[data-native-semantic-rail-active='true'] {
+            overflow: clip;
+        }
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dg-filter-bar {
+            container-type: normal;
+            flex: 0 0 auto;
+            min-width: max-content;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+        }
+
+        .dg-filters {
+            flex: 0 0 auto;
+            justify-content: flex-start;
+            min-width: max-content;
+        }
+
+        .dg-filter-select {
+            flex: 0 0 auto;
+            width: max-content;
+            max-width: 200px;
+        }
+
+        .dg-filter-menu > summary,
+        .dg-filter-select__trigger {
+            height: 32px;
+            min-height: 32px;
+            gap: var(--dg-space-1);
+            padding-inline: var(--dg-space-3);
+            border: 1px solid var(--dg-navigation-divider);
+            border-radius: var(--dg-radius-pill);
+            box-shadow: none;
+            font-size: 13px;
+        }
+
+        .dg-filter-menu__icon {
+            display: none;
+        }
+
+        .dg-filter-select__trigger > svg:first-child {
+            display: none;
+        }
+
+        .dg-filter-bar__control-skeleton {
+            height: 32px;
+            border-radius: var(--dg-radius-pill);
+        }
+    }
+}
+
+:where(.dg-split-pane) {
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(220px, var(--dg-split-pane-width, 280px)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--dg-border);
+    border-radius: var(--dg-radius-card-lg, 20px);
+    background: var(--dg-surface-solid);
+    box-shadow: none;
+
+    > :where(:first-child) {
+        border-inline-end: 1px solid var(--dg-border);
+    }
+    .dg-side-menu-button {
+        @include settings-navigation.row;
+    }
+    .dg-side-menu-button-neon {
+        @include settings-navigation.active;
+        --dg-nav-bg: var(--dg-navigation-active-hover);
+        --dg-nav-border: transparent;
+        --dg-nav-shadow: none;
+        --dg-nav-hover-bg: var(--dg-navigation-active-hover);
+        --dg-nav-hover-border-color: transparent;
+        --dg-nav-hover-shadow: none;
+    }
+}
+
+.dg-split-pane--single {
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    > :first-child {
+        border-inline-end: 0;
+    }
+}
+
+@media (min-width: 769px) {
+    .dg-scroll-area--under-header {
+        margin-top: calc(var(--dg-scroll-header-extent) * -1);
+        > .dg-scroll-area__viewport {
+            --dg-scroll-top: var(--dg-scroll-header-extent);
+        }
+        &::before {
+            @include scrollEdge.soft(bottom);
+            height: var(--dg-scroll-header-extent);
+            opacity: 1;
+        }
+    }
+}
+
+.dg-rail-layout:not(.dg-rail-layout--toolbar-overlay) > .dg-rail-layout__main:has(> .dg-toolbar) {
+    gap: var(--dg-toolbar-content-gap, var(--dg-space-4));
+}
+
+.dg-rail-layout__main:has(.dg-split-pane) {
+    --dg-bottom-inset: var(--dg-content-bottom-gap, 16px);
+}
+
+.dg-split-pane .dg-scroll-area__viewport {
+    --dg-scroll-dock-inset: 0px;
+}
+
+@media (max-width: 768px) {
+    :where(.dg-split-pane) {
+        display: flex;
+        border: 0;
+        border-radius: 0;
+
+        > :where(:first-child) {
+            border-inline-end: 0;
+        }
+    }
+
+    .dg-app-shell--mobile .dg-rail-layout__main:has(.dg-split-pane) {
+        --dg-bottom-inset: calc(var(--dg-mobile-dock-inset) + var(--dg-content-bottom-gap, 16px));
+    }
+}
+
+.dg-split-pane .dg-scroll-area__viewport:has(.dg-empty-state--fill) {
+    padding: 0;
+}

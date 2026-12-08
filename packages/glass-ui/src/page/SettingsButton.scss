@@ -1,0 +1,25 @@
+// A toolbar button's count sits on its corner, like the counters in navigation.
+
+.dg-icon-button--toolbar:has(.dg-icon-button__badge) {
+    position: relative;
+    overflow: visible;
+}
+
+.dg-icon-button__badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: var(--dg-space-1);
+    place-items: center;
+    border-radius: var(--dg-radius-pill);
+    color: var(--dg-ui-on-accent);
+    background: var(--dg-counter-bg);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}

@@ -1,0 +1,26 @@
+.dg-back-underlay {
+    position: fixed;
+    z-index: 0;
+    inset: 0 auto 0 0;
+    width: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.dg-back-underlay__stage {
+    position: absolute;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    width: 100vw;
+    background: var(--dg-calm-canvas, var(--dg-canvas));
+    transform: translateX(0);
+
+    &::after {
+        position: absolute;
+        z-index: 1000;
+        inset: 0;
+        background: rgb(0 0 0 / 0.1);
+        opacity: calc(1 - var(--back-progress, 0));
+        content: '';
+    }
+}

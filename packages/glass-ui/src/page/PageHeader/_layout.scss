@@ -1,0 +1,21 @@
+@use '../../styles/variables' as app-vars;
+
+@mixin page {
+    --page-container-padding-top: var(--dg-shell-workspace-top-gap, 16px);
+
+    max-width: none;
+
+    @media (max-width: app-vars.$app-layout-mobile-max-width) {
+        --page-container-padding-top: 4px;
+    }
+
+    @media (min-width: app-vars.$app-layout-mobile-max-width + 1px) {
+        padding-inline: var(--dg-page-gutter, var(--dg-space-5));
+    }
+}
+
+@mixin header {
+    min-height: var(--dg-toolbar-control-size, 40px);
+    margin-bottom: var(--dg-space-4);
+    padding: 0;
+}

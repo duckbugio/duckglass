@@ -76,6 +76,7 @@ export const ru: Dictionary = {
     'filters.period.next': 'Следующий месяц',
     'filters.period.previous': 'Предыдущий месяц',
     'kanban.loadMore': 'Загрузить ещё',
+    'knowledge.help.action': 'Как это работает',
     'layout.sideMenu.defaultTitle': 'Меню',
     'logs.filters.reset': 'Сбросить',
     'mediaViewer.download': 'Скачать',
@@ -98,4 +99,5 @@ export const ru: Dictionary = {
     'projectObservability.filters': 'Фильтры',
     'status.connected': 'Подключено',
     'status.notConnected': 'Не подключен',
+    'workspace.shell.resizeSidebar': 'Изменить ширину боковой панели',
 };

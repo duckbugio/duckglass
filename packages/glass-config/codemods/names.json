@@ -58,7 +58,11 @@
     "WorkspaceRecord": "RecordItem",
     "WorkspaceFilterOption": "FilterOption",
     "WorkspaceFilterControls": "FilterControls",
-    "FilterParticipantMetadata": "FilterPersonMetadata"
+    "FilterParticipantMetadata": "FilterPersonMetadata",
+    "WORKSPACE_RIGHT_RAIL_WIDTH_MIN": "RAIL_WIDTH_MIN",
+    "WORKSPACE_RIGHT_RAIL_WIDTH_MAX": "RAIL_WIDTH_MAX",
+    "WORKSPACE_RIGHT_RAIL_WIDTH_DEFAULT": "RAIL_WIDTH_DEFAULT",
+    "useMobileHeaderPageTitle": "useHeaderTitle"
   },
   "modules": {
     "@/shared/ui/DuckUi": "@duckbug/glass-ui",

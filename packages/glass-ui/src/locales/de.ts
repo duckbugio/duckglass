@@ -79,6 +79,7 @@ export const de: Dictionary = {
     'filters.period.next': 'Nächster Monat',
     'filters.period.previous': 'Vorheriger Monat',
     'kanban.loadMore': 'Mehr Ladung',
+    'knowledge.help.action': 'So funktioniert es',
     'layout.sideMenu.defaultTitle': 'Menü',
     'logs.filters.reset': 'Zurücksetzen',
     'mediaViewer.download': 'Herunterladen',
@@ -101,4 +102,5 @@ export const de: Dictionary = {
     'projectObservability.filters': 'Filter',
     'status.connected': 'Verbunden',
     'status.notConnected': 'nicht verbunden',
+    'workspace.shell.resizeSidebar': 'Breite der Seitenleiste ändern',
 };

@@ -1,0 +1,126 @@
+@use '../../styles/list/controls' as workspace-controls;
+
+.dg-help-button {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dg-space-2) var(--dg-space-6);
+    min-width: 0;
+    color: var(--dg-neutral-color);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.dg-help-button__summary {
+    margin: 0;
+    min-width: 0;
+}
+
+.dg-help-button__trigger {
+    flex-shrink: 0;
+    color: var(--dg-neutral-color);
+}
+
+.dg-help-button__content {
+    width: 100%;
+    max-height: 65dvh;
+    overflow-y: auto;
+    color: var(--dg-text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+
+    dl {
+        display: grid;
+        gap: var(--dg-space-1);
+        margin: var(--dg-space-6) 0;
+        padding-top: var(--dg-space-5);
+        box-shadow: inset 0 1px 0 var(--dg-navigation-divider);
+    }
+
+    dt {
+        display: flex;
+        align-items: center;
+        gap: var(--dg-space-2);
+        margin-top: var(--dg-space-3);
+        font-weight: 600;
+    }
+
+    dt:first-child {
+        margin-top: 0;
+    }
+
+    dd {
+        margin: 0 0 var(--dg-space-1);
+        color: var(--dg-neutral-color);
+    }
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: var(--dg-space-2);
+        margin: 0 0 var(--dg-space-2);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    p {
+        margin: 0 0 var(--dg-space-4);
+    }
+
+    > p:last-of-type {
+        color: var(--dg-neutral-color);
+    }
+}
+
+@media (max-width: 768px) {
+    .dg-help-button {
+        align-items: flex-start;
+        gap: var(--dg-space-2);
+    }
+
+    :is(.dg-ui-button, .dg-ui-icon-button).dg-help-button__trigger {
+        width: var(--dg-mobile-header-control-size, 44px);
+        padding: 0;
+
+        .dg-help-button__trigger-label {
+            display: none;
+        }
+    }
+}
+
+.dg-help-button--toolbar :is(.dg-ui-button, .dg-ui-icon-button).dg-help-button__trigger {
+    @include workspace-controls.secondary;
+
+    min-height: var(--dg-toolbar-control-size, 40px);
+    height: var(--dg-toolbar-control-size, 40px);
+    width: var(--dg-toolbar-control-size, 40px);
+    padding: 0;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+@media (max-width: 720px) {
+    .dg-help-button--toolbar :is(.dg-ui-button, .dg-ui-icon-button).dg-help-button__trigger {
+        width: var(--dg-toolbar-control-size, 40px);
+        padding: 0;
+    }
+}
+
+// In a header group the capsule is the material: the help button gives up its own, as its
+// neighbours do, instead of reading as a pressed half.
+
+.dg-header-action-group
+    .dg-help-button--toolbar
+    :is(.dg-ui-button, .dg-ui-icon-button).dg-help-button__trigger {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.dg-help-button__content dd.dg-help-button__example {
+    margin: var(--dg-space-1) 0 var(--dg-space-3);
+    color: var(--dg-text-primary);
+}

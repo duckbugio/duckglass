@@ -78,6 +78,7 @@ export const pt: Dictionary = {
     'filters.period.next': 'Próximo mês',
     'filters.period.previous': 'Mês anterior',
     'kanban.loadMore': 'Carregar mais',
+    'knowledge.help.action': 'Como funciona',
     'layout.sideMenu.defaultTitle': 'Menu',
     'logs.filters.reset': 'Reiniciar',
     'mediaViewer.download': 'Transferir',
@@ -100,4 +101,5 @@ export const pt: Dictionary = {
     'projectObservability.filters': 'Filtros',
     'status.connected': 'Ligado',
     'status.notConnected': 'Não conectado',
+    'workspace.shell.resizeSidebar': 'Redimensionar painel lateral',
 };

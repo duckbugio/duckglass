@@ -1,0 +1,30 @@
+.dg-header-action-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--dg-radius-pill);
+    background: var(--dg-toolbar-control-bg);
+    box-shadow: var(--dg-toolbar-control-shadow);
+    backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+
+    :is(.dg-ui-icon-button, .dg-ui-button, .dg-search-field) {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    &[data-native-glass-active='true'] {
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+}
+
+[data-native-semantic-header-active='true'] .dg-header-action-group {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}

@@ -1,10 +1,9 @@
 import {type ReactNode, createContext, useCallback, useContext, useMemo, useState} from 'react';
 
 /**
- * Interactive header mobile header (Instagram-style): the page can
- * substitute "The name  ⁇ ", the tap on which opens the picker (for example, a change of
- * If you don't specify it, you render a static headline.
- * MobileHeaderLeadContext mirror.
+ * An interactive title for the compact header: the page can offer its name as a control
+ * ("Team ⌄") whose tap opens a picker, for example to switch the team. Without one the
+ * header shows a static title. Mirrors the header lead context.
  */
 export type MobileHeaderTitleAction = {
     label: string;

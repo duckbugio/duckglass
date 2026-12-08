@@ -1,0 +1,61 @@
+.dg-resize-handle {
+    width: 12px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+}
+
+.dg-resize-handle::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 42px;
+    border-radius: var(--dg-radius-pill);
+    background: var(--dg-resize-handle-color, rgba(190, 187, 198, 0.52));
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scaleY(0.76);
+    transition:
+        opacity 140ms var(--dg-shell-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+        transform 160ms var(--dg-shell-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+        background-color 140ms var(--dg-shell-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.dg-resize-handle:focus-visible::before {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scaleY(1);
+}
+
+.dg-resize-handle[data-resizing='true']::before {
+    background: var(--dg-resize-handle-active, rgba(142, 134, 153, 0.88));
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.25, 1.12);
+}
+
+.dg-resize-handle:focus-visible {
+    outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-resize-handle:hover::before {
+        opacity: 0.76;
+        transform: translate(-50%, -50%) scaleY(1);
+    }
+
+    .dg-resize-handle[data-resizing='true']::before {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) scale(1.25, 1.12);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-resize-handle::before {
+        transition: none;
+    }
+}

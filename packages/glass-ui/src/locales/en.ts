@@ -77,6 +77,7 @@ export const en: Dictionary = {
     'filters.period.next': 'Next month',
     'filters.period.previous': 'Previous month',
     'kanban.loadMore': 'Load more',
+    'knowledge.help.action': 'How it works',
     'layout.sideMenu.defaultTitle': 'Menu',
     'logs.filters.reset': 'Reset',
     'mediaViewer.download': 'Download',
@@ -99,4 +100,5 @@ export const en: Dictionary = {
     'projectObservability.filters': 'Filters',
     'status.connected': 'Connected',
     'status.notConnected': 'Not connected',
+    'workspace.shell.resizeSidebar': 'Resize sidebar',
 };

@@ -1,0 +1,58 @@
+import {type HTMLAttributes, useContext, useId, useRef, useState} from 'react';
+import {MobileToolbarScopeContext} from '../layout/toolbarContext';
+import {SettingsLayerContext} from '../layout/settingsLayerContext';
+import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
+import {useMediaQuery} from '../lib/useMediaQuery';
+import {NativeGlassScrollContext} from '../native/NativeGlassScrollContent';
+
+import {
+    NativeSemanticSurfaceContext,
+    createNativeSemanticSurface,
+    useNativeSemanticSurface,
+} from '../native/nativeSemanticSurface';
+
+export const Toolbar = ({
+    className,
+    children,
+    wideNativeRail = false,
+    ...props
+}: HTMLAttributes<HTMLDivElement> & {
+    wideNativeRail?: boolean;
+}) => {
+    const settingsLayer = useContext(SettingsLayerContext);
+    const scrolling = useContext(NativeGlassScrollContext);
+    const media = useOptionalLayoutMedia();
+    const narrow = useMediaQuery('(max-width: 768px)');
+    const mobile = media?.isMobileLayout ?? narrow;
+    const inlineRail = mobile || wideNativeRail;
+    const id = useId();
+    const anchor = useRef<HTMLDivElement>(null);
+    const [surface] = useState(() => createNativeSemanticSurface('filterRail'));
+    const active = useNativeSemanticSurface(
+        anchor,
+        surface,
+        id,
+        undefined,
+        inlineRail && !settingsLayer && !scrolling,
+    );
+    return (
+        <div
+            ref={anchor}
+            data-layout-debug-layer="toolbar"
+            data-native-semantic-surface={inlineRail && !settingsLayer ? 'filterRail' : undefined}
+            data-native-semantic-rail-active={active ? true : undefined}
+            className={['dg-toolbar', 'dg-rail-layout__toolbar', className]
+                .filter(Boolean)
+                .join(' ')}
+            {...props}
+        >
+            <MobileToolbarScopeContext.Provider value={!settingsLayer}>
+                <NativeGlassScrollContext value={scrolling || (inlineRail && !settingsLayer)}>
+                    <NativeSemanticSurfaceContext value={surface}>
+                        {children}
+                    </NativeSemanticSurfaceContext>
+                </NativeGlassScrollContext>
+            </MobileToolbarScopeContext.Provider>
+        </div>
+    );
+};

@@ -85,7 +85,7 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
     .dg-rail-layout:not(:has(.dg-toolbar)) {
         --dg-shell-workspace-top-gap: 0px;
 
-        .dg-rail-layout__workspace::before {
+        .dg-rail-layout__main::before {
             display: none;
         }
 

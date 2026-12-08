@@ -26,6 +26,12 @@ export type LinkProps = {
 export type Navigation = {
     navigate(href: string, options?: NavigateOptions): void;
     linkProps(href: string, options?: LinkOptions): LinkProps;
+    /**
+     * Opens `href` outside the current view, for a modified click (Cmd/Ctrl/Shift/Alt) on a
+     * native control: a new tab on the web, the browser from a desktop shell. Defaults to
+     * `window.open(href, '_blank')`.
+     */
+    open?(href: string): void;
 };
 
 const documentNavigation: Navigation = {
@@ -35,6 +41,9 @@ const documentNavigation: Navigation = {
     },
     linkProps(href, {onNavigate} = {}) {
         return onNavigate ? {href, onClick: () => onNavigate()} : {href};
+    },
+    open(href) {
+        window.open(href, '_blank', 'noopener');
     },
 };
 
@@ -50,9 +59,13 @@ export const useNavigation = (): Navigation => useContext(NavigationContext);
  * Builds a `Navigation` from a `navigate` function: a plain primary click navigates in place, a
  * modified click (Cmd/Ctrl/Shift/Alt, middle button) is left to the browser.
  */
-export function createNavigation(navigate: Navigation['navigate']): Navigation {
+export function createNavigation(
+    navigate: Navigation['navigate'],
+    open?: Navigation['open'],
+): Navigation {
     return {
         navigate,
+        open,
         linkProps: (href, {onNavigate, ...options} = {}) => ({
             href,
             onClick: spaLinkClickHandler(() => {

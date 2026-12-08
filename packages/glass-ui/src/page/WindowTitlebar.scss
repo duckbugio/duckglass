@@ -1,0 +1,71 @@
+@use '../styles/variables' as app-vars;
+
+.dg-window-titlebar,
+.dg-window-titlebar__title {
+    display: none;
+}
+
+html.dg-native-shell_macos {
+    --dg-native-macos-content-top-inset: 32px;
+    --dg-window-header-height: var(--dg-native-macos-content-top-inset);
+}
+
+@media (min-width: app-vars.$app-layout-mobile-max-width + 1) {
+    html.dg-native-shell_ios {
+        --dg-window-header-height: env(safe-area-inset-top, 0px);
+    }
+}
+
+html.dg-native-shell_apple {
+    --dg-window-content-radius: min(14px, var(--dg-window-header-height, 0px));
+
+    .dg-window-titlebar {
+        display: block;
+        position: fixed;
+        z-index: 20;
+        inset: 0 0 auto;
+        background: var(--dg-surface-solid);
+        height: var(--dg-window-header-height, 0px);
+        user-select: none;
+    }
+}
+
+html.dg-native-shell_macos {
+    .dg-window-titlebar__title {
+        position: fixed;
+        z-index: 21;
+        display: block;
+        inset: 0 16px auto 84px;
+        height: var(--dg-window-header-height, 0px);
+        overflow: hidden;
+        color: var(--dg-text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: var(--dg-window-header-height, 0px);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        pointer-events: none;
+        user-select: none;
+    }
+}
+
+html.dg-native-shell_macos .dg-window-titlebar {
+    left: 80px;
+
+    &::before {
+        content: '';
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: 80px;
+        height: var(--dg-window-header-height, 0px);
+        background: var(--dg-surface-solid);
+        pointer-events: none;
+    }
+}
+
+html.dg-native-shell_apple:has(.dg-app-shell) {
+    .dg-window-titlebar,
+    .dg-window-titlebar::before {
+        background: transparent;
+    }
+}
