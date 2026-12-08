@@ -6,8 +6,12 @@
     "node": ">=24"
   },
   "workspaces": [
-    "packages/*",
+    "packages/glass-config",
+    "packages/glass-icons",
+    "packages/glass-intl",
     "crates/tauri-plugin-native-glass",
+    "packages/glass-ui",
+    "packages/glass-shell",
     "templates/app",
     "gallery"
   ],
