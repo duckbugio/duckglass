@@ -91,10 +91,10 @@ node <duckscreen>/tools/icons.mjs --project design --section <id>
 
 `scan.json` holds the kit's search patterns (own chrome, raw controls, copied kit,
 platform checks, literals, copy, menus, stability). `icons.mjs` reads menu items by
-their `icon:` property. On the template it finds the builders (`useInvoiceActions`;
-`invoiceItems` only when `icons.itemBuilders` matches it) but lists none of their items:
-it reads `icon: <Icon data={…} />`, not `icon: icons.<name>`. Until it does, compare
-menu icons by eye.
+their `icon:` property, given as a value (`icon: icons.copy`; `icons.itemIconForm:
+"value"`), counts the members of `icons`, `appIcons` and `FILTER_ICONS` as icons
+(`icons.namespaces`), and finds both builders, `invoiceItems` and `useInvoiceActions`
+(`icons.itemBuilders`). It needs a duckscreen whose `icons.mjs` knows `itemIconForm`.
 
 ## Queue
 

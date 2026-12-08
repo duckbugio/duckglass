@@ -26,6 +26,12 @@
       "src/icons"
     ],
     "itemIconProp": "icon",
+    "itemIconForm": "value",
+    "namespaces": [
+      "icons",
+      "appIcons",
+      "FILTER_ICONS"
+    ],
     "nativeSymbolProp": "symbol",
     "nativeArtworkProp": "nativeIconSelector",
     "surfaces": {
@@ -34,7 +40,7 @@
       "navigation": "manifest\\.tsx?$",
       "row": "Row\\.tsx$"
     },
-    "itemBuilders": "^(\\w*ActionItems\\w*|use\\w*Actions|\\w*MenuItems)$"
+    "itemBuilders": "^(\\w+Items|use\\w+Actions)$"
   },
   "inventory": {
     "sliceRoots": [
