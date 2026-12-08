@@ -16,6 +16,7 @@ import {
     ActionsMenu,
     CreateButton,
     Page,
+    PageContent,
     ScrollArea,
     SearchField,
     SettingsButton,
@@ -144,7 +145,13 @@ export default function InvoicesPage() {
                 <CreateButton label={t('invoices.create')} onClick={() => setCreating(true)} />
             </Toolbar>
             <ScrollArea onRefresh={reloadInvoices}>
-                <InvoiceListRegion list={list} facets={facets} onCreate={() => setCreating(true)} />
+                <PageContent>
+                    <InvoiceListRegion
+                        list={list}
+                        facets={facets}
+                        onCreate={() => setCreating(true)}
+                    />
+                </PageContent>
             </ScrollArea>
             <NewInvoiceDialog open={creating} onOpenChange={setCreating} />
         </Page>
