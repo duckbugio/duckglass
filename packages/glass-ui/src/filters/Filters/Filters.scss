@@ -10,6 +10,15 @@
     margin-bottom: var(--dg-space-2);
 }
 
+// In a page toolbar the filter bar takes the leading room, so its strip measures what is left
+// and the search and actions after it stand at the trailing end.
+
+.dg-toolbar > .dg-filter-bar {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
 .dg-filter-bar__search {
     --dg-search-expanded-width: 236px;
 }
