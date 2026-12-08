@@ -294,6 +294,12 @@ const tests: Config[] = [
     },
 ];
 
+/** Tests and mock data hold fixture text, not text of the interface. */
+const fixtureText: Config = {
+    files: [...TEST_FILES, '**/mock/**'],
+    rules: {'glass/no-literal-strings': OFF},
+};
+
 /** Dictionaries are long flat tables by nature. */
 const locales: Config[] = [{files: ['**/locales/**'], rules: {'max-lines': OFF}}];
 
@@ -312,6 +318,9 @@ const guards = (level: GuardLevel): Config => ({
         'glass/no-dom-building': level,
         'glass/no-chrome-imports': level,
         'glass/no-kit-classes': level,
+        'glass/no-router-navigation': level,
+        'glass/no-inline-style': level,
+        'glass/no-literal-strings': level,
         // Neither apps nor the kit import another UI or icon kit.
         'glass/no-foreign-ui': ERROR,
     },
@@ -336,7 +345,7 @@ export const base = baseConfigs as Linter.Config[];
  * For apps: `base` plus every app guard (no raw controls, platform checks, chrome styles, DOM
  * building, chrome imports, kit classes, ...) and `react-hooks/exhaustive-deps` as an error.
  */
-export const app = [...baseConfigs, guards(ERROR), appHooks] as Linter.Config[];
+export const app = [...baseConfigs, guards(ERROR), fixtureText, appHooks] as Linter.Config[];
 
 /** Libraries a UI kit must not import: it is router-, data- and state-agnostic. */
 export const KIT_RESTRICTED_IMPORTS = [

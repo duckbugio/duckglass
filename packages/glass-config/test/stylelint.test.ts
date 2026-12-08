@@ -176,4 +176,38 @@ describe('stylelint guards', () => {
             ]),
         );
     });
+
+    it('takes corners only from the radius scale', async () => {
+        const good =
+            '.a {\n    border-radius: var(--dg-radius-md);\n}\n\n.b {\n    border-radius: 50%;\n}\n';
+        expect(await rulesOf(app, good)).toEqual([]);
+        const bad =
+            '.a {\n    border-radius: 13px;\n}\n\n.b {\n    border-top-left-radius: 4px;\n}\n';
+        expect(await rulesOf(app, bad)).toEqual(['glass/no-raw-radius', 'glass/no-raw-radius']);
+        expect(await rulesOf(kit, bad)).toEqual([]);
+    });
+
+    it("refuses layers above 1 and bars lifted by the app's own offsets", async () => {
+        const code = `.page {
+    --app-header-lift: 96px;
+}
+
+.bar {
+    position: sticky;
+    bottom: var(--app-header-lift);
+    z-index: 9999;
+}
+
+.badge {
+    position: relative;
+    z-index: 1;
+}
+`;
+        expect(await rulesOf(app, code)).toEqual([
+            'glass/no-chrome-offsets',
+            'glass/no-chrome-offsets',
+        ]);
+        const kitTokens = '.bar {\n    position: sticky;\n    top: var(--dg-space-2);\n}\n';
+        expect(await rulesOf(app, kitTokens)).toEqual([]);
+    });
 });

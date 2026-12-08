@@ -19,9 +19,9 @@ is something to look for and delete; none is something to keep "until later".
 | Pages in vanilla JS with `innerHTML`, React "islands" from one 1400-line file | No page model | React pages, one file per page, `Page` → `Toolbar` → `ScrollArea`. `glass/no-dom-building` |
 | Own Back-swipe and native-chrome scripts | No router integration | `manifest.route({parent})`; the shell owns the gesture. `glass/no-navigation-handlers` |
 | A fixed header with `calc(80px + env(safe-area-inset-top))` | The page drew chrome | The shell owns safe areas. Stylelint `glass/no-position-fixed`, `glass/no-safe-area-env` |
-| A hard-coded 96 px bottom padding for the tab bar | The same | Dock clearance is reserved once inside the shell's scroll owner |
+| A hard-coded 96 px bottom padding for the tab bar | The same | Dock clearance is reserved once inside the shell's scroll owner. `glass/no-inline-style`, stylelint `glass/no-chrome-offsets` |
 | `width: 100vw` | The same | Width comes from the container. `glass/no-viewport-arithmetic` |
-| A `--<app>-header-lift` variable nudging chrome | A wrong offset patched in the page | Rule 3: a wrong offset is a kit defect to report |
+| A `--<app>-header-lift` variable nudging chrome | A wrong offset patched in the page | Rule 3: a wrong offset is a kit defect to report. Stylelint `glass/no-chrome-offsets` |
 | Hex colours in CSS | No token rule | `--dg-*` tokens; brand through `theme.accent`. `glass/no-raw-colors` |
 | Another kit's classes (`g-root`, a skeleton class) in `index.html` | A hand-made splash | `index.html` holds the root node and the template's pre-paint block; `doctor` checks it |
 | Instructions that said "reuse the components, find a matching screen, check its imports" | No contract, no blueprints | This skill, the template's reference screens, `design/` |

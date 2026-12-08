@@ -45,22 +45,26 @@ waived: `eslint-disable` is banned.
    crate by its git tag. No vendored bundle, copied plugin, SDK or stylesheet, no
    bundler alias into another checkout. The app never imports `@duckbug/glass-native`,
    `@tauri-apps/api/window|webview` or `@duckbug/glass-ui/platform`. Guard:
-   `glass/no-chrome-imports`; `doctor` compares versions.
+   `glass/no-chrome-imports`; `doctor` checks the packages, the crates' source and copies.
 5. **One component, every device.** The component owns its native presentation. A page
    never branches on platform, device, user agent or a width number; the sanctioned
    answers are `useLayoutMedia()` and `useTabletLayout()`. Guard: `glass/no-platform-checks`.
 6. **React pages from the kit.** No `innerHTML`, `document.createElement`,
    `dangerouslySetInnerHTML`, no hand-built DOM, no "island" inside a hand-made page.
    `index.html` holds the root node and the template's pre-paint block, nothing else.
-   Guard: `glass/no-dom-building`; `doctor` checks `index.html`.
+   No raw `<a>`, landmarks, headings or `onClick` on a plain element; no inline `style`.
+   Guards: `glass/no-dom-building`, `glass/no-raw-controls`, `glass/no-inline-style`;
+   `doctor` checks `index.html`.
 7. **One place per decision.** A section is declared once, in the manifest. An entity
    has one row component, one icon and tone map, one items builder used by every menu.
 8. **Tokens, not literals.** No hex, `rgb()`, one-off radius or spacing. Text sizes in
    plain `px` or `--dg-type-*`. Brand is `theme.accent` only. `:hover` only inside
    `@media (hover: hover)`. Guards: stylelint `glass/no-raw-colors`,
-   `glass/font-size-units`, `glass/hover-in-hover-media`.
+   `glass/font-size-units`, `glass/hover-in-hover-media`, `glass/no-raw-radius`,
+   `glass/no-chrome-offsets`.
 9. **Every string through `t` / `countText`**, in every language of the app, in the
-   same change. Sentence case, no long dashes, no `Label: N`.
+   same change. Sentence case, no long dashes, no `Label: N`. Guard:
+   `glass/no-literal-strings`.
 10. **Look before "done".** Lint and `doctor` pass; every state reached; both themes;
     every device the change touches captured next to the template's reference screen.
     Say what was not checked.
@@ -74,9 +78,10 @@ Shell rules that compile but break at run time:
   language can change.
 - Routes are plain objects (`GlassRouteObject`): no `lazy`, `loader`, `action`,
   `errorElement`. Code splitting is `React.lazy` in `element`; data is the app's layer.
-- Inside a sheet or a settings layer navigate with the kit (`useNavigation`,
-  `useLinkProps`, the shell's `useSpaLinkProps`, `sheet.link`/`open`/`close`), never
-  react-router's `useNavigate` or `<Link>`.
+- Navigate with the kit everywhere (`useNavigation`, `useLinkProps`, the shell's
+  `useSpaLinkProps`, `sheet.link`/`open`/`close`), never react-router's `useNavigate`,
+  `<Link>` or `location.href` (lint: `glass/no-router-navigation`,
+  `glass/no-navigation-handlers`). Reading the route (`useParams`, `useLocation`) is fine.
 - Every sheet is listed in `sheets` of the route it opens over (a parent route's list
   covers its children). `useVisible` hides a navigation entry; it is not a route guard.
 

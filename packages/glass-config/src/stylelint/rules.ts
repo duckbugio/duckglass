@@ -1,6 +1,7 @@
 import type {AtRule, Declaration, Node as PostcssNode, Root} from 'postcss';
 import valueParser, {type Node as ValueNode} from 'postcss-value-parser';
 
+import {noChromeOffsets, noRawRadius} from './chromeRules.js';
 import {defineRule} from './rule.js';
 
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -250,4 +251,6 @@ export const rules = [
     fontSizeUnits,
     noKitSelectors,
     noKitTokens,
+    noRawRadius,
+    noChromeOffsets,
 ];

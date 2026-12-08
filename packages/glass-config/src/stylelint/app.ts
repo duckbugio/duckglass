@@ -15,6 +15,8 @@ const app: Config = {
         'glass/font-size-units': true,
         'glass/no-kit-selectors': true,
         'glass/no-kit-tokens': true,
+        'glass/no-raw-radius': true,
+        'glass/no-chrome-offsets': true,
     },
 };
 

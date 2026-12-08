@@ -25,7 +25,14 @@ const NAVIGATION_METHODS = new Set(['back', 'forward', 'navigate', 'traverseTo',
 
 const JSX_PROPS = new Set(['onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel']);
 
-export const noNavigationHandlers = createRule<[], 'handler' | 'history'>({
+/** `location`, `window.location`, `document.location`. */
+const isLocation = (node: TSESTree.Node) =>
+    isGlobal(node, 'location') ||
+    (node.type === 'MemberExpression' &&
+        propertyName(node) === 'location' &&
+        isGlobal(node.object, 'document'));
+
+export const noNavigationHandlers = createRule<[], 'handler' | 'history' | 'location'>({
     name: 'no-navigation-handlers',
     meta: {
         type: 'problem',
@@ -39,6 +46,8 @@ export const noNavigationHandlers = createRule<[], 'handler' | 'history'>({
                 '{{name}} handlers belong to the shell, which owns Back, edge swipes and history. Use routes, glassRoute({parent}) and kit components.',
             history:
                 '`{{name}}` moves through history behind the router: navigate with the router, and leave Back to the shell.',
+            location:
+                '`{{name}}` reloads the app behind the router: use useNavigation().navigate (or Button href) from @duckbug/glass-ui.',
         },
     },
     defaultOptions: [],
@@ -61,6 +70,18 @@ export const noNavigationHandlers = createRule<[], 'handler' | 'history'>({
                         return;
                     }
                 }
+                if (
+                    node.callee.type === 'MemberExpression' &&
+                    (method === 'assign' || method === 'replace') &&
+                    isLocation(node.callee.object)
+                ) {
+                    context.report({
+                        node,
+                        messageId: 'location',
+                        data: {name: `location.${method}()`},
+                    });
+                    return;
+                }
                 if (method !== 'addEventListener') return;
                 const event = staticString(node.arguments[0]);
                 if (event && EVENTS.has(event))
@@ -68,6 +89,15 @@ export const noNavigationHandlers = createRule<[], 'handler' | 'history'>({
             },
             AssignmentExpression(node: TSESTree.AssignmentExpression) {
                 const {left} = node;
+                if (
+                    isLocation(left) ||
+                    (left.type === 'MemberExpression' &&
+                        propertyName(left) === 'href' &&
+                        isLocation(left.object))
+                ) {
+                    context.report({node, messageId: 'location', data: {name: 'location.href ='}});
+                    return;
+                }
                 let name: string | undefined;
                 if (left.type === 'MemberExpression') name = propertyName(left);
                 else if (left.type === 'Identifier') name = left.name;
