@@ -61,6 +61,10 @@
       "symbol": "cpu",
       "source": "lucide:bot"
     },
+    "box": {
+      "symbol": "cube",
+      "source": "lucide:box"
+    },
     "calendar": {
       "symbol": "calendar",
       "source": "lucide:calendar"
@@ -209,6 +213,10 @@
       "symbol": "arrow.clockwise",
       "source": "lucide:refresh-cw"
     },
+    "rocket": {
+      "symbol": "paperplane",
+      "source": "lucide:rocket"
+    },
     "rotate-ccw": {
       "symbol": "arrow.counterclockwise",
       "source": "lucide:rotate-ccw"
@@ -224,6 +232,10 @@
     "share": {
       "symbol": "square.and.arrow.up",
       "source": "lucide:share"
+    },
+    "tag": {
+      "symbol": "tag",
+      "source": "lucide:tag"
     },
     "trash-2": {
       "symbol": "trash",
