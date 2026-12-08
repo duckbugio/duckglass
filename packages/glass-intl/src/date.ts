@@ -1,4 +1,4 @@
-import {getDateTimeFormatter} from './cache.js';
+import {getDateTimeFormatter, getRelativeTimeFormatter} from './cache.js';
 import {type DateInput, dateTime, parseDateInput} from './dateTime.js';
 import {getLocale, intl, t} from './intl.js';
 import {dateStrings} from './locales.js';
@@ -135,17 +135,29 @@ export function humanDateTime(
     return formatDateTime(date);
 }
 
-const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-    ['year', 365 * 24 * 60 * MINUTE],
-    ['month', 30 * 24 * 60 * MINUTE],
-    ['week', 7 * 24 * 60 * MINUTE],
-    ['day', 24 * 60 * MINUTE],
-    ['hour', 60 * MINUTE],
-    ['minute', MINUTE],
-    ['second', 1000],
+const DAY = 24 * 60 * MINUTE;
+
+/** Whole calendar days from `now` to `value` on the wall clock of `zone`. */
+const calendarDays = (value: number, now: number, zone: string) =>
+    // Days are 23 or 25 hours across DST: round, the midnights are whole days apart.
+    Math.round(
+        (dateTime(value, zone).startOf('day').valueOf() -
+            dateTime(now, zone).startOf('day').valueOf()) /
+            DAY,
+    );
+
+const DAY_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ['year', 365],
+    ['month', 30],
+    ['week', 7],
+    ['day', 1],
 ];
 
-/** "in 3 days", "5 minutes ago", "yesterday", in the largest whole unit. */
+/**
+ * "in 3 days", "5 minutes ago", "yesterday", in the largest whole unit. Under a day it counts
+ * hours, minutes and seconds; from a day on it counts calendar days in the display zone, so
+ * 47 hours ago is "2 days ago" when that was the day before yesterday.
+ */
 export function relativeTime(
     value: DateInput,
     {
@@ -154,12 +166,19 @@ export function relativeTime(
         ...options
     }: Intl.RelativeTimeFormatOptions & {now?: number; locale?: string} = {},
 ): string {
-    const diff = toDate(value).getTime() - now;
-    const [unit, size] = RELATIVE_UNITS.find(([, ms]) => Math.abs(diff) >= ms) ?? ['second', 1000];
-    return new Intl.RelativeTimeFormat(locale, {numeric: 'auto', ...options}).format(
-        Math.trunc(diff / size),
-        unit,
-    );
+    const formatter = getRelativeTimeFormatter(locale, {numeric: 'auto', ...options});
+    const ms = toDate(value).getTime();
+    const diff = ms - now;
+    // A 25-hour DST day can hold more than 24 hours within one calendar day.
+    const days = Math.abs(diff) < DAY ? 0 : calendarDays(ms, now, getTimeZone());
+    if (days === 0) {
+        if (Math.abs(diff) >= 60 * MINUTE)
+            return formatter.format(Math.trunc(diff / (60 * MINUTE)), 'hour');
+        if (Math.abs(diff) >= MINUTE) return formatter.format(Math.trunc(diff / MINUTE), 'minute');
+        return formatter.format(Math.trunc(diff / 1000), 'second');
+    }
+    const [unit, size] = DAY_UNITS.find(([, length]) => Math.abs(days) >= length) ?? ['day', 1];
+    return formatter.format(Math.trunc(days / size), unit);
 }
 
 /** Midnight of the day of `ms` on the wall clock of `zone` (default: the display zone). */

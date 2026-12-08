@@ -149,7 +149,7 @@ export class ZonedDateTime {
     }
 
     startOf(unit: StartUnit): ZonedDateTime {
-        const {year, month, day, hour} = this.parts();
+        const {year, month, day} = this.parts();
         switch (unit) {
             case 'year':
                 return this.fromWall({year, month: 1, day: 1, hour: 0, minute: 0, second: 0});
@@ -157,8 +157,15 @@ export class ZonedDateTime {
                 return this.fromWall({year, month, day: 1, hour: 0, minute: 0, second: 0});
             case 'day':
                 return this.fromWall({year, month, day, hour: 0, minute: 0, second: 0});
-            case 'hour':
-                return this.fromWall({year, month, day, hour, minute: 0, second: 0});
+            case 'hour': {
+                // Arithmetic on the instant, not a wall time: in the repeated hour after a DST
+                // change the wall time names two instants and would resolve to the first.
+                const {minute, second} = this.parts();
+                return new ZonedDateTime(
+                    this.ms - minute * 60_000 - second * 1000 - this.millisecond(),
+                    this.zone,
+                );
+            }
             case 'minute':
                 return new ZonedDateTime(
                     this.ms - (((this.ms % 60_000) + 60_000) % 60_000),

@@ -106,6 +106,21 @@ describe('formatting in the display zone', () => {
         expect(relativeTime(now, {now, locale: 'en'})).toBe('now');
     });
 
+    it('counts calendar days in the display zone from a day on', () => {
+        setTimeZone('UTC');
+        const now = Date.parse('2026-11-29T01:00:00Z');
+        // 47 hours back is the 27th: the day before yesterday, not "yesterday".
+        expect(relativeTime(now - 47 * 3_600_000, {now, locale: 'en'})).toBe('2 days ago');
+        expect(relativeTime(now - 25 * 3_600_000, {now, locale: 'en'})).toBe('yesterday');
+        expect(relativeTime(now - 20 * 3_600_000, {now, locale: 'en'})).toBe('20 hours ago');
+        expect(relativeTime(now + 30 * 3_600_000, {now, locale: 'en'})).toBe('tomorrow');
+        expect(relativeTime(now - 8 * 86_400_000, {now, locale: 'en'})).toBe('last week');
+        setTimeZone('Asia/Tokyo');
+        // 10:00 in Tokyo on the 29th; 47 hours back is 11:00 on the 27th.
+        expect(relativeTime(now - 47 * 3_600_000, {now, locale: 'en'})).toBe('2 days ago');
+        setTimeZone(original);
+    });
+
     it('takes the start of a day and adds calendar days across DST', () => {
         const zone = 'America/New_York';
         const march = Date.parse('2026-03-08T16:00:00Z');

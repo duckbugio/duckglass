@@ -3,6 +3,7 @@ const MAX_FORMATTERS = 64;
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 const numberFormatters = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
+const relativeTimeFormatters = new Map<string, Intl.RelativeTimeFormat>();
 
 /** Keeps at most 64 formatters per kind, dropping the oldest first. */
 function cachedFormatter<T>(cache: Map<string, T>, key: string, create: () => T): T {
@@ -50,5 +51,17 @@ export function getPluralRules(
         pluralRules,
         JSON.stringify([locale, options]),
         () => new Intl.PluralRules(locale, options),
+    );
+}
+
+/** A shared `Intl.RelativeTimeFormat` for equal settings. */
+export function getRelativeTimeFormatter(
+    locale?: string | string[],
+    options: Intl.RelativeTimeFormatOptions = {},
+): Intl.RelativeTimeFormat {
+    return cachedFormatter(
+        relativeTimeFormatters,
+        JSON.stringify([locale, options]),
+        () => new Intl.RelativeTimeFormat(locale, options),
     );
 }

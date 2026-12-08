@@ -54,7 +54,7 @@ All functions show the **display zone** (`setTimeZone` in `/timezone`; default: 
 | `clockTime(value)` | "18:05" |
 | `formatDate(value, locale?, options?)`, `formatDateTime(...)` | "26 November 2026", with time |
 | `formatRange(from, to, locale?, options?)` | "Mar 3 – 5, 2026" |
-| `relativeTime(value, {now, locale})` | "in 3 days", "yesterday" |
+| `relativeTime(value, {now, locale})` | "in 3 days", "yesterday": hours under a day, calendar days in the display zone from a day on |
 | `startOfDay(ms, zone?)`, `addDays(ms, days, zone?)` | milliseconds; a calendar day is 23 or 25 h across DST |
 | `dateTime(input?, zone?)` | an immutable `ZonedDateTime`: `format('YYYY-MM-DD HH:mm')`, `startOf`, `endOf`, `add`, `subtract`, `valueOf`, `toISOString` |
 | `parseDateInput(input, zone?)` | milliseconds; `2026-03-08` and `2026-03-08T09:30` are wall times in the zone |

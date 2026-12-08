@@ -54,6 +54,22 @@ describe('dateTime', () => {
         ).toBe('2026-09-05T18:15:00.000Z');
     });
 
+    it('takes the start of an hour in the repeated DST hour and in a 45-minute offset zone', () => {
+        // 06:15Z is the second 01:15 in New York on 1 November (EST); 05:15Z the first (EDT).
+        expect(dateTime('2026-11-01T06:15:00Z', NY).startOf('hour').toISOString()).toBe(
+            '2026-11-01T06:00:00.000Z',
+        );
+        expect(dateTime('2026-11-01T05:15:00Z', NY).startOf('hour').toISOString()).toBe(
+            '2026-11-01T05:00:00.000Z',
+        );
+        expect(dateTime('2026-11-01T06:15:00Z', NY).endOf('hour').toISOString()).toBe(
+            '2026-11-01T06:59:59.999Z',
+        );
+        expect(
+            dateTime('2026-09-06T01:20:00Z', 'Asia/Kathmandu').startOf('hour').toISOString(),
+        ).toBe('2026-09-06T01:15:00.000Z');
+    });
+
     it('adds exact and calendar units', () => {
         const value = dateTime('2026-01-31T12:00', NY);
         expect(value.add(1, 'month').format('YYYY-MM-DD HH:mm')).toBe('2026-02-28 12:00');
