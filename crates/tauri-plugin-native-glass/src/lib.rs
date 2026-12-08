@@ -204,6 +204,9 @@ pub struct Navigation {
     pub selected_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_tint: Option<u32>,
+    /// App accent for prominent controls and counters, a packed 24-bit sRGB colour.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tint: Option<u32>,
     #[serde(default)]
     pub compact: bool,
     #[serde(default)]
@@ -495,7 +498,9 @@ impl Navigation {
         {
             return Err("Invalid native navigation geometry or surface ID".into());
         }
-        if self.selected_tint.is_some_and(|tint| tint > 0xffffff) {
+        if self.selected_tint.is_some_and(|tint| tint > 0xffffff)
+            || self.tint.is_some_and(|tint| tint > 0xffffff)
+        {
             return Err("Invalid native tab tint".into());
         }
         if matches!(
@@ -1390,6 +1395,17 @@ mod tests {
         assert!(encoded["header"].get("subtitle").is_none());
         assert!(encoded["header"].get("subtitleSymbol").is_none());
         assert!(encoded["header"].get("titleActionId").is_none());
+    }
+
+    #[test]
+    fn validates_and_forwards_app_tint() {
+        let mut value = navigation();
+        assert!(serde_json::to_value(&value).unwrap().get("tint").is_none());
+        value.tint = Some(0x2f6fed);
+        assert!(value.validate().is_ok());
+        assert_eq!(serde_json::to_value(&value).unwrap()["tint"], 0x2f6fed);
+        value.tint = Some(0x1000000);
+        assert!(value.validate().is_err());
     }
 
     #[test]

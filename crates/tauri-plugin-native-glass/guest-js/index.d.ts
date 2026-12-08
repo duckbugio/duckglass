@@ -134,6 +134,8 @@ export interface Navigation {
     selectedId?: string;
     /** Selected tab or filter rail tint as a packed 24-bit sRGB color. */
     selectedTint?: number;
+    /** App accent (see setTint) as a packed 24-bit sRGB color. */
+    tint?: number;
     compact?: boolean;
     /** Shrink the native iOS tab bar without changing its reserved layout inset. */
     minimized?: boolean;
@@ -279,6 +281,8 @@ export interface Sheet {
 /** Resolves after pending native updates in the given document, or across all documents if omitted. */
 export function whenNativeIdle(ownerDocument?: Document): Promise<void>;
 export function syncNavigationPresentation(): void;
+/** App accent for prominent native controls, counters and tab selection: a six-digit hex color, anything else clears it. */
+export function setTint(color: string | undefined): void;
 /** Resolves with the chosen action's ID, or null when cancelled. */
 export function presentSheet(sheet: Sheet, ownerDocument?: Document): Promise<string | null>;
 /** Arms UIKit's long press for a visible source rectangle and returns a cancellation function. */

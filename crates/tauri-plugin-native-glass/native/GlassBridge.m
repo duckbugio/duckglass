@@ -640,15 +640,19 @@ static char *NGJSON(NSDictionary *value) {
     NSData *data = [NSJSONSerialization dataWithJSONObject:value options:0 error:nil];
     return strdup([[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
 }
-// Matches --db-filter-rail-accent. AppKit would otherwise paint prominent buttons and
-// counters with the user's system accent (blue by default), which is not a DuckBug colour.
+// The app accent (setTint in the guest SDK). AppKit and UIKit would otherwise paint prominent
+// buttons and counters with the system accent; without an app tint the plugin keeps its default.
+static NSUInteger NGTintRGB = 0x8839ed;
+static void NGApplyTint(id value) {
+    if ([value isKindOfClass:NSNumber.class] && [value unsignedIntegerValue] <= 0xffffff) NGTintRGB = [value unsignedIntegerValue];
+}
 #if !TARGET_OS_OSX
 static UIColor *NGBrandColor(void) {
-    return [UIColor colorWithRed:0x88 / 255.0 green:0x39 / 255.0 blue:0xed / 255.0 alpha:1.0];
+    return [UIColor colorWithRed:((NGTintRGB >> 16) & 0xff) / 255.0 green:((NGTintRGB >> 8) & 0xff) / 255.0 blue:(NGTintRGB & 0xff) / 255.0 alpha:1.0];
 }
 #else
 static NSColor *NGBrandColor(void) {
-    return [NSColor colorWithSRGBRed:0x88 / 255.0 green:0x39 / 255.0 blue:0xed / 255.0 alpha:1.0];
+    return [NSColor colorWithSRGBRed:((NGTintRGB >> 16) & 0xff) / 255.0 green:((NGTintRGB >> 8) & 0xff) / 255.0 blue:(NGTintRGB & 0xff) / 255.0 alpha:1.0];
 }
 #endif
 
@@ -2732,6 +2736,7 @@ char *native_glass_call(void *view, const char *request, void *context, NGAction
             WKWebView *target = NGPresentationWebView(webview, value[@"presentationId"]);
             if (!target || !target.superview) return NGJSON(@{@"error": @"Native presentation is unavailable"});
             if (!registry) { registry = [NSMutableDictionary new]; objc_setAssociatedObject(webview, &registryKey, registry, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+            NGApplyTint(value[@"tint"]);
             NSString *surfaceID = value[@"id"]; configuredID = surfaceID;
             NGSurface *surface = registry[surfaceID];
             if (surface && ![surface.configuration[@"presentation"] isEqual:value[@"presentation"]]) { [surface dispose]; [registry removeObjectForKey:surfaceID]; surface = nil; }

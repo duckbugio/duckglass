@@ -4,6 +4,7 @@ import {
     getCapabilities,
     mountNavigation,
     onAction,
+    setTint,
     syncNavigationPresentation,
     whenNativeIdle,
 } from '../guest-js/api.js';
@@ -165,6 +166,25 @@ it('shares four parallel listeners and initializes without waiting for a frame',
     expect(listeners.every((entry) => entry.remove.mock.calls.length === 1)).toBe(true);
     action.callback({payload: {surfaceId: 'two', itemId: 'button'}});
     expect(two.onAction).toHaveBeenCalledTimes(1);
+});
+it('republishes mounted surfaces with the app tint and clears an invalid one', async () => {
+    const onActiveChange = vi.fn();
+    mounted(anchor(), {...options('tinted'), onActiveChange});
+    await vi.waitFor(() => expect(onActiveChange).toHaveBeenLastCalledWith(true));
+    await vi.waitFor(() => expect(setCalls()).toHaveLength(1));
+    expect(setCalls()[0][1].navigation.tint).toBeUndefined();
+    setTint('#2f6fed');
+    drainFrames();
+    await vi.waitFor(() => expect(setCalls()).toHaveLength(2));
+    expect(setCalls()[1][1].navigation.tint).toBe(0x2f6fed);
+    setTint('#2f6fed');
+    drainFrames();
+    await whenNativeIdle();
+    expect(setCalls()).toHaveLength(2);
+    setTint('blue');
+    drainFrames();
+    await vi.waitFor(() => expect(setCalls()).toHaveLength(3));
+    expect(setCalls()[2][1].navigation.tint).toBeUndefined();
 });
 it('keeps hubs scoped to their webview', async () => {
     mounted(anchor(), options('same'));

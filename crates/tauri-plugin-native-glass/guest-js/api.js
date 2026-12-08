@@ -488,6 +488,8 @@ const layoutOf = (report) => ({
 });
 
 const mountedSurfaces = new Map();
+/** The app accent as a packed 24-bit sRGB colour; native falls back to its own when unset. */
+let appTint;
 let nextGeneration = 0;
 
 // Controllers with a native update still to send: a first apply, artwork being read, a change.
@@ -523,6 +525,18 @@ export const whenNativeIdle = (ownerDocument) =>
               idleWaiters.set(ownerDocument, waiters);
           })
         : Promise.resolve();
+
+/**
+ * Set the app accent native controls paint prominent buttons, counters and tab selection with,
+ * as a six-digit hex colour. Anything else clears it. Mounted surfaces republish with it.
+ */
+export const setTint = (color) => {
+    const value = typeof color === 'string' ? color.trim() : '';
+    const next = /^#[\da-f]{6}$/i.test(value) ? parseInt(value.slice(1), 16) : undefined;
+    if (next === appTint) return;
+    appTint = next;
+    for (const entry of mountedSurfaces.values()) entry.retint?.();
+};
 
 /** Advance external clipping and dimming on the same clock as the element they follow. */
 export const syncNavigationPresentation = () => {
@@ -913,6 +927,7 @@ export function mountNavigation(anchor, initialOptions) {
                     selectedTint: /^#[\da-f]{6}$/i.test(tint)
                         ? parseInt(tint.slice(1), 16)
                         : undefined,
+                    tint: appTint,
                     compact: options.compact,
                     minimized: options.minimized,
                     trailingInset: options.trailingInset,
@@ -1023,6 +1038,10 @@ export function mountNavigation(anchor, initialOptions) {
             frame = undefined;
             if (ready && !running) queue = flush();
         });
+    };
+    entry.retint = () => {
+        contentKey = undefined;
+        schedule();
     };
     entry.syncPresentation = () => {
         if (!anchor.isConnected) return;
