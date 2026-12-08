@@ -370,6 +370,99 @@ An app must not contain: `position: fixed`, `env(safe-area-inset-*)`, `100vw`/`1
 arithmetic, a header or tab bar element, a platform check, a `popstate` or touch handler
 for navigation. `glass-config`'s lint rules fail on each of these outside the kit.
 
+### Step 3 as built (2026-12-08)
+
+Where the shell differs from the plan above:
+
+- **Package.** `@duckbug/glass-shell` depends on `glass-ui`, `glass-native` and
+  `glass-icons`; `glass-intl`, `react-router` 7, React 19 and `@tauri-apps/api` are peers.
+  Vite builds `dist/index.js` and `dist/styles.css` (the app imports
+  `@duckbug/glass-shell/styles.css` beside the kit's); its SCSS reads the kit's partials
+  from `glass-ui/src/styles` at build time. Root `workspaces` are listed in build order
+  (the shell after the kit). Lint uses the new `shell` preset of `glass-config`: `kit`
+  without the router ban (the root `eslint.config.js` applies its import rule to
+  `packages/glass-shell`).
+- **API.** `createGlassApp({manifest, routes, theme, intl, providers, startup, open,
+  basename})` returns `{router, mount(target = '#root'): Promise<void>}`; `mount` waits for
+  the start language. `startup` gates the splash with `ready`/`pending` hooks, an
+  `indicator` and `onReady`. `open` is the handler for modified clicks (the Tauri opener in a
+  desktop shell; the kit's `window.open` by default, so the shell needs no opener plugin).
+  `createGlassRoutes(config)` is the route table it builds (one pathless root route whose
+  element is the shell, with an index child so `/` opens the home section). Exports:
+  `glassRoute`, `defineSheet`, `useSheet`, `useSheetHeader`, `useSpaLinkProps`,
+  `buildSearchParamsHref`, `useSearchParamsHref`, `useManifest`, `useScreen`, `ACCOUNT_ID`,
+  `applyAccent` and the types.
+- **Additions to the contract.** `AccountSlot.subtitle` (the identity's second line);
+  `SignedOut.pending` (a hook: while truthy the shell keeps the URL and shows the loading
+  fallback, or the node it returns, such as a retry screen; this is DuckBug's session
+  restore); `GlassRouteHandle.section` is optional (a standalone route needs none) and an
+  account route names `section: ACCOUNT_ID` or lives under `account.path`; `SheetDef.title`
+  and `useSheetHeader({title, subtitle, actions})` name a sheet from inside it. Manifest
+  hooks (`when`, `pending`, `badge`, `visible`) are called as hooks, so an app passes
+  functions named `use*` to satisfy `rules-of-hooks`.
+- **Behaviour.** Content scroll: the content area scrolls unless the page renders a
+  `Page`/`RailLayout` frame (`.dg-rail-layout`), which scrolls itself (DuckBug kept a path
+  list). A settings layer is DuckBug's `WorkspaceSettingsRoutes`: `SettingsOpenerContext`
+  pushes the settings route with `{glassSettings: {background, label}}` in history state;
+  the page renders at `background`, the route renders in a compact `DetailSheet`; inside the
+  layer a nested `NavigationProvider` (and the shell's links) navigate with `replace: true`
+  and the layer's entry, so one Back leaves the settings. Sheets mark entries they push
+  (`glassSheet`): close goes back when the sheet was opened in place and replaces a cold
+  deep link. `layout: 'immersive'` sets `dg-mobile-shell_chat dg-mobile-shell_immersive`
+  (DuckBug's `_chat-thread`) and keeps phone scroll bars; other screens get
+  `dg-mobile-scrollbar-hidden`. The kanban back-swipe exception is the
+  `[data-yields-back-swipe]` attribute.
+- **Dropped product pieces** (they become `sidebarFooter`, `account.menu` or
+  `iconAnimation` in DuckBug): organisation switcher and list, Do Not Disturb, keep-awake,
+  Lottie scenes, layout debug, lavender atmosphere, the project tab chrome scope and the
+  header subtitle SF Symbol mapping. `react-hotkeys-hook` is replaced by a plain `Cmd/Ctrl+B`
+  listener. Storage keys are `dg.shell.sidebarCollapsed` and `dg.shell.sidebarWidth` (no
+  migration). The unified cold-start background class is not ported: the shell paints its
+  own canvas.
+- **Classes.** `workspace-app-shell*` → `dg-app-shell*`, `workspace-shell-*` →
+  `dg-shell-*`, `app-mobile-*`/`workspace-mobile-*` → `dg-mobile-*`,
+  `app-bottom-navigation` → `dg-bottom-navigation`, `profile-menu-card` →
+  `dg-shell-account-card`, brand mark → `dg-shell-brand-mark`, route loading →
+  `dg-route-loading`. The shell sets `--dg-mobile-header-inset`, `--dg-mobile-dock-inset`,
+  `--dg-shell-sidebar-width` and the `--dg-native-*` insets the kit reads.
+- **Boot.** `createGlassApp` sets `--dg-accent`/`--dg-accent-dark` on `<html>` and passes
+  the accent to `glass-native`'s new `setTint` (below); installs
+  `installAppleNativeShellBehavior`, `installMacTitlebarBehavior` and
+  `installGlobalHapticsListener` once; configures `glass-intl` and picks the browser's
+  language; renders `ThemeSync` (`applyTheme` + `syncMacWindowAppearance`),
+  `ToasterProvider`/`ToasterComponent`, `ErrorBoundary` and the app's providers around the
+  router. The root route renders `RouteErrorPage` on errors. Inside: `ShellProvider`,
+  router-backed `NavigationProvider`, `BackRouteContext`, `NativeGlassScope` (shared chrome
+  scope on roots), `AppStartupBoundary`, `LayoutMediaProvider`, `EmptyStateIconContext`
+  (section icon), `MobileHeaderProviders`, `HeaderTitleContext` (phone only),
+  `BackUnderlayChromeContext` (phone only), `SettingsOpenerContext` and the sheet host.
+- **Additive glass-ui changes.** `installAppleNativeShellBehavior` in `/platform` (from
+  DuckBug, with its test); `NavigateOptions.state`; `Toolbar` and the toolbar scope use
+  `getCompactMediaQuery()` instead of a literal 768px; new exports: `TOOLTIP_OPEN_DELAY`,
+  `spaLinkClickHandler`, `useHoverDisclosure`, `useHoverBoundaryClose`,
+  `useLiquidGlassMaterial`, `useNativeGlassSupport`, `isOverlayTriggerBlocked`,
+  `defaultToaster`, `PrepareDropdownMenuGesture`, `MenuItem` (the `DropdownMenu` item type),
+  `FilterOptionSeparator`, `useRowLongPress`, `getInitials`, `getAvatarStyleByInitials`,
+  `EmptyStateIconContext`, `useMobileNativeHeader`, `useSideBarToolbarTarget`, and in
+  `/native` the overlay-stack and surface-motion primitives the shell's drawer and Back
+  swipe use; ported `useScrollEdges` (with its test), `useScrollReveal` (with a test) and
+  `useKeepScreenAwake(active, {nativeCommand})` (the Tauri command is the app's, no longer
+  DuckBug's `call_keep_awake`).
+- **glass-native.** `setTint(hex)` stores the app accent; every navigation carries it as
+  `tint` (validated `<= 0xffffff` in Rust) and native paints prominent buttons, counters and
+  the default tab selection with it, falling back to the old purple only without a tint.
+- **Tests.** Ported: back swipe (`useIosBackSwipe`, document and interactive Back),
+  mobile menu motion, route content host, links and search params. New, against
+  `examples/billing`: desktop and phone chrome from the manifest (order, active, badge,
+  dock with the account, Menu vs Back, title under a sheet), sheets (open in place, close
+  back, cold deep link), session restore (`signedOut.pending`, redirect with `returnTo`),
+  settings layer navigation, sidebar width, accent and tint. DuckBug's product chrome tests
+  (projects, organisations, caffeinate, layout debug) were not ported.
+- **Demo.** `packages/glass-shell/demo` (port 5181) mounts `examples/billing` with
+  `createGlassApp`; checked at 1280 (sidebar, sheet), 768 and 390 (header, dock, drawer,
+  Back with the parent underneath, sheet over its list). Native iOS/macOS presentation is
+  not verified here: it needs the Tauri build of step 4.
+
 ## 5. Replacing Gravity
 
 | Was | Becomes |
