@@ -225,6 +225,18 @@ html.dg-shell-canvas {
         transform 140ms var(--dg-shell-ease-out);
 }
 
+.dg-shell-sidebar--collapsed .dg-shell-sidebar__head .dg-shell-brand-mark {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+
+    > :is(img, svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
 // The icon's own styles set a position, so outrank them.
 
 .dg-shell-sidebar__brand-toggle .dg-shell-sidebar__brand-open-icon {
@@ -238,6 +250,12 @@ html.dg-shell-canvas {
         opacity 140ms var(--dg-shell-ease-out),
         filter 140ms var(--dg-shell-ease-out),
         transform 140ms var(--dg-shell-ease-out);
+}
+
+.dg-shell-sidebar__brand-toggle[data-bare] .dg-shell-sidebar__brand-open-icon {
+    opacity: 1;
+    filter: none;
+    transform: translate(-50%, -50%);
 }
 
 .dg-shell-sidebar__brand {
@@ -939,11 +957,11 @@ html.dg-shell-canvas {
         background: var(--dg-navigation-hover);
     }
 
-    .dg-shell-sidebar__brand-toggle:hover img,
-    .dg-shell-sidebar__brand-toggle:focus-visible img,
+    .dg-shell-sidebar__brand-toggle:hover :is(img, .dg-shell-brand-mark),
+    .dg-shell-sidebar__brand-toggle:focus-visible :is(img, .dg-shell-brand-mark),
     .dg-shell-sidebar--collapsed:is(:hover, :has(:focus-visible))
         .dg-shell-sidebar__brand-toggle
-        img {
+        :is(img, .dg-shell-brand-mark) {
         opacity: 0;
         filter: blur(2px);
         transform: scale(0.9);

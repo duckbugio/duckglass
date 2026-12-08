@@ -13,12 +13,13 @@ import {t} from '../intl';
 
 const LEFT_SIDEBAR_SHORTCUT_KEYS = ['mod', 'B'] as const;
 
-/** The app's mark: its own artwork, or its initial. */
+/** The app's mark: its own artwork, or nothing. A lone initial is never a mark. */
 export const BrandMark = () => {
     const {app} = useManifest();
+    if (app.mark === undefined || app.mark === null) return null;
     return (
         <span className="dg-shell-brand-mark" aria-hidden="true">
-            {app.mark ?? app.name.trim().charAt(0).toUpperCase()}
+            {app.mark}
         </span>
     );
 };
@@ -85,6 +86,8 @@ export const SidebarHeader: FC<{
                     <Pressable
                         type="button"
                         className="dg-shell-sidebar__brand-toggle"
+                        // With no mark the rail shows the open-sidebar icon at rest.
+                        data-bare={app.mark === undefined || app.mark === null ? '' : undefined}
                         ref={brandRef}
                         {...nativeBrand}
                         onClick={onToggle}
