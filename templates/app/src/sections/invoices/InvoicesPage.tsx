@@ -84,7 +84,8 @@ function InvoiceListRegion({
         return (
             <DataFetchError
                 fill
-                description={t('invoices.loadFailed')}
+                title={t('invoices.loadFailed')}
+                description={t('invoices.loadFailedHint')}
                 onRetry={() => reloadInvoices()}
             />
         );
@@ -169,7 +170,9 @@ export default function InvoicesPage() {
     const payAll = usePayAll(list);
     const [creating, setCreating] = useState(false);
     const subtitle = summary.due ? countText('invoices.due', summary.due) : t('invoices.allPaid');
-    useHeaderTitle(t('invoices.title'), summary.status === 'ready' ? subtitle : undefined);
+    // "All paid" says something only when there are invoices to be paid.
+    const counted = summary.status === 'ready' && summary.total > 0;
+    useHeaderTitle(t('invoices.title'), counted ? subtitle : undefined);
     return (
         <InvoiceActionsProvider>
             <Page>

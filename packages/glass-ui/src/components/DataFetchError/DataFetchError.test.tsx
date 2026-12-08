@@ -18,6 +18,12 @@ describe('DataFetchError', () => {
         expect(screen.queryByText(/Unauthorized/)).toBeNull();
     });
 
+    it('heads the state with what failed when the screen names it', () => {
+        render(<DataFetchError title="Invoices could not be loaded" />);
+        expect(screen.getByText('Invoices could not be loaded')).toBeInTheDocument();
+        expect(screen.queryByText(tt('common.error'))).toBeNull();
+    });
+
     it('does not render retry button when onRetry is not provided', () => {
         render(<DataFetchError errorMessage="boom" />);
         expect(screen.queryByRole('button', {name: tt('common.retry')})).toBeNull();

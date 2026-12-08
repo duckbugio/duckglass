@@ -11,7 +11,9 @@ interface DataFetchErrorProps {
      * own error handling and logs.
      */
     errorMessage?: string;
-    /** What failed, in the interface's words ("Could not load the list"); a generic line otherwise. */
+    /** What failed, as a heading ("Invoices could not be loaded"); "Error" otherwise. */
+    title?: string;
+    /** What to do, or what failed when there is no title; a generic line otherwise. */
     description?: string;
     onRetry?: () => void;
     retryText?: string;
@@ -19,6 +21,7 @@ interface DataFetchErrorProps {
 }
 
 export const DataFetchError: FC<DataFetchErrorProps> = ({
+    title,
     description,
     onRetry,
     retryText,
@@ -34,7 +37,7 @@ export const DataFetchError: FC<DataFetchErrorProps> = ({
             fill={fill}
             className={fill ? undefined : 'dg-data-fetch-error--inline'}
             role="alert"
-            title={t('common.error')}
+            title={title ?? t('common.error')}
             description={description ?? t('errors.dataFetch.generic')}
             actions={action}
         />
