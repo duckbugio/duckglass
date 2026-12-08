@@ -107,8 +107,12 @@ export function glassConfig(options: GlassViteOptions = {}): UserConfig {
     const scaled = scale === 'ios' ? platform === 'ios' : scale;
     const host = process.env.TAURI_DEV_HOST;
     const port = options.port ?? 5173;
+    // Vitest runs a dependency in Node as it is; the kit reads `import.meta.env` (the platform),
+    // which only Vite fills in. Inline the kit so an app's tests see what its build sees.
+    const test = {server: {deps: {inline: [/@duckbug\/glass-/]}}};
     return {
         clearScreen: false,
+        ...({test} as UserConfig),
         // TAURI_ENV_PLATFORM tells the kit which native presentation to draw.
         envPrefix: ['VITE_', 'TAURI_ENV_'],
         resolve: {dedupe: [...GLASS_DEDUPE, ...(options.dedupe ?? [])]},

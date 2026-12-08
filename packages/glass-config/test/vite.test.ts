@@ -55,6 +55,15 @@ describe('glass()', () => {
         expect(config.server).toMatchObject({port: 5173, strictPort: true});
     });
 
+    it("inlines the kit in an app's tests, so it reads the platform as the build does", () => {
+        const {test} = glassConfig() as {test?: {server: {deps: {inline: RegExp[]}}}};
+        const inline = test?.server.deps.inline ?? [];
+        expect(
+            inline.some((pattern) => pattern.test('/node_modules/@duckbug/glass-ui/dist/index.js')),
+        ).toBe(true);
+        expect(inline.some((pattern) => pattern.test('/node_modules/react/index.js'))).toBe(false);
+    });
+
     it('serves on the Tauri dev host with its HMR socket', () => {
         vi.stubEnv('TAURI_DEV_HOST', '192.168.1.5');
         expect(glassConfig({port: 1420}).server).toMatchObject({
