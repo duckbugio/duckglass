@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "macos-window",
+  "description": "The shell matches the macOS window's appearance and background to the theme",
+  "platforms": ["macOS"],
+  "windows": ["main"],
+  "permissions": ["core:window:allow-set-theme", "core:window:allow-set-background-color"]
+}

@@ -6,6 +6,18 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "@duckbug/glass-gallery"],
       "port": 5180
+    },
+    {
+      "name": "shell-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@duckbug/glass-shell"],
+      "port": 5181
+    },
+    {
+      "name": "template",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@duckbug/glass-template"],
+      "port": 5173
     }
   ]
 }

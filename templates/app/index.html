@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+        />
+        <meta name="color-scheme" content="light dark" />
+        <title>Billing</title>
+    </head>
+    <body>
+        <!--
+            The static splash: until the bundle mounts, the page is the shell's canvas (the
+            glass() preset paints it in the stored theme before any stylesheet), the same
+            colour as the launch screen and the native window, so a cold start shows one
+            surface. Classes and colours here would be the kit's: the preset and the shell own
+            them, and `glass doctor` refuses kit classes in this file.
+        -->
+        <div id="root"></div>
+        <noscript>Billing needs JavaScript.</noscript>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

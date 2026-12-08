@@ -1,0 +1,156 @@
+{
+  "statuses": {
+    "reference": "The owner named it as a model. Copy how it uses the kit.",
+    "conforming": "Follows the kit, not audited. Readable, not a model.",
+    "in-rework": "Being rebuilt to its blueprint. Build from the blueprint, not the current code.",
+    "legacy": "Not a reference. Never copy from it."
+  },
+  "blueprints": [
+    {
+      "id": "list-detail-sheet",
+      "title": "List with a detail sheet",
+      "references": ["invoices"]
+    },
+    {
+      "id": "entity-detail-sheet",
+      "title": "Entity detail sheet",
+      "references": ["invoices"]
+    },
+    {
+      "id": "settings-hub",
+      "title": "Settings hub and stack",
+      "references": ["settings"]
+    },
+    {
+      "id": "settings-form-sheet",
+      "title": "Settings form in a sheet",
+      "references": ["invoices"]
+    },
+    {
+      "id": "short-form-dialog",
+      "title": "Short form dialog",
+      "references": ["invoices"]
+    },
+    {
+      "id": "standalone-page",
+      "title": "Standalone page",
+      "references": ["login"]
+    },
+    {
+      "id": "chrome-navigation",
+      "title": "Chrome and navigation",
+      "block": true
+    },
+    {
+      "id": "sheet-chrome",
+      "title": "Sheet chrome",
+      "block": true
+    },
+    {
+      "id": "entity-row-and-menu",
+      "title": "Entity row and entity menu",
+      "block": true
+    },
+    {
+      "id": "menus",
+      "title": "Menus",
+      "block": true
+    },
+    {
+      "id": "filters",
+      "title": "Filters",
+      "block": true
+    },
+    {
+      "id": "states",
+      "title": "States and feature state",
+      "block": true
+    },
+    {
+      "id": "popups-and-feedback",
+      "title": "Popups and feedback",
+      "block": true
+    },
+    {
+      "id": "icons",
+      "title": "Icon synchronisation",
+      "block": true
+    },
+    {
+      "id": "performance",
+      "title": "Performance and stability",
+      "block": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "invoices",
+      "name": "Invoices",
+      "aliases": ["Invoices", "Счета"],
+      "routes": ["/invoices", "/invoices?invoice=<id>", "/invoices/settings/:page?"],
+      "blueprints": [
+        "list-detail-sheet",
+        "entity-detail-sheet",
+        "short-form-dialog",
+        "settings-form-sheet"
+      ],
+      "status": "reference",
+      "files": ["src/sections/invoices/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "?scenario=loading|empty|filtered|error|no-access|locked|long",
+      "notes": "Row InvoiceRow, items builder useInvoiceActions (invoiceItems), facets useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
+      "knownDefects": [],
+      "crud": {
+        "entity": "invoice",
+        "testPrefix": "duckscreen-test",
+        "actions": [
+          {
+            "id": "create",
+            "how": "CreateButton in the toolbar",
+            "production": "safe"
+          },
+          {
+            "id": "markPaid",
+            "how": "row or sheet menu",
+            "production": "safe"
+          },
+          {
+            "id": "delete",
+            "how": "row or sheet menu, confirmed",
+            "production": "safe"
+          }
+        ],
+        "failures": "?scenario=error (first load fails, Retry succeeds)"
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "aliases": ["Settings", "Настройки"],
+      "routes": ["/settings", "/settings/:page", "/account"],
+      "blueprints": ["settings-hub"],
+      "status": "reference",
+      "files": ["src/sections/settings/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "",
+      "notes": "",
+      "knownDefects": []
+    },
+    {
+      "id": "login",
+      "name": "Sign in",
+      "aliases": ["Sign in", "Вход"],
+      "routes": ["/login"],
+      "blueprints": ["standalone-page"],
+      "status": "reference",
+      "files": ["src/login/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "Sign out from the account menu",
+      "notes": "StandalonePage frame from @duckbug/glass-shell",
+      "knownDefects": []
+    }
+  ]
+}

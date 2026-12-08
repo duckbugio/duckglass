@@ -1,0 +1,37 @@
+[package]
+name = "glass-app"
+version = "0.1.0"
+description = "The duckglass starter app"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+
+[lib]
+# The iOS project links the static library; desktop runs the binary.
+name = "glass_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+# The one Tauri release duckglass supports (docs/ARCHITECTURE.md section 9).
+tauri = { version = "~2.12.4", features = [] }
+# In this repository the plugin is the crate beside the template. An app made from the
+# template takes the release tag instead:
+# tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
+tauri-plugin-native-glass = { path = "../../../crates/tauri-plugin-native-glass" }
+
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
+# Haptic feedback of the kit's controls (`capabilities/mobile.json`).
+tauri-plugin-haptics = "~2.4.2"
+
+# The app is a workspace of its own (inside this repository too).
+[workspace]
+
+# Live native presentations need the patched wry; without it the first request of a child
+# WKWebView aborts the app. An app made from the template patches from the release tag:
+# wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
+# `npx glass doctor` checks that Cargo.lock resolves wry to it.
+[patch.crates-io]
+wry = { path = "../../../crates/wry" }

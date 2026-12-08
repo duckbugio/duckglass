@@ -41,7 +41,7 @@
   "devDependencies": {
     "@duckbug/glass-config": "0.1.0",
     "@duckbug/glass-intl": "0.1.0",
-    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/api": "~2.12.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",

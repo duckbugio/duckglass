@@ -1,0 +1,15 @@
+import {t} from '@duckbug/glass-intl';
+import {defineSheet} from '@duckbug/glass-shell';
+
+/**
+ * An invoice opens over its list: `/invoices?invoice=1042`. A short record, so a compact sheet
+ * (a wide one is for content: a log, a document, a split view). It scrolls its groups itself, so
+ * its footer action stays over them.
+ */
+export const invoiceSheet = defineSheet({
+    param: 'invoice',
+    size: 'compact',
+    scroll: 'own',
+    load: () => import('./InvoiceSheet'),
+    title: (id) => t('invoice.title', {id}),
+});
