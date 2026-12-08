@@ -507,7 +507,13 @@ static NSDictionary *NGPresentationCall(WKWebView *root, NSString *operation, NS
             UIVisualEffectView *material = presentation.host.material;
             material.frame = presentation.host.bounds;
             material.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-            if (@available(iOS 26.0, *)) material.effect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+            if (@available(iOS 26.0, *)) {
+                // Regular glass lets a footer action or the dock beneath glow through as coloured
+                // blobs. The sheet's own background tint covers what is under it; the edge stays glass.
+                UIGlassEffect *glass = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+                glass.tintColor = [UIColor.systemBackgroundColor colorWithAlphaComponent:0.86];
+                material.effect = glass;
+            }
             // Guarded forms request React's close decision before UIKit removes the sheet.
             controller.modalInPresentation = ![presentation.sheetOptions[@"dismissible"] boolValue] || [presentation.sheetOptions[@"controlled"] boolValue];
             controller.sheetPresentationController.delegate = owner;
