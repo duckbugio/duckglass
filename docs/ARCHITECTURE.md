@@ -304,9 +304,8 @@ Changes after the review of step 2, and the deviations it asked to record:
   - `@tauri-apps/api` is a hard peer even for web-only use (`/platform` imports it).
     Step 4 decides whether it becomes optional.
 - **Left for step 7.** The product rules dropped from kit files and the hand edits of the
-  codemod are in `glass-config/codemods/MANUAL-EDITS.md`. `glass-shell`'s `_shell.scss`
-  still has one product selector, `.dg-app-shell--mobile:has(.org-chat)`; it goes with the
-  shell review.
+  codemod are in `glass-config/codemods/MANUAL-EDITS.md`. The last product selectors in
+  `glass-shell`'s `_shell.scss` went in the step 3 review follow-ups (`data-dg-fixed-content`).
 
 ## 4. `@duckbug/glass-shell`: the app shell
 
@@ -348,7 +347,7 @@ type GlassManifest = {
     app: {name: string; mark?: ReactNode};   // sidebar header, window title
     groups: NavGroup[];                      // order = sidebar order; one group = one dock on a phone
     sections: SectionDef[];
-    home: string;                            // section id opened at '/'
+    home: SectionId;                         // section id opened at '/'
     account?: AccountSlot;                   // avatar entry closing the first group
     signedOut?: {useSignedOut: () => boolean; redirect: (returnTo: string) => string};
     sidebarFooter?: ComponentType<{collapsed: boolean}>;   // rare desktop extras
@@ -363,9 +362,8 @@ type SectionDef = {
     iconAnimation?: IconAnimation;       // optional selection motion, web and native tab
     match?: (location: Location) => boolean;   // default: pathname starts with path
     useBadge?: () => number | undefined; // hook; shown in sidebar, drawer, dock, native tab
-    useVisible?: () => boolean;          // hook; rights and feature gates
-    search?: 'dock' | 'header' | 'none'; // the section's search on a phone; default 'dock'
-    settings?: SheetDef;                 // the section's gear opens this sheet
+    useVisible?: () => boolean;          // hook; hides the entry, does not guard the route
+    dockSearch?: boolean;                // false: no search circle beside the dock; default true
 };
 type AccountSlot = {
     title: () => string;                 // label ("Account"): screen title and dock label, not a hook
@@ -375,26 +373,38 @@ type AccountSlot = {
 };
 ```
 
+`defineManifest({...})` returns the manifest with `route(handle)`, a `glassRoute` typed on
+its section ids, so a misspelt section or `home` fails to compile; in development it also
+throws on a duplicate section id or an undeclared group.
+
 Derived from this list and written nowhere else: sidebar, drawer, dock groups and order,
 native tab artwork, active highlight, the `EmptyState` section icon, the root title, and
 "root shows Menu, child shows Back". A dock with one item is not rendered.
 
 ### Routes
 
-Routes are plain react-router objects. The shell reads one handle:
+Routes are plain react-router objects typed `GlassRouteObject` (path, index, element or
+Component, handle, children). The shell renders them with `useRoutes`, so data-router
+fields (`lazy`, `loader`, `action`, `errorElement`, `ErrorBoundary`, `shouldRevalidate`,
+`HydrateFallback`) would be ignored; `createGlassRoutes` throws on them instead. Code
+splitting is `React.lazy` in `element`; data loading is the app's data layer. The shell
+reads one handle:
 
 ```ts
 glassRoute({
     section: 'invoices',                 // the manifest section this route belongs to
     title?: (match) => string,           // default: the section title
     parent?: (match) => string,          // nested route: where Back and the edge swipe go
-    layout?: 'shell' | 'standalone' | 'immersive',   // no chrome (sign-in) | header, no dock (a thread)
+    layout?: 'shell' | 'standalone',     // 'standalone': no chrome (sign-in)
+    layer?: 'settings',                  // opened from a page: a compact layer over it
     sheets?: SheetDef[],                 // sheets this route accepts
 })
 ```
 
-A route without `parent` is a root: Menu, no Back. With it: Back, and the swipe reveals
-that parent rendered underneath. No other file knows about Back.
+`section`, `layout` and `layer` are inherited from the nearest ancestor route that sets
+them and `sheets` add up along the match, so a parent route can carry them for its
+children. A route without `parent` is a root: Menu, no Back. With it: Back, and the swipe
+reveals that parent rendered underneath. No other file knows about Back.
 
 ### Sheets
 
@@ -405,6 +415,7 @@ beneath keeps its header, Menu and scroll:
 export const invoiceSheet = defineSheet({
     param: 'invoice',                    // /invoices?invoice=42
     size: 'wide',                        // 'wide' content sheet | 'compact' form or settings sheet
+    scroll?: 'shell',                    // default: wrapped in ScrollArea + PageContent | 'own'
     load: () => import('./InvoiceSheet'),   // default export: (props: {id: string; close(): void}) => JSX
 });
 const sheet = useSheet(invoiceSheet);
@@ -534,8 +545,10 @@ Where the shell differs from the plan above:
   `useKeepScreenAwake(active, {nativeCommand})` (the Tauri command is the app's, no longer
   DuckBug's `call_keep_awake`).
 - **glass-native.** `setTint(hex)` stores the app accent; every navigation carries it as
-  `tint` (validated `<= 0xffffff` in Rust) and native paints prominent buttons, counters and
-  the default tab selection with it, falling back to the old purple only without a tint.
+  `tint` (validated `<= 0xffffff` in Rust) and native paints prominent buttons and counters
+  with it, falling back to the old purple only without a tint. (As built, the tab selection
+  did not follow it: `selectedTintToken` accepted only `#rrggbb` while the kit's tokens are
+  `color-mix()`, so tabs fell to system blue. Fixed in the review follow-ups below.)
 - **Tests.** Ported: back swipe (`useIosBackSwipe`, document and interactive Back),
   mobile menu motion, route content host, links and search params. New, against
   `examples/billing`: desktop and phone chrome from the manifest (order, active, badge,
@@ -547,6 +560,92 @@ Where the shell differs from the plan above:
   `createGlassApp`; checked at 1280 (sidebar, sheet), 768 and 390 (header, dock, drawer,
   Back with the parent underneath, sheet over its list). Native iOS/macOS presentation is
   not verified here: it needs the Tauri build of step 4.
+
+### Step 3 review follow-ups (2026-12-08)
+
+The Fable review of the shell (`docs/reviews/step3-followups.md`, now holding only what
+waits for step 4, the skill and step 7). Where the result differs from the review or the
+plan above:
+
+- **Native tint.** `glass-native` resolves `selectedTintToken` to sRGB itself: it parses
+  the token's raw value when it is a colour, otherwise reads the computed `color` of a
+  hidden probe beside the anchor (`color(srgb …)`, `rgb()`, `#rgb`/`#rrggbb(aa)`;
+  `parseSrgb` is exported). Native falls back to the app tint (`NGBrandColor()`) for tab
+  and filter rail selection when there is none. `setTint(light, dark)` takes the dark
+  accent too and sends the new `set_tint` command (`allow-set-tint` is in the default
+  permission set): on iOS it sets `tintColor` on every window of every scene, as a dynamic
+  light/dark colour, and on windows that appear later, so sheets, pickers, menus, the caret
+  and alerts stop using system blue. macOS keeps the system accent for those (AppKit
+  controls follow the user's accent). The `AccentColor` asset waits for the template
+  (step 4). Device behaviour is not verified here; the Objective-C passes
+  `xcrun --sdk iphonesimulator clang -fsyntax-only` and `cargo check`.
+- **Settings layer.** A route joins the layer with `glassRoute({layer: 'settings'})`
+  (inherited by its children). `SectionDef.settings` is deleted rather than wired (review
+  item 11's other option): a settings sheet per section is a layer route the page's
+  `SettingsButton href` opens. Navigation keeps the layer entry only while the target is a
+  layer route, so a link out of the layer is a plain push; history state from an earlier
+  layer is ignored on a non-layer route; an entry without state is re-stamped from the
+  remembered one. DuckBug's cold-link behaviour is ported: a layer route opened from a link
+  renders over its route's `parent` and closes by replacing to it (`replaceOnClose`).
+  `useSheet().open` keeps the current history state, so a sheet over the layer keeps it.
+- **Routes.** `GlassRouteObject` and the data-router guard (above). `handle` merges up the
+  match (section, layout, layer from the nearest ancestor; sheets concatenated).
+  `layout: 'immersive'` is dropped from the public type until step 7 needs a thread layout
+  (it only set classes). `defineManifest` types routes on section ids.
+- **Sheets.** Content is wrapped in `ScrollArea` + `PageContent` unless the sheet says
+  `scroll: 'own'`. In development `defineSheet` throws on a parameter the screen already
+  uses (`SCREEN_QUERY_KEYS`), `createGlassRoutes` throws on two sheets with one parameter
+  along a route chain, and `useSheet` warns when the live route does not list the sheet.
+  The wide sheet over the sidebar is DuckBug's behaviour and stays; the default stays
+  `wide`, the example's record sheet is `compact`.
+- **Scroll ownership.** One CSS rule: `.dg-app-shell__content` scrolls unless it holds a
+  `.dg-rail-layout`, an island page container or `[data-dg-fixed-content]` (a page that
+  lays out its own fixed regions: a chat, a board). The `MutationObserver` in `AppShell`
+  and the root heuristic of the Back underlay are gone, and so are the product selectors
+  (`.org-chat`, kanban, project page). Phone scroll bars are hidden on every screen.
+- **Back chrome.** The covered screen's chrome is scoped to its own destination
+  (`lead.backHref ?? screen.backHref`), so its native bars do not flash on pop. Back
+  pushes the parent, as DuckBug does (review item 20, kept).
+- **Hooks once.** `NavStateProvider` inside the signed-in shell calls every section's
+  `useVisible`/`useBadge` and the account's `useAvatar`/`useSubtitle` once per render;
+  sidebar, drawer, dock and account read the result. It sits inside the shell rather than
+  `ShellProvider`, so the hooks do not run for a signed-out or standalone screen.
+  `useVisible` hides a section's entries; it does not guard the route (the app redirects
+  or renders its own denial).
+- **Search.** `SectionDef.search` became `dockSearch?: boolean` (`'header'` and `'dock'`
+  rendered the same).
+- **Canvas.** DuckBug's unified cold-start background is ported as one flat canvas: the
+  accent mixed 4% into `#f5f5f7` (light) or 6% into `#101014` (dark, from `accentDark`),
+  `--dg-shell-canvas`, painted on `html.dg-shell-canvas` (set while a shell layout is
+  mounted, so a standalone sign-in page keeps the kit's own background) with a transparent
+  body. The lavender atmosphere gradients are gone. `canvasColors(theme)` returns the same
+  two colours as hex for step 4's `index.html` and Tauri `backgroundColor`
+  (`SHELL_CANVAS_CLASS` is the class); the default accent gives `#edf0f7` / `#121621`.
+- **Names.** Unprefixed custom properties renamed (`--dg-mobile-header-min-height`,
+  `--dg-header-toolbar-count`, `--dg-header-action-count`, `--dg-header-trailing-count`,
+  `--dg-header-side-width`); the never-set `--removed-body-scroll-bar-size` term
+  (react-remove-scroll's, from Gravity) is dropped from the shell. The kit's
+  `SideMenuLayout.scss` still reads it with a `0px` fallback. A test keeps every custom
+  property and class in the shell's sources under `dg-`.
+- **Kit change.** `Filters` in a page `Toolbar` takes the leading room (`flex: 1 1 0`), so
+  its strip measures what is left: before, it measured zero beside a search field and
+  folded every facet into the launcher.
+- **Example.** `examples/billing` is the typical app: facets (`Filters` with status and
+  customer), `SearchField`, `ActionsMenu`, a settings gear to a layer route,
+  `CreateButton`, `useHeaderTitle` with a hook-driven subtitle and badge, `signedOut` with a
+  standalone `/login`, `sidebarFooter`, a compact record sheet with a `useSheetHeader`
+  action, and no duplicate group title in the settings pages.
+- **Tests.** The shell has 118 tests in 22 files. Ported from DuckBug's `widgets/Layout`
+  into `test/native/`: the header (semantic toolbar order and readiness, page actions in
+  the scoped header, menu poster and CSS control size, one header across sections and
+  history), dock re-tap and native reselect, collapsed rail brand glass, Back underlay,
+  phone header Back/Menu/swipe/lead, and the dock's search inset. They mock the plugin's
+  React hook and capabilities (`test/native/harness.ts`) and stub image rasters; the
+  iPad-only filter rail case and the Assistant's chat toolbar are not ported (no iPad
+  detection or chat screen in the shell).
+- **Demo.** Checked again at 1280 (toolbar with facets, compact sheet, settings layer),
+  768 (phone header with subtitle, dock, nested page with one title) and 390 (dock and
+  search, drawer, compact sheet, `/login`).
 
 ## 5. Replacing Gravity
 
