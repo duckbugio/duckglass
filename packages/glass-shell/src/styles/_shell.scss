@@ -1180,6 +1180,35 @@ html.dg-shell-canvas {
         @include scrollEdge.header(44px);
     }
 
+    // With a filter strip under the header, the web phone's fade moves into the page, below
+    // the strip: the header's own layer ends at the header, and one layer under the chips runs
+    // from the top past the strip. Rows scrolling up are dimmed before they reach the chips and
+    // the title, and the chips at rest are never dimmed as if disabled. (The page is isolated,
+    // so the strip cannot be lifted above the header's layer instead.) iOS paints its own.
+    html:not(.dg-native-shell_ios)
+        .dg-app-shell--mobile:has(.dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters))
+        .dg-mobile-header::before {
+        inset-block-end: 0;
+        @include scrollEdge.header(12px);
+    }
+
+    html:not(.dg-native-shell_ios)
+        .dg-app-shell--mobile
+        .dg-rail-layout__main:has(
+            > .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters)
+        )::before {
+        position: absolute;
+        z-index: 5;
+        inset: 0 0 auto;
+        height: calc(
+            var(--dg-shell-page-top-gap, 16px) + var(--dg-toolbar-block-size, 32px) +
+                var(--dg-toolbar-content-gap, 16px)
+        );
+        @include scrollEdge.header(28px);
+        content: '';
+        pointer-events: none;
+    }
+
     // On the iOS shell the title and the controls are native glass above this layer, so the
     // layer is a light tint whose fade runs over the whole header (D-092): the status area,
     // the title row and, where a section has one, its filter row.

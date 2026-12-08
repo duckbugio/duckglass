@@ -471,6 +471,14 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         grid-template-columns: var(--dg-mobile-header-control-size) minmax(0, 1fr) var(
                 --dg-header-side-width
             );
+
+        // Once the trailing group outgrows the leading control, UIKit leads the title (its
+        // lines centred on each other); the web phone layout does the same.
+        .dg-mobile-header-title {
+            justify-self: start;
+            width: auto;
+            max-width: 100%;
+        }
     }
 
     &.dg-mobile-header-appbar_with-action {
