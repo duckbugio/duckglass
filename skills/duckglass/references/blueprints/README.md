@@ -9,20 +9,21 @@ archetype.
 
 | The data is | Archetype | Blueprint | Reference in the template |
 | --- | --- | --- | --- |
-| A collection of records with a state, opened one at a time | List with a detail sheet | `list-detail-sheet.md` | The template's list section (the model: `examples/billing/InvoicesPage.tsx`) |
-| One record of a list, read, acted on or edited | Entity detail sheet (read; edit in place) | `entity-detail-sheet.md` | The record of that section (`InvoiceSheet.tsx`) |
-| Many groups of settings with their own destinations | Settings hub and stack | `settings-hub.md` | The template's Settings (`SettingsPages.tsx`: `SettingsHubPage`, `SettingsDetailPage`) |
-| Options of one thing edited a few at a time; a create or edit form with more than a few fields | Settings form in a sheet | `settings-form-sheet.md` | The section's settings layer (`InvoiceSettingsPage`) |
-| Two to six fields and a submit: create, rename, add | Short form dialog | `short-form-dialog.md` | "New …" and "Rename" of the list section |
-| A page with no chrome: sign-in, a result, an invitation | Standalone page | `standalone-page.md` | The template's sign-in (`LoginPage`) |
+| A collection of records with a state, opened one at a time | List with a detail sheet | `list-detail-sheet.md` | The template's Invoices (`src/sections/invoices/InvoicesPage.tsx`) |
+| One record of a list, read, acted on or edited | Entity detail sheet (read; edit in place) | `entity-detail-sheet.md` | The invoice sheet (`sheets.ts`, `InvoiceSheet.tsx`) |
+| Many groups of settings with their own destinations | Settings hub and stack | `settings-hub.md` | The template's Settings (`src/sections/settings/SettingsHubPage.tsx`, `SettingsDetailPage.tsx`) |
+| Options of one thing edited a few at a time; a create or edit form with more than a few fields | Settings form in a sheet | `settings-form-sheet.md` | The invoices settings layer (`InvoiceSettingsPage.tsx`) |
+| Two to six fields and a submit: create, rename, add | Short form dialog | `short-form-dialog.md` | "New invoice" (`NewInvoiceDialog.tsx`); no "Rename" in 0.1 |
+| A page with no chrome: sign-in, a result, an invitation | Standalone page | `standalone-page.md` | The template's sign-in (`src/login/LoginPage.tsx`) |
 | Numbers and trends at a glance | Dashboard | `other-archetypes.md` | None in 0.1: generic rules only |
 | Items each waiting for the viewer's decision | Decision queue | `other-archetypes.md` | None: generic rules only |
 | Items moving through stages | Board | `other-archetypes.md` | None: generic rules only; no board component in the kit |
 | Messages over time | Conversation | `other-archetypes.md` | None: generic rules only |
 | Documents in a tree, read beside it | Browser with a reader | `other-archetypes.md` | None: generic rules only (`SplitPane`) |
 
-TODO(step4): replace the "model" file names with the template's own page files and add
-the capture file names from `templates/app/design/references`.
+Paths are under `templates/app`. Captures are in
+`templates/app/design/references/<blueprint>/`, named `<screen>-<device>-<theme>.png`;
+each blueprint's Reference lists its own, and `../audit.md` lists them per device.
 
 How to choose between neighbours:
 

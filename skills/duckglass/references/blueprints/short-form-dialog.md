@@ -9,9 +9,10 @@ Blocks: `../feedback.md`, `../copy.md`.
 
 ## Reference
 
-- "New …" and "Rename" of the template's list section.
-- TODO(step4): the template's dialog files and the captures in
-  `templates/app/design/references/short-form-dialog/`.
+- "New invoice" of the template: `templates/app/src/sections/invoices/NewInvoiceDialog.tsx`,
+  opened by `CreateButton` in `InvoicesPage.tsx`; the new draft opens in its sheet. The
+  template has no "Rename" in 0.1.
+- No captures of it yet in `templates/app/design/references/`.
 
 ## Anatomy
 
@@ -25,13 +26,18 @@ All from `@duckbug/glass-ui`.
 | 4 | Footer | `Dialog.Footer`: `Dialog.CancelButton`, then one primary `Button` | Primary last on desktop; stacked full-width in a sheet |
 
 ```tsx
-<Dialog.Form title={t('invoices.new.title')} open={open} onOpenChange={setOpen}>
-    <TextInput label={t('invoices.customer')} placeholder={t('common.required')}
-        value={customer} onUpdate={setCustomer} />
+<Dialog.Form title={t('invoices.create')} open={open} onOpenChange={onOpenChange}>
+    <Select label={t('invoice.customer')} value={[customer]}
+        options={CUSTOMERS.map((name) => ({value: name, content: name}))}
+        onUpdate={([next]) => next && setCustomer(next)} />
+    <TextInput label={t('invoice.amount')} placeholder={t('invoice.amountPlaceholder')}
+        inputMode="decimal" value={amount} onUpdate={setAmount}
+        onKeyDown={(event) => event.key === 'Enter' && submit()} />
     {error ? <Alert theme="danger" message={error} /> : null}
     <Dialog.Footer
-        textButtonCancel={t('common.cancel')} onClickButtonCancel={() => setOpen(false)}
-        textButtonApply={t('common.create')} onClickButtonApply={submit} loading={pending}
+        textButtonCancel={t('common.cancel')} onClickButtonCancel={() => onOpenChange(false)}
+        textButtonApply={t('invoices.createAction')} propsButtonApply={{disabled: !valid}}
+        onClickButtonApply={submit} loading={pending}
     />
 </Dialog.Form>
 ```
@@ -41,8 +47,11 @@ longer form is `Dialog open onClose` with `Dialog.Header caption subtitle action
 `Dialog.Body` and `Dialog.Footer` (children may replace its two buttons:
 `Dialog.CancelButton`, then one primary `Button`).
 
-TODO(step4): confirm this snippet against the template's dialog (submit on Enter, the
-`Alert` theme names).
+`Dialog.Form` renders no `<form>`: Enter submits only through the last field's
+`onKeyDown`, as above. `Alert` themes are `info` (default), `success`, `warning` and
+`danger`. The template's `NewInvoiceDialog.tsx` is this snippet without the `Alert` and
+`loading` lines: its mock request cannot fail, so it closes at once and opens the new
+draft in its sheet. A dialog whose request can fail keeps both.
 
 ## Behaviour
 

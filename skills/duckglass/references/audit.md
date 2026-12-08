@@ -81,8 +81,21 @@ duckglass, not a local override of the preset.
     simulator; anything touching navigation, a header, a toolbar or a sheet takes all.
 22. The three signs of a native launch were confirmed first (`environment.md`).
 
-TODO(step4): the reference capture for each blueprint and device, by file name, from
-`templates/app/design/references`.
+References in `templates/app/design/references/`, as
+`<blueprint>/<screen>-<device>-<theme>.png`:
+
+| Blueprint | web, web-mobile | iphone | ipad | Duo | macos |
+| --- | --- | --- | --- | --- | --- |
+| list-detail-sheet | `list-web-*`, `list-web-mobile-*` | `list-iphone-*`, `filtered-iphone-light`, `search-iphone-light`, `search-keyboard-iphone-light` | `list-ipad-*` | `list-open-duo-*`, `list-closed-duo-*`, `sheet-{open,half-open,closed}-duo-light` | none |
+| entity-detail-sheet | none | `record-iphone-*`, `discard-guard-iphone-dark`, `swipe-guard-iphone-light` | none | `sheet-*-duo-light` above | none |
+| settings-hub | none | `hub-iphone-*`, `destination-iphone-dark` | none | none | none |
+| settings-form-sheet | none | `settings-layer-iphone-*` | none | none | none |
+| menus | none | `row-menu-iphone-*`, `sheet-menu-iphone-*`, `filter-picker-iphone-light` | none | none | none |
+| chrome-navigation | none | `drawer-iphone-dark` | none | none | none |
+| short-form-dialog, standalone-page, filters | none | none | none | none | none |
+
+`*` is `light` and `dark`. Where the table says none, there is no reference yet: compare
+against the blueprint and say in the report that no reference was available.
 
 ## Searches
 

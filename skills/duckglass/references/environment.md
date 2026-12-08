@@ -9,14 +9,18 @@ true on each platform.
 
 | Platform | Start | What you are looking at |
 | --- | --- | --- |
-| Web | TODO(step4): the template's web dev task and port | The HTML presentation: desktop at 1280, phone layout under 768 |
-| macOS | TODO(step4): the template's macOS dev task | The AppKit shell: one titlebar, glass sidebar and toolbar controls |
-| iPhone simulator | TODO(step4): the template's iPhone task and the simulator name it uses | UIKit bar, tab bar, page sheets |
-| iPad simulator | TODO(step4): the template's iPad task | Sidebar, filter rail, form-width sheets |
-| iPhone Duo simulator | TODO(step4): the template's iPhone Duo task | The foldable: closed, half open, open |
+| Web | `npm run dev`: `http://localhost:5173` | The HTML presentation: desktop at 1280, phone layout under 768 |
+| macOS | `npm run macos` (`tauri dev` on port 5173); `npm run macos:build` for a debug bundle at `src-tauri/target/debug/bundle/macos/Billing.app` | The AppKit shell: one titlebar, glass sidebar and toolbar controls |
+| iPhone simulator | `npm run ios:sim` (simulator "iPhone 17") | UIKit bar, tab bar, page sheets |
+| iPad simulator | `npm run ios:sim -- --device "iPad Pro 13-inch (M5)"` | Sidebar, filter rail, form-width sheets |
+| iPhone Duo simulator | `npm run ios:sim -- --device "iPhone Duo"` | The foldable: closed, half open, open |
 
-Read the task in the template's task file before the first use in a session; the file
-is the source and this table names it.
+`ios:sim` (`scripts/ios-sim.mjs`) boots the named simulator if needed, builds the app
+with `tauri ios build --target aarch64-sim --debug --archive-only`, installs
+`src-tauri/gen/apple/build/glass-app_iOS.xcarchive/Products/Applications/Billing.app` and
+launches `io.duckbug.glass.template`. `--device` takes a name or a UDID; `--no-build`
+reinstalls the last build. Read the scripts in `package.json` before the first use in a
+session; the file is the source and this table names it.
 
 ## The native-shell environment
 
@@ -33,8 +37,14 @@ looks broken.
 - A browser tab on the dev server is the web fallback. It is not a native test, at any
   width.
 
-TODO(step4): the exact variables the template's tasks set, the ports, and whether a
-proxy stands in front of Vite for a cold simulator load.
+In the template: `npm run macos` runs `tauri dev`, which starts `npm run dev` with
+`TAURI_ENV_PLATFORM` set and loads `http://localhost:5173` (`build.devUrl`; the
+`glass()` preset fixes the port with `strictPort`). `npm run ios:sim` starts no dev
+server: `tauri ios build` runs `npm run build` with `TAURI_ENV_PLATFORM=ios` and bundles
+`dist` into the app, so what you see is what ships, and a code change needs another
+`ios:sim`. `npx tauri ios dev` is the live-reload alternative on one device (Tauri sets
+`TAURI_DEV_HOST`; the preset serves on it with HMR on port 5174). No proxy stands in
+front of Vite.
 
 ## How to tell a native launch is right
 
@@ -57,13 +67,20 @@ not touch the page.
 | --- | --- |
 | Web | 1280×800 and 390×844, light and dark. With duckscreen: `capture.mjs --url <url> --out <dir>` |
 | iPhone, iPad simulator | `xcrun simctl io <udid> screenshot <file>`; UDIDs from `xcrun simctl list devices booted` |
-| iPhone Duo | Two displays: capture the lit one. TODO(step4): the display ids for closed and open on the simulator runtime the template targets, and the command that moves the hinge |
-| macOS | A window capture of the app. TODO(step4): the template's capture command |
+| iPhone Duo | Two displays: capture the lit one with the iOS Simulator tool's `screenshot`, which follows it. Move the hinge with the tool's `set_posture`: `closed`, `half_open` (`angle`, default 130) or `open`; `posture` reads back the state, angle and lit screen. Closed is 466×678 points, open 951×669. Do not use `xcrun simctl io <udid> screenshot --display=2`: it hangs |
+| macOS | Not yet verified: the template's macOS content has not been captured (no Screen Recording grant). The intended capture: the window id from `swift -e 'import CoreGraphics; let l = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []; for w in l where (w["kCGWindowOwnerName"] as? String) == "Billing" { print(w["kCGWindowNumber"]!) }'`, then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission |
 
 - Viewports: 1280 and 390 always; 320, 480, 768 and 769 when the layout class changes
   there.
-- Theme and language: TODO(step4): the template's switches (`?theme=`, `&lang=` or the
-  in-app setting) and its scenario switch for states.
+- Theme: no URL switch. The app follows the device (`prefers-color-scheme`; duckscreen
+  `capture.mjs` emulates it per theme) unless `localStorage['dg.appearance.theme']` is
+  `light` or `dark`. On a simulator: Settings → Display, or the simulator tool's
+  `set_appearance`.
+- Language: no URL switch. The app starts in the browser's language among its
+  languages (`navigator.language`, fallback `en`): set the browser or simulator locale.
+- States: `?scenario=loading|empty|filtered|error|no-access|locked|long`, kept for the
+  tab's session (`?scenario=` returns to the normal data); a native build bakes one in
+  with `VITE_SCENARIO=empty npm run ios:sim` (`src/mock/scenario.ts`).
 - Name a simulator by UDID or exact name; a partial name can match another booted one.
 - iPad: portrait, landscape and a narrow split. iPhone Duo: closed, half open, open,
   and fold with a sheet open.
@@ -71,8 +88,22 @@ not touch the page.
   `pair.mjs --target <png> --reference <png> --out <png>`). The references are the
   template's own screens in `design/references/`.
 
-TODO(step4): the reference file names in `templates/app/design/references` (per
-blueprint, device and theme) once the template is captured.
+The references are named `<blueprint>/<screen>-<device>-<theme>.png`, devices `web`
+(1280), `web-mobile` (390), `macos`, `iphone`, `ipad`, `open-duo`, `half-open-duo`,
+`closed-duo`; for example `list-detail-sheet/list-closed-duo-dark.png`. Name your
+captures the same way. Captured so far:
+
+| Blueprint | Files |
+| --- | --- |
+| list-detail-sheet | `list-web-{light,dark}`, `list-web-mobile-{light,dark}`, `list-iphone-{light,dark}`, `list-ipad-{light,dark}`, `list-open-duo-{light,dark}`, `list-closed-duo-{light,dark}`, `filtered-iphone-light`, `search-iphone-light`, `search-keyboard-iphone-light`, `sheet-open-duo-light`, `sheet-half-open-duo-light`, `sheet-closed-duo-light` |
+| entity-detail-sheet | `record-iphone-{light,dark}`, `discard-guard-iphone-dark`, `swipe-guard-iphone-light` |
+| settings-form-sheet | `settings-layer-iphone-{light,dark}` |
+| settings-hub | `hub-iphone-{light,dark}`, `destination-iphone-dark` |
+| menus | `row-menu-iphone-{light,dark}`, `sheet-menu-iphone-{light,dark}`, `filter-picker-iphone-light` |
+| chrome-navigation | `drawer-iphone-dark` |
+
+Not captured yet: anything on macOS; short-form-dialog; standalone-page; the list's
+loading, empty and failed states; filters on iPad.
 
 ## Data for looking
 
@@ -88,10 +119,10 @@ blueprint, device and theme) once the template is captured.
 
 | Check | Command |
 | --- | --- |
-| Lint (ESLint with the `app` guards) | TODO(step4): template task; underneath `eslint .` |
+| Lint (ESLint with the `app` guards) | `npm run lint`: `tsc -p tsconfig.json && eslint . && stylelint index.html` |
 | Styles | `stylelint "src/**/*.scss" index.html` |
 | Types | `tsc --noEmit` |
-| Unit tests, locale parity | TODO(step4): template task |
+| Unit tests, locale parity | `npm test` (`vitest run`) |
 | Project health | `npx glass doctor` |
 | duckscreen config | `node <duckscreen>/tools/validate.mjs --project design` |
 | Static scan | `node <duckscreen>/tools/scan.mjs --project design --section <id>` |

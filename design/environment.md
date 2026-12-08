@@ -6,16 +6,16 @@ against this file before changing code or blaming the kit. What must be true on 
 platform, and why, is in the `duckglass` skill (`references/environment.md`); this file
 holds this app's exact commands.
 
-TODO(step4): every command below comes from `templates/app` once it runs on each
-device; until then the cells say what belongs in them.
+Every command below is the template's (`templates/app/package.json`); an app made from
+it keeps them.
 
 ## Web
 
 | Need | Command | Open |
 | --- | --- | --- |
-| The app with mock data (the default for captures) | TODO(step4): web dev task | TODO(step4): URL and port |
-| A state of a section | the same | TODO(step4): scenario switch (`loading`, `empty`, `filtered`, `error`, `no-access`, `long`) |
-| Theme and language | the same | TODO(step4): theme and language switches |
+| The app with mock data (the default for captures) | `npm run dev` | `http://localhost:5173` |
+| A state of a section | the same | `?scenario=loading\|empty\|filtered\|error\|no-access\|locked\|long`, kept for the tab's session; `?scenario=` returns to the normal data (`src/mock/scenario.ts`) |
+| Theme and language | the same | No URL switch. Theme: the device's (`prefers-color-scheme`) unless `localStorage['dg.appearance.theme']` is `light` or `dark`. Language: the browser's among `en`, `ru` (fallback `en`) |
 
 Viewports to capture: 1280 and 390 always; 320, 480, 768 and 769 when the layout class
 changes there.
@@ -27,8 +27,9 @@ changes there.
 
 | Need | Command |
 | --- | --- |
-| The app in the Tauri shell | TODO(step4): macOS dev task |
-| A capture | TODO(step4): capture command |
+| The app in the Tauri shell | `npm run macos` (`tauri dev` on port 5173) |
+| A debug bundle | `npm run macos:build`: `src-tauri/target/debug/bundle/macos/Billing.app` |
+| A capture | Not yet verified (no capture of the macOS content so far). Intended: the window id of `Billing` from `CGWindowListCopyWindowInfo` (the `swift -e` line in the skill's `references/environment.md`), then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission |
 
 **How to tell it is running correctly**: one titlebar with the traffic lights over the
 sidebar; glass toolbar controls; the sidebar resizes and collapses.
@@ -37,14 +38,17 @@ sidebar; glass toolbar controls; the sidebar resizes and collapses.
 
 | Need | Command |
 | --- | --- |
-| iPhone | TODO(step4): task and simulator name |
-| iPad | TODO(step4): task and simulator name |
-| iPhone Duo | TODO(step4): task and simulator name; how to set closed, half open, open |
-| A capture | `xcrun simctl io <udid> screenshot <file>`; TODO(step4): the display to capture on the iPhone Duo closed and open |
+| iPhone | `npm run ios:sim` ("iPhone 17") |
+| iPad | `npm run ios:sim -- --device "iPad Pro 13-inch (M5)"` |
+| iPhone Duo | `npm run ios:sim -- --device "iPhone Duo"`; the iOS Simulator tool's `set_posture` `closed`, `half_open` (`angle`, default 130) or `open`, read back with `posture` |
+| A state on a device | `VITE_SCENARIO=empty npm run ios:sim` |
+| Reinstall the last build | `npm run ios:sim -- --no-build` |
+| A capture | iPhone, iPad: `xcrun simctl io <udid> screenshot <file>`. iPhone Duo: the simulator tool's `screenshot`, which captures the lit display (closed 466×678 points, open 951×669); `simctl io … --display=2` hangs |
 
-Start the app only through these tasks: they run the dev server with the native-shell
-environment. A dev server started by hand serves the plain web build into the
-simulator and nothing native is drawn.
+`ios:sim` builds `dist` into the app with the native-shell environment
+(`TAURI_ENV_PLATFORM=ios`); there is no dev server, so a change needs another run.
+`npx tauri ios dev` is the live-reload alternative on one device. A dev server started
+by hand serves the plain web build into the simulator and nothing native is drawn.
 
 **How to tell it is running correctly** (check before looking at your screen):
 
@@ -62,9 +66,9 @@ fold with a sheet open.
 
 | Check | Command |
 | --- | --- |
-| Lint: ESLint `app` guards and stylelint | `npm run lint` (TODO(step4): confirm the task name) |
+| Lint: types, ESLint `app` guards and stylelint | `npm run lint` (`tsc -p tsconfig.json && eslint . && stylelint index.html`) |
 | Types | `npx tsc --noEmit` |
-| Unit tests and locale parity | `npm test` (TODO(step4): confirm) |
+| Unit tests and locale parity | `npm test` (`vitest run`) |
 | Project health | `npx glass doctor` |
 | This config | `node <duckscreen>/tools/validate.mjs --project design` |
 | Static scan of a section | `node <duckscreen>/tools/scan.mjs --project design --section <id>` |

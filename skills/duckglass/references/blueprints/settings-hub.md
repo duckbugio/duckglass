@@ -9,12 +9,11 @@ Blocks: `../chrome.md`, `../shell.md`, `../states.md`, `../icons.md`.
 
 ## Reference
 
-- The template's Settings. Model for the wiring:
-  `packages/glass-shell/examples/billing/SettingsPages.tsx` (`SettingsHubPage`,
-  `SettingsDetailPage`, `AccountPage`) and the `settings`, `settings/:page` and
-  `account` routes in `app.tsx`.
-- TODO(step4): the template's settings files and the captures in
-  `templates/app/design/references/settings-hub/`.
+- The template's Settings, in `templates/app/src/sections/settings/`:
+  `SettingsHubPage.tsx`, `SettingsDetailPage.tsx`, `AccountPage.tsx`, `PlanFooter.tsx`,
+  `pages.ts`; the `settings`, `settings/:page` and `account` routes in `src/routes.tsx`.
+- Captures in `templates/app/design/references/settings-hub/`: `hub-iphone-{light,dark}`,
+  `destination-iphone-dark`. Not captured yet: web, iPad, Duo, macOS.
 
 ## Anatomy
 
@@ -29,9 +28,10 @@ Blocks: `../chrome.md`, `../shell.md`, `../states.md`, `../icons.md`.
 | 7 | Forms and facts on a nested page | Rows of groups as in `settings-form-sheet.md`, region 3; a destructive action is a `destructive` row with the consequence as the group's `hint` | |
 | 8 | Lists on a nested page (keys, members, integrations) | `ItemCardTwoRows` (state as `leading`, the key figure in `corner`, one meta line) with `EnabledIndicator`; the list's actions are rows of a group under it | |
 
-TODO(step4): confirm from the template how a row's leading icon is composed
-(`SettingsRow left`) and whether a desktop layout with the hub beside the section
-(`SettingsSideStackLayout`, `SettingsNav*`) is used in 0.1.
+In 0.1 the template's hub rows are text only (`left={t(...)}`); `SettingsRow` has no
+icon prop, so a leading icon is part of the `left` node, and the template does not show
+one yet. The template uses no `SettingsSideStackLayout` or `SettingsNav*`: the hub is a
+page on every device.
 
 ## Behaviour
 

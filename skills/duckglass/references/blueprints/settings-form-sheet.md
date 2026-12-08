@@ -10,12 +10,12 @@ Blocks: `../sheets.md`, `../feedback.md`, `../states.md`, `../icons.md`.
 
 ## Reference
 
-- The settings layer of the template's list section. Model for the wiring:
-  `InvoiceSettingsPage` in `packages/glass-shell/examples/billing/SettingsPages.tsx`,
-  the `invoices/settings/:page?` route with `layer: 'settings'` in `app.tsx`, and
-  `SettingsButton href` in `InvoicesPage.tsx`.
-- TODO(step4): the template's form files and the captures in
-  `templates/app/design/references/settings-form-sheet/`.
+- The invoices settings layer of the template:
+  `templates/app/src/sections/invoices/InvoiceSettingsPage.tsx`, the
+  `invoices/settings/:page?` route with `layer: 'settings'` in `src/routes.tsx`, and
+  `SettingsButton href="/invoices/settings"` in `InvoicesPage.tsx`.
+- Captures in `templates/app/design/references/settings-form-sheet/`:
+  `settings-layer-iphone-{light,dark}`. Not captured yet: web, iPad, Duo, macOS.
 
 ## Anatomy
 

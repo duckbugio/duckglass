@@ -10,12 +10,18 @@ Blocks: `../lists-and-rows.md`, `../menus.md`, `../chrome.md`, `../filters.md`,
 
 ## Reference
 
-- The template's list section. Model for the wiring:
-  `packages/glass-shell/examples/billing/InvoicesPage.tsx` (page, toolbar, facets,
-  `useHeaderTitle`, `sheet.link`), `sheets.ts` (`defineSheet`), `app.tsx` (section and
-  route with `sheets`).
-- TODO(step4): the template's page, row, items builder, facets and states files, and
-  the captures in `templates/app/design/references/list-detail-sheet/`.
+- The template's Invoices, in `templates/app/src/sections/invoices/`: `InvoicesPage.tsx`
+  (page, toolbar, facets, `useHeaderTitle`, every state), `InvoiceRow.tsx` (the kit's
+  `RecordItem` with the state mark of `invoiceStatus.tsx`), `useInvoiceActions.tsx` (the
+  one items builder, `invoiceItems`), `useInvoiceFacets.ts`, `sheets.ts` (`defineSheet`);
+  the section in `src/manifest.ts` and the route with `sheets` in `src/routes.tsx`. The
+  states come from `src/mock/scenario.ts` (`?scenario=…`).
+- Captures in `templates/app/design/references/list-detail-sheet/`:
+  `list-web-{light,dark}`, `list-web-mobile-{light,dark}`, `list-iphone-{light,dark}`,
+  `list-ipad-{light,dark}`, `list-open-duo-{light,dark}`, `list-closed-duo-{light,dark}`,
+  `filtered-iphone-light`, `search-iphone-light`, `search-keyboard-iphone-light`,
+  `sheet-open-duo-light`, `sheet-half-open-duo-light`, `sheet-closed-duo-light`. Not
+  captured yet: macOS; loading, empty and failed.
 
 ## Anatomy
 

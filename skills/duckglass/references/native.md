@@ -113,5 +113,15 @@ In this order:
 5. Reduce Transparency, the largest text size, dark theme: still correct.
 6. Fold and unfold the iPhone Duo with a sheet open.
 
-TODO(step4): list which controls were verified as acknowledged on each device while
-building the template, and any that fall back by design in 0.1.
+Seen native while building the template (`templates/app/design/references/`):
+
+| Device | Verified |
+| --- | --- |
+| iPhone 17 | Tab bar (accent selection, badge), header title with subtitle and the trailing glass group, filter strip and native filter sheet, search circle expanding to a field over the keyboard, context menu on a row (disabled items with descriptions, Delete last), the sheet's "…" menu, the record page sheet with its footer, the unsaved-changes prompt from the close button and from a swipe, the settings layer and hub, a cold start without a flash; light and dark |
+| iPad Pro 13-inch (M5) | Sidebar with badge and plan footer; toolbar with facets, search, "…", settings and create, in glass. From captures only: not driven by taps |
+| iPhone Duo | Closed: tabs and header in the vertical strip beside the page. Open: rail sidebar and toolbar. The invoice sheet kept open across open, half open and closed; light and dark |
+| macOS | `macos:build` builds and the window opens. Its content is not yet verified: titlebar drag, sidebar glass, toolbar controls and tint |
+
+Not yet verified on any device: the accent tint in pickers, alerts and a window opened
+after the tint was set; the back-swipe underlay; tab takeover between section roots;
+taps on iPad. The template recorded no control that falls back to HTML by design.

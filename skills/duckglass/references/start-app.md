@@ -16,14 +16,19 @@ npx glass doctor
 | --- | --- |
 | `src/main.tsx` | the two stylesheet imports and one `createGlassApp({...}).mount('#root')` |
 | `src/manifest.ts` | `defineManifest`: groups, sections, home, account, signed-out redirect |
-| `src/routes.tsx` | plain route objects with `manifest.route(...)` handles |
-| `src/sections/*` | one folder per section: page, row, items builder, facets, sheets |
-| `src/locales/<lang>.ts` | flat dictionaries, one per language |
-| `src-tauri/` | Tauri config, capabilities, the iOS project |
-| `design/` | the duckscreen project config, with reference captures |
+| `src/routes.tsx` | plain route objects with `manifest.route(...)` handles; `React.lazy` pages |
+| `src/theme.json` | `{accent, accentDark}`: the one brand input (app, Vite preset, `glass native`) |
+| `src/sections/invoices/` | `InvoicesPage.tsx`, `InvoiceRow.tsx`, `useInvoiceActions.tsx` (the items builder), `useInvoiceFacets.ts`, `sheets.ts` + `InvoiceSheet.tsx`, `NewInvoiceDialog.tsx`, `InvoiceSettingsPage.tsx`, `invoiceStatus.tsx`, `data.ts`, `format.ts` |
+| `src/sections/settings/` | `SettingsHubPage.tsx`, `SettingsDetailPage.tsx`, `AccountPage.tsx`, `PlanFooter.tsx`, `pages.ts` |
+| `src/login/LoginPage.tsx` | the standalone sign-in |
+| `src/mock/` | `api.ts` (mock data and latency), `scenario.ts`, `session.ts` |
+| `src/locales/<lang>.ts` | flat dictionaries, one per language (`en.ts`, `ru.ts`); nothing else in the folder |
+| `src/locales.test.ts` | locale parity |
+| `scripts/ios-sim.mjs` | build, install and launch on one simulator |
+| `src-tauri/` | `tauri.conf.json`, `Cargo.toml`, `capabilities/{default,macos-window,mobile}.json`, the iOS project in `gen/apple` |
+| `design/` | the duckscreen project config (`screen.config.json`, `sections.json`), with reference captures in `references/` |
+| `vite.config.ts` | `glass({theme})` from `@duckbug/glass-config/vite` |
 | `eslint.config.js`, `stylelint.config.mjs`, `tsconfig.json` | the `app` presets of `@duckbug/glass-config` |
-
-TODO(step4): confirm the exact file and folder names against `templates/app` once it is built.
 
 The entry is the whole wiring; an app has no `Layout` component of its own:
 
@@ -46,8 +51,8 @@ createGlassApp({
 | Change | Where |
 | --- | --- |
 | App name | `manifest.app.name`; `productName` in `src-tauri/tauri.conf.json` |
-| Bundle id | `identifier` in `tauri.conf.json`; TODO(step4): the iOS project file that repeats it |
-| Brand colour | `theme.accent` (and `accentDark`) in `createGlassApp`. TODO(step4): how the template derives the `AccentColor` asset, the `index.html` canvas colours and the Tauri `backgroundColor` from it (`canvasColors(theme)`), and the command that regenerates them |
+| Bundle id | `identifier` in `tauri.conf.json`; the iOS project repeats it: `bundleIdPrefix` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/project.yml` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/glass-app.xcodeproj/project.pbxproj` |
+| Brand colour | `accent` and `accentDark` in `src/theme.json`, read by `createGlassApp({theme})`, by `glass({theme})` in `vite.config.ts` (the canvas in `<head>`) and by `npm run native` (`glass native`), which writes the iOS `AccentColor` (accent / dark accent), `LaunchBackground` and the window `backgroundColor` in `tauri.conf.json` from `canvasColors(theme)` (the template's green gives `#ecf1f2` / `#131b1c`). Run `npm run native` after changing the accent; `glass doctor` fails while they differ |
 | Languages | `intl.languages` and one file per language in `src/locales` |
 | Sections | replace the template's two sections by Recipe 2 of `SKILL.md`; keep one as a model until yours pass the audit |
 
@@ -101,14 +106,30 @@ from a duckglass release: each release names the one Tauri and wry version it su
 
 ## `index.html`
 
-It holds the root node and the template's pre-paint block (the canvas class and the
-two canvas colours, so the first frame matches the theme). Nothing else: no skeleton
-markup, no kit class (`dg-*`), no class of another kit, no inline layout. Loading states
-are kit components rendered by React; the splash is the shell's startup boundary
-(`startup` option of `createGlassApp`). Stylelint lints `index.html`; `doctor` checks
-its `class` attributes.
+It holds the root node and nothing else: no skeleton markup, no kit class (`dg-*`), no
+class of another kit, no colour, no inline layout. The pre-paint block (the canvas in
+both themes and the stored theme class) is not in the file: the `glass()` Vite preset
+puts `<style data-glass="canvas">` and `<script data-glass="theme">` into `<head>`, so
+the first frame matches the theme. Loading states are kit components rendered by React;
+the splash is the shell's startup boundary (`startup` option of `createGlassApp`).
+Stylelint lints `index.html`; `doctor` checks its `class` attributes.
 
-TODO(step4): paste the template's exact `index.html` head block here once it exists.
+The template's head, as is:
+
+```html
+<head>
+    <meta charset="UTF-8" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Billing</title>
+</head>
+```
+
+The body is `<div id="root"></div>`, a `<noscript>` line and
+`<script type="module" src="/src/main.tsx"></script>`.
 
 ## `glass doctor`
 
@@ -117,14 +138,44 @@ before saying "done".
 
 | Check | Fails when |
 | --- | --- |
-| Versions | the `@duckbug/glass-*` packages differ from each other or from the crate tag |
-| Capability | `native-glass:default` is missing on the main window |
-| wry | `Cargo.lock` does not resolve `wry` to the patched source |
-| Project settings | a window or iOS setting of the table above is off |
-| `index.html` | it carries kit classes or classes of another UI kit |
+| `versions` | the `@duckbug/glass-*` packages differ from each other or from the crate tag |
+| `plugin` | `tauri_plugin_native_glass::init()` is not registered |
+| `capability` | `native-glass:default` is missing on the main window |
+| `macos-capability` | the macOS window may not set its theme and background |
+| `wry` | `Cargo.lock` does not resolve `wry` to the patched source |
+| `window` | not an overlay titlebar with a hidden title and first-mouse clicks |
+| `ios-scenes`, `ios-orientations`, `ios-scene-manifest` | `UIRequiresFullScreen` is set, iPad lacks an orientation, or the app is not on the scene lifecycle |
+| `accent-color`, `launch-background`, `launch-screen` | the `AccentColor` or `LaunchBackground` colour set differs from the theme, or the launch screen does not paint `LaunchBackground` (fix: `npm run native`) |
+| `index-html` | it carries kit classes or classes of another UI kit |
 
-TODO(step4): exact command name and flags, sample output, exit codes, and any check
-added while building the template (copied kit files, the `glass()` Vite preset).
+`npx glass doctor [--root <dir>] [--theme <file>]` (`npm run doctor` in the template);
+`--theme` defaults to `src/theme.json`. Exit code 0 when every check passes, 1
+otherwise. A check that does not apply prints `-`. On the template:
+
+```text
+✓ versions: one version: 0.1.0
+✓ plugin: tauri_plugin_native_glass::init() is registered
+✓ capability: native-glass:default is granted
+✓ macos-capability: the macOS window may set its theme and background
+✓ wry: wry 0.57.0 resolves to a path (the patched crate)
+✓ window: overlay titlebar, hidden title, first-mouse clicks
+✓ ios-scenes: no UIRequiresFullScreen
+✓ ios-orientations: iPad allows every orientation
+✓ ios-scene-manifest: the app uses the scene lifecycle
+✓ accent-color: AccentColor.colorset matches the theme
+✓ launch-background: LaunchBackground.colorset matches the theme
+✓ launch-screen: the launch screen paints LaunchBackground
+✓ index-html: index.html uses no kit or Gravity class
+
+All checks passed
+```
+
+A failure prints `✗` and ends with `<n> problem(s)`. In the template the crate is a
+path, so `wry` says "resolves to a path"; an app on the release tag resolves it to the
+git source.
+
+`npx glass native [--root <dir>] [--theme <file>]` writes the theme into the native
+projects and prints `wrote <file>` per file, or `Up to date`.
 
 ## Lint and tests
 
@@ -146,7 +197,18 @@ export default {extends: ['@duckbug/glass-config/stylelint']};
 `react-hooks/exhaustive-deps` is an error in the `app` preset and cannot be waived: an
 effect that must not re-run on a value reads it through `useEffectEvent`.
 
-TODO(step4): the template's task names for lint, test, web, macOS and each simulator.
+| Task | Runs |
+| --- | --- |
+| `npm run lint` | `tsc -p tsconfig.json && eslint . && stylelint index.html` |
+| `npm test` | `vitest run` (locale parity, the items builder) |
+| `npm run dev` | web, `http://localhost:5173` |
+| `npm run macos` | `tauri dev`: the macOS window on the dev server |
+| `npm run macos:build` | `tauri build --debug --bundles app`: `src-tauri/target/debug/bundle/macos/Billing.app` |
+| `npm run ios:sim` | build, install and launch on "iPhone 17" |
+| `npm run ios:sim -- --device "iPad Pro 13-inch (M5)"` | the same on the iPad |
+| `npm run ios:sim -- --device "iPhone Duo"` | the same on the iPhone Duo |
+| `npm run ios:sim -- --no-build` | reinstall the last build |
+| `npm run doctor`, `npm run native` | `glass doctor`, `glass native` |
 
 ## Before the first screen
 

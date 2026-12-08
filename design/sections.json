@@ -6,12 +6,12 @@
     "legacy": "Not a reference. Never copy from it."
   },
   "blueprints": [
-    {"id": "list-detail-sheet", "title": "List with a detail sheet", "references": []},
-    {"id": "entity-detail-sheet", "title": "Entity detail sheet", "references": []},
-    {"id": "settings-hub", "title": "Settings hub and stack", "references": []},
-    {"id": "settings-form-sheet", "title": "Settings form in a sheet", "references": []},
-    {"id": "short-form-dialog", "title": "Short form dialog", "references": []},
-    {"id": "standalone-page", "title": "Standalone page", "references": []},
+    {"id": "list-detail-sheet", "title": "List with a detail sheet", "references": ["invoices"]},
+    {"id": "entity-detail-sheet", "title": "Entity detail sheet", "references": ["invoices"]},
+    {"id": "settings-hub", "title": "Settings hub and stack", "references": ["settings"]},
+    {"id": "settings-form-sheet", "title": "Settings form in a sheet", "references": ["invoices"]},
+    {"id": "short-form-dialog", "title": "Short form dialog", "references": ["invoices"]},
+    {"id": "standalone-page", "title": "Standalone page", "references": ["login"]},
     {"id": "chrome-navigation", "title": "Chrome and navigation", "block": true},
     {"id": "sheet-chrome", "title": "Sheet chrome", "block": true},
     {"id": "entity-row-and-menu", "title": "Entity row and entity menu", "block": true},
@@ -22,8 +22,60 @@
     {"id": "icons", "title": "Icon synchronisation", "block": true},
     {"id": "performance", "title": "Performance and stability", "block": true}
   ],
-  "sections": [],
-  "todo": "TODO(step4): add the template's sections (its list section with blueprints list-detail-sheet, entity-detail-sheet, short-form-dialog, settings-form-sheet; its settings with settings-hub; its sign-in with standalone-page), status reference, files globs, fixture and crud blocks; then name them in each blueprint's references above.",
+  "sections": [
+    {
+      "id": "invoices",
+      "name": "Invoices",
+      "aliases": ["Invoices", "Счета"],
+      "routes": ["/invoices", "/invoices?invoice=<id>", "/invoices/settings/:page?"],
+      "blueprints": ["list-detail-sheet", "entity-detail-sheet", "short-form-dialog", "settings-form-sheet"],
+      "status": "reference",
+      "files": ["src/sections/invoices/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "src/mock/scenario.ts",
+      "notes": "States by ?scenario=loading|empty|filtered|error|no-access|locked|long (VITE_SCENARIO on a device); mock data in src/mock/api.ts. Row InvoiceRow, items builder useInvoiceActions (invoiceItems), facets useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
+      "knownDefects": [],
+      "crud": {
+        "entity": "invoice",
+        "testPrefix": "duckscreen-test",
+        "actions": [
+          {"id": "create", "how": "CreateButton in the toolbar", "production": "safe"},
+          {"id": "markPaid", "how": "row or sheet menu", "production": "safe"},
+          {"id": "delete", "how": "row or sheet menu, confirmed", "production": "safe"}
+        ],
+        "failures": "?scenario=error (the first load fails, Retry succeeds)"
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "aliases": ["Settings", "Настройки"],
+      "routes": ["/settings", "/settings/:page", "/account"],
+      "blueprints": ["settings-hub"],
+      "status": "reference",
+      "files": ["src/sections/settings/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "",
+      "notes": "Hub SettingsHubPage, nested pages SettingsDetailPage (pages.ts), AccountPage, PlanFooter in the desktop sidebar.",
+      "knownDefects": []
+    },
+    {
+      "id": "login",
+      "name": "Sign in",
+      "aliases": ["Sign in", "Вход"],
+      "routes": ["/login"],
+      "blueprints": ["standalone-page"],
+      "status": "reference",
+      "files": ["src/login/**"],
+      "exclude": [],
+      "excludeSections": [],
+      "fixture": "src/mock/session.ts",
+      "notes": "Reached by signing out from the account menu. StandalonePage frame from @duckbug/glass-shell.",
+      "knownDefects": []
+    }
+  ],
   "sectionTemplate": {
     "id": "<section id, the manifest's>",
     "name": "<Name in the interface>",

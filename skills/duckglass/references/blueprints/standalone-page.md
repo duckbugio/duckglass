@@ -9,27 +9,22 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 
 ## Reference
 
-- The template's sign-in. Model for the wiring: `LoginPage` in
-  `packages/glass-shell/examples/billing/SettingsPages.tsx`, the `login` route with
-  `layout: 'standalone'` and `manifest.signedOut` in `app.tsx`. The example's inline
-  layout style is a shortcut of a minimal demo: do not copy it; lay the page out with
-  kit primitives.
-- TODO(step4): the template's sign-in file and the captures in
-  `templates/app/design/references/standalone-page/`.
+- The template's sign-in: `templates/app/src/login/LoginPage.tsx` in the shell's
+  `StandalonePage`, the `login` route with `layout: 'standalone'` in `src/routes.tsx`,
+  and `signedOut` in `src/manifest.ts` (`src/mock/session.ts`). Reach it by signing out
+  from the account menu.
+- No captures of it yet in `templates/app/design/references/`.
 
 ## Anatomy
 
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |
 | 1 | Route | `manifest.route({layout: 'standalone'})`, no `section` | No sidebar, header, dock or drawer; the kit's own background, not the shell canvas |
-| 2 | Column | `Flex direction="column"` in a centred column of form width | One task. Nothing else on the page |
+| 2 | Frame | `StandalonePage` (`@duckbug/glass-shell`): a centred panel of at most 520 px on the canvas, with `header`, `notice`, `secondary` and `footer` slots | One task. Nothing else on the page |
 | 3 | Brand | The app's mark and name (`Text variant="header-1"`) | The logo is the header; no title bar, no Close button |
 | 4 | Form | `TextInput`, `Button` (one primary), `Alert` for a failure; a consent as `Switch` rows of one group | Fields in the order they are filled |
 | 5 | Result (a terminal state) | `EmptyState` with the outcome's icon, one sentence, and actions that are links (`Button href`) | "Payment received", "This invitation has expired" |
 | 6 | Secondary links | `Link` | "Create an account", "Forgot password" |
-
-TODO(step4): if the template adds a kit frame for standalone pages, name it here in
-place of region 2.
 
 ## Behaviour
 
@@ -65,7 +60,7 @@ place of region 2.
 
 The page sets no safe-area padding, no `100vh` height and no fixed footer. If the
 column does not centre or clears an inset wrongly, that is a kit question
-(TODO(step4): confirm what the standalone layout provides).
+(`StandalonePage` centres the panel and clears the safe areas and the macOS titlebar).
 
 ## Copy
 

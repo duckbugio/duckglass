@@ -1,5 +1,5 @@
 {
-  "name": "<App name>",
+  "name": "Billing",
   "repoRoot": "..",
   "sourceRoot": "src",
   "sections": "sections.json",
@@ -80,7 +80,8 @@
   ],
   "themeParam": null,
   "locales": [
-    "en"
+    "en",
+    "ru"
   ],
   "viewports": [
     {
@@ -166,12 +167,12 @@
     "lint": "npm run lint",
     "unit": "npm test",
     "doctor": "npx glass doctor",
-    "fixtures": ""
+    "fixtures": "?scenario=loading|empty|filtered|error|no-access|locked|long (src/mock/scenario.ts)"
   },
   "capture": {
     "playwright": ".",
-    "settleSelector": null,
+    "settleSelector": ".dg-startup-content--ready",
     "settleMs": 300
   },
-  "todo": "TODO(step4): set name, locales, themeParam, commands and capture.settleSelector from templates/app; confirm sliceRoots against the template's folder layout"
+  "baseUrl": "http://localhost:5173"
 }

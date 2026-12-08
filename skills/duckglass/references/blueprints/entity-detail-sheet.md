@@ -14,11 +14,14 @@ Blocks: `../sheets.md`, `../lists-and-rows.md`, `../menus.md`, `../states.md`,
 
 ## Reference
 
-- The record of the template's list section. Model for the wiring:
-  `packages/glass-shell/examples/billing/InvoiceSheet.tsx` (`SheetProps`,
-  `useSheetHeader`, groups of rows) and `sheets.ts`.
-- TODO(step4): the template's record sheet file, its items builder, and the captures in
-  `templates/app/design/references/entity-detail-sheet/`.
+- The invoice sheet of the template: `templates/app/src/sections/invoices/InvoiceSheet.tsx`
+  (`SheetProps`, `useSheetHeader`, `useSheetGuard`, groups of rows, `Dialog.Footer`),
+  `sheets.ts` (`defineSheet`, `size: 'compact'`), and its items builder
+  `useInvoiceActions.tsx` (`invoiceItems`, shared with the row).
+- Captures in `templates/app/design/references/entity-detail-sheet/`:
+  `record-iphone-{light,dark}`, `discard-guard-iphone-dark`, `swipe-guard-iphone-light`;
+  across the Duo folds in `list-detail-sheet/sheet-{open,half-open,closed}-duo-light`.
+  Not captured yet: web, iPad, macOS.
 
 ## Anatomy
 

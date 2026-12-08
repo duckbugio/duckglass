@@ -5,23 +5,34 @@ captured on every device. A screen of this product is done when its capture stan
 to the reference at the same device, theme and state.
 
 Captured with synthetic data only. Stored as
-`<blueprint>/<screen>-<viewport or platform>-<theme>.png`.
+`<blueprint>/<screen>-<device>-<theme>.png`, devices `web` (1280), `web-mobile` (390),
+`macos`, `iphone`, `ipad`, `open-duo`, `half-open-duo`, `closed-duo`.
 
 | Blueprint | Screen and state | Fixture or route | Devices | Status |
 | --- | --- | --- | --- | --- |
-| list-detail-sheet | TODO(step4): list, populated | | web-1280, web-390, macos, iphone, ipad, iphone-duo-closed, iphone-duo-open | to capture |
-| list-detail-sheet | TODO(step4): loading, empty, filtered zero, failed | | web-1280, web-390 | to capture |
-| entity-detail-sheet | TODO(step4): record sheet over the list | | all | to capture |
-| settings-hub | TODO(step4): hub; a destination with Back | | all | to capture |
-| settings-form-sheet | TODO(step4): settings layer over the list | | all | to capture |
-| short-form-dialog | TODO(step4): "New …"; "Rename" | | all | to capture |
-| standalone-page | TODO(step4): sign-in | | web-1280, web-390, iphone | to capture |
-| chrome-navigation | TODO(step4): sidebar; phone header with Menu; drawer; dock with search; Back swipe mid-way | | all | to capture |
-| menus | TODO(step4): row menu and sheet menu, web and native | | web-1280, iphone | to capture |
-| filters | TODO(step4): strip, a facet menu, `FilterSheet`, the iPad rail | | web-1280, web-390, iphone, ipad | to capture |
+| list-detail-sheet | list, populated: `list-web-*`, `list-web-mobile-*`, `list-iphone-*`, `list-ipad-*`, `list-open-duo-*`, `list-closed-duo-*` | `/invoices` | web-1280, web-390, iphone, ipad, iphone-duo-open, iphone-duo-closed | to check |
+| list-detail-sheet | list, populated | `/invoices` | macos | to capture |
+| list-detail-sheet | filtered: `filtered-iphone-light`; search: `search-iphone-light`, `search-keyboard-iphone-light` | `/invoices` with the Status facet set; the search circle | iphone | to check |
+| list-detail-sheet | loading, empty, filtered zero, failed | `?scenario=loading`, `empty`, `filtered`, `error` | web-1280, web-390 | to capture |
+| list-detail-sheet | record sheet across the folds: `sheet-open-duo-light`, `sheet-half-open-duo-light`, `sheet-closed-duo-light` | `/invoices?invoice=<id>` | iphone-duo | to check |
+| entity-detail-sheet | record sheet over the list: `record-iphone-*`; unsaved changes: `discard-guard-iphone-dark` (close button), `swipe-guard-iphone-light` (swipe) | `/invoices?invoice=<id>` | iphone | to check |
+| entity-detail-sheet | record sheet over the list | `/invoices?invoice=<id>` | web-1280, web-390, macos, ipad | to capture |
+| settings-hub | hub: `hub-iphone-*`; a destination with Back: `destination-iphone-dark` | `/settings`, `/settings/profile` | iphone | to check |
+| settings-hub | hub; a destination with Back | `/settings`, `/settings/profile` | web-1280, web-390, macos, ipad, iphone-duo | to capture |
+| settings-form-sheet | settings layer over the list: `settings-layer-iphone-*` | `/invoices/settings` | iphone | to check |
+| settings-form-sheet | settings layer over the list | `/invoices/settings` | web-1280, web-390, macos, ipad, iphone-duo | to capture |
+| short-form-dialog | "New invoice" (no "Rename" in the template) | `/invoices`, the create button | all | to capture |
+| standalone-page | sign-in | `/login`, after signing out | web-1280, web-390, iphone | to capture |
+| chrome-navigation | drawer: `drawer-iphone-dark` | `/invoices` | iphone | to check |
+| chrome-navigation | sidebar; phone header with Menu; dock with search; Back swipe mid-way | `/invoices`, `/settings/profile` | all | to capture |
+| menus | row menu: `row-menu-iphone-*`; sheet menu: `sheet-menu-iphone-*`; facet picker: `filter-picker-iphone-light` | `/invoices`, `/invoices?invoice=<id>` | iphone | to check |
+| menus | row menu and sheet menu | `/invoices` | web-1280 | to capture |
+| filters | strip, a facet menu, `FilterSheet` (on the iPhone see `menus/filter-picker-iphone-light` and `list-detail-sheet/filtered-iphone-light`) | `/invoices` | web-1280, web-390 | to capture |
+| filters | the iPad rail | `/invoices` | ipad | to capture |
 
-TODO(step4): fill the file names from `templates/app/design/references` and set each
-row to `ready` after opening the screen and seeing the current version of it.
+Files are in `templates/app/design/references/<blueprint>/`, named
+`<screen>-<device>-<theme>.png`; `*` stands for `light` and `dark`. Set a row to `ready`
+after opening the screen and seeing the current version of it.
 
 Status is `ready` only after someone opened the screen and saw the current version of
 the reference in it; a file that exists is `to check`.

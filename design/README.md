@@ -29,12 +29,12 @@ device, and nothing in it was drawn by hand.
 
 | Blueprint | Kit reference (template app) | App reference | Full rules |
 | --- | --- | --- | --- |
-| [List with a detail sheet](blueprints/list-detail-sheet.md) | the template's list section | <section> | skill: `references/blueprints/list-detail-sheet.md` |
-| [Entity detail sheet](blueprints/entity-detail-sheet.md) | the record of that section | <section> | skill: `references/blueprints/entity-detail-sheet.md` |
-| [Settings hub and stack](blueprints/settings-hub.md) | the template's Settings | <section> | skill: `references/blueprints/settings-hub.md` |
-| [Settings form in a sheet](blueprints/settings-form-sheet.md) | the list section's settings layer | <section> | skill: `references/blueprints/settings-form-sheet.md` |
-| [Short form dialog](blueprints/short-form-dialog.md) | "New …" and "Rename" of the list section | <section> | skill: `references/blueprints/short-form-dialog.md` |
-| [Standalone page](blueprints/standalone-page.md) | the template's sign-in | <section> | skill: `references/blueprints/standalone-page.md` |
+| [List with a detail sheet](blueprints/list-detail-sheet.md) | the template's list section | `invoices` | skill: `references/blueprints/list-detail-sheet.md` |
+| [Entity detail sheet](blueprints/entity-detail-sheet.md) | the record of that section | `invoices` | skill: `references/blueprints/entity-detail-sheet.md` |
+| [Settings hub and stack](blueprints/settings-hub.md) | the template's Settings | `settings` | skill: `references/blueprints/settings-hub.md` |
+| [Settings form in a sheet](blueprints/settings-form-sheet.md) | the list section's settings layer | `invoices` | skill: `references/blueprints/settings-form-sheet.md` |
+| [Short form dialog](blueprints/short-form-dialog.md) | "New invoice" of the list section | `invoices` | skill: `references/blueprints/short-form-dialog.md` |
+| [Standalone page](blueprints/standalone-page.md) | the template's sign-in | `login` | skill: `references/blueprints/standalone-page.md` |
 
 Cross-cutting blocks (kit rules, in the skill): [chrome and navigation](blueprints/chrome-navigation.md),
 [sheet chrome](blueprints/sheet-chrome.md), [entity row and menu](blueprints/entity-row-and-menu.md),
@@ -47,9 +47,8 @@ reader. The skill has generic rules only (`references/blueprints/other-archetype
 a request there gets one question first, and its answer becomes a blueprint of this
 app in `blueprints/`.
 
-TODO(step4): once the template's sections are in `sections.json`, replace "<section>"
-in the kit-reference column with their ids and list the capture files of
-`references/`.
+The captures of these references are listed in `references/README.md` (files in
+`templates/app/design/references/`).
 
 ## Policy
 
@@ -90,8 +89,10 @@ node <duckscreen>/tools/icons.mjs --project design --section <id>
 
 `scan.json` holds the kit's search patterns (own chrome, raw controls, copied kit,
 platform checks, literals, copy, menus, stability). `icons.mjs` reads menu items by
-their `icon:` property. TODO(step4): confirm on the template that it resolves
-`icon: icons.<name>` items and builders.
+their `icon:` property. On the template it finds the builders (`useInvoiceActions`;
+`invoiceItems` only when `icons.itemBuilders` matches it) but lists none of their items:
+it reads `icon: <Icon data={…} />`, not `icon: icons.<name>`. Until it does, compare
+menu icons by eye.
 
 ## Queue
 

@@ -47,7 +47,7 @@ page sheet; long text is capped.
 | URL | The query parameter of `defineSheet`. The page beneath does not change |
 | Navigation inside | The kit's (`useNavigation`, `useLinkProps`, `useSpaLinkProps`, `sheet.close()`), never react-router's `useNavigate` |
 | DOM checks | A native sheet is another document. Test nodes with `isElement`, `isHTMLTag`, `isSvg` from `@duckbug/glass-ui`, never `instanceof` (lint: `glass/no-dom-instanceof`), or clicks and icons inside sheets stop working |
-| Unsaved changes | Guard every dismissal path (swipe, close, Escape, backdrop, Back). TODO(step4): confirm how a `defineSheet` sheet declares the guard (`DetailSheet` has `nativeDismissGuard`) |
+| Unsaved changes | Guard every dismissal path (swipe, close, Escape, backdrop, Back). A `SheetDef` has no guard field: the sheet's content calls `useSheetGuard(dirty)` from `@duckbug/glass-shell`, which asks "Discard changes?" first; the native page sheet asks React first through `nativeDismissGuard`. Model: `InvoiceSheet.tsx` in the template |
 
 ## Sheets from a sheet
 

@@ -104,7 +104,11 @@ Give every section a way to open each state without touching real data: a fixtur
 scenario switch of the app's mock data layer (`?scenario=loading|empty|filtered|error|
 no-access|long`). Capture each at 1280 and 390 in both themes.
 
-TODO(step4): name the template's scenario switch and where its mock data lives.
+In the template: `?scenario=loading|empty|filtered|error|no-access|locked|long`, kept for
+the tab's session (`?scenario=` goes back to the normal data); a native build takes
+`VITE_SCENARIO=<name>`, e.g. `VITE_SCENARIO=empty npm run ios:sim`. The switch is
+`src/mock/scenario.ts`; the mock data lives in `src/mock/api.ts` alone, and
+`InvoicesPage.tsx` renders each state.
 
 ## Accessibility of states
 
