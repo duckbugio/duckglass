@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-show-presentation"
+description = "Enables the show_presentation command without any pre-configured scope."
+commands.allow = ["show_presentation"]
+
+[[permission]]
+identifier = "deny-show-presentation"
+description = "Denies the show_presentation command without any pre-configured scope."
+commands.deny = ["show_presentation"]

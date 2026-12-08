@@ -1,0 +1,509 @@
+# duckglass architecture
+
+Target layout and contracts of the repository: where things go and what they promise.
+
+duckglass is a UI stack for Tauri 2 apps on Apple devices: a native Liquid Glass plugin,
+a React kit, an app shell that owns the chrome on every device, and a skill that teaches
+a coding agent to build screens from them. A new app installs the packages, declares its
+sections and writes pages. It never writes chrome.
+
+The code comes from the DuckBug frontend (`shared/ui`, `widgets/Layout`,
+`native-plugins/tauri-plugin-native-glass`). The first release is an **extraction, not a
+redesign**: files move, product names are removed, behaviour stays.
+
+## 1. Principles the layout enforces
+
+Only the kit (no local button, sheet, header or colour in an app). Fix the owner
+component, not the page. One place per decision: a section is declared once and sidebar,
+dock, native tab bar, title, Back target and empty-state icon derive from it. One
+component on every device, which owns its native presentation; a page never branches on
+the platform or reads a safe area. The shell places chrome; a page only registers it.
+
+## 2. Repository layout
+
+```text
+crates/
+  tauri-plugin-native-glass/     Rust + ObjC/Swift plugin (already here, verbatim)
+  wry/                           the patched wry (section 9)
+packages/
+  glass-native/   @duckbug/glass-native   plugin guest SDK: api, react adapter, presentations, scroll-edge.scss
+  glass-intl/     @duckbug/glass-intl     i18n runtime, plurals, dates, numbers, time zones
+  glass-icons/    @duckbug/glass-icons    icon set: SVG data + SF Symbol per icon
+  glass-ui/       @duckbug/glass-ui       React kit: tokens, styles, components, native-glass hooks
+  glass-shell/    @duckbug/glass-shell    app shell, section manifest, react-router integration
+  glass-config/   @duckbug/glass-config   eslint, prettier, stylelint, tsconfig, browserslist, vite preset
+templates/
+  app/                           starter Tauri app: shell + two sections + settings, runs on every device
+skills/
+  duckglass/                     SKILL.md + references/ (see SKILL-OUTLINE.md)
+design/                          a ready duckscreen project config for apps built on the kit
+gallery/                         the component catalogue app (every component, every state); also the QA fixture host
+docs/
+```
+
+`glass-native` is the crate's own `guest-js/` and `styles/` (its `package.json` renamed);
+`packages/glass-native` is a workspace link to it, so there is one source.
+
+### Dependency direction
+
+```text
+glass-config, glass-intl, glass-icons     no dependencies of ours
+glass-native                              peer: @tauri-apps/api, react (optional)
+glass-ui     -> glass-native, glass-intl, glass-icons      peer: react, react-dom
+glass-shell  -> glass-ui                                   peer: react-router >= 7
+app          -> glass-shell, glass-ui, glass-intl, glass-icons; dev: glass-config
+```
+
+Never upward, never sideways; CI lints the boundaries. `glass-ui` imports no router, no
+data library and no state library. Its only third-party runtime dependency is
+`@tanstack/react-virtual`; `react-markdown`, `remark-gfm` and `prismjs` are optional
+peers of the `/markdown` entry. Removed during extraction: Gravity packages, `effector`,
+`@tanstack/react-query`, `lucide-react`, `lottie-web`, `bem-cn-lite`, `react-hotkeys-hook`.
+
+### Install and versioning
+
+- **One version for everything**: crate, npm packages, template and skill share one
+  `vX.Y.Z` tag. A mismatch between the JS SDK and the crate is a startup error naming
+  both versions. `0.x` minors may break, each with a codemod in `glass-config/codemods/`.
+- **npm: the public registry**, published from CI. npm cannot install a sub-folder of a
+  git repository, so a git tag is not an install path for six packages.
+- **Cargo: git dependency by tag** (crates.io optional later):
+
+  ```toml
+  [dependencies]
+  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
+  [patch.crates-io]
+  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
+  ```
+
+- Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the
+  consumer needs no build step beyond its own Vite.
+
+## 3. `@duckbug/glass-ui`: the React kit
+
+One package, entry points by need. A consumer imports from an entry, never from a deep
+path.
+
+| Entry | Holds |
+| --- | --- |
+| `@duckbug/glass-ui` | primitives, controls, overlays, menus, lists, states |
+| `/page` | page frame, toolbar, search, header actions, detail sheet |
+| `/filters` | facets, filter strip, filter sheet, shortcuts |
+| `/settings` | settings hub, rows, groups, sections |
+| `/native` | native-glass hooks, for kit authors and rare app needs |
+| `/markdown`, `/media`, `/date-picker` | optional heavy pieces |
+| `/styles.css`, `/scss` | compiled styles; Sass mixins (`scrollEdge`, `divider`, `scale`) |
+| `/appearance`, `/platform`, `/haptics` | theme and material state; device facts; haptics |
+
+### What moves, by source folder in `shared/ui`
+
+Names stay as they are unless a rename is listed here or in "Public names" below.
+DuckBug's `Workspace*` names become short public names; DuckBug follows with the same
+import codemod (`glass-config/codemods/names.json` is the single source).
+
+| Group | Moves | Renames |
+| --- | --- | --- |
+| Primitives and controls | `DuckUi/primitives` (`Box`, `Flex`, `Text`, `Icon`, `Label`, `Link`, `Card`, `Divider`, `Alert`, `Loader`, `Spin`, `Progress`, `Skeleton`, `ThemeProvider`), `DuckUi/controls` and `fields` (`Button`, `IconButton`, `Checkbox`, `Radio*`, `SegmentedRadioGroup`, `Slider`, `Switch`, `SwitchGroup`, `TextInput`, `TextArea`, `Pagination`), `NativeTextInput`, `select*`, `tabs`, `data` (`Tab`, `TabList`, `Stepper`), `Pressable`, `Avatar`, `StatusDot`, `RequiredMark`, `FieldHelp`, `ShortcutHint`, `CopyInput`, `CopyTextButton`, `InputWithClear`, `TextAreaWithClear`, `DebouncedTextInput`, `DiscreteSlider`, `RangeSlider`, `DurationSlider`, `OutlineGlowField`, `CompactTags`, `Breadcrumbs`, `DragHandleIcon` | folder `DuckUi` → `core`; `AppUi/ActionIsland` → `core`; `AppUi/Button`, `NativeButton`, `Icon` are deleted (aliases) |
+| Overlays and sheets | `DuckUi/overlays`, `dialogParts`, `dialogForm`, `overlaySurface`, `popup`, `menu`, `DropdownMenu`, `toaster`, all `overlay*`/`useDialogSheet`/`useDrawerPresence`/`sheet*` internals, `WorkspaceDetailLayer`, `SheetSection` (`SheetFact`, `SheetData`, `SheetTabs`, `.sheet-group`, `.sheet-records`), `SheetFooter`, `ConfirmDeleteModal`, `AppUi/ConfirmDialog`, `AppUi/DialogPrompt`, `FloatingTooltip`, `MediaViewer`, `NativePresentation`, `nativePresentationRegions` | `AppConfirmDialog` → `ConfirmDialog`; `AppDialogPrompt` → `DialogPrompt` |
+| Lists and rows | `Table` (`Table`, `WorkspaceRecordList`, `TableSelection`, skeleton), `DuckUi/TableBody`, `useTableSelection`, `WorkspaceList`, `ItemCard` (`ItemCardTwoRows`, `MetaRow`, `EnabledIndicator`, skeleton), `RowActionsMenu`, `InfiniteListFooter`, `PullToRefresh`, `PaginationWithControls`, `StatusCards`, `SideMenuButton`, `WorkspaceChoiceItem`, `useListboxKeyboard` | `ObservabilityTable.scss` → `RecordTable.scss`; `ObservabilityTableSkeleton` → `RecordTableSkeleton` |
+| Filters | `WorkspaceFilters`, `WorkspaceFilterMenu`, `WorkspaceFilterOptionRow`, `FilterFacets` (`FilterFacetMenus`, `FilterFacetFields`, `filterIcons`), `FilterSheet` (`FilterPopover`, `FilterOptionsSkeleton`), `FilterShortcuts`, `CompactFiltersHeader`, `FilterParticipantOption` | `FilterParticipantOption` → `FilterPersonOption`; date range from `ObservabilityDateRange` → `FilterDateRange` |
+| Forms and settings | `SettingsMobileHub` (`SettingsMobileHubGroup`, `Row`), `SettingsNav`, `SettingsSection`, `SettingsSideStackLayout`, `SideMenuLayout`, `SectionHeader`, `PageContainer`, `DuckDatePicker` | `SettingsMobileHub*` → `SettingsGroup`, `SettingsRow`; `DuckDatePicker` → `DatePicker` |
+| States | `EmptyState`, `FeatureState`, `DataFetchError`, `ErrorBoundary`, `RouteErrorPage`, `AppStartupBoundary` | none |
+| Page frame and toolbar | `WorkspaceFrame` (`WorkspacePage`, `WorkspaceToolbar`, `WorkspaceContent`, `WorkspaceScrollArea`, `WorkspaceSplitPane`, `WorkspaceRightRailLayout`), `WorkspaceRightIsland`, `WorkspaceResizeHandle`, `WorkspacePageHeader`, `WorkspaceSearch`, `WorkspaceCreateButton`, `WorkspaceActionsMenu`, `WorkspaceSettingsButton`, `WorkspaceHeaderActionGroup`, `WorkspaceHelp`, `MobileHeaderActionButton`, `MobileBackUnderlay`, `MacWindowTitlebar`, `WorkspaceNativeGlassScope` | none |
+| Native-glass hooks | `useNativeGlassSurface`, `useNativeGlassControl`, `useNativeGlassActive`, `useNativeGlassId`, `useNativeGlassNavigate`, `useNativeTabBarLayout`, `useNativePickerSource`, `NativeGlassNavigation`, `NativeGlassAction`, `NativeGlassScrollContent`, `NativePickerSource`, `nativePickerModel`, `nativeSemanticSurface`, `native*Artwork`, `nativeTooltipTitle`, `restoreControlFocus` | exported from `/native` only |
+
+Optional entries: `Markdown` + `CodeBlock` → `/markdown`; `MediaViewer` → `/media`.
+
+### What stays in DuckBug
+
+`Observability*`, `Heatmap*`, `Kanban*`, `PromptBuilder`, `AssistantWorking`,
+`DuckLoadingState`, `StickerChip`, `VoiceBubbles`, `BrandMark`, `LegalLinks`,
+`RequestDetails`, `JsonToTable`, `TaskFormFields`, `GroupActivityCounter`,
+`HeldKeyState`, `planCardStyles`, `AvatarEditor`, `SetupStepBlockHeader`,
+`AdminSection*`, `LazyLottieIcon`, `WorkspaceSidebarLottieIcon`, `WorkspacePreviewScene`,
+`icons/CookieIcon`, the pull-to-refresh mascot (the kit's indicator is a neutral
+spinner with a `indicator` slot), `OrganizationProjectFilter` and every entitlement or
+organization concept. They import the kit like any feature.
+
+### Internal dependencies that move with the kit
+
+| DuckBug source | Goes to | Note |
+| --- | --- | --- |
+| `shared/lib/layout/*` (header action, lead, title, slot and toolbar contexts, `useMobileViewport`, `useTabletLayout`, breakpoints, `appLayoutMediaContext`) | `glass-ui/src/layout` | public hooks: `useHeaderAction`, `useHeaderTitle`, `HeaderToolbarAction`, `useLayoutMedia`, `useTabletLayout`. `Mobile` is dropped from the public names; `useMobileHeaderAction` → `useHeaderAction`, `MobileToolbarAction` → `HeaderToolbarAction` |
+| `shared/lib/dom/guards`, `reducedMotion`, `tooltipDelay`, `clipboard`, `motion/surfaceMotion`, `motion/useSheetMotion` | `glass-ui/src/lib` | `guards` is public (`isElement`, `isHTMLTag`, `isSvg`) |
+| `shared/lib/react/` hooks the kit uses (`useMediaQuery`, `useScrollEdges`, `useScrollReveal`, `useHoverDisclosure`, `useDebouncedValue`, `useNativeGlassSupport`, `useNativeSheetSupport`, `useLiquidGlassMaterial`, `useKeepScreenAwake`) | `glass-ui/src/lib` | |
+| `shared/lib/react/useIosBackSwipe`, `useInteractiveMobileBack`, `shared/lib/routing/coveredLocation`, `mobileBackRoute`, `shared/lib/router/*` (`useSpaLinkProps`, `spaLinkClickHandler`, `searchParamsHref`) | `glass-shell` | router-bound; see section 7 |
+| `shared/lib/isTauriShell`, `shared/platform/*` | `glass-ui/platform` | `detectPlatform`, `isTauriShell`, `dynamicType`, `sideBar`, `macWindowAppearance` |
+| `shared/model/appearanceModel`, `themeModel` | `glass-ui/appearance` | rewritten on `useSyncExternalStore`, no effector. State: `theme` (`light`/`dark`/`system`), `liquidGlass`. DuckBug's lavender mode stays in DuckBug as a theme class |
+| `shared/haptics` | `glass-ui/haptics` | `@tauri-apps/plugin-haptics` is an optional peer; no-op without it |
+| `shared/i18n/i18n.ts`, `countText`, `language*` | `glass-intl` | section 5 |
+| `shared/lib/format/*`, `timezone.ts` | `glass-intl/date`, `/number` | section 5 |
+| `styles/_scale`, `_divider`, `_scrollEdge`, `_glassMaterial`, `_actionMaterial`, `_workspaceLayer`, `_sheet-footer`, `_settings-*`, `text`, kit part of `globals.scss` and `variables.scss` | `glass-ui/src/styles` | fonts and product palettes stay in the app |
+| `shared/assets` | nothing | product art; the kit ships no raster asset |
+| `@tanstack/react-query` uses inside `shared/ui` | removed | components take plain props (`loading`, `error`, `onRetry`, `hasMore`, `onLoadMore`); the app adapts its data library |
+
+Kit strings (Close, Back, Cancel, Clear, Search, "Nothing found", retry, pagination)
+live in `glass-ui/src/locales/{en,ru,de,es,fr,pt}.ts` under the `glass.` key prefix and
+are registered by the kit itself.
+
+### Public names (owner decision 2026-12-08: short names)
+
+| DuckBug | duckglass | | DuckBug | duckglass |
+| --- | --- | --- | --- | --- |
+| `WorkspacePage` | `Page` | | `WorkspaceDetailLayer` | `DetailSheet` |
+| `WorkspaceToolbar` | `Toolbar` | | `WorkspaceList` | `List` |
+| `WorkspaceContent` | `PageContent` | | `WorkspaceRecordList` | `RecordList` |
+| `WorkspaceScrollArea` | `ScrollArea` | | `WorkspaceChoiceItem` | `ChoiceItem` |
+| `WorkspaceSplitPane` | `SplitPane` | | `WorkspaceFilters` | `Filters` |
+| `WorkspaceRightRailLayout` | `RailLayout` | | `WorkspaceFilterMenu` | `FilterMenu` |
+| `WorkspaceRightIsland` | `SideIsland` | | `WorkspaceFilterOptionRow` | `FilterOptionRow` |
+| `WorkspaceResizeHandle` | `ResizeHandle` | | `WorkspaceHeaderActionGroup` | `HeaderActionGroup` |
+| `WorkspacePageHeader` | `PageHeader` | | `MobileHeaderActionButton` | `HeaderActionButton` |
+| `WorkspaceSearch` | `SearchField` | | `WorkspaceNativeGlassScope` | `NativeGlassScope` |
+| `WorkspaceCreateButton` | `CreateButton` | | `MobileBackUnderlay` | `BackUnderlay` (shell-internal) |
+| `WorkspaceActionsMenu` | `ActionsMenu` | | `MacWindowTitlebar` | `WindowTitlebar` (shell-internal) |
+| `WorkspaceSettingsButton` | `SettingsButton` | | `WorkspaceHelp` | `HelpButton` |
+
+CSS classes `.workspace-*` become `.dg-*` with the short name (`.dg-page`, `.dg-toolbar`,
+`.dg-detail-sheet`). Elsewhere in this document the old names describe the source.
+
+## 4. `@duckbug/glass-shell`: the app shell
+
+The piece the first consumer lacked. It is `widgets/Layout` with every product concept
+replaced by a manifest. It owns, on every device:
+
+| Device | The shell draws |
+| --- | --- |
+| macOS | one window titlebar drag region, resizable sidebar with groups and badges, account slot, native glass toolbar controls |
+| iPhone | native navigation bar (lead, centred title, trailing actions), system tab bar of the active group, docked search, interactive Back swipe with the real previous screen underneath, the menu drawer, keyboard and safe areas |
+| iPad | sidebar at regular width, native filter rail, page sheets at form width; compact width falls back to the phone layout |
+| iPhone Duo | closed: phone. Open: sidebar, toolbar actions as an icon column in the side bar, sheets clear the side status bar. Fold and unfold keep route, scroll and open sheet |
+| Web | the same composition in HTML: sidebar; under 768 px header, drawer and dock |
+
+It also owns the route content host, loading fallback and error page, the covered
+location under a sheet, scroll-to-top taps, scroll restore, background inertness of the
+overlay stack, and the document and window title.
+
+### Entry
+
+```tsx
+createGlassApp({
+    manifest,              // sections and navigation, below
+    routes,                // react-router route objects, with glassRoute() handles
+    theme: {accent: '#2f6fed'},
+    intl: {languages: ['en', 'ru'], load: (lang) => import(`./locales/${lang}.ts`)},
+    providers: ({children}) => <QueryProvider>{children}</QueryProvider>,   // app data layer
+}).mount('#root');
+```
+
+`createGlassApp` builds the router, the providers (theme, intl, toaster, overlay stack,
+header and toolbar contexts, native-glass scope) and the startup boundary. An app has no
+`Layout` of its own.
+
+### Manifest
+
+```ts
+type GlassManifest = {
+    app: {name: string; mark?: ReactNode};   // sidebar header, window title
+    groups: NavGroup[];                      // order = sidebar order; one group = one dock on a phone
+    sections: SectionDef[];
+    home: string;                            // section id opened at '/'
+    account?: AccountSlot;                   // avatar entry closing the first group
+    signedOut?: {when: () => boolean; redirect: (returnTo: string) => string};
+    sidebarFooter?: ComponentType<{collapsed: boolean}>;   // rare desktop extras
+};
+type NavGroup = {id: string; title?: () => string};
+type SectionDef = {
+    id: string;
+    group: string;
+    title: () => string;                 // called at render, so the language can change
+    path: string;                        // root route of the section, a real href
+    icon: GlassIcon;                     // SVG + SF Symbol: one artwork on every surface
+    iconAnimation?: IconAnimation;       // optional selection motion, web and native tab
+    match?: (location: Location) => boolean;   // default: pathname starts with path
+    badge?: () => number | undefined;    // hook; shown in sidebar, drawer, dock, native tab
+    visible?: () => boolean;             // hook; rights and feature gates
+    search?: 'dock' | 'header' | 'none'; // the section's search on a phone; default 'dock'
+    settings?: SheetDef;                 // the section's gear opens this sheet
+};
+type AccountSlot = {
+    title: () => string;
+    avatar: () => {src?: string; name: string};
+    path: string;                        // the account's settings hub
+    menu?: () => MenuItem[];             // desktop sidebar popup
+};
+```
+
+Derived from this list and written nowhere else: sidebar, drawer, dock groups and order,
+native tab artwork, active highlight, the `EmptyState` section icon, the root title, and
+"root shows Menu, child shows Back". A dock with one item is not rendered.
+
+### Routes
+
+Routes are plain react-router objects. The shell reads one handle:
+
+```ts
+glassRoute({
+    section: 'invoices',                 // the manifest section this route belongs to
+    title?: (match) => string,           // default: the section title
+    parent?: (match) => string,          // nested route: where Back and the edge swipe go
+    layout?: 'shell' | 'standalone' | 'immersive',   // no chrome (sign-in) | header, no dock (a thread)
+    sheets?: SheetDef[],                 // sheets this route accepts
+})
+```
+
+A route without `parent` is a root: Menu, no Back. With it: Back, and the swipe reveals
+that parent rendered underneath. No other file knows about Back.
+
+### Sheets
+
+A record opens in a sheet over its list, **addressed by a query parameter**, so the page
+beneath keeps its header, Menu and scroll:
+
+```ts
+export const invoiceSheet = defineSheet({
+    param: 'invoice',                    // /invoices?invoice=42
+    size: 'wide',                        // 'wide' content sheet | 'compact' form or settings sheet
+    load: () => import('./InvoiceSheet'),   // default export: (props: {id: string; close(): void}) => JSX
+});
+const sheet = useSheet(invoiceSheet);
+<Pressable {...sheet.link(invoice.id)} />   // real href + SPA click
+```
+
+The shell mounts it in `WorkspaceDetailLayer` (UIKit page sheet on iOS and iPadOS,
+bottom layer on desktop, bottom sheet on phone web), stacks nested sheets and restores
+focus. Short forms and confirmations are `Dialog` / `ConfirmDialog` opened by state.
+
+### What a page registers
+
+Chrome is registered from inside the page with kit components; the shell places it.
+
+A page is `WorkspacePage` → `WorkspaceToolbar` (holding `WorkspaceFilters`,
+`WorkspaceSearch`, `WorkspaceActionsMenu`, `WorkspaceCreateButton`) → `WorkspaceContent`
+→ `WorkspaceScrollArea`. Declared once, placed per device:
+
+| Declared once | Desktop and macOS | iPhone | iPad regular | iPhone Duo open |
+| --- | --- | --- | --- | --- |
+| `WorkspaceFilters` (facets defined once: id, label, icon, options, kind) | leading strip, anchored menus, measured overflow | native pill strip; every filter opens `FilterSheet` | one native rail | as iPad |
+| `WorkspaceSearch` | trailing field | circle beside the tab bar, opens over the keyboard | trailing | trailing |
+| `WorkspaceActionsMenu`, `WorkspaceSettingsButton`, `WorkspaceHelp` | trailing group | header trailing icons, native menus | trailing | icon column in the side bar |
+| `WorkspaceCreateButton` | last, with label | header, icon-only `+` | last | side bar |
+| `useHeaderTitle(title, subtitle?)` | page heading | centred bar title | heading | heading |
+| `useHeaderAction(action)` (sheet or page) | header control | native bar button | same | same |
+
+Facet, menu item and header action shapes are the kit's existing ones (`FilterFacet`,
+`MenuItem {id, text, iconStart, action, disabled, description, theme}`,
+`HeaderAction {label, icon, onClick, disabled, menuItems}`). The native symbol is read
+from the `GlassIcon`; an app never types an SF Symbol name.
+
+### App supplies / shell owns
+
+| The app supplies | The shell owns |
+| --- | --- |
+| manifest, routes, sheets, locale files, accent colour | every pixel of chrome and its native presentation |
+| page content inside `WorkspacePage` | safe areas, keyboard, dock clearance, side-bar insets, scroll-edge fades |
+| data layer and auth (`providers`, `signedOut`) | Back, edge swipe, drawer reveal, tab re-tap, scroll restore |
+| entity rows, item builders, facets | where filters, search and actions stand per device |
+
+An app must not contain: `position: fixed`, `env(safe-area-inset-*)`, `100vw`/`100dvh`
+arithmetic, a header or tab bar element, a platform check, a `popstate` or touch handler
+for navigation. `glass-config`'s lint rules fail on each of these outside the kit.
+
+## 5. Replacing Gravity
+
+| Was | Becomes |
+| --- | --- |
+| `@gravity-ui/uikit` | already gone from DuckBug main; the kit is `glass-ui` |
+| `@gravity-ui/icons`, `lucide-react` | `glass-icons` |
+| `@gravity-ui/i18n` | `glass-intl` |
+| `@gravity-ui/date-utils` | `glass-intl/date` |
+| `@gravity-ui/eslint-config`, `prettier-config`, `stylelint-config`, `tsconfig`, `browserslist-config` | `glass-config` |
+| classes `g-root`, `g-*`; variables `--g-*` | `dg-root`; `--dg-*` (section 6) |
+
+### `glass-intl`
+
+A small runtime with no dependencies.
+
+```ts
+const intl = createIntl({languages: ['en', 'ru'], fallback: 'en', load});
+intl.register('en', {'invoices.title': 'Invoices'});   // flat keys, {{param}} interpolation
+await intl.prepare('ru'); intl.setLanguage('ru');      // commit only a loaded language
+t('invoices.title'); countText('invoices.count', 3);   // .one/.few/.many/.other via Intl.PluralRules
+```
+
+- One registry. The kit registers its `glass.*` keys in every shipped language; the app
+  registers its own and may override a `glass.*` key. Dictionaries load per language as
+  chunks. A test helper checks key and parameter parity across an app's languages.
+- `/date`: `humanDateTime(ms, {compact})`, `formatDate`, `formatDateTime`, `formatRange`,
+  `relativeTime`, `parseDateInput`, `startOfDay(ms, zone)`, `addDays`. `/timezone`:
+  `guessTimeZone`, `isValidTimeZone`, `listTimeZones`, `zoneOffset`. `/number`:
+  `formatNumber`, `formatCompactCount`.
+- Dates are built on `Intl.DateTimeFormat` with an explicit `timeZone` and millisecond
+  timestamps. No `Temporal` at runtime and no polyfill: WebKit support is not a given on
+  the minimum OS. Signatures take and return plain values, so the internals can move to
+  `Temporal` later without an API change. DST is tested under a non-UTC `TZ`.
+
+### `glass-icons`
+
+- One `GlassIcon` per meaning: `{name, svg, symbol}`: 24 px artwork on one grid and
+  stroke, plus the SF Symbol the system draws when artwork cannot be passed.
+- Generated at build time into tree-shakeable modules from `icons/*.svg` in the
+  repository (seeded from the Lucide drawings DuckBug uses, ISC licence in `NOTICE`, plus
+  own drawings). No icon library at runtime.
+- Shared meanings are named by meaning (`icons.create`, `search`, `filter`,
+  `filterClear`, `settings`, `more`, `close`, `back`, `refresh`, `edit`, `delete`,
+  `copy`, `share`, `open`), the rest by drawing. An app adds its own with
+  `defineIcon({name, svg, symbol})`; lint forbids any other icon package.
+- Native surfaces draw **our artwork** (the kit rasterises the rendered SVG), with
+  `symbol` as the fallback, so web and native cannot drift.
+
+### `glass-config`
+
+`eslint` flat config (TypeScript, React, import boundaries, and the kit rules: no raw
+`button`/`input`/dialog roles, no `instanceof` on DOM nodes, no platform checks, no
+foreign UI or icon imports); `prettier`; `stylelint` (no hex or `rgb()`, no
+`env(safe-area…)`, no `100vw`, `:hover` only inside `@media (hover: hover)`, font sizes
+in plain `px` or type tokens); `tsconfig` bases; `browserslist`; a Vite preset `glass()`
+that wires the Dynamic Type text-scale PostCSS step and the pre-paint theme script; and
+the `glass doctor` command (section 8).
+
+## 6. Theming
+
+- **Tokens** are CSS custom properties with the `--dg-` prefix, declared by
+  `@duckbug/glass-ui/styles.css` for light and dark. Classes are `dg-*`.
+- **Brand is one input**: `--dg-accent` (optionally `--dg-accent-dark`). The kit derives
+  the ramp, text-on-accent, the active filter tint and the focus ring with `color-mix()`;
+  `createGlassApp({theme: {accent}})` sets it before first paint and passes the same
+  colour to the native tint. An app never forks or overrides kit CSS; it may only define
+  fill colours for its own entities from `--dg-fill-*`, never new text colours.
+- **Light and dark**: `theme: 'system' | 'light' | 'dark'` in `/appearance`; the class
+  sits on `<html>` and is copied into every native sheet document. Reduce Transparency
+  falls back to solid surfaces; Reduce Motion is honoured by the shared motion drivers.
+- **Dynamic Type**: text sizes are plain `px` or `--dg-type-*` (body 17, callout 16,
+  subhead 15, footnote 13, caption 12). iPhone scales in WebKit; the iPad bundle
+  multiplies by `--dg-text-scale` through `glass()`. No fixed height around text.
+
+### Token migration map (for DuckBug's codemod)
+
+| Old | New |
+| --- | --- |
+| `--db-space-N`, `--db-radius-*`, `--db-control-h-*`, `--db-field-height` | `--dg-space-N`, `--dg-radius-*`, `--dg-control-h-*`, `--dg-field-height` |
+| `--db-transition`, `--db-ease*`, `--db-shadow-*`, `--db-surface-raised`, `--db-tooltip-*`, `--db-dialog-dim` | same names under `--dg-` |
+| `--db-purple`, `-red`, `-green`, `-orange`, `-blue` | `--dg-fill-accent`, `-danger`, `-positive`, `-warning`, `-info` |
+| `--g-color-text-primary`, `-secondary`, `-hint`, `-brand`, `-danger`, `-positive`, `-warning` | `--dg-text-primary`, `-secondary`, `-hint`, `-accent`, `-danger`, `-positive`, `-warning` |
+| `--g-color-private-brand-*`, `--g-color-base-brand`, `--g-color-line-brand` | derived from `--dg-accent`: `--dg-accent-N`, `--dg-accent-solid`, `--dg-accent-line` |
+| other `--g-color-base-*`, `--g-color-line-*` | `--dg-base-*`, `--dg-line-*` |
+| `--workspace-canvas`, `-surface-solid`, `-surface-border`, `-interaction-*` | `--dg-canvas`, `--dg-surface`, `--dg-border`, `--dg-interaction-*` |
+| `--workspace-page-inset`, `-content-bottom-gap`, `-control-*`, `-detail-max-width` | `--dg-page-inset`, `--dg-content-bottom-gap`, `--dg-toolbar-control-*`, `--dg-detail-max-width` |
+| `--workspace-safe-*`, `--app-safe-*`, `--workspace-visible-safe-bottom` | `--dg-safe-*`, `--dg-visible-safe-bottom` (read-only for apps) |
+| `--app-type-*`, `--app-text-scale`, `--app-text-size-adjust` | `--dg-type-*`, `--dg-text-scale`, `--dg-text-size-adjust` |
+| `--app-action-cursor`, `--app-disabled-cursor`, `--app-mobile-control-min-hit` | `--dg-cursor-action`, `--dg-cursor-disabled`, `--dg-min-hit` |
+| `--app-glass-*`, `--app-nav-*` | `--dg-glass-*`, `--dg-nav-*` |
+| `--sheet-inset`, `--sheet-group-bg` | `--dg-sheet-inset`, `--dg-sheet-group-bg` |
+| `--native-*` | `--dg-native-*` |
+| classes `.db-*`, `.workspace-*`, `.app-mobile-*`, `.sheet-*`, `g-root` | `.dg-*` with the same suffix, `dg-root` |
+| `--ui-*`, `--kanban-*`, `--observability-*`, feature families | stay in DuckBug, as fallbacks to `--dg-*` |
+
+The codemod (`glass-config/codemods/tokens.mjs`) rewrites SCSS, TSX and tests from this
+table; the table is a JSON file, the single source for the codemod and this document.
+
+## 7. Router
+
+**`glass-ui` is router-agnostic; `glass-shell` is built on react-router 7 and nothing
+else.**
+
+- The kit needs only "make this a real link" and "go there". It reads them from a
+  `NavigationContext` (`{linkProps(href), navigate(href, {replace})}`) whose default is
+  plain anchors, so it works in the gallery, in tests and in a native sheet document.
+- The shell cannot be honestly agnostic: the Back swipe renders the parent route
+  underneath, a sheet covers a location, a tab re-tap returns to its root, scroll is
+  restored per entry, titles come from route handles. An adapter layer would be a
+  second, untested router. DuckBug already runs react-router 7, so the shell ships that
+  integration and fills `NavigationContext`.
+- Another router means `glass-ui` alone and no shell: documented as unsupported.
+
+## 8. Tauri integration
+
+- **Plugin**: `tauri::Builder::default().plugin(tauri_plugin_native_glass::init())` and
+  capability `native-glass:default` on the main window. An app never calls the JS SDK:
+  `glass-ui` and `glass-shell` own every call.
+- **Capabilities in the template**: `default.json` (`native-glass:default`),
+  `macos-window.json` (`core:window:allow-set-theme`, `allow-set-background-color`),
+  `mobile.json` (haptics).
+- **macOS window**: `titleBarStyle: "Overlay"`, `hiddenTitle: true`, `decorations: true`,
+  `acceptFirstMouse: true`. The shell draws the one drag region.
+- **iOS project** (`gen/apple/project.yml`): opaque WKWebView, no transparent window,
+  resizable scenes (no `UIRequiresFullScreen`) so the foldable and split view work,
+  launch screen in the canvas colour, Xcode 26+. Native presentation needs iOS/macOS
+  26+; older systems and browsers get the HTML presentation of the same components.
+- **Starter**: `templates/app` is a complete app: `src/manifest.ts`, two sections (a
+  list with a detail sheet, a settings hub), locales, `src-tauri` as above, tasks for
+  web, macOS and the iPhone, iPad and iPhone Duo simulators, and `design/`. Start with
+  `npx degit duckbugio/duckglass/templates/app my-app`.
+- **`npx glass doctor`**: JS and crate versions match, the capability is present,
+  `Cargo.lock` resolves `wry` to the patched source, the project settings above hold.
+
+## 9. The patched wry
+
+Live native presentations render app content in child `WKWebView`s that inherit the
+root's custom-protocol handlers; upstream wry aborts on their first request. The patch
+moves the task registry to the configuration owner: three files, public APIs only
+(`crates/wry/PATCH.md`, the former `DUCKBUG_PATCH.md`).
+
+- The patched crate lives in `crates/wry` at the exact upstream version Tauri pins, with
+  upstream licences. A consumer adds the `[patch.crates-io]` lines of section 2; nothing
+  is copied into the app. Each release states the one Tauri and wry version it supports;
+  CI reruns the child-request regression on every bump.
+- Without the patch everything works except live presentations; `doctor` says so.
+- The patch is offered upstream; when a wry release contains it, `crates/wry` and the
+  patch lines are deleted in the same release.
+
+## 10. Owner decisions (2026-12-08)
+
+- Public repo `duckbugio/duckglass`, MIT; DuckBug switches to it; Gravity removed entirely.
+- npm: the owner creates the `@duckbug` org on npmjs and a CI publish token; packages are
+  public there.
+- Icons: Lucide drawings (ISC, in `NOTICE`) plus own drawings; SF Symbols as native fallback.
+- Kit strings in six languages: en, ru, de, es, fr, pt.
+- Short public names (table in section 3).
+- The wry patch is kept as a fork in `crates/wry` (offering it upstream is optional, later).
+- Path-addressed sheets in DuckBug: clean break to query-addressed, no redirects (the app has
+  no real users yet).
+
+## 11. Migration plan
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| 0. Freeze the contract | These two documents accepted; token map JSON written | owner sign-off |
+| 1. Leaf packages | `glass-config`, `glass-intl`, `glass-icons`, `glass-native` (rename of the SDK package), `crates/wry` | each builds and tests alone; `glass-intl` passes DuckBug's i18n and date tests ported as-is |
+| 2. `glass-ui` | Move `shared/ui` groups in the order of the table in section 3 (primitives → overlays → lists → filters → settings → states → page frame → native hooks), with their tests; apply the token and class codemod; cut react-query, effector, lucide, lottie | kit unit tests green; `gallery/` shows every component and state, light and dark, at 1280 and 390; no import of a router or data library |
+| 3. `glass-shell` | Extract `widgets/Layout` behind the manifest; move Back, covered location, link helpers | shell tests ported (mobile chrome, navigation parity, session restore); a two-section manifest renders correct chrome in the web at 1280, 768, 390 |
+| 4. Template app | `templates/app` built only from published entries | runs on web, macOS, iPhone, iPad, iPhone Duo (closed, half open, open); native acknowledgement of tab bar, header controls, filter strip, page sheet; `doctor` passes; captures stored in `design/references/` as the skill's reference screens |
+| 5. Skill | `skills/duckglass` and the `design/` config per SKILL-OUTLINE.md | an agent with only the skill and the template adds a third section that passes the audit checklist without a correction about chrome |
+| 6. kvitno | Rebuild on the template: manifest, real routes, pages as React from the kit; delete `ios/native-glass`, `src/duckbug-glass-sdk`, `vendor.js`, `duckbug.css`, `mobile-back.js`, `native-chrome.js`, every Gravity class | no file outside `node_modules` duplicates kit code; lint rules of `glass-config` pass; every screen paired with a template reference on each device |
+| 7. DuckBug | Switch to the packages (below) | `shared/ui` holds only product components; `widgets/Layout` is a manifest plus product slots; no `@gravity-ui/*` in `package.json`; full test and native QA suites green |
+
+DuckBug is untouched and keeps shipping from its own tree until step 7.
+
+### How DuckBug switches without regressions
+
+1. **Aliases first.** `@/shared/ui/<X>` becomes a one-line re-export of the kit module,
+   one group at a time in the order of step 2; the moved files are deleted in the same
+   change, so there is never a second copy. The group's tests keep running in DuckBug.
+   During the switch DuckBug resolves the packages from a linked duckglass checkout.
+2. **Token and class codemod** in one mechanical commit, verified by the capture suite:
+   every fixture before and after, no diff beyond antialiasing.
+3. **Import codemod** replaces the alias files with package imports and deletes them.
+4. **Shell last.** DuckBug's manifest is written from `buildSidebarItems`,
+   `getMobileNavigationGroup`, `mobileHeaderLeadNav`, `getMobileBackHref` and
+   `mobileSettingsStack`; product pieces (organization switcher, Do Not Disturb, Keep
+   Awake, Lottie icons) attach through `account`, `sidebarFooter` and `iconAnimation`.
+   Path-addressed sheets become query-addressed.
+5. **Gravity removal**: `glass-intl` replaces `@gravity-ui/i18n` and `date-utils` behind
+   the unchanged `t`, `countText`, `humanDateTime` names; lint, prettier and stylelint
+   swap to `glass-config` with a one-off format commit.
+6. **Docs.** `frontend/docs/ui-kit.md` and the generic blueprints are deleted from
+   DuckBug in favour of the skill; its `design/` keeps only product decisions, sections
+   and product blueprints.
+
+Each step is releasable alone and reverts by reverting one commit.

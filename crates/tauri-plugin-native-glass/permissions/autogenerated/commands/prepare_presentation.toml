@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-prepare-presentation"
+description = "Enables the prepare_presentation command without any pre-configured scope."
+commands.allow = ["prepare_presentation"]
+
+[[permission]]
+identifier = "deny-prepare-presentation"
+description = "Denies the prepare_presentation command without any pre-configured scope."
+commands.deny = ["prepare_presentation"]

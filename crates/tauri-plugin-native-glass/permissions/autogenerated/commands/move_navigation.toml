@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-move-navigation"
+description = "Enables the move_navigation command without any pre-configured scope."
+commands.allow = ["move_navigation"]
+
+[[permission]]
+identifier = "deny-move-navigation"
+description = "Denies the move_navigation command without any pre-configured scope."
+commands.deny = ["move_navigation"]

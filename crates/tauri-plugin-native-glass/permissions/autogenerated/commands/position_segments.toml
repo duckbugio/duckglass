@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-position-segments"
+description = "Enables the position_segments command without any pre-configured scope."
+commands.allow = ["position_segments"]
+
+[[permission]]
+identifier = "deny-position-segments"
+description = "Denies the position_segments command without any pre-configured scope."
+commands.deny = ["position_segments"]

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-focus-navigation-item"
+description = "Enables the focus_navigation_item command without any pre-configured scope."
+commands.allow = ["focus_navigation_item"]
+
+[[permission]]
+identifier = "deny-focus-navigation-item"
+description = "Denies the focus_navigation_item command without any pre-configured scope."
+commands.deny = ["focus_navigation_item"]

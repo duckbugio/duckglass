@@ -1,0 +1,62 @@
+// Web scroll-edge material for HTML scrollports. Native scroll views should use
+// their platform scroll-edge effect instead. Keep controls above this layer.
+// Fade opacity along the curve of Telegram's edge effect: it holds the surface through the
+// first third, falls through the middle and leaves a long faint tail, so no line shows where
+// it starts or ends.
+
+// The eased falloff alone, for an edge that only hides content (a mask) or paints a
+// solid colour over it.
+
+@function fade($direction, $fade: 100%) {
+    @return linear-gradient(
+        to #{$direction},
+        #000 calc(100% - #{$fade}),
+        rgb(0 0 0 / 0.983) calc(100% - #{$fade} * 0.9),
+        rgb(0 0 0 / 0.941) calc(100% - #{$fade} * 0.8),
+        rgb(0 0 0 / 0.847) calc(100% - #{$fade} * 0.7),
+        rgb(0 0 0 / 0.689) calc(100% - #{$fade} * 0.6),
+        rgb(0 0 0 / 0.483) calc(100% - #{$fade} * 0.5),
+        rgb(0 0 0 / 0.286) calc(100% - #{$fade} * 0.4),
+        rgb(0 0 0 / 0.136) calc(100% - #{$fade} * 0.3),
+        rgb(0 0 0 / 0.053) calc(100% - #{$fade} * 0.2),
+        rgb(0 0 0 / 0.027) calc(100% - #{$fade} * 0.1),
+        transparent 100%
+    );
+}
+
+// The same falloff at both ends of one axis, for a strip or list that hides content at its
+// start and at its end. `$direction` is where the content runs: `bottom` or `right`.
+
+@function fade-both($direction, $start, $end: $start) {
+    @return linear-gradient(
+        to #{$direction},
+        transparent 0%,
+        rgb(0 0 0 / 0.027) calc(#{$start} * 0.1),
+        rgb(0 0 0 / 0.053) calc(#{$start} * 0.2),
+        rgb(0 0 0 / 0.136) calc(#{$start} * 0.3),
+        rgb(0 0 0 / 0.286) calc(#{$start} * 0.4),
+        rgb(0 0 0 / 0.483) calc(#{$start} * 0.5),
+        rgb(0 0 0 / 0.689) calc(#{$start} * 0.6),
+        rgb(0 0 0 / 0.847) calc(#{$start} * 0.7),
+        rgb(0 0 0 / 0.941) calc(#{$start} * 0.8),
+        rgb(0 0 0 / 0.983) calc(#{$start} * 0.9),
+        #000 $start,
+        #000 calc(100% - #{$end}),
+        rgb(0 0 0 / 0.983) calc(100% - #{$end} * 0.9),
+        rgb(0 0 0 / 0.941) calc(100% - #{$end} * 0.8),
+        rgb(0 0 0 / 0.847) calc(100% - #{$end} * 0.7),
+        rgb(0 0 0 / 0.689) calc(100% - #{$end} * 0.6),
+        rgb(0 0 0 / 0.483) calc(100% - #{$end} * 0.5),
+        rgb(0 0 0 / 0.286) calc(100% - #{$end} * 0.4),
+        rgb(0 0 0 / 0.136) calc(100% - #{$end} * 0.3),
+        rgb(0 0 0 / 0.053) calc(100% - #{$end} * 0.2),
+        rgb(0 0 0 / 0.027) calc(100% - #{$end} * 0.1),
+        transparent 100%
+    );
+}
+
+@mixin material($surface, $direction: bottom, $blur: 4px, $fade: 100%) {
+    background: $surface;
+    backdrop-filter: blur($blur);
+    mask-image: fade($direction, $fade);
+}

@@ -1,0 +1,12 @@
+{
+  "name": "duckglass",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "workspaces": ["packages/*", "crates/tauri-plugin-native-glass", "templates/app", "gallery"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-cancel-menu-gesture"
+description = "Enables the cancel_menu_gesture command without any pre-configured scope."
+commands.allow = ["cancel_menu_gesture"]
+
+[[permission]]
+identifier = "deny-cancel-menu-gesture"
+description = "Denies the cancel_menu_gesture command without any pre-configured scope."
+commands.deny = ["cancel_menu_gesture"]
