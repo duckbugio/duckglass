@@ -450,7 +450,7 @@ it('requests guarded native sheet dismissal without removing the live document',
     expect(sdk.acquirePresentation).toHaveBeenCalledWith({sheet});
     act(() =>
         window.dispatchEvent(
-            new CustomEvent('native-glass:dg-sheet-dismiss-requested', {detail: {id: lease.id}}),
+            new CustomEvent('native-glass:sheet-dismiss-requested', {detail: {id: lease.id}}),
         ),
     );
     expect(onDismiss).toHaveBeenCalledOnce();

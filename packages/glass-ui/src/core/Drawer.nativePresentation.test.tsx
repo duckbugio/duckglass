@@ -161,7 +161,7 @@ it.each(exitCases)('reports $kind exit only while closed (reopened=$reopened)', 
 
     act(() => {
         window.dispatchEvent(
-            new CustomEvent('native-glass:dg-sheet-dismiss-requested', {detail: {id: lease.id}}),
+            new CustomEvent('native-glass:sheet-dismiss-requested', {detail: {id: lease.id}}),
         );
     });
     expect(onClose).toHaveBeenCalledOnce();

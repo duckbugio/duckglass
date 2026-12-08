@@ -93,10 +93,10 @@ const useSheetEvents = (
                 dismiss.current?.();
         };
         window.addEventListener('native-glass:presentation-closed', closed);
-        window.addEventListener('native-glass:dg-sheet-dismiss-requested', requestDismiss);
+        window.addEventListener('native-glass:sheet-dismiss-requested', requestDismiss);
         return () => {
             window.removeEventListener('native-glass:presentation-closed', closed);
-            window.removeEventListener('native-glass:dg-sheet-dismiss-requested', requestDismiss);
+            window.removeEventListener('native-glass:sheet-dismiss-requested', requestDismiss);
         };
     }, [nativeSheet]);
 };
@@ -242,7 +242,7 @@ const attachPresentationSurface = (
         update().catch(() => undefined);
     };
     const stopObserving = observePresentationRegions(surface, refresh);
-    owner.addEventListener('native-glass:dg-sheet-options-changed', refresh);
+    owner.addEventListener('native-glass:sheet-options-changed', refresh);
     owner.addEventListener('resize', refresh);
     owner.visualViewport?.addEventListener('resize', refresh);
     owner.visualViewport?.addEventListener('scroll', refresh);
@@ -267,7 +267,7 @@ const attachPresentationSurface = (
     return () => {
         attached = false;
         stopObserving();
-        owner.removeEventListener('native-glass:dg-sheet-options-changed', refresh);
+        owner.removeEventListener('native-glass:sheet-options-changed', refresh);
         owner.removeEventListener('resize', refresh);
         owner.visualViewport?.removeEventListener('resize', refresh);
         owner.visualViewport?.removeEventListener('scroll', refresh);
@@ -294,7 +294,7 @@ export function NativePresentation({
     latestSheet.current = sheet;
     useEffect(() => {
         presentation?.document.defaultView?.dispatchEvent(
-            new Event('native-glass:dg-sheet-options-changed'),
+            new Event('native-glass:sheet-options-changed'),
         );
     }, [presentation, sheet?.mode, sheet?.expandable, sheet?.dismissible, sheet?.controlled]);
     const latestOpen = useRef(open);
