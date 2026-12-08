@@ -84,7 +84,7 @@ const MergeFireworks = () => (
                     <span
                         key={angle}
                         className="dg-toast__spark"
-                        style={{'--spark-angle': `${angle}deg`} as CSSProperties}
+                        style={{'--dg-spark-angle': `${angle}deg`} as CSSProperties}
                     />
                 ))}
             </span>

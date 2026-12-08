@@ -41,43 +41,43 @@
 /* Cards that go on past an edge fade out there. Without overflow the timeline is inactive
    and nothing fades. */
 
-@property --status-cards-fade-start {
+@property --dg-status-cards-fade-start {
     inherits: false;
     initial-value: 0px;
     syntax: '<length>';
 }
 
-@property --status-cards-fade-end {
+@property --dg-status-cards-fade-end {
     inherits: false;
     initial-value: 0px;
     syntax: '<length>';
 }
 
-@keyframes status-cards-fade {
+@keyframes dg-status-cards-fade {
     0% {
-        --status-cards-fade-start: 0px;
-        --status-cards-fade-end: 24px;
+        --dg-status-cards-fade-start: 0px;
+        --dg-status-cards-fade-end: 24px;
     }
 
     10%,
     90% {
-        --status-cards-fade-start: 24px;
-        --status-cards-fade-end: 24px;
+        --dg-status-cards-fade-start: 24px;
+        --dg-status-cards-fade-end: 24px;
     }
 
     100% {
-        --status-cards-fade-start: 24px;
-        --status-cards-fade-end: 0px;
+        --dg-status-cards-fade-start: 24px;
+        --dg-status-cards-fade-end: 0px;
     }
 }
 
 @mixin edge-fade {
     mask-image: scrollEdge.mask-both(
         right,
-        var(--status-cards-fade-start),
-        var(--status-cards-fade-end)
+        var(--dg-status-cards-fade-start),
+        var(--dg-status-cards-fade-end)
     );
-    animation: status-cards-fade linear;
+    animation: dg-status-cards-fade linear;
     animation-timeline: scroll(self inline);
 }
 

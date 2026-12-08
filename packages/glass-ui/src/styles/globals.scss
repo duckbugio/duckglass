@@ -615,9 +615,9 @@ html:not(.dg-atmosphere) {
     border-radius: 20px !important;
     border: none !important;
     outline: none !important;
-    box-shadow: var(--glass-modal-shadow, none) !important;
+    box-shadow: var(--dg-glass-modal-shadow, none) !important;
     background: var(
-        --glass-material-background,
+        --dg-glass-material-background,
         var(--dg-base-float, var(--dg-base-background))
     ) !important;
     overflow: hidden;
@@ -626,7 +626,7 @@ html:not(.dg-atmosphere) {
 .dg-modal__surface[data-glass-material='true']:not(.dg-drawer-surface, .dg-modal__surface--bare) {
     @include glass-material.surface(var(--dg-surface-solid), 94%);
 
-    --glass-modal-shadow: var(--dg-shadow-md);
+    --dg-glass-modal-shadow: var(--dg-shadow-md);
 }
 
 .dg-modal__surface[data-glass-material='true'] > .dg-dialog {
@@ -643,7 +643,7 @@ html:not(.dg-atmosphere) {
 /* The owned native effect samples the page below this live presentation document. */
 
 body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
-    --glass-material-background: transparent;
+    --dg-glass-material-background: transparent;
     background: transparent !important;
     backdrop-filter: none !important;
 

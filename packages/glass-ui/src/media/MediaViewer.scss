@@ -139,7 +139,7 @@ video.dg-media-viewer__media {
     pointer-events: none;
     opacity: 1;
     transition: opacity 0.2s ease-out;
-    animation: db-media-viewer-chrome-in 0.25s ease-out both;
+    animation: dg-media-viewer-chrome-in 0.25s ease-out both;
 
     > * {
         pointer-events: auto;
@@ -156,7 +156,7 @@ video.dg-media-viewer__media {
     }
 }
 
-@keyframes db-media-viewer-chrome-in {
+@keyframes dg-media-viewer-chrome-in {
     from {
         opacity: 0;
     }

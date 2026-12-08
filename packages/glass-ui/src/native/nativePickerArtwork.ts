@@ -7,7 +7,7 @@ const cache = new WeakMap<Element, {key: string; image?: string}>();
 
 const artworkNode = (label: HTMLElement) =>
     label.querySelector<HTMLElement>(
-        '[data-ui-avatar], [data-ui-color], .dg-filter-menu-option__color, .lazy-lottie-icon__poster',
+        '[data-ui-avatar], [data-ui-color], .dg-filter-menu-option__color, [data-native-icon-poster]',
     ) ??
     [...label.querySelectorAll<SVGSVGElement | HTMLImageElement>('svg, img')].find(
         (node) => !node.closest('[data-native-picker-decoration]'),
@@ -17,7 +17,7 @@ const artworkNode = (label: HTMLElement) =>
 export function nativePickerArtworkIsTemplate(label: HTMLElement) {
     const node = artworkNode(label);
     if (!node || getComputedStyle(node).color !== getComputedStyle(label).color) return false;
-    if (node.classList.contains('lazy-lottie-icon__poster')) return true;
+    if (node.hasAttribute('data-native-icon-poster')) return true;
     if (!isSvg(node) || node.querySelector('image, linearGradient, radialGradient')) return false;
     const parts = [node, ...node.querySelectorAll<SVGElement>('*')];
     const foreground = getComputedStyle(label).color;
@@ -107,9 +107,9 @@ export function readNativePickerArtwork(label: HTMLElement, refresh: () => void)
     const svg = isSvg(node) ? node : node.querySelector('svg');
     const img = isHTMLTag(node, 'img') ? node : node.querySelector('img');
     let source = svg ? nativeSvgSource(svg) : img?.src;
-    if (node.classList.contains('lazy-lottie-icon__poster'))
+    if (node.hasAttribute('data-native-icon-poster'))
         source = getComputedStyle(node)
-            .getPropertyValue('--lottie-poster')
+            .getPropertyValue('--dg-native-icon-poster')
             .trim()
             .replace(/^url\(["']?|["']?\)$/g, '');
     const style = getComputedStyle(node);

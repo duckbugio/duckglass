@@ -20,7 +20,7 @@
         z-index: 1000;
         inset: 0;
         background: rgb(0 0 0 / 0.1);
-        opacity: calc(1 - var(--back-progress, 0));
+        opacity: calc(1 - var(--dg-back-progress, 0));
         content: '';
     }
 }

@@ -1,4 +1,4 @@
-@use '../../styles/list/controls' as workspace-controls;
+@use '../../styles/list/controls' as list-controls;
 
 .dg-help-button {
     display: flex;
@@ -90,7 +90,7 @@
 }
 
 .dg-help-button--toolbar :is(.dg-ui-button, .dg-ui-icon-button).dg-help-button__trigger {
-    @include workspace-controls.secondary;
+    @include list-controls.secondary;
 
     min-height: var(--dg-toolbar-control-size, 40px);
     height: var(--dg-toolbar-control-size, 40px);

@@ -51,7 +51,7 @@
     transform: translateY(-50%);
 }
 
-/* stylelint-disable declaration-no-important -- Redefinition of Gravity UI styles */
+/* stylelint-disable declaration-no-important -- a destructive row wins over the button's tone */
 
 .dg-side-menu-button-destructive {
     color: var(--dg-text-danger) !important;

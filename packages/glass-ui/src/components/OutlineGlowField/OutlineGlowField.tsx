@@ -14,7 +14,7 @@ type OutlineGlowFieldFrameProps = {
 };
 
 /**
- * Owned DuckBug field shell with a restrained animated contour and inner glow.
+ * A field shell with a restrained animated contour and inner glow.
  * The frame is exported so compound controls (for example the assistant
  * composer) can share the exact same visual contract as plain inputs.
  */

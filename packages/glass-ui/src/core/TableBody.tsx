@@ -24,7 +24,7 @@ const virtualThreshold = 100;
 const skipScrollAdjustment = () => false;
 
 const findScrollElement = (element: HTMLElement): HTMLElement | null => {
-    // Desktop observability tables scroll their tbody while keeping the header fixed.
+    // Desktop record tables scroll their tbody while keeping the header fixed.
     let parent: HTMLElement | null = element;
     while (parent && parent !== document.body && parent !== document.documentElement) {
         if (

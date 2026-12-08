@@ -121,7 +121,7 @@ export const usePopupPosition = (
                 ...calculatePopupPosition(
                     anchor.getBoundingClientRect(),
                     // Position from the layout box, not the animated visual box.
-                    // getBoundingClientRect() includes db-pop-in's scale(0.98),
+                    // getBoundingClientRect() includes dg-pop-in's scale(0.98),
                     // which shifts end-aligned popups until the next resize.
                     {width: popup.offsetWidth, height: popup.offsetHeight},
                     placement,

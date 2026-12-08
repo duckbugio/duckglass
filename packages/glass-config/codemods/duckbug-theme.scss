@@ -1,0 +1,206 @@
+// DuckBug's original palette over the kit's derived one: input for step 7 of the migration.
+//
+// The kit mixes every accent shade, tint, line and glow from --dg-accent with color-mix(). With
+// DuckBug's #9555f6 the mixes come close to DuckBug's hand-picked literals but not exactly
+// (light --dg-text-accent #6f32d2 becomes about #7945c7). This sheet restores the literals,
+// declaration for declaration, so DuckBug's captures do not move when it switches to the kit.
+// It also restores DuckBug's fluid heading sizes, which the kit draws in steps.
+//
+// Import it after @duckbug/glass-ui/styles.css. Generated from the kit's compiled styles and
+// the codemodded DuckBug sources (each live accent-derived declaration, at the selector where
+// it applies); glass-ui/test/duckbugTheme.test.ts fails when the kit grows a derived token
+// this sheet does not restore. A new app does not use it: it sets --dg-accent only.
+
+:root, .dg-root {
+    --dg-accent: #9555f6;
+    --dg-fill-accent: #9555f6;
+    --dg-accent-strong: #7c3fe1;
+    --dg-filter-rail-accent: #8839ed;
+    --dg-brand-text: #b77cff;
+    --dg-brand-text-hover: #d0a6ff;
+    --dg-brand-action-border: rgb(225 197 255 / 0.34);
+    --dg-brand-action-bg: linear-gradient(135deg, #9555f6, #7139d5 58%, #5f68da);
+    --dg-brand-action-bg-hover: linear-gradient(135deg, #a467ff, #8246e8 58%, #6978ed);
+    --dg-brand-action-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 22px rgb(117 56 212 / 0.25), 0 0 20px rgb(149 85 246 / 0.13);
+    --dg-brand-action-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.34), 0 10px 28px rgb(117 56 212 / 0.32), 0 0 26px rgb(149 85 246 / 0.18);
+    --dg-brand-line: rgb(149 85 246 / 0.25);
+    --dg-toggle-active-line: rgb(185 126 255 / 0.46);
+    --dg-progress-glow: 0 0 14px rgb(149 85 246 / 0.3);
+    --dg-glow-flow: conic-gradient(from 12deg, rgb(172 99 255 / 0.1), rgb(172 99 255 / 0.78) 13%, rgb(255 164 131 / 0.72) 25%, rgb(255 214 170 / 0.18) 36%, rgb(121 90 238 / 0.68) 53%, rgb(210 117 255 / 0.76) 68%, rgb(255 166 135 / 0.56) 83%, rgb(172 99 255 / 0.1));
+    --dg-glow-inner: radial-gradient(circle at 24% 50%, rgb(169 88 255 / 0.46), rgb(241 128 141 / 0.22) 18%, transparent 43%);
+    --dg-glow-shadow-focus: -8px 5px 24px rgb(142 74 235 / 0.1), 9px 5px 24px rgb(239 137 110 / 0.08);
+    --dg-glow-shadow-typing: -8px 5px 24px rgb(142 74 235 / 0.09), 8px 5px 24px rgb(239 137 110 / 0.07);
+    --dg-glow-shadow-pending: -10px 5px 28px rgb(142 74 235 / 0.13), 10px 5px 28px rgb(239 137 110 / 0.1);
+}
+
+.dg-root_theme_dark, [data-theme=dark] {
+    --dg-line: rgb(205 191 232 / 0.16);
+    --dg-line-strong: rgb(191 144 255 / 0.38);
+    --dg-brand-text: #b77cff;
+    --dg-brand-text-hover: #d0a6ff;
+    --dg-shadow-md: 0 18px 56px rgb(0 0 0 / 0.34), 0 0 32px rgb(131 64 220 / 0.07);
+    --dg-shadow-focus: 0 0 0 3px rgb(149 85 246 / 0.12), 0 0 28px rgb(149 85 246 / 0.12);
+    --dg-brand-soft: rgb(149 85 246 / 0.11);
+    --dg-brand-glow: rgb(149 85 246 / 0.24);
+    --dg-page-accent-primary: rgb(104 42 190 / 0.13);
+    --dg-accent-soft: rgb(149 85 246 / 0.16);
+    --dg-base-misc-light: rgb(191 124 255 / 0.14);
+    --dg-base-misc-medium: rgb(191 124 255 / 0.24);
+    --dg-base-misc-heavy: #bf7cff;
+    --dg-text-link-visited: #c790ef;
+    --dg-text-link-visited-hover: #dfb8ff;
+    --dg-text-misc: #c991ff;
+    --dg-line-generic-accent: rgb(205 191 232 / 0.22);
+    --dg-line-generic-active: rgb(191 144 255 / 0.42);
+    --dg-line-generic-hover: rgb(205 191 232 / 0.3);
+    --dg-line-focus: #a469ff;
+    --dg-text-input-border-color-hover: rgb(205 191 232 / 0.3);
+    --dg-text-input-focus-outline-color: rgb(149 85 246 / 0.16);
+}
+
+[data-theme=dark] {
+    --dg-accent-solid-hover: #a76cff;
+    --dg-base-selection: rgb(149 85 246 / 0.2);
+    --dg-base-selection-hover: rgb(149 85 246 / 0.28);
+    --dg-text-accent: #bd86ff;
+    --dg-text-accent-heavy: #d1adff;
+    --dg-text-link: #b985ff;
+    --dg-text-link-hover: #cda9ff;
+}
+
+.dg-root_theme_light, [data-theme=light] {
+    --dg-line-strong: rgb(124 63 225 / 0.3);
+    --dg-brand-text: #6f32d2;
+    --dg-brand-text-hover: #5520ad;
+    --dg-shadow-sm: 0 8px 28px rgb(41 25 58 / 0.08);
+    --dg-shadow-md: 0 20px 56px rgb(56 35 77 / 0.12), 0 0 28px rgb(131 64 220 / 0.05);
+    --dg-shadow-focus: 0 0 0 3px rgb(149 85 246 / 0.1), 0 0 24px rgb(149 85 246 / 0.1);
+    --dg-brand-soft: rgb(124 63 225 / 0.1);
+    --dg-brand-glow: rgb(124 63 225 / 0.2);
+    --dg-page-accent-primary: rgb(124 63 225 / 0.09);
+    --dg-accent-soft: rgb(124 63 225 / 0.12);
+    --dg-base-misc-light: rgb(124 63 225 / 0.1);
+    --dg-base-misc-medium: rgb(124 63 225 / 0.18);
+    --dg-base-misc-heavy: #6f32d2;
+    --dg-text-link-visited: #7544a0;
+    --dg-text-link-visited-hover: #573074;
+    --dg-text-misc: #7133c7;
+    --dg-line-generic-active: rgb(124 63 225 / 0.36);
+    --dg-line-focus: #7c3fe1;
+    --dg-text-input-focus-outline-color: rgb(124 63 225 / 0.12);
+}
+
+[data-theme=light] {
+    --dg-accent-solid-hover: #6f32d2;
+    --dg-base-selection: rgb(124 63 225 / 0.14);
+    --dg-base-selection-hover: rgb(124 63 225 / 0.2);
+    --dg-text-accent: #6f32d2;
+    --dg-text-accent-heavy: #5520ad;
+    --dg-text-link: #6530c6;
+    --dg-text-link-hover: #4d1f9f;
+}
+
+.dg-toast[data-theme=merged] {
+    --dg-toast-accent: #652dba;
+}
+
+:is(.dg-root_theme_dark, [data-theme=dark]) .dg-toast[data-theme=merged] {
+    --dg-toast-accent: #cda7ff;
+}
+
+.dg-root_theme_dark, .dg-root_theme_light {
+    --dg-accent-50: rgb(143 82 204 / 0.1);
+    --dg-accent-100: rgb(143 82 204 / 0.15);
+    --dg-accent-150: rgb(143 82 204 / 0.2);
+    --dg-accent-200: rgb(143 82 204 / 0.3);
+    --dg-accent-250: rgb(143 82 204 / 0.4);
+    --dg-accent-300: rgb(143 82 204 / 0.5);
+    --dg-accent-350: rgb(143 82 204 / 0.6);
+    --dg-accent-400: rgb(143 82 204 / 0.7);
+    --dg-accent-450: rgb(143 82 204 / 0.8);
+    --dg-accent-500: rgb(143 82 204 / 0.9);
+    --dg-accent-550: rgb(143 82 204);
+    --dg-accent-550-solid: rgb(143 82 204);
+}
+
+.dg-root_theme_light {
+    --dg-accent-800-solid: rgb(89 56 119);
+    --dg-accent-750-solid: rgb(99 61 136);
+    --dg-accent-700-solid: rgb(110 66 153);
+    --dg-accent-650-solid: rgb(121 71 170);
+    --dg-accent-600-solid: rgb(132 77 187);
+    --dg-accent-500-solid: rgb(154 99 209);
+    --dg-accent-450-solid: rgb(165 117 214);
+    --dg-accent-400-solid: rgb(177 134 219);
+    --dg-accent-350-solid: rgb(188 151 224);
+    --dg-accent-300-solid: rgb(199 169 230);
+    --dg-accent-250-solid: rgb(210 186 235);
+    --dg-accent-200-solid: rgb(221 203 240);
+    --dg-accent-150-solid: rgb(233 220 245);
+    --dg-action-bg: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02)), linear-gradient(135deg, rgb(118 77 181), rgb(86 111 218));
+    --dg-counter-bg: linear-gradient(135deg, rgb(118 77 181), rgb(86 111 218));
+    --dg-action-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 18px rgb(84 51 126 / 0.18), 0 0 16px rgb(143 82 204 / 0.1);
+    --dg-action-border: rgb(230 214 255 / 0.18);
+    --dg-action-hover-bg: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03)), linear-gradient(135deg, rgb(126 84 191), rgb(93 120 229));
+    --dg-action-hover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 22px rgb(84 51 126 / 0.22), 0 0 18px rgb(143 82 204 / 0.12);
+}
+
+.dg-root_theme_dark {
+    --dg-accent-950-solid: rgb(233 220 245);
+    --dg-accent-900-solid: rgb(221 203 240);
+    --dg-accent-850-solid: rgb(210 186 235);
+    --dg-accent-800-solid: rgb(199 169 230);
+    --dg-accent-750-solid: rgb(188 151 224);
+    --dg-accent-700-solid: rgb(177 134 219);
+    --dg-accent-650-solid: rgb(165 117 214);
+    --dg-accent-600-solid: rgb(154 99 209);
+    --dg-accent-500-solid: rgb(132 77 187);
+    --dg-accent-450-solid: rgb(121 71 170);
+    --dg-accent-400-solid: rgb(110 66 153);
+    --dg-accent-350-solid: rgb(99 61 136);
+    --dg-accent-300-solid: rgb(89 56 119);
+    --dg-nav-border: rgb(190 149 255 / 0.34);
+    --dg-nav-hover-border-color: rgb(210 176 255 / 0.46);
+    --dg-action-bg: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), linear-gradient(135deg, rgb(92 61 148), rgb(64 100 196));
+    --dg-counter-bg: linear-gradient(135deg, rgb(92 61 148), rgb(64 100 196));
+    --dg-action-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 24px rgb(12 8 22 / 0.46), 0 0 18px rgb(143 82 204 / 0.16);
+    --dg-action-border: rgb(204 177 255 / 0.18);
+    --dg-action-hover-bg: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.015)), linear-gradient(135deg, rgb(103 69 162), rgb(72 111 211));
+    --dg-action-hover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 12px 28px rgb(12 8 22 / 0.52), 0 0 20px rgb(143 82 204 / 0.2);
+    --dg-action-hover-border-color: rgb(218 195 255 / 0.24);
+}
+
+.dg-status-cards {
+    --dg-ui-accent: #8242eb;
+    --dg-ui-accent-soft: rgba(130, 66, 235, 0.09);
+}
+
+// Fluid headings, as DuckBug drew them (the kit steps at 960px).
+.dg-text--header-1,
+.dg-text--header-2 {
+    font-size: clamp(24px, 3vw, 36px);
+}
+
+.dg-text--header-2 {
+    font-size: clamp(20px, 2.4vw, 28px);
+}
+
+.dg-dialog-prompt {
+    font-size: clamp(26px, 3vw, 30px);
+}
+
+@media (max-width: 480px) {
+    .dg-dialog-prompt {
+        font-size: clamp(24px, 7.2vw, 28px);
+    }
+}
+
+.dg-route-error-page__title {
+    font-size: clamp(28px, 3vw, 38px);
+}
+
+@media (max-width: 520px) {
+    .dg-route-error-page__title {
+        font-size: 28px;
+    }
+}

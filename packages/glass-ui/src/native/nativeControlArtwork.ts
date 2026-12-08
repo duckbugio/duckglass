@@ -130,7 +130,7 @@ export function readNativeControlArtwork(control: HTMLElement, item: NavigationI
     if (!item.symbol && !item.search) return undefined;
     const avatar = control.querySelector<HTMLElement>('[data-ui-avatar]');
     if (avatar) return avatarArtwork(avatar);
-    const poster = control.querySelector<HTMLElement>('.lazy-lottie-icon__poster');
+    const poster = control.querySelector<HTMLElement>('[data-native-icon-poster]');
     const eligible = (node: SVGSVGElement) => !node.closest(EXCLUDED);
     const svg =
         [...control.querySelectorAll<SVGSVGElement>('svg[data-native-icon]')].find(eligible) ??
@@ -142,7 +142,7 @@ export function readNativeControlArtwork(control: HTMLElement, item: NavigationI
             ? nativeSvgSource(node as SVGSVGElement)
             : (node.ownerDocument.defaultView ?? window)
                   .getComputedStyle(node)
-                  .getPropertyValue('--lottie-poster')
+                  .getPropertyValue('--dg-native-icon-poster')
                   .trim()
                   .replace(/^url\(["']?|["']?\)$/g, '');
     if (!source) return undefined;

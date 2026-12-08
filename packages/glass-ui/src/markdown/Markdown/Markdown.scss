@@ -2,9 +2,8 @@
 @use '../../styles/variables' as app-vars;
 
 .dg-markdown {
-    /* Uniform body size for everything inside the markdown:
-     * Gravity has different styles of <p>/<li>/<blockquote> (13/14/14).
-     * 14px is fixed at the container level + clearly for the main blocks. */
+    /* One body size for everything inside the markdown: 14px at the container and on the
+     * main blocks, so paragraphs, list items and quotes never drift apart. */
     font-size: 14px;
     line-height: 1.55;
 
@@ -98,7 +97,7 @@
     }
 
     /* The Prism okaidia theme paints `<pre>` blocks with a dark background.
-       Gravity's flat Button inherits the app theme's text color, which is
+       A flat button inherits the app theme's text color, which is
        dark in light mode — the icon disappears. Pin a light icon color
        (and a subtly contrasting hover background) so the button is always
        readable against the code block. */
@@ -229,10 +228,8 @@
         background: var(--dg-base-generic-ultralight);
     }
 
-    /* Quick Start SDK: The same density as DSN hints and fields.
-     * The secondary-color for p came from <GravityText color="secondary">.
-     * After leaving for the native <p>, transfer the secondary color here to Quick.
-     * Start went on to distinguish “description” from “code” (DSN, env). */
+    /* Compact typography: the density of field hints. Paragraphs take the secondary
+     * colour, so a description stays apart from the code beside it. */
     &.dg-markdown--compact-typography {
         h1,
         h2,

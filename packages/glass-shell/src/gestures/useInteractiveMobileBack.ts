@@ -62,7 +62,7 @@ export const enterOverBackUnderlay = () => {
 };
 // As an iOS pop: the previous screen starts a third of the way out and settles as the page leaves.
 const UNDERLAY_PARALLAX = 0.3;
-const BACK_PROGRESS = '--back-progress';
+const BACK_PROGRESS = '--dg-back-progress';
 // Written every frame on the underlay, above native controls: it only moves them.
 declareMotionProperties(BACK_PROGRESS);
 const paintSurface = (surface: HTMLElement | null, value: number) => {

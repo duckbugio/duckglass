@@ -120,19 +120,19 @@ $block: '.dg-side-menu-layout';
     }
 
     &_mobile {
-        --side-menu-layout-bottom-nav-height: var(--dg-mobile-bottom-dock-height, 76px);
+        --dg-side-menu-bottom-nav-height: var(--dg-mobile-bottom-dock-height, 76px);
 
         display: flex;
         flex-direction: column;
         gap: var(--dg-space-3);
         width: 100%;
         padding-bottom: calc(
-            var(--side-menu-layout-bottom-nav-height) + env(safe-area-inset-bottom, 0px) +
+            var(--dg-side-menu-bottom-nav-height) + env(safe-area-inset-bottom, 0px) +
                 var(--dg-mobile-screen-padding, 16px)
         );
 
         @media (max-width: app-vars.$app-layout-phone-max-width) {
-            --side-menu-layout-bottom-nav-height: var(--dg-mobile-bottom-dock-height, 76px);
+            --dg-side-menu-bottom-nav-height: var(--dg-mobile-bottom-dock-height, 76px);
 
             gap: var(--dg-space-3);
 

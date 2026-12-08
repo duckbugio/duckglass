@@ -7,9 +7,7 @@ const MOVE_TOLERANCE_PX = 8;
 
 const visibleRowBounds = (row: HTMLElement) => {
     const bounds = row.getBoundingClientRect();
-    const clip = row
-        .closest('[data-native-clip], .org-chat__thread-scroll')
-        ?.getBoundingClientRect();
+    const clip = row.closest('[data-native-clip]')?.getBoundingClientRect();
     const top = Math.max(bounds.top, clip?.top ?? 0, 0);
     const bottom = Math.min(bounds.bottom, clip?.bottom ?? innerHeight, innerHeight);
     return bounds.width > 0 && bottom > top

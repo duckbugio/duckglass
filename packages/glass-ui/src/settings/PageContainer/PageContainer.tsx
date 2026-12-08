@@ -28,7 +28,7 @@ export const PageContainer: FC<PageContainerProps> = ({
     const customStyle =
         paddingTop === undefined
             ? undefined
-            : ({'--page-container-padding-top': `${paddingTop}px`} as CSSProperties);
+            : ({'--dg-page-container-padding-top': `${paddingTop}px`} as CSSProperties);
     const rootClassName = `dg-page-container${island ? ' dg-page-container_island' : ''}${className ? ` ${className}` : ''}`;
 
     return (

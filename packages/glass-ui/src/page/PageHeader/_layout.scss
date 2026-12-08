@@ -1,12 +1,12 @@
 @use '../../styles/variables' as app-vars;
 
 @mixin page {
-    --page-container-padding-top: var(--dg-shell-workspace-top-gap, 16px);
+    --dg-page-container-padding-top: var(--dg-shell-page-top-gap, 16px);
 
     max-width: none;
 
     @media (max-width: app-vars.$app-layout-mobile-max-width) {
-        --page-container-padding-top: 4px;
+        --dg-page-container-padding-top: 4px;
     }
 
     @media (min-width: app-vars.$app-layout-mobile-max-width + 1px) {

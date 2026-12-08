@@ -47,7 +47,7 @@ export function DiscreteSlider<T extends string>({
     };
     const progress = step / (options.length - 1);
     const style = {
-        '--duration-progress': `calc(${progress * 100}% + ${14 - progress * 28}px)`,
+        '--dg-duration-progress': `calc(${progress * 100}% + ${14 - progress * 28}px)`,
     } as CSSProperties;
     const show = (option: Option<T>) => option.content ?? option.label;
     return (

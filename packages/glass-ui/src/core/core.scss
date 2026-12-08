@@ -1,5 +1,5 @@
 @use '../styles/divider';
-@use '../styles/list/controls' as workspace-controls;
+@use '../styles/list/controls' as list-controls;
 @use '../styles/workspaceLayer';
 @use '../styles/glassMaterial' as glass-material;
 @use '../styles/settings-typography';
@@ -37,7 +37,7 @@
     --dg-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --dg-transition: 180ms var(--dg-ease);
     --dg-fill-accent: var(--dg-accent-tone);
-    --dg-purple-strong: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
+    --dg-accent-strong: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
     --dg-filter-rail-accent: color-mix(in sRGB, var(--dg-accent-tone) 93%, #000);
     --dg-fill-info: #648cff;
     --dg-system-tag-color: var(--dg-fill-info);
@@ -456,7 +456,7 @@
     --dg-badge-tint-weight: 14%;
     --dg-badge-ink-weight: 38%;
     --dg-badge-line-weight: 18%;
-    --dg-ui-accent: var(--dg-purple-strong);
+    --dg-ui-accent: var(--dg-accent-strong);
     --dg-base-background: var(--dg-canvas);
     --dg-base-float-medium: rgb(255 255 255 / 0.78);
     --dg-base-generic: rgb(83 59 112 / 0.08);
@@ -467,7 +467,7 @@
     --dg-base-generic-ultralight: rgb(83 59 112 / 0.025);
     --dg-base-simple-hover: rgb(83 59 112 / 0.07);
     --dg-base-simple-hover-solid: #eeeaf4;
-    --dg-accent-solid: var(--dg-purple-strong);
+    --dg-accent-solid: var(--dg-accent-strong);
     --dg-accent-solid-hover: color-mix(in sRGB, var(--dg-accent-tone) 81%, #000);
     --dg-accent-soft: color-mix(
         in sRGB,
@@ -898,7 +898,7 @@
 .dg-check input:checked + .dg-check__mark,
 .dg-check input:indeterminate + .dg-check__mark {
     border-color: transparent;
-    background: linear-gradient(135deg, var(--dg-fill-accent), var(--dg-purple-strong));
+    background: linear-gradient(135deg, var(--dg-fill-accent), var(--dg-accent-strong));
     box-shadow: 0 0 12px var(--dg-brand-glow);
 }
 
@@ -967,7 +967,7 @@ html.dg-native-shell_ios .dg-check__mark {
 
 .dg-switch input:checked + .dg-switch__track {
     border-color: var(--dg-toggle-active-line);
-    background: var(--dg-purple-strong);
+    background: var(--dg-accent-strong);
 }
 
 .dg-switch input:checked + .dg-switch__track span {
@@ -1347,7 +1347,7 @@ html.dg-native-shell_ios .dg-check__mark {
         var(--dg-skeleton-base) 64%
     );
     background-size: 300% 100%;
-    animation: db-shimmer 1.6s linear infinite;
+    animation: dg-shimmer 1.6s linear infinite;
 }
 
 .dg-loader {
@@ -1359,7 +1359,7 @@ html.dg-native-shell_ios .dg-check__mark {
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
-    animation: db-spin 0.75s linear infinite;
+    animation: dg-spin 0.75s linear infinite;
 }
 
 .dg-loader[data-size='s'] {
@@ -1414,7 +1414,7 @@ html.dg-native-shell_ios .dg-check__mark {
     --dg-sheet-dim: var(--dg-dialog-dim, 0.28);
     background: rgb(0 0 0 / calc(var(--dg-sheet-dim) * var(--dg-sheet-progress, 1)));
     backdrop-filter: none;
-    animation: db-fade-in 180ms ease-out both;
+    animation: dg-fade-in 180ms ease-out both;
     @include workspaceLayer.frame;
 }
 
@@ -1422,7 +1422,7 @@ html.dg-native-shell_ios .dg-check__mark {
     outline: none;
     max-width: min(100%, 760px);
     max-height: min(92dvh, 960px);
-    animation: db-dialog-in 260ms var(--dg-ease) both;
+    animation: dg-dialog-in 260ms var(--dg-ease) both;
 }
 
 .dg-modal:not(.dg-drawer-backdrop)[data-glass-material='true'] {
@@ -1547,7 +1547,7 @@ html.dg-native-shell_ios .dg-check__mark {
 
 .dg-dialog__close,
 .dg-dialog__header-actions :is(.dg-ui-icon-button, .dg-ui-button) {
-    @include workspace-controls.secondary;
+    @include list-controls.secondary;
 
     outline-offset: 2px;
 }
@@ -1764,7 +1764,7 @@ html.dg-native-shell_ios .dg-check__mark {
     color: var(--dg-text-primary);
     background: var(--dg-surface-solid);
     box-shadow: var(--dg-shadow-md);
-    animation: db-pop-in 160ms var(--dg-ease) both;
+    animation: dg-pop-in 160ms var(--dg-ease) both;
 }
 
 .dg-popup[data-glass-material='true'] {
@@ -1928,7 +1928,7 @@ html.dg-native-shell_ios .dg-check__mark {
     color: var(--dg-on-accent);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
     pointer-events: auto;
-    animation: db-toast-in 240ms var(--dg-ease) both;
+    animation: dg-toast-in 240ms var(--dg-ease) both;
 }
 
 .dg-toast[data-theme='success'] {
@@ -1977,13 +1977,13 @@ html.dg-native-shell_ios .dg-check__mark {
 
     svg {
         position: absolute;
-        width: var(--merge-glyph-size);
-        height: var(--merge-glyph-size);
+        width: var(--dg-merge-glyph-size);
+        height: var(--dg-merge-glyph-size);
         opacity: 0.24;
     }
 
     svg:nth-child(1) {
-        --merge-glyph-size: 18px;
+        --dg-merge-glyph-size: 18px;
 
         top: 5px;
         right: 42%;
@@ -1992,7 +1992,7 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 
     svg:nth-child(2) {
-        --merge-glyph-size: 30px;
+        --dg-merge-glyph-size: 30px;
 
         right: 31%;
         bottom: -6px;
@@ -2000,7 +2000,7 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 
     svg:nth-child(3) {
-        --merge-glyph-size: 26px;
+        --dg-merge-glyph-size: 26px;
 
         top: -5px;
         right: 19%;
@@ -2008,7 +2008,7 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 
     svg:nth-child(4) {
-        --merge-glyph-size: 14px;
+        --dg-merge-glyph-size: 14px;
 
         right: 14%;
         bottom: 8px;
@@ -2025,8 +2025,8 @@ html.dg-native-shell_ios .dg-check__mark {
 }
 
 .dg-toast__firework {
-    --spark-reach: 29px;
-    --spark-delay: 40ms;
+    --dg-spark-reach: 29px;
+    --dg-spark-delay: 40ms;
 
     position: absolute;
     left: 30%;
@@ -2040,13 +2040,13 @@ html.dg-native-shell_ios .dg-check__mark {
         height: 4px;
         border-radius: 50%;
         background: currentColor;
-        animation: db-toast-spark-flash 240ms var(--dg-ease) var(--spark-delay) both;
+        animation: dg-toast-spark-flash 240ms var(--dg-ease) var(--dg-spark-delay) both;
         content: '';
     }
 
     &[data-color='gold'] {
-        --spark-reach: 23px;
-        --spark-delay: 145ms;
+        --dg-spark-reach: 23px;
+        --dg-spark-delay: 145ms;
 
         left: 73%;
         bottom: calc(100% + 43px);
@@ -2055,7 +2055,7 @@ html.dg-native-shell_ios .dg-check__mark {
 }
 
 .dg-toast__spark {
-    --spark-travel: var(--spark-reach);
+    --dg-spark-travel: var(--dg-spark-reach);
 
     position: absolute;
     top: 0;
@@ -2065,10 +2065,10 @@ html.dg-native-shell_ios .dg-check__mark {
     border-radius: 999px;
     background: linear-gradient(transparent, currentColor 65%);
     transform-origin: 50% 0;
-    animation: db-toast-spark 620ms var(--dg-ease) var(--spark-delay) both;
+    animation: dg-toast-spark 620ms var(--dg-ease) var(--dg-spark-delay) both;
 
     &:nth-child(even) {
-        --spark-travel: calc(var(--spark-reach) - 7px);
+        --dg-spark-travel: calc(var(--dg-spark-reach) - 7px);
 
         height: 6px;
         background: currentColor;
@@ -2081,10 +2081,10 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 }
 
-@keyframes db-toast-spark {
+@keyframes dg-toast-spark {
     0% {
         opacity: 0;
-        transform: translateY(0) rotate(var(--spark-angle)) translateY(2px) scaleY(1);
+        transform: translateY(0) rotate(var(--dg-spark-angle)) translateY(2px) scaleY(1);
     }
 
     24% {
@@ -2097,12 +2097,12 @@ html.dg-native-shell_ios .dg-check__mark {
 
     100% {
         opacity: 0;
-        transform: translateY(6px) rotate(var(--spark-angle)) translateY(var(--spark-travel))
+        transform: translateY(6px) rotate(var(--dg-spark-angle)) translateY(var(--dg-spark-travel))
             scaleY(0.65);
     }
 }
 
-@keyframes db-toast-spark-flash {
+@keyframes dg-toast-spark-flash {
     0% {
         opacity: 0;
     }
@@ -2296,7 +2296,7 @@ html.dg-native-shell_ios .dg-check__mark {
 .dg-stepper__item[data-view='success'] .dg-stepper__marker {
     border-color: var(--dg-line-strong);
     color: var(--dg-on-accent);
-    background: var(--dg-purple-strong);
+    background: var(--dg-accent-strong);
 }
 
 .dg-slider {
@@ -2565,39 +2565,39 @@ html.dg-native-shell_ios .dg-check__mark {
     min-height: 100dvh;
 }
 
-@keyframes db-spin {
+@keyframes dg-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@keyframes db-shimmer {
+@keyframes dg-shimmer {
     to {
         background-position-x: -300%;
     }
 }
 
-@keyframes db-fade-in {
+@keyframes dg-fade-in {
     from {
         opacity: 0;
     }
 }
 
-@keyframes db-dialog-in {
+@keyframes dg-dialog-in {
     from {
         opacity: 0;
         transform: translateY(10px);
     }
 }
 
-@keyframes db-pop-in {
+@keyframes dg-pop-in {
     from {
         opacity: 0;
         transform: translateY(-4px) scale(0.98);
     }
 }
 
-@keyframes db-toast-in {
+@keyframes dg-toast-in {
     from {
         opacity: 0;
         transform: translateX(14px);
@@ -2650,7 +2650,7 @@ html.dg-native-shell_ios .dg-check__mark {
         > .dg-modal__surface {
             @include glass-material.surface(var(--dg-surface-solid));
 
-            --glass-modal-shadow: var(--dg-shadow-md);
+            --dg-glass-modal-shadow: var(--dg-shadow-md);
         }
 
         .dg-dialog {

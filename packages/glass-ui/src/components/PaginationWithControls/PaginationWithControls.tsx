@@ -1,4 +1,4 @@
-import {Button, Text as GravityText, Pagination, Select} from '../../core';
+import {Button, Pagination, Select, Text} from '../../core';
 import {ChevronLeft, ChevronRight} from '../../lib/icons';
 import {t} from '../../intl';
 import './PaginationWithControls.scss';
@@ -66,7 +66,7 @@ export const PaginationWithControls = ({
     if (cursorMode) {
         return (
             <div className="dg-pagination-with-controls dg-pagination-with-controls--cursor">
-                <GravityText color="secondary">{t('pagination.page', {page})}</GravityText>
+                <Text color="secondary">{t('pagination.page', {page})}</Text>
 
                 <div className="dg-pagination-with-controls__cursor-buttons">
                     <Button
@@ -96,13 +96,13 @@ export const PaginationWithControls = ({
 
     return (
         <div className="dg-pagination-with-controls dg-pagination-with-controls--numbered">
-            <GravityText color="secondary">
+            <Text color="secondary">
                 {t('pagination.range', {
                     from: (page - 1) * pageSize + 1,
                     to: Math.min(page * pageSize, total),
                     total,
                 })}
-            </GravityText>
+            </Text>
 
             <Pagination
                 page={page}

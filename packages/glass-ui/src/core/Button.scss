@@ -1,5 +1,5 @@
 @use '../styles/variables' as app-vars;
-@use '../styles/list/controls' as workspace-controls;
+@use '../styles/list/controls' as list-controls;
 
 .dg-ui-button,
 .dg-ui-icon-button {
@@ -70,7 +70,7 @@
 
 .dg-ui-button--primary,
 .dg-ui-icon-button--primary {
-    @include workspace-controls.primary;
+    @include list-controls.primary;
 }
 
 .dg-ui-button--success,
@@ -83,7 +83,7 @@
     --dg-action-hover-border-color: var(--dg-action-border);
     --dg-action-hover-shadow: 0 0 transparent;
 
-    @include workspace-controls.primary;
+    @include list-controls.primary;
 }
 
 .dg-root_theme_dark :is(.dg-ui-button--success, .dg-ui-icon-button--success) {
@@ -131,7 +131,7 @@
 
 .dg-ui-button--secondary,
 .dg-ui-icon-button--secondary {
-    @include workspace-controls.secondary;
+    @include list-controls.secondary;
 }
 
 .dg-ui-button--secondary {
@@ -140,10 +140,10 @@
 
 .dg-ui-button--tinted,
 .dg-ui-icon-button--tinted {
-    --button-tint: var(--dg-text-accent);
+    --dg-button-tint: var(--dg-text-accent);
 
-    color: var(--button-tint);
-    background: color-mix(in sRGB, var(--button-tint) 10%, transparent);
+    color: var(--dg-button-tint);
+    background: color-mix(in sRGB, var(--dg-button-tint) 10%, transparent);
 }
 
 .dg-ui-button--tinted {
@@ -259,7 +259,7 @@
     .dg-ui-icon-button--primary:hover:not(:is(:disabled, [aria-disabled='true'])),
     .dg-ui-button--success:hover:not(:is(:disabled, [aria-disabled='true'])),
     .dg-ui-icon-button--success:hover:not(:is(:disabled, [aria-disabled='true'])) {
-        @include workspace-controls.primary-hover;
+        @include list-controls.primary-hover;
     }
 
     .dg-ui-button--secondary:hover:not(:is(:disabled, [aria-disabled='true'])),
@@ -273,8 +273,8 @@
 
     .dg-ui-button--tinted:hover:not(:is(:disabled, [aria-disabled='true'])),
     .dg-ui-icon-button--tinted:hover:not(:is(:disabled, [aria-disabled='true'])) {
-        color: var(--button-tint);
-        background: color-mix(in sRGB, var(--button-tint) 16%, transparent);
+        color: var(--dg-button-tint);
+        background: color-mix(in sRGB, var(--dg-button-tint) 16%, transparent);
     }
 
     .dg-ui-button--danger:hover:not(:is(:disabled, [aria-disabled='true'])),

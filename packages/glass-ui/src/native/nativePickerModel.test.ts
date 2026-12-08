@@ -148,7 +148,7 @@ describe('native picker presentation', () => {
 it('carries monochrome intent separately from original avatar pixels', () => {
     const root = document.createElement('div');
     root.innerHTML =
-        '<button><span class="lazy-lottie-icon__poster"></span>List</button><button><span data-ui-avatar>A</span>Alice</button>';
+        '<button><span data-native-icon-poster></span>List</button><button><span data-ui-avatar>A</span>Alice</button>';
     const model = readNativePicker(
         root,
         'View',

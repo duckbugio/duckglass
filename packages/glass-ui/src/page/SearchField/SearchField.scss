@@ -109,7 +109,7 @@ html.dg-native-shell_ios
         var(--dg-skeleton-base) 70%
     );
     background-size: 220% 100%;
-    animation: workspace-search-shimmer 1.5s linear infinite;
+    animation: dg-search-shimmer 1.5s linear infinite;
 
     .dg-search-field__icon {
         visibility: hidden;
@@ -129,7 +129,7 @@ html.dg-native-shell_ios
     }
 }
 
-@keyframes workspace-search-shimmer {
+@keyframes dg-search-shimmer {
     to {
         background-position-x: -220%;
     }

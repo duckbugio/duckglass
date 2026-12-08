@@ -16,13 +16,10 @@ export type MarkdownProps = {
     allowImages?: boolean;
     className?: string;
     /**
-     * Quick Start: Secondary paragraphs, denser margins.
+     * Compact typography: secondary paragraphs, denser margins.
      * The sizes of headings / paragraphs are uniform for all modes and are set in
-     * `Markdown.scss` (h1=22, h2=18, h3=16, h4-h6=14, p=14).
-     * Gravity `<Text variant="header-2">` wrapper, but its inline classes (via
-     * `g-text_variant_*`) interrupted our SCSS and gave h3 ≈ 20-24px - in chat-room.
-     * Bubble, it looked like an overblown h1. Now rendering native HTML.
-     * SCSS remains the only source of size.
+     * `Markdown.scss` (h1=22, h2=18, h3=16, h4-h6=14, p=14). Headings render as native
+     * HTML, so the stylesheet stays the only source of size.
      */
     compactTypography?: boolean;
 };

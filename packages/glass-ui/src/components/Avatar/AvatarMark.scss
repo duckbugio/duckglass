@@ -1,5 +1,5 @@
 // The state on an avatar's lower corner (AvatarMark, one rule): the glyph sits on a disc of the
-// surface under the row (a card by default; `--avatar-mark-surface` elsewhere), so it reads over
+// surface under the row (a card by default; `--dg-avatar-mark-surface` elsewhere), so it reads over
 // any picture in both themes. Running is a small pulsing dot; locked dims the avatar.
 
 .dg-avatar-mark {
@@ -15,7 +15,7 @@
         place-items: center;
         padding: 1px;
         border-radius: 50%;
-        background: var(--avatar-mark-surface, var(--dg-base-float));
+        background: var(--dg-avatar-mark-surface, var(--dg-base-float));
         line-height: 0;
     }
 

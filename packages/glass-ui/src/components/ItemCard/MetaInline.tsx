@@ -1,4 +1,4 @@
-import {Text as GravityText, Tooltip} from '../../core';
+import {Text, Tooltip} from '../../core';
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 
 type MetaInlineProps = {
@@ -10,10 +10,10 @@ type MetaInlineProps = {
 export function MetaInline({label, value}: MetaInlineProps) {
     return (
         <Tooltip content={value} openDelay={TOOLTIP_OPEN_DELAY}>
-            <GravityText variant="body-2" color="secondary">
+            <Text variant="body-2" color="secondary">
                 <span style={{opacity: 0.85}}>{label}:</span>{' '}
                 <span style={{color: 'var(--dg-text-primary)'}}>{value}</span>
-            </GravityText>
+            </Text>
         </Tooltip>
     );
 }

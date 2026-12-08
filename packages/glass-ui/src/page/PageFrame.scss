@@ -2,7 +2,7 @@
 @use '../styles/scrollEdge';
 @use '../styles/pageEntry';
 @use '../styles/settings-navigation';
-@use '../styles/list/controls' as workspace-controls;
+@use '../styles/list/controls' as list-controls;
 
 .dg-rail-layout {
     --dg-page-inset: var(--dg-page-gutter, 20px);
@@ -46,8 +46,7 @@
     min-height: 0;
     flex: 1 1 0;
     flex-direction: column;
-    padding: var(--dg-shell-workspace-top-gap, 16px) var(--dg-page-inset)
-        var(--dg-bottom-inset, 0px);
+    padding: var(--dg-shell-page-top-gap, 16px) var(--dg-page-inset) var(--dg-bottom-inset, 0px);
 }
 
 /* Split panes reserve the same visual edge as Settings. Scroll viewports own
@@ -114,7 +113,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
 }
 
 .dg-toolbar .dg-filter-select__trigger {
-    @include workspace-controls.secondary;
+    @include list-controls.secondary;
 
     height: var(--dg-toolbar-block-size, 40px);
     min-height: var(--dg-toolbar-block-size, 40px);
@@ -142,7 +141,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
 .dg-rail-layout--closed.dg-rail-layout--toggle-enabled
     .dg-rail-layout__main:not(:has(.dg-rail-layout__toolbar)) {
     padding-top: calc(
-        var(--dg-shell-workspace-top-gap, 16px) + var(--dg-toolbar-control-size, 40px) +
+        var(--dg-shell-page-top-gap, 16px) + var(--dg-toolbar-control-size, 40px) +
             var(--dg-toolbar-control-gap, 8px)
     );
 }
@@ -246,7 +245,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
 .dg-rail-layout__toggle-shell {
     position: absolute;
     z-index: 32;
-    top: var(--dg-shell-workspace-top-gap, 16px);
+    top: var(--dg-shell-page-top-gap, 16px);
     right: var(--dg-rail-toggle-inline-end);
     width: var(--dg-toolbar-control-size, 40px);
     height: var(--dg-toolbar-control-size, 40px);
@@ -318,7 +317,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
     height: 7px;
     border: 2px solid var(--dg-toolbar-control-bg);
     border-radius: 50%;
-    animation: workspace-indicator-enter 180ms var(--dg-motion-curve) both;
+    animation: dg-indicator-enter 180ms var(--dg-motion-curve) both;
 }
 
 .dg-rail-layout__indicator--attention {
@@ -452,7 +451,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
         right: 0;
         left: 0;
         height: calc(
-            var(--dg-shell-workspace-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
+            var(--dg-shell-page-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
                 var(--dg-toolbar-content-gap) - var(--dg-overlay-toolbar-fade-lift)
         );
         @include scrollEdge.soft(bottom);
@@ -466,7 +465,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
         .dg-rail-layout--toolbar-overlay:not([data-own-title-bar])
         > .dg-rail-layout__main::before {
         height: calc(
-            var(--dg-shell-workspace-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
+            var(--dg-shell-page-top-gap, 16px) + var(--dg-overlay-toolbar-height) +
                 var(--dg-toolbar-content-gap)
         );
         @include scrollEdge.toolbar-bar;
@@ -482,7 +481,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
     .dg-rail-layout--toolbar-overlay .dg-rail-layout__toolbar {
         position: absolute;
         z-index: 6;
-        top: var(--dg-shell-workspace-top-gap, 16px);
+        top: var(--dg-shell-page-top-gap, 16px);
         right: var(--dg-toolbar-inline-end);
         left: var(--dg-page-inset);
         width: auto;
@@ -497,7 +496,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
     }
 }
 
-@keyframes workspace-indicator-enter {
+@keyframes dg-indicator-enter {
     from {
         opacity: 0;
         transform: scale(0.72);
@@ -552,7 +551,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
     .dg-app-shell--mobile
         .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
         .dg-rail-layout {
-        --dg-shell-workspace-top-gap: calc(var(--dg-mobile-header-inset) + 4px);
+        --dg-shell-page-top-gap: calc(var(--dg-mobile-header-inset) + 4px);
         --dg-overlay-toolbar-height: var(--dg-toolbar-block-size);
     }
 
@@ -570,7 +569,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
         .dg-rail-layout__toolbar {
         position: absolute;
         z-index: 6;
-        top: var(--dg-shell-workspace-top-gap);
+        top: var(--dg-shell-page-top-gap);
         right: var(--dg-toolbar-inline-end);
         left: var(--dg-page-inset);
         width: auto;
@@ -581,7 +580,7 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
         .dg-rail-layout--toolbar-overlay
         .dg-scroll-area__viewport {
         --dg-scroll-top: calc(
-            var(--dg-shell-workspace-top-gap) + var(--dg-overlay-toolbar-height) +
+            var(--dg-shell-page-top-gap) + var(--dg-overlay-toolbar-height) +
                 var(--dg-toolbar-content-gap)
         );
 

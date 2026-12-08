@@ -92,13 +92,13 @@ it('uncovers the previous screen where the page has left, with a parallax, and k
     expect(underlay.style.width).toBe(`${innerWidth / 2}px`);
     // Halfway out, the previous screen still lies a sixth of the width to the left.
     expect(stage.style.transform).toBe(`translateX(${-0.5 * 0.3 * innerWidth}px)`);
-    expect(underlay.style.getPropertyValue('--back-progress')).toBe('0.5');
+    expect(underlay.style.getPropertyValue('--dg-back-progress')).toBe('0.5');
     act(() => view.result.current.finish(true));
     act(() => vi.advanceTimersByTime(1000));
     view.rerender({key: 'previous'});
     expect(underlay.style.width).toBe(`${innerWidth}px`);
     expect(stage.style.transform).toBe('translateX(0px)');
-    expect(underlay.style.getPropertyValue('--back-progress')).toBe('1');
+    expect(underlay.style.getPropertyValue('--dg-back-progress')).toBe('1');
     view.unmount();
     underlay.remove();
 });
@@ -158,7 +158,7 @@ it('uses the portal viewport and interrupts its Back on a touch in that document
     const view = renderHook(() => useInteractiveMobileBack(action, 'child', () => shell));
     act(() => view.result.current.progress(180));
     expect(underlay.style.width).toBe('180px');
-    expect(underlay.style.getPropertyValue('--back-progress')).toBe('0.5');
+    expect(underlay.style.getPropertyValue('--dg-back-progress')).toBe('0.5');
     expect(stage.style.transform).toBe('translateX(-54px)');
     act(() => view.result.current.finish(true));
     fireEvent.pointerDown(shell);

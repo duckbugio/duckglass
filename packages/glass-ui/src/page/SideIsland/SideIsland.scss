@@ -60,7 +60,7 @@
         var(--dg-skeleton-base) 70%
     );
     background-size: 220% 100%;
-    animation: workspace-island-shimmer 1.5s linear infinite;
+    animation: dg-island-shimmer 1.5s linear infinite;
 }
 
 .dg-side-island__skeleton-heading {
@@ -118,7 +118,7 @@
     height: 13px;
 }
 
-@keyframes workspace-island-shimmer {
+@keyframes dg-island-shimmer {
     to {
         background-position-x: -220%;
     }

@@ -47,8 +47,8 @@
     border-radius: var(--dg-radius-pill);
     background: linear-gradient(
         to right,
-        var(--dg-purple-strong) var(--duration-progress),
-        var(--dg-line) var(--duration-progress)
+        var(--dg-accent-strong) var(--dg-duration-progress),
+        var(--dg-line) var(--dg-duration-progress)
     );
     pointer-events: none;
 }

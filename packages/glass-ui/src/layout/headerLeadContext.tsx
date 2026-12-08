@@ -12,11 +12,9 @@ import {
 import type {IconSource} from '../lib/icons';
 
 /**
- * The left slot of the mobile cap. The default is back or nothing (burger).
- * The default is hidden in bottom-nav mode.
- * lead-control – for example, a chat substitutes a burger that opens a drover with
- * It's a DeepSeek-style mirror of mobileHeaderActionContext, but for
- * lead buttons; when lead is registered, it interrupts the back button.
+ * The leading control of the phone header (public as `HeaderLead`). By default the header
+ * shows Back or the menu; a page may register its own lead (a thread list's drawer button,
+ * a custom Back), which replaces Back while it is mounted. The mirror of the header action.
  */
 export type MobileHeaderLead = {
     label: string;

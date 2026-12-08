@@ -63,7 +63,7 @@ it('tints monochrome glyphs and CSS masks while preserving media and colored art
     document.body.append(label);
     for (const markup of [
         '<svg fill="none" stroke="currentColor"><path d="M0 0h4"/></svg>',
-        '<span class="lazy-lottie-icon__poster" data-native-icon></span>',
+        '<span data-native-icon-poster data-native-icon></span>',
     ]) {
         label.innerHTML = markup;
         expect(nativePickerArtworkIsTemplate(label), markup).toBe(true);
