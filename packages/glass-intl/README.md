@@ -27,14 +27,18 @@ t('greeting', {name: 'Ann'});         // 'Hello {{name}}'
 countText('invoices.count', 3);       // reads invoices.count.one / .few / .many / .other
 ```
 
-- `register(lang, dictionary)` merges an app dictionary and marks the language loaded.
+- The registry and the display zone live on `globalThis` (`Symbol.for('duckglass.intl')`), so two
+  loaded copies of the package (a linked checkout) share them.
+- Without `load`, every configured language counts as loaded (an app that only uses library
+  strings can switch). `register(lang, dictionary)` merges an app dictionary and marks the
+  language loaded.
   `registerDefaults(lang, dictionary)` adds a library's keys (the kit's `glass.*`); an app key of
   the same name wins.
 - A message is a string, plural forms (`{one, few, many, other, zero}`, chosen by `count`) or the
   legacy `[one, few, many, none]` tuple. `$t{key}` inserts another key. Results match
   `@gravity-ui/i18n` 1.x.
-- `subscribe(listener)` hears language switches and dictionary changes (for
-  `useSyncExternalStore`). `getLanguage()`, `getLocale()`, `hasTranslation(key)`.
+- `subscribe(listener)` hears language switches and dictionary changes; `getRevision()` grows
+  with each, the snapshot for `useSyncExternalStore`. `getLanguage()`, `getLocale()`, `hasTranslation(key)`.
 - `parseLanguage`, `normalizeLanguage`, `detectBrowserLanguage` map a locale tag to a supported
   language.
 - `@duckbug/glass-intl/testing`: `checkParity(dictionaries)` lists missing, extra, empty and

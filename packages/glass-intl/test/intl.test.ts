@@ -1,7 +1,10 @@
 import {beforeEach, expect, it, vi} from 'vitest';
 
-// Each test gets a fresh registry: the module keeps one per app.
-beforeEach(() => vi.resetModules());
+// Each test gets a fresh registry: the module keeps one per page, on globalThis.
+beforeEach(() => {
+    vi.resetModules();
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('duckglass.intl')];
+});
 const load = async () => import('../src/index.js');
 
 const LANGUAGES = ['en', 'ru', 'es', 'de', 'fr', 'pt'] as const;
@@ -109,7 +112,7 @@ it('uses the active dictionary immediately and falls back to the fallback langua
 
 it('lets an app key override a library default without marking the language loaded', async () => {
     const {createIntl, t} = await load();
-    const intl = createIntl({languages: ['en', 'ru']});
+    const intl = createIntl({languages: ['en', 'ru'], load: () => Promise.resolve({})});
     intl.registerDefaults('en', {'glass.close': 'Close', 'glass.back': 'Back'});
     intl.registerDefaults('ru', {'glass.close': 'Закрыть'});
     expect(intl.isLoaded('ru')).toBe(false);
@@ -173,4 +176,30 @@ it('counts in the grammatical form of the active language', async () => {
     expect(countText('tasks.count', 1.5)).toBe('1.5 задачи');
     // A language without the form falls back to `.other`, here from English.
     expect(countText('items.new', 5, {kind: 'пунктов'})).toBe('Show 5 new пунктов');
+});
+
+it('lets every configured language be set when there is no loader', async () => {
+    const {createIntl, t} = await load();
+    const intl = createIntl({languages: ['en', 'ru']});
+    intl.registerDefaults('ru', {'glass.close': 'Закрыть'});
+    intl.setLanguage('ru');
+    expect(t('glass.close')).toBe('Закрыть');
+});
+
+it('counts every change in a revision for useSyncExternalStore', async () => {
+    const {createIntl} = await load();
+    const intl = createIntl({languages: ['en', 'ru']});
+    const before = intl.getRevision();
+    intl.registerDefaults('en', {'glass.close': 'Close'});
+    intl.setLanguage('ru');
+    expect(intl.getRevision()).toBe(before + 2);
+});
+
+it('shares one registry between two loaded copies of the package', async () => {
+    const first = await load();
+    first.createIntl({languages: ['en']}).register('en', {shared: 'Shared'});
+    vi.resetModules();
+    const second = await load();
+    expect(second.t('shared')).toBe('Shared');
+    expect(second.intl).toBe(first.intl);
 });

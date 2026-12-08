@@ -102,24 +102,29 @@ export function wallTimeToInstant(
 }
 
 // The zone dates and times are shown in. Apps set it from the user's profile; default: the device.
-let currentZone = guessTimeZone() ?? 'UTC';
-const listeners = new Set<() => void>();
+// Shared through globalThis, like the dictionary registry, so two loaded copies agree.
+type ZoneState = {zone: string; listeners: Set<() => void>};
+const ZONE = Symbol.for('duckglass.timeZone');
+const state: ZoneState = ((globalThis as Record<symbol, ZoneState | undefined>)[ZONE] ??= {
+    zone: guessTimeZone() ?? 'UTC',
+    listeners: new Set(),
+});
 
 /** The zone dates and times are shown in. */
-export const getTimeZone = (): string => currentZone;
+export const getTimeZone = (): string => state.zone;
 
 /** Changes the display zone; an unknown name selects `UTC`. */
 export function setTimeZone(zone: string | null | undefined): void {
     const next = isValidTimeZone(zone) ? zone : 'UTC';
-    if (next === currentZone) return;
-    currentZone = next;
-    listeners.forEach((listener) => listener());
+    if (next === state.zone) return;
+    state.zone = next;
+    state.listeners.forEach((listener) => listener());
 }
 
 /** Called after the display zone changes. */
 export function subscribeTimeZone(listener: () => void): () => void {
-    listeners.add(listener);
+    state.listeners.add(listener);
     return () => {
-        listeners.delete(listener);
+        state.listeners.delete(listener);
     };
 }

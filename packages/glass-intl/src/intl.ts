@@ -40,6 +40,11 @@ export type GlassIntl = {
     countText(key: string, count: number, params?: Params): string;
     /** Called after a language switch or a dictionary change. */
     subscribe(listener: () => void): () => void;
+    /**
+     * Grows by one on every language switch or dictionary change: a snapshot for
+     * `useSyncExternalStore`, so a lazy chunk's `registerDefaults` re-renders its readers.
+     */
+    getRevision(): number;
 };
 
 const isModule = (value: LoadedDictionary): value is {default: Dictionary} =>
@@ -59,6 +64,7 @@ class Registry implements GlassIntl {
     private readonly loaded = new Set<string>();
     private readonly pending = new Map<string, Promise<void>>();
     private readonly listeners = new Set<() => void>();
+    private revision = 0;
 
     configure<L extends string>(options: IntlOptions<L>) {
         if (options.languages.length === 0)
@@ -67,7 +73,11 @@ class Registry implements GlassIntl {
         this.fallback = options.fallback ?? options.languages[0];
         this.load = options.load as ((language: string) => Promise<LoadedDictionary>) | undefined;
         this.locales = {...(options.locales as Record<string, string> | undefined)};
+        // Without a loader there is nothing to wait for: every configured language can be set
+        // (an app that only uses the libraries' default strings).
+        if (!this.load) options.languages.forEach((language) => this.loaded.add(language));
         if (!this.loaded.has(this.language)) this.language = this.fallback;
+        this.notify();
     }
 
     register(language: string, dictionary: Dictionary) {
@@ -128,6 +138,10 @@ class Registry implements GlassIntl {
         return this.t(this.has(form) ? form : `${key}.other`, {count, ...params});
     };
 
+    getRevision() {
+        return this.revision;
+    }
+
     subscribe(listener: () => void) {
         this.listeners.add(listener);
         return () => {
@@ -143,11 +157,16 @@ class Registry implements GlassIntl {
     };
 
     private notify() {
+        this.revision += 1;
         this.listeners.forEach((listener) => listener());
     }
 }
 
-const registry = new Registry();
+// One registry per page even when two copies of this package are loaded (a linked checkout
+// beside an installed one): the kit and the app must share their dictionaries and language.
+const REGISTRY = Symbol.for('duckglass.intl');
+const registry: Registry = ((globalThis as Record<symbol, Registry | undefined>)[REGISTRY] ??=
+    new Registry());
 
 /**
  * Configures the one registry of the app and returns it. The kit registers its `glass.*` keys
