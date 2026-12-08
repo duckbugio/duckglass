@@ -14,7 +14,8 @@ it keeps them.
 | Need | Command | Open |
 | --- | --- | --- |
 | The app with mock data (the default for captures) | `npm run dev` | `http://localhost:5173` |
-| A state of a section | the same | `?scenario=loading\|empty\|filtered\|error\|no-access\|locked\|long`, kept for the tab's session; `?scenario=` returns to the normal data (`src/mock/scenario.ts`) |
+| A state of a section | the same | `?scenario=loading\|empty\|filtered\|error\|no-access\|locked\|long\|save-error`, kept for the tab's session; `?scenario=` returns to the normal data (`src/mock/scenario.ts`) |
+| The production build (what a release serves) | `npm run build && npm run preview` | `http://localhost:4173` |
 | Theme and language | the same | No URL switch. Theme: the device's (`prefers-color-scheme`) unless `localStorage['dg.appearance.theme']` is `light` or `dark`. Language: the browser's among `en`, `ru` (fallback `en`) |
 
 Viewports to capture: 1280 and 390 always; 320, 480, 768 and 769 when the layout class
@@ -22,6 +23,12 @@ changes there.
 
 **How to tell it is running correctly**: sidebar at 1280; header, dock and drawer at
 390; a clean console.
+
+**A cold phone load on `npm run dev` shows a spinner for seconds**: Vite serves hundreds
+of unbundled modules. The production build does not (checked 2026-12-08 at 390 with
+`npm run preview`: seven chunks loaded by 0.35 s on localhost, the header with them, the
+rows after the mock's 350 ms delay, no spinner). Judge load time on the build, never on
+the dev server.
 
 ## macOS
 
