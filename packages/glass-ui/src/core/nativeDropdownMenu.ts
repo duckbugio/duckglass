@@ -1,9 +1,20 @@
 import {type Sheet, prepareMenuGesture} from '@duckbug/glass-native';
+import {type IconSource, glassIconOf} from '../lib/icons';
 import {nativeSvgSource, rasterizeNativeControlPoster} from '../native/nativeControlArtwork';
+
+type MenuArtworkItem = {nativeIconSelector?: string; icon?: IconSource | null};
+
+/** A kit icon as a standalone 24 px SVG: the drawing the web menu and the pickers show. */
+export function glassIconSource(icon: IconSource): string | undefined {
+    const glass = glassIconOf(icon);
+    if (!glass) return undefined;
+    const svg = glass.svg.replace(/<svg\b/, '<svg width="24" height="24"');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 export function prepareNativeRowMenu(
     sheet: Sheet,
-    items: readonly {nativeIconSelector?: string}[],
+    items: readonly MenuArtworkItem[],
     choose: (id: string | null) => void,
     owner: Document,
     row?: HTMLElement,
@@ -23,19 +34,27 @@ export function prepareNativeRowMenu(
     };
 }
 
+/**
+ * The app's artwork for every action of a native menu, so the long-press menu, the row's "…"
+ * and the header's "…" (a native picker, which draws the same artwork) show one drawing per
+ * item instead of SF Symbols in one and the kit's icons in another. Rich leading content is
+ * read from the row by `nativeIconSelector`; a kit icon is rasterised from its own SVG.
+ */
 export function readMenuActionArtwork(
     actions: Sheet['actions'],
-    items: readonly {nativeIconSelector?: string}[],
+    items: readonly MenuArtworkItem[],
     row?: HTMLElement | null,
 ) {
-    if (!row || !items.some((item) => item.nativeIconSelector)) return undefined;
+    if (!items.some((item) => Boolean(item.nativeIconSelector) || Boolean(glassIconOf(item.icon))))
+        return undefined;
     return Promise.all(
         actions.map(async (action, index) => {
-            const selector = items[index].nativeIconSelector;
-            const svg = selector && row.querySelector<SVGSVGElement>(selector);
-            if (!svg) return action;
-            const image = await rasterizeNativeControlPoster(nativeSvgSource(svg));
-            return {...action, image};
+            const {nativeIconSelector: selector, icon} = items[index] ?? {};
+            const svg = selector && row?.querySelector<SVGSVGElement>(selector);
+            const source = svg ? nativeSvgSource(svg) : icon && glassIconSource(icon);
+            if (!source) return action;
+            const image = await rasterizeNativeControlPoster(source);
+            return image ? {...action, image} : action;
         }),
     );
 }
