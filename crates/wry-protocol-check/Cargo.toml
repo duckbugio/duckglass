@@ -1,0 +1,12 @@
+[package]
+name = "wry-protocol-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+wry = { path = "../wry" }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSView"] }
+objc2-foundation = "0.3"
+[build-dependencies]
+cc = "1"

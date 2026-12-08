@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/tauri-plugin-native-glass"]
+members = ["crates/tauri-plugin-native-glass", "crates/wry-protocol-check"]
 # The patched wry is a [patch] source, not a member: it keeps upstream's package metadata.
 exclude = ["crates/wry"]
 

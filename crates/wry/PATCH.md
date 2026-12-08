@@ -50,14 +50,16 @@ Without the patch everything works except live presentations.
 
 ## Validation
 
-The child-request regression verifies a real same-origin popup calling its parent closure, plus
-original custom-protocol resources, cancellation, task-address reuse, concurrent root/child
-requests, and owner disposal. It uses only public Wry/AppKit/WebKit APIs and creates no visible
-window. Rerun it on every Tauri or Wry bump.
+`crates/wry-protocol-check` is the child-request regression: a real same-origin popup calling
+its parent closure, plus original custom-protocol resources, cancellation, task-address reuse,
+concurrent root/child requests, and owner disposal. It uses only public Wry/AppKit/WebKit APIs
+and creates no visible window. Run it on macOS on every Tauri or Wry bump:
 
-The regression fixture is not in this repository yet; it is added with the CI job described in
-`docs/ARCHITECTURE.md` section 9. Until then, the live-presentation QA of an app built on the
-kit is the check.
+```sh
+cargo run -p wry-protocol-check
+```
+
+It prints `WRY CHILD PROTOCOL CHECKS PASS` and exits non-zero on any failure.
 
 ## Removal
 
