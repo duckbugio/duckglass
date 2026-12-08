@@ -44,8 +44,7 @@ native build has no address bar: `VITE_SCENARIO=empty npm run ios:sim` bakes one
 
 ## The plugin and the patched wry
 
-In this repository `src-tauri/Cargo.toml` points at the crates beside the template. An app made
-from it takes the release tag instead:
+`src-tauri/Cargo.toml` takes both crates from the release tag, equal to the npm version:
 
 ```toml
 [dependencies]
@@ -56,7 +55,9 @@ wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.0" }
 ```
 
 Live native presentations need the patched wry; `glass doctor` checks that `Cargo.lock`
-resolves wry to it.
+resolves wry and the plugin to duckglass's git source. Inside the duckglass repository
+`templates/.cargo/config.toml` (outside this folder) patches both to the local crates, and the
+repository runs `glass doctor --monorepo`, which accepts them.
 
 ## Theme and the first frame
 

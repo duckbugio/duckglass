@@ -25,7 +25,10 @@ const run = (command, commandArgs, options = {}) =>
 const read = (command, commandArgs) => execFileSync(command, commandArgs, {encoding: 'utf8'});
 
 const config = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
-const project = 'glass-app';
+// The Xcode project's name (`glass init` renames it with the app).
+const project = /^name:\s*(\S+)/m.exec(
+    readFileSync(join(root, 'src-tauri/gen/apple/project.yml'), 'utf8'),
+)?.[1];
 const app = join(
     root,
     `src-tauri/gen/apple/build/${project}_iOS.xcarchive/Products/Applications/${config.productName}.app`,

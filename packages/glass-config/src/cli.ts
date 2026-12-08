@@ -1,9 +1,12 @@
 import {resolve} from 'node:path';
 import {type DoctorCheck, doctor} from './doctor.js';
+import {init} from './init.js';
 import {readTheme, syncNative} from './native.js';
 
 const USAGE = `glass <command> [--root <dir>] [--theme <file>]
 
+  init     make the template yours: glass init --name "My App" --id com.example.myapp
+           rewrites the product name, bundle id, package and crate names and the Xcode project
   doctor   check the app: versions, plugin and capabilities, the patched wry, the macOS
            window, the iOS project (scenes, AccentColor, launch colour), index.html
   native   write the theme (src/theme.json) into the native projects: the iOS AccentColor
@@ -32,6 +35,23 @@ export function run(
         const failed = checks.filter((check) => !check.ok).length;
         log(failed ? `\n${failed} problem(s)` : '\nAll checks passed');
         return failed ? 1 : 0;
+    }
+    if (command === 'init') {
+        const name = option('name');
+        const id = option('id');
+        if (!name || !id) {
+            log('glass init --name <Name> --id <bundle.id>');
+            return 1;
+        }
+        try {
+            const changed = init(root, {name, id});
+            log(changed.map((file) => `wrote ${file}`).join('\n'));
+            log(`\n${name} (${id}). Next: npm install, npx glass native, npx glass doctor`);
+            return 0;
+        } catch (error) {
+            log(error instanceof Error ? error.message : String(error));
+            return 1;
+        }
     }
     if (command === 'native') {
         const theme = readTheme(root, themeFile);

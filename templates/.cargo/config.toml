@@ -1,0 +1,11 @@
+# Inside this repository the template builds against the crates beside it, not the release tag
+# its Cargo.toml names. Cargo reads this file for every command run under templates/ (the
+# template folder itself, which degit copies, carries only the git-and-tag lines). A config
+# [patch] wins over the manifest's for the same crate (wry), and the git source is patched
+# without being fetched (tauri-plugin-native-glass).
+
+[patch.crates-io]
+wry = { path = "../crates/wry" }
+
+[patch."https://github.com/duckbugio/duckglass"]
+tauri-plugin-native-glass = { path = "../crates/tauri-plugin-native-glass" }
