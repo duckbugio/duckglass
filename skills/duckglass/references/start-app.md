@@ -5,10 +5,15 @@ Tauri project, never files taken from another product, never a kit package built
 checkout.
 
 ```sh
-npx degit duckbugio/duckglass/templates/app my-app
+npx degit duckbugio/duckglass/templates/app#v0.1.0 my-app
 cd my-app && npm install
-npx glass doctor
+npx glass init --name "My App" --id com.example.myapp
+npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass
+npx glass native && npx glass doctor
 ```
+
+The tag is the version: the template, the skill, the npm packages and the crates all come
+from one `vX.Y.Z`.
 
 ## What the template is
 
@@ -26,7 +31,8 @@ npx glass doctor
 | `src/locales.test.ts` | locale parity |
 | `scripts/ios-sim.mjs` | build, install and launch on one simulator |
 | `src-tauri/` | `tauri.conf.json`, `Cargo.toml`, `capabilities/{default,macos-window,mobile}.json`, the iOS project in `gen/apple` |
-| `design/` | the duckscreen project config (`screen.config.json`, `sections.json`), with reference captures in `references/` |
+| `design/` | the duckscreen project config, complete (`screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`), with the reference captures in `references/`. Keep `design/references/` when you delete the sample sections: they are the kit's reference screens |
+| `AGENTS.md`, `CLAUDE.md` | points agents at this skill and `design/`, the non-negotiable rules and the three gates; `CLAUDE.md` imports it |
 | `vite.config.ts` | `glass({theme})` from `@duckbug/glass-config/vite` |
 | `eslint.config.js`, `stylelint.config.mjs`, `tsconfig.json` | the `app` presets of `@duckbug/glass-config` |
 
@@ -48,15 +54,54 @@ createGlassApp({
 
 ## Make it yours
 
+`npx glass init --name "My App" --id com.example.myapp` renames the app in every place
+its name and bundle id live, and prints each file it wrote:
+
+| `glass init` rewrites | Where |
+| --- | --- |
+| Product name | `manifest.app.name` (the one source the screens read, `useManifest().app.name`); `productName`, `mainBinaryName` and the window `title` in `src-tauri/tauri.conf.json`; `<title>` and `<noscript>` in `index.html`; `name` in `design/screen.config.json`; `PRODUCT_NAME` of the iOS project |
+| Bundle id | `identifier` in `tauri.conf.json`; `bundleIdPrefix` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/project.yml` and the Xcode project |
+| Package and crate | `name` in `package.json`; `[package] name` and `[lib] name` in `src-tauri/Cargo.toml` and the call in `src/main.rs`; the Xcode project, its folders and scheme (named after the crate; `scripts/ios-sim.mjs` reads the name from `project.yml`) |
+
+The rest is yours to set:
+
 | Change | Where |
 | --- | --- |
-| App name | `manifest.app.name`; `productName` in `src-tauri/tauri.conf.json` |
-| Bundle id | `identifier` in `tauri.conf.json`; the iOS project repeats it: `bundleIdPrefix` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/project.yml` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/glass-app.xcodeproj/project.pbxproj` |
 | Brand colour | `accent` and `accentDark` in `src/theme.json`, read by `createGlassApp({theme})`, by `glass({theme})` in `vite.config.ts` (the canvas in `<head>`) and by `npm run native` (`glass native`), which writes the iOS `AccentColor` (accent / dark accent), `LaunchBackground` and the window `backgroundColor` in `tauri.conf.json` from `canvasColors(theme)` (the template's green gives `#ecf1f2` / `#131b1c`). Run `npm run native` after changing the accent; `glass doctor` fails while they differ |
 | Languages | `intl.languages` and one file per language in `src/locales` |
 | Sections | replace the template's two sections by Recipe 2 of `SKILL.md`; keep one as a model until yours pass the audit |
 
 Nothing else of the brand is set anywhere: no colour in CSS, no font size, no radius.
+
+## Before the release
+
+Until `v0.1.0` is tagged and the packages are on npm, an app takes both from a duckglass
+checkout. This is for trying the template before the release only; a released app never
+does it.
+
+```sh
+cp -R <checkout>/templates/app my-app            # instead of degit
+cd <checkout> && npm ci && npm run build && node scripts/pack.mjs ../packs --app <my-app>
+cd <my-app> && npm install                       # the six packages from the tarballs
+cp -R <checkout>/skills/duckglass .claude/skills/duckglass
+```
+
+`scripts/pack.mjs --app` points `dependencies`, `devDependencies` and `overrides` at the
+tarballs. For the crates, add `<my-app>/.cargo/config.toml` (the same lines the
+repository keeps in `templates/.cargo/config.toml`):
+
+```toml
+[patch.crates-io]
+wry = { path = "<checkout>/crates/wry" }
+
+[patch."https://github.com/duckbugio/duckglass"]
+tauri-plugin-native-glass = { path = "<checkout>/crates/tauri-plugin-native-glass" }
+```
+
+Cargo then resolves both to the checkout without fetching the tag, and `glass doctor`
+needs `--monorepo` to accept local crates. After the release: delete `.cargo/`, set the
+five `@duckbug/glass-*` versions back to `0.1.0`, remove `overrides`, `npm install`, and
+`npx glass doctor` without the flag.
 
 ## Packages
 

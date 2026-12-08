@@ -1,10 +1,21 @@
 # duckglass app template
 
 A complete Tauri 2 app on duckglass: web, macOS, iPhone, iPad and the foldable iPhone Duo from
-one React tree. It uses only the packages' public entries. Copy this folder to start an app.
+one React tree. It uses only the packages' public entries. Start an app from it:
 
 ```sh
+npx degit duckbugio/duckglass/templates/app#v0.1.0 my-app && cd my-app
 npm install
+npx glass init --name "My App" --id com.example.myapp   # every place the name and id live
+npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass
+npx glass native && npx glass doctor
+```
+
+`AGENTS.md` tells agents to use the `duckglass` skill and `design/`; keep it. Before the
+release is on npm and tagged, `skills/duckglass/references/start-app.md` ("Before the
+release") does the same from a checkout.
+
+```sh
 npm run dev                    # web, http://localhost:5173
 npm run macos                  # macOS window on the dev server (tauri dev)
 npm run macos:build            # src-tauri/target/debug/bundle/macos/Billing.app

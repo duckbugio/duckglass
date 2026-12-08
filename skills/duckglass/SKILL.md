@@ -1,18 +1,25 @@
 ---
 name: duckglass
+version: 0.1.0
 description: Build, change or audit the interface of a Tauri app made with the duckglass packages (@duckbug/glass-shell, glass-ui, glass-icons, glass-intl, glass-config) so it is right on macOS, iPhone, iPad, iPhone Duo and the web. Use when starting such an app from the template, adding a section, page, sheet, dialog, list, row, form, filter, menu, action or state, touching navigation, headers, tabs or Back, checking a screen against the guidelines ("what is wrong here", "audit this page"), or moving an existing app onto the kit. Read before editing any UI file of an app that depends on @duckbug/glass-*.
 ---
 
 # duckglass
 
-duckglass 0.1. An app is **a manifest, routes and pages**. The shell draws all chrome on
+duckglass 0.1.0 (the `version` above; `npx glass doctor` checks that it equals the
+packages'). An app is **a manifest, routes and pages**. The shell draws all chrome on
 every device; the kit owns every control and its native Liquid Glass presentation. You
 write content and declare where it belongs. You never write chrome.
 
-The model to copy is the template app (`templates/app`, started with
-`npx degit duckbugio/duckglass/templates/app my-app`); it mirrors
-`packages/glass-shell/examples/billing` (`app.tsx`, `InvoicesPage.tsx`, `InvoiceSheet.tsx`,
-`SettingsPages.tsx`, `sheets.ts`). Copy how it uses a component (props, nesting), never styles.
+The one model to copy is the template app (`templates/app`, started with
+`npx degit duckbugio/duckglass/templates/app#v0.1.0 my-app`). Copy how it uses a component
+(props, nesting), never styles.
+
+**Paths** in this skill are the template's. In an app made from it, drop the
+`templates/app/` prefix (`templates/app/src/routes.tsx` is `src/routes.tsx`,
+`templates/app/design/references/` is `design/references/`). If the app has removed the
+sample sections, or only installed the skill, read them at
+`https://github.com/duckbugio/duckglass/tree/v0.1.0/templates/app`.
 
 ## Rules that are not negotiable
 
@@ -75,14 +82,20 @@ Shell rules that compile but break at run time:
 
 ## Recipe 1: start an app
 
-1. `npx degit duckbugio/duckglass/templates/app my-app`. Never a blank Tauri project and
-   never files copied from another product.
-2. Set the name, bundle id and `theme.accent` where `references/start-app.md` lists them.
-3. `npm install`, then `npx glass doctor`. Fix every finding before any UI work.
-4. Run web, macOS and the simulators by `design/environment.md`; confirm the three
+1. `npx degit duckbugio/duckglass/templates/app#v0.1.0 my-app`. Never a blank Tauri
+   project and never files copied from another product.
+2. `npm install`, then `npx glass init --name "My App" --id com.example.myapp`: it renames
+   every place the name and bundle id live. Set `theme.accent` in `src/theme.json`, then
+   `npx glass native`.
+3. Install this skill into the app, at the packages' version:
+   `npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass`.
+   The template's `AGENTS.md` already points agents at it and at `design/`; keep it.
+4. `npx glass doctor`. Fix every finding before any UI work.
+5. Run web, macOS and the simulators by `design/environment.md`; confirm the three
    signs of a native launch in `references/environment.md`.
-5. Put one line in the app's `AGENTS.md`: "UI: use the `duckglass` skill. UI project
-   config: `design/`".
+
+Before 0.1.0 is on npm and tagged, `references/start-app.md` ("Before the release")
+gives the same steps against a duckglass checkout.
 
 ## Recipe 2: add a section
 
@@ -98,7 +111,10 @@ Shell rules that compile but break at run time:
    `useHeaderTitle(title, subtitle?)`.
 5. Next to the entity: its row component, its icon and tone map, its items builder.
 6. `defineSheet` for the record, listed on the route; rows use `sheet.link(id)`.
-7. Every state: loading skeleton, empty, filtered zero, failed, no access.
+7. Every state: loading skeleton, empty, filtered zero, failed, no access, locked
+   feature (`FeatureState`), and long content. The template reaches each one with
+   `?scenario=loading|empty|filtered|error|no-access|locked|long|save-error`
+   (`src/mock/scenario.ts`; `states.md`).
 8. Strings in every locale file; `checkParity` passes.
 9. The audit checklist (`references/audit.md`) on the device matrix.
 
