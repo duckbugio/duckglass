@@ -3024,6 +3024,7 @@ dependencies = [
  "serde_json",
  "tauri",
  "tauri-plugin",
+ "wry",
 ]
 
 [[package]]

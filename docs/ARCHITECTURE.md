@@ -543,7 +543,14 @@ moves the task registry to the configuration owner: three files, public APIs onl
 - The regression is `crates/wry-protocol-check` (`cargo run -p wry-protocol-check`, macOS).
 - Only wry is patched. DuckBug's separate `tao` patch (cold-start URLs for Live Activity
   taps) is product behaviour unrelated to glass and stays in DuckBug.
-- Without the patch everything works except live presentations; `doctor` says so.
+- Without the patch the app **aborts**: the first custom-protocol request of a live
+  presentation's child `WKWebView` aborts in wry's scheme handler
+  (`WryWebView::add_custom_task_key`, see `crates/wry/PATCH.md`), taking the whole process down. So the patch must apply,
+  and a missing or stale one must fail the build, not the user's session:
+  `tauri-plugin-native-glass` pins `tauri = "~2.12.4"` and carries a guard dependency
+  `wry = "=0.57.0"` (the version of `crates/wry`). A Tauri that moves to another wry then
+  fails resolution, instead of leaving the `[patch]` unused with only a cargo warning.
+  `doctor` also checks that `Cargo.lock` resolves `wry` to the patched source.
 - The patch is offered upstream; when a wry release contains it, `crates/wry` and the
   patch lines are deleted in the same release.
 
