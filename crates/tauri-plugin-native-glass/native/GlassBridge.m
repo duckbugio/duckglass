@@ -1534,6 +1534,9 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
             tab.badgeValue = badge ? [NSString stringWithFormat:@"%lu", (unsigned long)badge] : nil;
             self.tabModels[itemID] = model;
         }
+        // A count on a destination is the accent, as on the web dock and the macOS toolbar; red
+        // is kept for attention.
+        if (![tab.badgeColor isEqual:tint]) tab.badgeColor = tint;
         tab.tag = tabs.count; [tabs addObject:tab];
         if ([itemID isEqualToString:selectedID]) selected = tab;
     }
