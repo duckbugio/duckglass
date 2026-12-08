@@ -5,6 +5,8 @@ import {spaLinkClickHandler} from './spaLinkClickHandler';
 export type NavigateOptions = {
     /** Replace the current history entry instead of pushing one. */
     replace?: boolean;
+    /** History state of the new entry (the shell marks entries a sheet opened). */
+    state?: unknown;
 };
 
 export type LinkOptions = NavigateOptions & {
