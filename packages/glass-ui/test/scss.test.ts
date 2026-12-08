@@ -94,3 +94,18 @@ it('paints a warning text in the warning hue, not the accent', () => {
     const {css} = compileString(`@use 'src/core/core';`, {loadPaths: [root], importers});
     expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);
 });
+
+it('bleeds a phone list to the frame once, not again inside PageContent', () => {
+    const {css} = compileString(`@use 'src/components/RecordTable/RecordTable';`, {
+        loadPaths: [root],
+        importers,
+    });
+    const bleeds = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(
+            ([, head, body]) =>
+                /dg-record-table/.test(head) && /margin-inline:\s*calc\(-1/.test(body),
+        )
+        .map(([, head]) => head);
+    expect(bleeds.length).toBeGreaterThan(0);
+    for (const head of bleeds) expect(head).toMatch(/:not\(\.dg-page-content \*\)/);
+});

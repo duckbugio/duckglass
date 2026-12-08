@@ -347,10 +347,14 @@
 }
 
 @media (max-width: 768px) {
-    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
+    // The list reaches the frame's edges. Inside PageContent, which already extends to them,
+    // a second bleed would push the rows' inset under the scroll area's clip.
+    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table):not(.dg-page-content *) {
         width: calc(100% + 2 * var(--dg-page-inset, 12px));
         margin-inline: calc(-1 * var(--dg-page-inset, 12px));
+    }
 
+    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
         .dg-table-wrap {
             overflow: clip;
         }
