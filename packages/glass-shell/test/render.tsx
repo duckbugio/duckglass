@@ -1,6 +1,6 @@
 import {render} from '@testing-library/react';
-import {type RouteObject, RouterProvider, createMemoryRouter} from 'react-router';
-import {type GlassManifest, createGlassRoutes} from '../src';
+import {RouterProvider, createMemoryRouter} from 'react-router';
+import {type GlassManifest, type GlassRouteObject, createGlassRoutes} from '../src';
 import {manifest as billing, routes as billingRoutes} from '../examples/billing/app';
 import {setCompactViewport} from './setup';
 
@@ -11,7 +11,7 @@ export function renderApp(
         phone = false,
         manifest = billing,
         routes = billingRoutes,
-    }: {phone?: boolean; manifest?: GlassManifest; routes?: RouteObject[]} = {},
+    }: {phone?: boolean; manifest?: GlassManifest; routes?: GlassRouteObject[]} = {},
 ) {
     setCompactViewport(phone);
     const router = createMemoryRouter(createGlassRoutes({manifest, routes}), {

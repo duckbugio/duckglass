@@ -1,18 +1,33 @@
 import {icons} from '@duckbug/glass-icons';
 import {lazy} from 'react';
-import type {RouteObject} from 'react-router';
-import {ACCOUNT_ID, type GlassManifest, glassRoute} from '../../src';
-import {SETTINGS_PAGES, isSettingsPage, useDueCount} from './data';
-import {AccountPage, SettingsDetailPage, SettingsHubPage} from './SettingsPages';
+import {ACCOUNT_ID, type GlassRouteObject, defineManifest} from '../../src';
+import {
+    INVOICE_SETTINGS,
+    SETTINGS_PAGES,
+    isInvoiceSettings,
+    isSettingsPage,
+    signOut,
+    useDueCount,
+    useSignedOut,
+} from './data';
+import {
+    AccountPage,
+    InvoiceSettingsPage,
+    LoginPage,
+    PlanFooter,
+    SettingsDetailPage,
+    SettingsHubPage,
+} from './SettingsPages';
 import {invoiceSheet} from './sheets';
 
 const InvoicesPage = lazy(() => import('./InvoicesPage'));
 
 /**
- * A two-section app: a list whose records open in a query-addressed sheet, and a settings hub
- * with a nested child route that has Back.
+ * The typical app the starter copies: a list section whose records open in a query-addressed
+ * sheet and whose settings open as a layer over it, a settings hub with a nested route that has
+ * Back, an account, a sidebar footer, and a standalone sign-in page for signed-out visitors.
  */
-export const manifest: GlassManifest = {
+export const manifest = defineManifest({
     app: {name: 'Billing'},
     groups: [{id: 'main'}],
     sections: [
@@ -30,7 +45,8 @@ export const manifest: GlassManifest = {
             title: () => 'Settings',
             path: '/settings',
             icon: icons.settings,
-            search: 'none',
+            // No list to search: the phone keeps no search circle beside the tab bar.
+            dockSearch: false,
         },
     ],
     home: 'invoices',
@@ -39,28 +55,44 @@ export const manifest: GlassManifest = {
         useSubtitle: () => 'ada@example.com',
         useAvatar: () => ({name: 'Ada Lovelace'}),
         path: '/account',
-        useMenu: () => [
-            {id: 'signOut', text: 'Sign out', theme: 'danger', action: () => undefined},
-        ],
+        useMenu: () => [{id: 'signOut', text: 'Sign out', theme: 'danger', action: signOut}],
     },
-};
+    signedOut: {
+        useSignedOut,
+        redirect: (returnTo) => `/login?returnTo=${encodeURIComponent(returnTo)}`,
+    },
+    sidebarFooter: PlanFooter,
+});
 
-export const routes: RouteObject[] = [
+export const routes: GlassRouteObject[] = [
     {
         path: 'invoices',
         element: <InvoicesPage />,
-        handle: glassRoute({section: 'invoices', sheets: [invoiceSheet]}),
+        handle: manifest.route({section: 'invoices', sheets: [invoiceSheet]}),
     },
-    {path: 'settings', element: <SettingsHubPage />, handle: glassRoute({section: 'settings'})},
+    {
+        // The gear opens it as a layer over the list; a cold link opens it over `parent`.
+        path: 'invoices/settings/:page?',
+        element: <InvoiceSettingsPage />,
+        handle: manifest.route({
+            section: 'invoices',
+            layer: 'settings',
+            title: ({params}) =>
+                isInvoiceSettings(params.page) ? INVOICE_SETTINGS[params.page] : 'Invoice settings',
+            parent: () => '/invoices',
+        }),
+    },
+    {path: 'settings', element: <SettingsHubPage />, handle: manifest.route({section: 'settings'})},
     {
         path: 'settings/:page',
         element: <SettingsDetailPage />,
-        handle: glassRoute({
+        handle: manifest.route({
             section: 'settings',
             title: ({params}) =>
                 isSettingsPage(params.page) ? SETTINGS_PAGES[params.page] : 'Settings',
             parent: () => '/settings',
         }),
     },
-    {path: 'account', element: <AccountPage />, handle: glassRoute({section: ACCOUNT_ID})},
+    {path: 'account', element: <AccountPage />, handle: manifest.route({section: ACCOUNT_ID})},
+    {path: 'login', element: <LoginPage />, handle: manifest.route({layout: 'standalone'})},
 ];

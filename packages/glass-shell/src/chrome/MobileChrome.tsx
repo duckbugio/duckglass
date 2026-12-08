@@ -34,7 +34,6 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
     }, [location.key, passive]);
     const header = useMobileHeaderTitle(screen.title);
     const lead = useActiveMobileHeaderLead();
-    const immersive = screen.layout === 'immersive';
     const backHref = screen.backHref;
     const target = lead ? lead.backHref : backHref;
     return (
@@ -52,7 +51,7 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                 onMenuProgress={menuGesture.progress}
                 onMenuFinish={menuGesture.finish}
             />
-            {!immersive && <MobileNavigation />}
+            <MobileNavigation />
             {!passive && (
                 <MobileMenu
                     open={menuGesture.present}
@@ -60,7 +59,7 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                     onClose={() => menuGesture.finish(false)}
                 />
             )}
-            {!passive && !immersive && target && <RouteBackUnderlay href={target} />}
+            {!passive && target && <RouteBackUnderlay href={target} />}
         </>
     );
 };

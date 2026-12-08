@@ -3,6 +3,32 @@
 @use '../../../glass-ui/src/styles/scrollEdge';
 @use '../../../glass-ui/src/styles/glassMaterial' as glass-material;
 
+// The shell's canvas: a neutral grey tinted by the accent. `canvasColors(theme)` computes the
+// same values for a static index.html and the native window background, so a cold start shows
+// one colour from the first frame. Change both together.
+
+:root,
+.dg-root_theme_light,
+[data-theme='light'] {
+    --dg-shell-canvas: color-mix(in srgb, var(--dg-accent-tone) 4%, #f5f5f7);
+}
+
+.dg-root_theme_dark,
+[data-theme='dark'] {
+    --dg-shell-canvas: color-mix(in srgb, var(--dg-accent-tone) 6%, #101014);
+}
+
+// From the static page's first paint to the shell's mount (`SHELL_CANVAS_CLASS`): the document
+// is the canvas, so the body, the loading fallback and the shell show one surface.
+
+html.dg-shell-canvas {
+    background: var(--dg-shell-canvas);
+
+    body {
+        background: transparent;
+    }
+}
+
 .dg-app-shell {
     --dg-page-gutter: 20px;
     --dg-content-bottom-gap: 16px;
@@ -33,14 +59,7 @@
     min-height: 0;
     overflow: hidden;
     color: var(--dg-text-primary);
-    background:
-        radial-gradient(ellipse 45% 62% at 17% 15%, rgba(190, 155, 235, 0.23), transparent 70%),
-        radial-gradient(ellipse 42% 56% at 71% 64%, rgba(161, 118, 223, 0.17), transparent 72%),
-        radial-gradient(ellipse 26% 38% at 50% 34%, rgba(255, 255, 255, 0.88), transparent 76%),
-        #f7f5fb;
-    background-position: 0 0;
-    background-repeat: no-repeat;
-    background-size: 100vw 100dvh;
+    background: var(--dg-shell-canvas);
     font-family: var(--dg-font-family);
     transition: grid-template-columns 220ms var(--dg-shell-ease-in-out);
 }
@@ -69,11 +88,6 @@
 
 .dg-root_theme_dark .dg-app-shell {
     color: #f4f1f7;
-    background:
-        radial-gradient(ellipse 31% 48% at 48% 36%, rgba(86, 22, 68, 0.32), transparent 72%),
-        radial-gradient(ellipse 42% 66% at 77% 55%, rgba(52, 34, 112, 0.36), transparent 71%),
-        radial-gradient(ellipse 39% 60% at 15% 82%, rgba(66, 42, 88, 0.18), transparent 74%),
-        radial-gradient(ellipse 28% 44% at 77% 0%, rgba(52, 18, 76, 0.22), transparent 76%) #0d0a12;
 }
 
 :where(.dg-app-shell) :where(button, input, select, textarea) {
@@ -107,18 +121,16 @@
     background: transparent;
 }
 
-.dg-app-shell__content--scroll {
+// Scroll ownership, decided once: the content area scrolls, unless the page brings its own
+// frame (a `Page`/`RailLayout`, an island settings frame) or marks itself
+// `data-dg-fixed-content` (a board, a thread, a bounded split view), which scroll inside.
+
+.dg-app-shell__content:not(
+    :has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
+) {
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-}
-
-/* Settings workspace owns its viewport-sized frame and its inner content
- * scroll. The shell must not create a second page-level scroll container. */
-
-.dg-app-shell__content--scroll:has(.dg-page-container_island) {
-    overflow: hidden;
-    scrollbar-gutter: auto;
 }
 
 .dg-shell-sidebar {
@@ -1035,7 +1047,7 @@
     --dg-mobile-safe-bottom: var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px));
     --dg-mobile-header-inset: calc(
         var(--dg-mobile-safe-top) + var(--dg-mobile-header-top-offset, 8px) +
-            var(--mobile-header-min-heigth, 56px) + var(--dg-mobile-header-bottom-padding) +
+            var(--dg-mobile-header-min-height, 56px) + var(--dg-mobile-header-bottom-padding) +
             var(--dg-mobile-header-slot-height, 0px)
     );
     // Match UIKit's floating platter, which extends 13pt into the home-indicator safe area.
@@ -1075,7 +1087,10 @@
         overflow: hidden;
     }
 
-    .dg-app-shell--mobile .dg-app-shell__content--scroll {
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(
+            :has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
+        ) {
         --dg-document-scroll-bottom: calc(
             var(--dg-mobile-dock-inset) + var(--dg-search-keyboard-overlap, 0px)
         );
@@ -1089,14 +1104,18 @@
         touch-action: pan-y;
     }
 
-    .dg-app-shell--mobile
-        .dg-app-shell__content--scroll:has(.project-page__container--observability) {
+    // A page that scrolls itself reaches the bottom edge: it clears the dock inside.
+    .dg-app-shell--mobile .dg-app-shell__content:has([data-dg-fixed-content]) {
         padding-bottom: 0;
         overflow: hidden;
     }
 
     // Document pages reserve chrome in their own scroll box, never again in nested panels.
-    .dg-app-shell--mobile .dg-app-shell__content--scroll > * {
+    .dg-app-shell--mobile
+        .dg-app-shell__content:not(
+            :has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
+        )
+        > * {
         --dg-scroll-dock-inset: 0px;
     }
 
@@ -1208,18 +1227,8 @@
         display: none;
     }
 
-    .dg-app-shell--mobile:has(.org-chat) .dg-app-shell__content {
-        overflow: hidden;
-    }
-
     .dg-app-shell--mobile:not(:has(.dg-mobile-nav)) {
         --dg-mobile-dock-inset: 0px;
-    }
-
-    // A board keeps stationary column headers and independent vertical scrollports.
-    .dg-app-shell--mobile .dg-app-shell__content:has(.kanban-page-view, .kanban-board-skeleton) {
-        padding-block: var(--dg-mobile-header-inset) 0;
-        overflow: hidden;
     }
 
     .dg-drawer-backdrop--left:has(.dg-mobile-menu) {
@@ -1533,7 +1542,7 @@ html.dg-native-shell_apple .dg-app-shell__body {
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    background: var(--dg-calm-canvas, var(--dg-canvas));
+    background: var(--dg-shell-canvas);
     border-radius: var(--dg-window-content-radius) var(--dg-window-content-radius) 0 0;
     box-shadow: 0 -1px 0 var(--dg-navigation-divider);
 
@@ -1581,10 +1590,8 @@ html.dg-native-shell_apple .dg-app-shell .dg-shell-sidebar {
     display: contents;
 }
 
-html.dg-native-shell_apple:not(.dg-atmosphere) {
-    .dg-app-shell__content {
-        background: var(--dg-calm-canvas);
-    }
+html.dg-native-shell_apple .dg-app-shell__content {
+    background: var(--dg-shell-canvas);
 }
 
 // Phones use the desktop workspace canvas; only macOS has a separate titlebar surface.
@@ -1592,23 +1599,10 @@ html.dg-native-shell_apple:not(.dg-atmosphere) {
 html.dg-native-shell_ios .dg-app-shell--mobile {
     --dg-mobile-inline-gutter: var(--dg-mobile-screen-padding, 16px);
 
-    background: var(--dg-calm-canvas, var(--dg-canvas));
+    background: var(--dg-shell-canvas);
 }
 
 html:has(.dg-app-shell--mobile) {
     overflow-x: clip;
     overscroll-behavior-x: none;
-}
-
-// Bounded project frames scroll their list/sidebar internally on desktop.
-// A document scrollbar would reserve an extra gutter outside the header fade.
-
-@media (min-width: 769px) {
-    .dg-app-shell__content--scroll:has(
-        .project-page__container--observability,
-        .project-page__container--settings
-    ) {
-        scrollbar-gutter: auto;
-        overflow: hidden;
-    }
 }

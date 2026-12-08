@@ -83,7 +83,7 @@ export const Sidebar: FC<{
     });
     const forceRail = useMediaQuery(`(max-width: ${SIDEBAR_EXPANDED_MIN_WIDTH - 1}px)`);
     const {collapsed, setTransitioning, toggle, transitioning} = useDesktopSidebarState(forceRail);
-    const items = useNavItems(manifest);
+    const items = useNavItems();
     const badgeOrderById = useMemo(() => buildBadgeOrderById(items), [items]);
     const Footer = manifest.sidebarFooter;
     const compactFooter = detectPlatform() === 'macos';

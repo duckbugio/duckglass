@@ -8,6 +8,8 @@ export {
     createGlassApp,
 } from './app/createGlassApp';
 export {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './app/GlassLayout';
+export {SHELL_CANVAS_CLASS, canvasColors} from './app/canvas';
+export {type DefinedManifest, defineManifest} from './manifest/define';
 export {useManifest, useScreen} from './app/context';
 export type {
     AccountSlot,
@@ -24,6 +26,8 @@ export {
     type GlassLayout,
     type GlassMatch,
     type GlassRouteHandle,
+    type GlassRouteLayer,
+    type GlassRouteObject,
     glassRoute,
 } from './router/glassRoute';
 export {

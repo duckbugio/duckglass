@@ -1,12 +1,15 @@
 import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {useNavigation} from '@duckbug/glass-ui';
 import {SettingsButton} from '@duckbug/glass-ui/page';
-import type {RouteObject} from 'react-router';
-import {expect, it} from 'vitest';
-import {glassRoute} from '../src';
-import {readSettingsEntry} from '../src/router/settingsLayer';
+import {afterEach, expect, it} from 'vitest';
+import {type GlassRouteObject, glassRoute, useSheet} from '../src';
+import {readSettingsEntry, withSettingsEntry} from '../src/router/settingsLayer';
 import {routes as billingRoutes} from '../examples/billing/app';
+import {resetData} from '../examples/billing/data';
+import {invoiceSheet} from '../examples/billing/sheets';
 import {renderApp} from './render';
+
+afterEach(resetData);
 
 const Gear = () => null;
 
@@ -15,36 +18,55 @@ function Board() {
         <div>
             <p>Board page</p>
             <SettingsButton label="Board settings" icon={Gear} href="/board/settings/columns" />
+            <SettingsButton
+                label="Board help"
+                icon={Gear}
+                href="/board/help"
+                mobileHeader={false}
+            />
         </div>
     );
 }
 
 function BoardSettings({section}: {section: string}) {
     const navigation = useNavigation();
+    const sheet = useSheet(invoiceSheet);
     return (
         <div>
             <p>Settings section {section}</p>
             <button type="button" onClick={() => navigation.navigate('/board/settings/labels')}>
                 Labels
             </button>
+            <button type="button" onClick={() => navigation.navigate('/invoices')}>
+                Leave
+            </button>
+            <button type="button" onClick={() => sheet.open('1042')}>
+                Open invoice
+            </button>
         </div>
     );
 }
 
-const routes: RouteObject[] = [
+const layer = glassRoute({
+    section: 'invoices',
+    layer: 'settings',
+    title: () => 'Board settings',
+    parent: () => '/board',
+    sheets: [invoiceSheet],
+});
+
+const routes: GlassRouteObject[] = [
     ...billingRoutes,
     {path: 'board', element: <Board />, handle: glassRoute({section: 'invoices'})},
-    {
-        path: 'board/settings/columns',
-        element: <BoardSettings section="columns" />,
-        handle: glassRoute({section: 'invoices'}),
-    },
-    {
-        path: 'board/settings/labels',
-        element: <BoardSettings section="labels" />,
-        handle: glassRoute({section: 'invoices'}),
-    },
+    {path: 'board/help', element: <p>Help page</p>, handle: glassRoute({section: 'invoices'})},
+    {path: 'board/settings/columns', element: <BoardSettings section="columns" />, handle: layer},
+    {path: 'board/settings/labels', element: <BoardSettings section="labels" />, handle: layer},
 ];
+
+const stale = withSettingsEntry(null, {
+    background: {pathname: '/board', search: '', hash: '', state: null},
+    label: 'Stale layer',
+});
 
 it('opens settings as a layer over the page, navigates inside it by replacing, and closes back', async () => {
     const {router} = renderApp('/board', {routes});
@@ -70,4 +92,85 @@ it('opens settings as a layer over the page, navigates inside it by replacing, a
     // One Back leaves the settings.
     await router.navigate(-1);
     await waitFor(() => expect(router.state.location.pathname).toBe('/board'));
+});
+
+it('leaves the layer with a plain push for a route outside it', async () => {
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByLabelText('Board settings'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Leave', hidden: true}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
+    expect(router.state.historyAction).toBe('PUSH');
+    expect(readSettingsEntry(router.state.location)).toBeNull();
+    expect(await screen.findByText('#1040 · Ada Lovelace')).toBeInTheDocument();
+    expect(screen.queryByText('Board page')).toBeNull();
+});
+
+it('navigates plainly when a settings button leads to a route that is not a layer', async () => {
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByLabelText('Board help'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/board/help'));
+    expect(readSettingsEntry(router.state.location)).toBeNull();
+    expect(await screen.findByText('Help page')).toBeInTheDocument();
+    expect(screen.queryByText('Board page')).toBeNull();
+});
+
+it('ignores a layer entry in the history state of a route that is not a layer', async () => {
+    const {router} = renderApp('/board', {routes});
+    await screen.findByText('Board page');
+    await router.navigate('/board/help', {state: stale});
+    expect(await screen.findByText('Help page')).toBeInTheDocument();
+    expect(screen.queryByText('Board page')).toBeNull();
+    expect(screen.queryByText('Stale layer')).toBeNull();
+});
+
+it('opens a cold link to a layer route over its parent and closes by replacing it', async () => {
+    const {router} = renderApp('/board/settings/columns', {routes});
+    expect(await screen.findByText('Settings section columns')).toBeInTheDocument();
+    expect(await screen.findByText('Board page')).toBeInTheDocument();
+    // The entry is stamped on the history entry, so a reload keeps the layer.
+    await waitFor(() =>
+        expect(readSettingsEntry(router.state.location)).toMatchObject({
+            background: {pathname: '/board'},
+            replaceOnClose: true,
+        }),
+    );
+    fireEvent.click(screen.getByRole('button', {name: 'Close', hidden: true}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/board'));
+    expect(router.state.historyAction).toBe('REPLACE');
+});
+
+it('re-stamps a layer route reached without its state while the layer is open', async () => {
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByLabelText('Board settings'));
+    await screen.findByText('Settings section columns');
+    // A plain link inside the layer pushes without the entry.
+    await router.navigate('/board/settings/labels');
+    expect(await screen.findByText('Settings section labels')).toBeInTheDocument();
+    expect(screen.getByText('Board page')).toBeInTheDocument();
+    await waitFor(() =>
+        expect(readSettingsEntry(router.state.location)?.background.pathname).toBe('/board'),
+    );
+});
+
+it('keeps the layer under a sheet opened from inside it', async () => {
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByLabelText('Board settings'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Open invoice', hidden: true}));
+    await waitFor(() => expect(router.state.location.search).toBe('?invoice=1042'));
+    expect(readSettingsEntry(router.state.location)?.background.pathname).toBe('/board');
+    await waitFor(() => expect(screen.getByText('Invoice 1042')).toBeInTheDocument());
+    expect(screen.getByText('Settings section columns')).toBeInTheDocument();
+});
+
+it('opens the example invoice settings as a layer over the list', async () => {
+    const {router} = renderApp('/invoices', {routes});
+    fireEvent.click(await screen.findByLabelText('Invoice settings'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/invoices/settings'));
+    fireEvent.click(await screen.findByText('Reminders'));
+    await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/invoices/settings/reminders'),
+    );
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(await screen.findByText('Remind customers of due invoices')).toBeInTheDocument();
+    expect(screen.getByText('#1040 · Ada Lovelace')).toBeInTheDocument();
 });

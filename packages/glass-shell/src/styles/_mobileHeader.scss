@@ -3,11 +3,11 @@
 @use '../../../glass-ui/src/styles/scrollEdge';
 
 .dg-mobile-shell {
-    --mobile-header-min-heigth: var(--dg-mobile-header-height, 56px);
+    --dg-mobile-header-min-height: var(--dg-mobile-header-height, 56px);
     --dg-mobile-header-left-offset: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-left));
     --dg-mobile-header-right-offset: max(
         var(--dg-mobile-screen-padding, 16px),
-        calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+        var(--dg-safe-right)
     );
     --dg-mobile-header-control-size: var(--dg-mobile-control-height, 48px);
     --dg-mobile-header-top-offset: 0px;
@@ -27,10 +27,7 @@
     --dg-ios-header-control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), var(--dg-glass-shadow);
     /* The dock and the search docked beside it share these edges and height. */
     --dg-mobile-dock-left: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-left));
-    --dg-mobile-dock-right: max(
-        var(--dg-mobile-screen-padding, 16px),
-        calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
-    );
+    --dg-mobile-dock-right: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-right));
     /* Controls, padding and the 1 px rim on each edge: the search circle
        matches the dock exactly. */
     --dg-mobile-dock-height: calc(
@@ -87,7 +84,7 @@ html.dg-native-shell_ios[data-side-bar] .dg-mobile-shell {
     grid-template-columns: minmax(0, 1fr);
     column-gap: var(--dg-space-2);
     align-items: center;
-    height: var(--mobile-header-min-heigth, 50px);
+    height: var(--dg-mobile-header-min-height, 50px);
     pointer-events: none;
 }
 
@@ -183,7 +180,7 @@ html.dg-native-shell_ios[data-side-bar] .dg-mobile-shell {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: var(--mobile-header-min-heigth, 50px);
+    height: var(--dg-mobile-header-min-height, 50px);
     overflow: hidden;
     color: var(--dg-text-primary);
     font-family: var(--dg-text-header-font-family);
@@ -387,14 +384,14 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
     .dg-mobile-shell {
         --dg-mobile-dock-control-size: var(--dg-mobile-control-height, 48px);
         --dg-mobile-dock-padding: 5px;
-        --mobile-header-min-heigth: 52px;
+        --dg-mobile-header-min-height: 52px;
         --dg-mobile-header-left-offset: max(
             var(--dg-mobile-inline-gutter, var(--dg-mobile-screen-padding-narrow, 12px)),
             var(--dg-safe-left)
         );
         --dg-mobile-header-right-offset: max(
             var(--dg-mobile-inline-gutter, var(--dg-mobile-screen-padding-narrow, 12px)),
-            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+            var(--dg-safe-right)
         );
         --dg-mobile-header-control-size: var(--dg-mobile-control-compact-height, 44px);
         --dg-mobile-header-top-offset: 0px;
@@ -404,7 +401,7 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         );
         --dg-mobile-dock-right: max(
             var(--dg-mobile-screen-padding-narrow, 12px),
-            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+            var(--dg-safe-right)
         );
     }
 
@@ -448,34 +445,36 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
 }
 
 .dg-mobile-header-appbar:has(.dg-mobile-header-toolbar:not(:empty)) {
-    --header-toolbar-count: 1;
-    --header-action-count: 0;
-    --header-trailing-count: calc(var(--header-toolbar-count) + var(--header-action-count));
-    --header-side-width: calc(
-        var(--header-trailing-count) * var(--dg-mobile-header-control-size) +
-            (var(--header-trailing-count) - 1) * 6px
+    --dg-header-toolbar-count: 1;
+    --dg-header-action-count: 0;
+    --dg-header-trailing-count: calc(
+        var(--dg-header-toolbar-count) + var(--dg-header-action-count)
+    );
+    --dg-header-side-width: calc(
+        var(--dg-header-trailing-count) * var(--dg-mobile-header-control-size) +
+            (var(--dg-header-trailing-count) - 1) * 6px
     );
 
-    grid-template-columns: var(--header-side-width) minmax(0, 1fr) var(--header-side-width);
+    grid-template-columns: var(--dg-header-side-width) minmax(0, 1fr) var(--dg-header-side-width);
 
     &:has(.dg-mobile-header-toolbar > :nth-child(2)) {
-        --header-toolbar-count: 2;
+        --dg-header-toolbar-count: 2;
     }
 
     &:has(.dg-mobile-header-toolbar > .dg-header-action-group > :nth-child(2)) {
-        --header-toolbar-count: 2;
+        --dg-header-toolbar-count: 2;
     }
 
     &:has(.dg-mobile-header-toolbar > :nth-child(3)) {
-        --header-toolbar-count: 3;
+        --dg-header-toolbar-count: 3;
 
         grid-template-columns: var(--dg-mobile-header-control-size) minmax(0, 1fr) var(
-                --header-side-width
+                --dg-header-side-width
             );
     }
 
     &.dg-mobile-header-appbar_with-action {
-        --header-action-count: 1;
+        --dg-header-action-count: 1;
     }
 
     .dg-mobile-header-title {
@@ -559,7 +558,7 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         );
         --dg-mobile-dock-right: max(
             var(--dg-mobile-screen-padding, 16px),
-            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px)),
+            var(--dg-safe-right),
             calc(50% - var(--dg-mobile-dock-group) / 2)
         );
     }

@@ -3,7 +3,6 @@ import type {NavigationItem} from '@duckbug/glass-native';
 import {type MenuItem} from '@duckbug/glass-ui';
 import type {ComponentType, ReactNode} from 'react';
 import type {Location} from 'react-router';
-import type {SheetDef} from '../router/sheets';
 
 /** A group of sections: one run of the sidebar, one dock on a phone. */
 export type NavGroup = {id: string; title?: () => string};
@@ -29,8 +28,8 @@ export type IconAnimation = {
     native?: () => Promise<NavigationItem['animation'] | undefined>;
 };
 
-export type SectionDef = {
-    id: string;
+export type SectionDef<Id extends string = string> = {
+    id: Id;
     group: string;
     /** Called at render, so the language can change. */
     title: () => string;
@@ -43,12 +42,16 @@ export type SectionDef = {
     match?: (location: Pick<Location, 'pathname' | 'search'>) => boolean;
     /** Hook; shown in the sidebar, drawer, dock and native tab. */
     useBadge?: () => number | undefined;
-    /** Hook; rights and feature gates. */
+    /**
+     * Hook; rights and feature gates. A hidden section leaves the sidebar, drawer and dock; it
+     * is not a route guard: its routes still open by URL, so a page checks rights itself.
+     */
     useVisible?: () => boolean;
-    /** The section's search on a phone; default `dock`. */
-    search?: 'dock' | 'header' | 'none';
-    /** The section's gear opens this sheet. */
-    settings?: SheetDef;
+    /**
+     * On a phone the section's search docks beside the tab bar (a circle that opens over the
+     * keyboard). Default `true`; `false` keeps a page's `SearchField` in its toolbar.
+     */
+    dockSearch?: boolean;
 };
 
 export type AccountSlot = {
@@ -81,14 +84,14 @@ export type SignedOut = {
     usePending?: () => ReactNode;
 };
 
-export type GlassManifest = {
+export type GlassManifest<SectionId extends string = string> = {
     /** Sidebar header, window and document title. */
     app: {name: string; mark?: ReactNode};
     /** Order = sidebar order; one group = one dock on a phone. */
     groups: NavGroup[];
-    sections: SectionDef[];
+    sections: SectionDef<SectionId>[];
     /** Section id opened at '/'. */
-    home: string;
+    home: NoInfer<SectionId>;
     /** Avatar entry closing the first group. */
     account?: AccountSlot;
     signedOut?: SignedOut;

@@ -1,8 +1,7 @@
 import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {useSyncExternalStore} from 'react';
-import type {RouteObject} from 'react-router';
 import {expect, it} from 'vitest';
-import {type GlassManifest, glassRoute} from '../src';
+import {type GlassManifest, type GlassRouteObject, glassRoute} from '../src';
 import {manifest as billing, routes as billingRoutes} from '../examples/billing/app';
 import {renderApp} from './render';
 
@@ -44,7 +43,7 @@ function createSession(initial: 'restoring' | 'retry' | 'in' | 'out') {
     };
 }
 
-const routes: RouteObject[] = [
+const routes: GlassRouteObject[] = [
     ...billingRoutes,
     {
         path: 'sign-in',

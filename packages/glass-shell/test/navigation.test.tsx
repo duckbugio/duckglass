@@ -1,11 +1,11 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
-import {markPaid, resetPaid} from '../examples/billing/data';
+import {markPaid, resetData} from '../examples/billing/data';
 import {renderApp} from './render';
 
 afterEach(() => {
     window.localStorage.clear();
-    resetPaid();
+    resetData();
 });
 
 const navLinks = (container: HTMLElement) =>
@@ -47,7 +47,7 @@ describe('desktop chrome derived from the manifest', () => {
         const {router} = renderApp('/invoices');
         fireEvent.click(await screen.findByText('#1042 · Alan Turing'));
         await waitFor(() => expect(router.state.location.search).toBe('?invoice=1042'));
-        expect(await screen.findByText('Invoice 1042')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByText('Invoice 1042')).toBeInTheDocument());
         // The list stays mounted under the sheet.
         expect(screen.getByText('#1040 · Ada Lovelace')).toBeInTheDocument();
         fireEvent.click(await screen.findByRole('button', {name: 'Done'}));
@@ -90,7 +90,7 @@ describe('phone chrome derived from the manifest', () => {
 
     it('keeps the covered page in the header while a sheet is open', async () => {
         const {container} = renderApp('/invoices?invoice=1042', {phone: true});
-        expect(await screen.findByText('Invoice 1042')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByText('Invoice 1042')).toBeInTheDocument());
         const header = container.querySelector('.dg-mobile-header') as HTMLElement;
         expect(within(header).getByText('Invoices')).toBeInTheDocument();
     });

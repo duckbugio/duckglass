@@ -32,9 +32,11 @@ import {useRouteContentHost} from '../chrome/useRouteContentHost';
 import {findSection} from '../manifest/screen';
 import type {GlassManifest} from '../manifest/types';
 import {BackRouteContext} from '../router/backRoute';
+import {type GlassRouteObject, toRouteObjects} from '../router/glassRoute';
 import {SettingsRoutes} from '../router/settingsLayer';
-import {SheetHost} from '../router/sheets';
-import {ShellProvider, useManifest, useScreen} from './context';
+import {SheetHost, validateSheets} from '../router/sheets';
+import {NavStateProvider, ShellProvider, useManifest, useScreen} from './context';
+import {useShellCanvas} from './canvas';
 
 /** How the app's own start gates the splash; each function is a hook. */
 export type GlassStartup = {
@@ -50,7 +52,8 @@ export type GlassStartup = {
 
 export type GlassRootConfig = {
     manifest: GlassManifest;
-    routes: RouteObject[];
+    /** Plain route objects with `glassRoute` handles (no data-router fields). */
+    routes: GlassRouteObject[];
     startup?: GlassStartup;
     /** Opens an href outside the app (a modified click): the browser from a desktop shell. */
     open?: Navigation['open'];
@@ -110,14 +113,14 @@ function useDocumentTitle() {
     }, [manifest, screen.title]);
 }
 
-/** Phone scroll bars stay hidden, except on an immersive screen (a thread) that scrolls itself. */
-function useMobileScrollbars(immersive: boolean) {
+/** Phone scroll bars stay hidden while the shell is mounted. */
+function useMobileScrollbars() {
     useEffect(() => {
         const className = 'dg-mobile-scrollbar-hidden';
         const roots = [document.documentElement, document.body];
-        roots.forEach((root) => root.classList.toggle(className, !immersive));
+        roots.forEach((root) => root.classList.add(className));
         return () => roots.forEach((root) => root.classList.remove(className));
-    }, [immersive]);
+    }, []);
 }
 
 const signedIn = () => false;
@@ -155,6 +158,7 @@ function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassSt
     const content = useRouteContentHost();
     const backChrome = useBackChrome();
     const screen = useScreen();
+    const manifest = useManifest();
     const [routeReady, setRouteReady] = useState(false);
     return (
         <AppStartupBoundary
@@ -164,21 +168,36 @@ function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassSt
             onReady={startup.onReady}
         >
             <LayoutMediaProvider isMobileLayout={isMobile}>
-                <EmptyStateProvider>
-                    <MobileHeaderProviders>
-                        <AppShell isMobile={isMobile}>{content.slot}</AppShell>
-                        {/* Route content renders through a portal, outside the shell's tree:
+                <NavStateProvider>
+                    <EmptyStateProvider>
+                        <MobileHeaderProviders>
+                            <AppShell isMobile={isMobile}>{content.slot}</AppShell>
+                            {/* Route content renders through a portal, outside the shell's tree:
                             it keeps one tree while the chrome swaps between devices. */}
-                        {createPortal(
-                            <BackUnderlayChromeContext value={isMobile ? backChrome : null}>
-                                <HeaderTitle isMobile={isMobile}>
-                                    <Suspense
-                                        fallback={
-                                            <StartupRouteFallback indicator={startup.indicator} />
-                                        }
-                                    >
-                                        <SettingsRoutes
-                                            routes={routes}
+                            {createPortal(
+                                <BackUnderlayChromeContext value={isMobile ? backChrome : null}>
+                                    <HeaderTitle isMobile={isMobile}>
+                                        <Suspense
+                                            fallback={
+                                                <StartupRouteFallback
+                                                    indicator={startup.indicator}
+                                                />
+                                            }
+                                        >
+                                            <SettingsRoutes
+                                                manifest={manifest}
+                                                routes={routes}
+                                                fallback={
+                                                    <RouteLoadingFallback
+                                                        insideShell
+                                                        indicator={startup.indicator}
+                                                    />
+                                                }
+                                            />
+                                            <RouteCommitted onReady={setRouteReady} />
+                                        </Suspense>
+                                        <SheetHost
+                                            sheets={screen.sheets}
                                             fallback={
                                                 <RouteLoadingFallback
                                                     insideShell
@@ -186,23 +205,13 @@ function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassSt
                                                 />
                                             }
                                         />
-                                        <RouteCommitted onReady={setRouteReady} />
-                                    </Suspense>
-                                    <SheetHost
-                                        sheets={screen.sheets}
-                                        fallback={
-                                            <RouteLoadingFallback
-                                                insideShell
-                                                indicator={startup.indicator}
-                                            />
-                                        }
-                                    />
-                                </HeaderTitle>
-                            </BackUnderlayChromeContext>,
-                            content.host,
-                        )}
-                    </MobileHeaderProviders>
-                </EmptyStateProvider>
+                                    </HeaderTitle>
+                                </BackUnderlayChromeContext>,
+                                content.host,
+                            )}
+                        </MobileHeaderProviders>
+                    </EmptyStateProvider>
+                </NavStateProvider>
             </LayoutMediaProvider>
         </AppStartupBoundary>
     );
@@ -217,7 +226,8 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     const location = useLocation();
     const screen = useScreen(location);
     useDocumentTitle();
-    useMobileScrollbars(screen.layout === 'immersive');
+    useMobileScrollbars();
+    useShellCanvas(screen.layout !== 'standalone');
     // Hooks of a static manifest: called in the same order on every render.
     const useSignedOut = manifest.signedOut?.useSignedOut ?? signedIn;
     const useSessionPending = manifest.signedOut?.usePending ?? notPending;
@@ -254,7 +264,9 @@ function GlassRouteError() {
     );
 }
 
-function GlassRoot({config, children}: {config: GlassRootConfig; children: ReactNode}) {
+type ShellRoutes = Omit<GlassRootConfig, 'routes'> & {routes: RouteObject[]};
+
+function GlassRoot({config, children}: {config: ShellRoutes; children: ReactNode}) {
     return (
         <ShellProvider manifest={config.manifest} routes={config.routes}>
             <RouterNavigation open={config.open}>
@@ -269,20 +281,26 @@ function GlassRoot({config, children}: {config: GlassRootConfig; children: React
 /**
  * The route table `createGlassApp` hands to the router: one root route around the app's routes,
  * with the shell as its element. Exposed for tests and for apps that build their own router.
+ * Refuses data-router fields and conflicting sheet parameters.
  */
-export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => [
-    {
-        element: (
-            <GlassRoot config={config}>
-                <GlassLayout routes={config.routes} startup={config.startup} />
-            </GlassRoot>
-        ),
-        errorElement: (
-            <GlassRoot config={config}>
-                <GlassRouteError />
-            </GlassRoot>
-        ),
-        // `/` matches the shell, which opens the home section there.
-        children: [...config.routes, {index: true, element: null}],
-    },
-];
+export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => {
+    const routes = toRouteObjects(config.routes);
+    validateSheets(routes);
+    const shell = {...config, routes};
+    return [
+        {
+            element: (
+                <GlassRoot config={shell}>
+                    <GlassLayout routes={routes} startup={config.startup} />
+                </GlassRoot>
+            ),
+            errorElement: (
+                <GlassRoot config={shell}>
+                    <GlassRouteError />
+                </GlassRoot>
+            ),
+            // `/` matches the shell, which opens the home section there.
+            children: [...routes, {index: true, element: null}],
+        },
+    ];
+};

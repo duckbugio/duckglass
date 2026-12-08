@@ -41,7 +41,7 @@ export type Screen = {
     backHref: string | null;
     root: boolean;
     layout: GlassLayout;
-    /** The sheets this screen accepts: the route's and its section's settings. */
+    /** The sheets this screen accepts: its route's and its ancestors'. */
     sheets: SheetDef[];
 };
 
@@ -51,16 +51,38 @@ const placeOf = (location: Partial<Place> | string): Place => {
     return {pathname, search};
 };
 
-/** The deepest matched route with a `glassRoute` handle, and its match. */
+/**
+ * Merges the handles of a match chain, root first: the deepest route's own fields win;
+ * `section`, `layout` and `layer` fall back to the nearest ancestor's; `sheets` collect every
+ * ancestor's. `title` and `parent` are the deepest route's alone.
+ */
+function mergeHandles(handles: GlassRouteHandle[]): GlassRouteHandle {
+    const own = handles.at(-1) as GlassRouteHandle;
+    const sheets = handles.flatMap((handle) => handle.sheets ?? []);
+    return {
+        ...own,
+        section: handles.findLast((handle) => handle.section !== undefined)?.section,
+        layout: handles.findLast((handle) => handle.layout !== undefined)?.layout,
+        layer: handles.findLast((handle) => handle.layer !== undefined)?.layer,
+        ...(sheets.length ? {sheets} : {}),
+    };
+}
+
+/**
+ * The deepest matched route with a `glassRoute` handle, its match, and the handle merged with
+ * its ancestors' (`mergeHandles`).
+ */
 export function matchGlassRoute(routes: RouteObject[], location: Partial<Place> | string) {
     const place = placeOf(location);
     const matches = matchRoutes(routes, place) ?? [];
     const searchParams = new URLSearchParams(place.search);
     for (let index = matches.length - 1; index >= 0; index -= 1) {
-        const handle = readGlassHandle(matches[index].route.handle);
-        if (handle) {
+        if (readGlassHandle(matches[index].route.handle)) {
+            const handles = matches
+                .slice(0, index + 1)
+                .flatMap(({route}) => readGlassHandle(route.handle) ?? []);
             const {params, pathname} = matches[index];
-            return {handle, match: {params, pathname, searchParams}};
+            return {handle: mergeHandles(handles), match: {params, pathname, searchParams}};
         }
     }
     const last = matches.at(-1);
@@ -93,9 +115,9 @@ function sectionOf(manifest: GlassManifest, place: Place, account: boolean) {
     return place.pathname === '/' ? findSection(manifest, manifest.home) : undefined;
 }
 
-/** A route's sheets and its section's settings sheet, each parameter once. */
-function sheetsOf(handle: GlassRouteHandle | null, section: SectionDef | undefined) {
-    const sheets = [...(handle?.sheets ?? []), ...(section?.settings ? [section.settings] : [])];
+/** The sheets a route accepts, each parameter once. */
+function sheetsOf(handle: GlassRouteHandle | null) {
+    const sheets = handle?.sheets ?? [];
     return sheets.filter(
         (sheet, index) => sheets.findIndex(({param}) => param === sheet.param) === index,
     );
@@ -133,6 +155,6 @@ export function resolveScreen(
         backHref,
         root: backHref === null,
         layout: handle?.layout ?? 'shell',
-        sheets: sheetsOf(handle, section),
+        sheets: sheetsOf(handle),
     };
 }

@@ -18,7 +18,7 @@ type MobileMenuProps = {
 export const MobileMenu = ({open, modal, onClose}: MobileMenuProps) => {
     const manifest = useManifest();
     const screen = useScreen();
-    const items = useNavItems(manifest);
+    const items = useNavItems();
     return (
         <Drawer
             open={open}

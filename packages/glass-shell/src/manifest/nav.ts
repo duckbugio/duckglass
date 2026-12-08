@@ -1,5 +1,6 @@
 import type {GlassIcon} from '@duckbug/glass-icons';
 import {icons} from '@duckbug/glass-icons';
+import {type NavState, useManifest, useNavStateOf} from '../app/context';
 import {ACCOUNT_ID} from './screen';
 import type {GlassManifest, IconAnimation} from './types';
 
@@ -19,21 +20,16 @@ export type NavItem = {
 };
 
 /**
- * The visible sections in sidebar order (groups, then sections), with their live badges.
- * Calls each section's `useVisible` and `useBadge` hooks; a manifest is static, so the order of
- * those calls never changes.
+ * The visible sections in sidebar order (groups, then sections), with their live badges. The
+ * section hooks ran once in the shell (`NavState`).
  */
-export function useNavItems(manifest: GlassManifest): NavItem[] {
-    const states = manifest.sections.map((section) => ({
-        section,
-        visible: section.useVisible ? section.useVisible() : true,
-        badge: section.useBadge ? section.useBadge() : undefined,
-    }));
+export function navItems(manifest: GlassManifest, nav: NavState): NavItem[] {
     const items: NavItem[] = [];
     for (const group of manifest.groups) {
         let first = true;
-        for (const {section, visible, badge} of states) {
-            if (section.group !== group.id || !visible) continue;
+        manifest.sections.forEach((section, index) => {
+            const {visible, badge} = nav.sections[index] ?? {visible: true, badge: undefined};
+            if (section.group !== group.id || !visible) return;
             items.push({
                 id: section.id,
                 title: section.title(),
@@ -45,22 +41,29 @@ export function useNavItems(manifest: GlassManifest): NavItem[] {
                 group: group.id,
             });
             first = false;
-        }
+        });
     }
     return items;
 }
 
+/** The navigation items of the running app. */
+export function useNavItems(): NavItem[] {
+    const manifest = useManifest();
+    const nav = useNavStateOf();
+    return navItems(manifest, nav);
+}
+
 /** The account entry as a navigation item (the dock closes the first group with it). */
-export function useAccountItem(manifest: GlassManifest): NavItem | null {
-    const account = manifest.account;
-    const avatar = account?.useAvatar();
+export function useAccountItem(): NavItem | null {
+    const {account, groups} = useManifest();
+    const {avatar} = useNavStateOf();
     if (!account || !avatar) return null;
     return {
         id: ACCOUNT_ID,
         title: account.title(),
         href: account.path,
         icon: icons.user,
-        group: manifest.groups[0]?.id ?? '',
+        group: groups[0]?.id ?? '',
         avatar,
     };
 }

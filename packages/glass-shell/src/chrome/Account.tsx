@@ -12,7 +12,7 @@ import {
     useState,
 } from 'react';
 import {useNavigate} from 'react-router';
-import {useManifest} from '../app/context';
+import {useManifest, useNavStateOf} from '../app/context';
 import {useSpaLinkProps} from '../router/links';
 import {t} from '../intl';
 
@@ -163,10 +163,11 @@ function AccountIdentity({
     account: NonNullable<ReturnType<typeof useManifest>['account']>;
 }) {
     const navigate = useNavigate();
-    const avatar = account.useAvatar();
+    const nav = useNavStateOf();
+    const avatar = nav.avatar ?? {name: ''};
     const identity: Identity = {
         title: avatar.name,
-        subtitle: account.useSubtitle?.(),
+        subtitle: nav.subtitle,
         avatar,
     };
     const items = account.useMenu?.() ?? [];

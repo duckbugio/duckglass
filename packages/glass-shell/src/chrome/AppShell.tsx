@@ -10,32 +10,13 @@ import {
     useState,
 } from 'react';
 import {useLocation} from 'react-router';
-import {CoveredLocation, useScreen} from '../app/context';
+import {CoveredLocation} from '../app/context';
 import {MobileChrome} from './MobileChrome';
 import {Sidebar} from './Sidebar';
 import {WindowTitle} from './WindowTitle';
 import {ShellNativeGlassScope} from './nativeScope';
 import {useSidebarWidth} from './sidebarState';
 import '../styles/index.scss';
-
-/**
- * Whether the page owns its scrolling: a `Page` or `RailLayout` frame scrolls inside itself, so
- * the shell's content area stays still; any other page (a settings hub, a document) scrolls in
- * the content area.
- */
-function usePageOwnsScroll(content: RefObject<HTMLElement | null>, isMobile: boolean) {
-    const [owned, setOwned] = useState(false);
-    useLayoutEffect(() => {
-        const element = content.current;
-        if (!element) return undefined;
-        const measure = () => setOwned(Boolean(element.querySelector('.dg-rail-layout')));
-        measure();
-        const observer = new MutationObserver(measure);
-        observer.observe(element, {childList: true, subtree: true});
-        return () => observer.disconnect();
-    }, [content, isMobile]);
-    return owned;
-}
 
 /** A new screen on a phone starts at its top; a sheet or a filter change keeps the scroll. */
 function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement | null>) {
@@ -53,15 +34,10 @@ function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement
     }, [isMobile, location, content]);
 }
 
-const contentClass = (scroll: boolean) =>
-    `dg-app-shell__content${scroll ? ' dg-app-shell__content--scroll' : ''}`;
-
 function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
-    const screen = useScreen();
     const content = useRef<HTMLElement>(null);
     useMobileScreenScroll(isMobile, content);
     useCompactViewport(isMobile);
-    const scroll = !usePageOwnsScroll(content, isMobile);
     const [sidebarResizing, setSidebarResizing] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useSidebarWidth(sidebarResizing);
     const headerSlot = useActiveMobileHeaderSlot();
@@ -70,7 +46,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
         return (
             <ShellNativeGlassScope>
                 <div
-                    className={`dg-app-shell dg-app-shell--mobile dg-mobile-shell${screen.layout === 'immersive' ? ' dg-mobile-shell_chat dg-mobile-shell_immersive' : ''}`}
+                    className="dg-app-shell dg-app-shell--mobile dg-mobile-shell"
                     data-native-glass-layout-root
                     style={
                         {
@@ -79,7 +55,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
                     }
                 >
                     <MobileChrome />
-                    <main ref={content} className={contentClass(scroll)}>
+                    <main ref={content} className="dg-app-shell__content">
                         {children}
                     </main>
                 </div>
@@ -99,7 +75,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
                     onWidthChange={setSidebarWidth}
                     onResizingChange={setSidebarResizing}
                 />
-                <main ref={content} className={contentClass(scroll)}>
+                <main ref={content} className="dg-app-shell__content">
                     {children}
                 </main>
             </div>

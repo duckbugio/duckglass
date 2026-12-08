@@ -1,6 +1,13 @@
 import {NavigationProvider, createNavigation, useNavigation} from '@duckbug/glass-ui';
 import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
-import {DetailSheet, type DetailSheetSize, SettingsLayerContext} from '@duckbug/glass-ui/page';
+import {
+    DetailSheet,
+    type DetailSheetSize,
+    PageContent,
+    SCREEN_QUERY_KEYS,
+    ScrollArea,
+    SettingsLayerContext,
+} from '@duckbug/glass-ui/page';
 import {
     type ComponentType,
     type LazyExoticComponent,
@@ -15,7 +22,16 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {type Location, type NavigateOptions, useLocation, useNavigate} from 'react-router';
+import {
+    type Location,
+    type NavigateOptions,
+    type RouteObject,
+    useLocation,
+    useNavigate,
+} from 'react-router';
+import {useAcceptedSheets} from '../app/context';
+import {DEV, warnOnce} from '../dev';
+import {readGlassHandle} from './glassRoute';
 import {type SpaLinkProps, buildSearchParamsHref, spaLinkClickHandler} from './links';
 import {
     SHEET_STATE,
@@ -36,6 +52,12 @@ export type SheetDef = {
     load: () => Promise<{default: ComponentType<SheetProps>}>;
     /** The sheet's title until its content names it (`useSheetHeader`). */
     title?: (id: string) => string;
+    /**
+     * `shell` (default): the content sits in the sheet's scroll area and column, with the
+     * sheet's inset. `own`: the content brings its own `ScrollArea` (a list with a sticky
+     * toolbar, a split view).
+     */
+    scroll?: 'shell' | 'own';
 };
 
 const components = new WeakMap<SheetDef, LazyExoticComponent<ComponentType<SheetProps>>>();
@@ -48,8 +70,17 @@ const componentOf = (sheet: SheetDef) => {
     return component;
 };
 
-/** Declares a sheet addressed by a query parameter; the shell mounts it over the page. */
-export const defineSheet = (sheet: SheetDef): SheetDef => sheet;
+/**
+ * Declares a sheet addressed by a query parameter; the shell mounts it over the page of every
+ * route that lists it in `glassRoute({sheets})`.
+ */
+export const defineSheet = (sheet: SheetDef): SheetDef => {
+    if (DEV && SCREEN_QUERY_KEYS.includes(sheet.param))
+        throw new Error(
+            `glass-shell: sheet parameter "${sheet.param}" selects a screen (${SCREEN_QUERY_KEYS.join(', ')}); name it after its record`,
+        );
+    return sheet;
+};
 
 const openedInPlace = (location: Location, param: string) => {
     const state: unknown = location.state;
@@ -80,11 +111,17 @@ export function useSheet(sheet: SheetDef): SheetHandle {
     const location = useLocation();
     const navigate = useNavigate();
     const id = new URLSearchParams(location.search).get(sheet.param);
+    const accepted = useAcceptedSheets();
+    if (DEV && accepted && !accepted.some(({param}) => param === sheet.param))
+        warnOnce(
+            `useSheet: no route of ${location.pathname} lists the "${sheet.param}" sheet in glassRoute({sheets}), so it never opens there`,
+        );
     const open = useCallback(
         (next: string, {replace}: {replace?: boolean} = {}) => {
+            // The entry keeps its own state (a settings layer under the sheet stays).
             navigate(sheetHref(location, sheet.param, next), {
                 replace,
-                state: stateWith(undefined, sheet.param),
+                state: stateWith(location.state, sheet.param),
             });
         },
         [location, navigate, sheet.param],
@@ -143,6 +180,7 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
                         <DetailSheet
                             open={Boolean(handle.id)}
                             size={sheet.size}
+                            scroll={sheet.scroll === 'own'}
                             title={title}
                             subtitle={header?.subtitle}
                             headerActions={header?.actions}
@@ -150,7 +188,15 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
                             onExited={() => setShown(null)}
                         >
                             <Suspense fallback={fallback}>
-                                <Content id={id} close={handle.close} />
+                                {sheet.scroll === 'own' ? (
+                                    <Content id={id} close={handle.close} />
+                                ) : (
+                                    <ScrollArea>
+                                        <PageContent>
+                                            <Content id={id} close={handle.close} />
+                                        </PageContent>
+                                    </ScrollArea>
+                                )}
                             </Suspense>
                         </DetailSheet>
                     </SettingsLayerContext>
@@ -175,8 +221,18 @@ function SheetNavigation({param, children}: {param: string; children: ReactNode}
             ),
         [outer, transform],
     );
+    // The shell's links apply the transforms of every enclosing layer and sheet; the kit's
+    // navigation reaches the outer ones through `outer`.
+    const parent = useContext(SheetNavigationContext);
+    const composed = useCallback(
+        (href: string, options?: NavigateOptions) => {
+            const next = transform(href, options);
+            return parent ? parent(href, next) : next;
+        },
+        [parent, transform],
+    );
     return (
-        <SheetNavigationContext value={transform}>
+        <SheetNavigationContext value={composed}>
             <NavigationProvider value={navigation}>{children}</NavigationProvider>
         </SheetNavigationContext>
     );
@@ -207,4 +263,28 @@ export function SheetHost({sheets, fallback}: {sheets: SheetDef[]; fallback: Rea
             ))}
         </>
     );
+}
+
+/**
+ * Two different sheets one screen accepts (a route's and its ancestors') must not share a
+ * parameter: only one could open. Development builds refuse such a route table.
+ */
+export function validateSheets(routes: RouteObject[]) {
+    if (!DEV) return;
+    const walk = (list: RouteObject[], inherited: SheetDef[]) => {
+        for (const route of list) {
+            const sheets = [...inherited, ...(readGlassHandle(route.handle)?.sheets ?? [])];
+            const byParam = new Map<string, SheetDef>();
+            for (const sheet of sheets) {
+                const other = byParam.get(sheet.param);
+                if (other && other !== sheet)
+                    throw new Error(
+                        `glass-shell: route ${route.path ?? '(index)'} accepts two sheets named "${sheet.param}"`,
+                    );
+                byParam.set(sheet.param, sheet);
+            }
+            if (route.children) walk(route.children, sheets);
+        }
+    };
+    walk(routes, []);
 }

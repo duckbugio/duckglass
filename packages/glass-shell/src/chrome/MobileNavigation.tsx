@@ -67,8 +67,8 @@ function useDockedSearchInset(docked: boolean) {
 export function useDockItems() {
     const manifest = useManifest();
     const screen = useScreen();
-    const items = useNavItems(manifest);
-    const account = useAccountItem(manifest);
+    const items = useNavItems();
+    const account = useAccountItem();
     const dock = dockItems(manifest, items, account, screen.activeId);
     return {dock: dock.length < 2 ? [] : dock, screen};
 }
@@ -92,7 +92,7 @@ export const MobileNavigation = () => {
                 trailingInset={trailingInset.value}
                 searchExpanded={trailingInset.expanded}
             />
-            {(screen.section?.search ?? 'dock') === 'dock' ? <MobileSearchDockTarget /> : null}
+            {screen.section?.dockSearch === false ? null : <MobileSearchDockTarget />}
         </div>
     );
 };
@@ -108,7 +108,7 @@ export function DockSearchFallback() {
         isIPad() ||
         !dock.length ||
         !screen.root ||
-        (screen.section?.search ?? 'dock') !== 'dock'
+        screen.section?.dockSearch === false
     )
         return null;
     return (

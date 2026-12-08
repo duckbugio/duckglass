@@ -6,7 +6,6 @@ import {
 import {nativeGlassScope} from '@duckbug/glass-ui/page';
 import {type CSSProperties, type ReactNode, useContext} from 'react';
 import {parsePath, useLocation} from 'react-router';
-import {useScreen} from '../app/context';
 import {BackRouteContext, BackRouteLocation} from '../router/backRoute';
 import {EmptyStateProvider} from './EmptyStateProvider';
 import {MobileChrome} from './MobileChrome';
@@ -39,7 +38,6 @@ export function RouteBackUnderlay({href}: {href: string}) {
 }
 
 function BackScreen({children}: {children: ReactNode}) {
-    const screen = useScreen();
     const slot = useActiveMobileHeaderSlot();
     return (
         <div
@@ -52,11 +50,7 @@ function BackScreen({children}: {children: ReactNode}) {
             data-native-glass-layout-root
         >
             <MobileChrome passive />
-            <div
-                className={`dg-app-shell__content${screen.root ? '' : ' dg-app-shell__content--scroll'}`}
-            >
-                {children}
-            </div>
+            <div className="dg-app-shell__content">{children}</div>
         </div>
     );
 }
