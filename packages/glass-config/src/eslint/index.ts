@@ -255,6 +255,14 @@ const commonjs: Config[] = [
     },
 ];
 
+const scripts: Config[] = [
+    {
+        files: ['**/scripts/**/*.{js,mjs,cjs,ts,mts}', '**/*.config.{js,mjs,cjs,ts,mts}'],
+        languageOptions: {globals: {...globals.node}},
+        rules: {'no-console': OFF},
+    },
+];
+
 const tests: Config[] = [
     {
         files: TEST_FILES,
@@ -282,6 +290,7 @@ const baseConfigs: Config[] = [
     ...typescript,
     ...react,
     ...commonjs,
+    ...scripts,
     ...tests,
     prettierRecommended,
 ];
