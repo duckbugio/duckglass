@@ -3,6 +3,7 @@ import {MobileToolbarScopeContext} from '../layout/toolbarContext';
 import {SettingsLayerContext} from '../layout/settingsLayerContext';
 import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
 import {useMediaQuery} from '../lib/useMediaQuery';
+import {getCompactMediaQuery} from '../layout/breakpoints';
 import {NativeGlassScrollContext} from '../native/NativeGlassScrollContent';
 
 import {
@@ -23,7 +24,7 @@ export const Toolbar = ({
     const settingsLayer = useContext(SettingsLayerContext);
     const scrolling = useContext(NativeGlassScrollContext);
     const media = useOptionalLayoutMedia();
-    const narrow = useMediaQuery('(max-width: 768px)');
+    const narrow = useMediaQuery(getCompactMediaQuery());
     const mobile = media?.isMobileLayout ?? narrow;
     const inlineRail = mobile || wideNativeRail;
     const id = useId();

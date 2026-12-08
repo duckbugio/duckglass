@@ -11,6 +11,7 @@ import {createPortal} from 'react-dom';
 import {useOptionalLayoutMedia} from './layoutMediaContext';
 import {useSideBar} from '../platform/sideBar';
 import {useMediaQuery} from '../lib/useMediaQuery';
+import {getCompactMediaQuery} from './breakpoints';
 import {
     NativeGlassHeaderSlotContext,
     NativeGlassScrollContext,
@@ -34,7 +35,7 @@ export const MobileToolbarScopeContext = createContext(false);
 
 export function useMobileToolbarScope() {
     const toolbar = useContext(MobileToolbarScopeContext);
-    const narrow = useMediaQuery('(max-width: 768px)');
+    const narrow = useMediaQuery(getCompactMediaQuery());
     const media = useOptionalLayoutMedia();
     return toolbar && (media?.isMobileLayout ?? narrow);
 }
