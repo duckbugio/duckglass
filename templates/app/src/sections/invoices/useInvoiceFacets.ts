@@ -6,6 +6,7 @@ import {useEffect, useMemo} from 'react';
 import {useLocation} from 'react-router';
 import {scenario} from '../../mock/scenario';
 import {CUSTOMERS, type InvoiceQuery, type InvoiceStatus} from './data';
+import {INVOICE_STATUS} from './invoiceStatus';
 
 const STATUS_ORDER: InvoiceStatus[] = ['draft', 'due', 'overdue', 'paid'];
 /** The query parameters of the list: `/invoices?status=due,overdue&customer=…&q=…`. */
@@ -48,7 +49,10 @@ export function useInvoiceFacets() {
             icon: FILTER_ICONS.status,
             value: query.status,
             active: query.status.length > 0,
-            options: STATUS_ORDER.map((value) => ({value, content: t(`status.${value}`)})),
+            options: STATUS_ORDER.map((value) => ({
+                value,
+                content: t(INVOICE_STATUS[value].label),
+            })),
             onChange: (next) => update({[PARAMS.status]: joined(next)}),
             onClear: () => update({[PARAMS.status]: null}),
         },
