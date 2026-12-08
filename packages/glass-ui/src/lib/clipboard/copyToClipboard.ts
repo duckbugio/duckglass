@@ -1,5 +1,5 @@
 import {isTauriShell} from '../../platform/isTauriShell';
-import {detectPlatform} from '../../platform';
+import {detectPlatform} from '../../platform/index';
 
 /**
  * CopyToClipboard is a single point of copying text into a system buffer.

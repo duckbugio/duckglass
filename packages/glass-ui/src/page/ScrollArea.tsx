@@ -14,6 +14,7 @@ import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
 import {NativeGlassScrollContent} from '../native/NativeGlassScrollContent';
 import {type RefreshList, usePullToRefresh} from '../components/PullToRefresh';
 import {useHeaderExtent} from './useHeaderExtent';
+import './PageFrame.scss';
 
 type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
     children: ReactNode;

@@ -16,7 +16,7 @@ import type {
 import {readNativeControlArtwork} from './nativeControlArtwork';
 import {NativeGlassPassiveContext, NativeGlassScrollContext} from './NativeGlassScrollContent';
 import {isTauriShell} from '../platform/isTauriShell';
-import {useLiquidGlass} from '../appearance';
+import {useLiquidGlass} from '../appearance/index';
 import {
     blocksNativeControl,
     cancelNativeFocusHandoff,

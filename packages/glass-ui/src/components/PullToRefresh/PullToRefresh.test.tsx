@@ -4,7 +4,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {t} from '../../intl';
 import {LayoutMediaProvider} from '../../layout/layoutMediaContext';
 import {PullToRefresh, usePullToRefresh} from './PullToRefresh';
-import {hapticImpact} from '../../haptics';
+import {hapticImpact} from '../../haptics/index';
 import {useOverlayLayer} from '../../core/useOverlayLayer';
 
 vi.mock('../../haptics', () => ({hapticImpact: vi.fn()}));

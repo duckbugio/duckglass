@@ -1,5 +1,5 @@
 import {isTauriShell} from './isTauriShell';
-import type {ThemePreference} from '../appearance';
+import type {ThemePreference} from '../appearance/index';
 import {detectPlatform} from './platform';
 
 /** Match the native window's fallback canvas to the app without overriding automatic themes. */

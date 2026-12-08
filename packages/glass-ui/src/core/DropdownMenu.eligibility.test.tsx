@@ -1,7 +1,7 @@
 import {StrictMode} from 'react';
 import {act, cleanup, render, screen} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
-import {setLiquidGlass} from '../appearance';
+import {setLiquidGlass} from '../appearance/index';
 import {NativeGlassScrollContext} from '../native/NativeGlassScrollContent';
 import {useNativeGlassControl} from '../native/useNativeGlassControl';
 import {DropdownMenu} from './DropdownMenu';

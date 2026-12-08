@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import {useLiquidGlassMaterial} from '../lib/useLiquidGlassMaterial';
+import './PageFrame.scss';
 
 /** The shared viewport frame for workspaces without a right rail. */
 export function Page({

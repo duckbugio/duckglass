@@ -1,4 +1,4 @@
-import {useLiquidGlass} from '../appearance';
+import {useLiquidGlass} from '../appearance/index';
 import {useNativeGlassSupport} from './useNativeGlassSupport';
 
 export function useLiquidGlassMaterial(active = true) {

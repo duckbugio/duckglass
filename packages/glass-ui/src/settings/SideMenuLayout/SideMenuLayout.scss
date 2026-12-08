@@ -137,8 +137,7 @@ $block: '.dg-side-menu-layout';
             gap: var(--dg-space-3);
 
             > #{$block}__mobile-toolbar:not(#{$block}__mobile-toolbar_withEnd) {
-                /* stylelint-disable-next-line selector-class-pattern -- Gravity UI Button */
-                #{$block}__mobile-toolbar-primary[class*='g-button'] {
+                #{$block}__mobile-toolbar-primary.dg-ui-button {
                     justify-content: center;
                     width: 100%;
                 }
@@ -178,8 +177,7 @@ $block: '.dg-side-menu-layout';
     }
 
     @media (max-width: app-vars.$app-layout-mobile-max-width) {
-        /* stylelint-disable-next-line selector-class-pattern -- Gravity UI class names are generated. */
-        &__mobile-toolbar [class*='g-button'] {
+        &__mobile-toolbar .dg-ui-button {
             min-height: var(--dg-mobile-control-height, 48px);
         }
     }

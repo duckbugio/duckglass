@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import {Card, Flex, Text as GravityText, Icon, Tooltip} from '../../core';
+import {Card, Flex, Icon, Text as KitText, Tooltip} from '../../core';
 
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 
@@ -108,9 +108,9 @@ function TitleAndBadgeBlock({title, badge}: {title: React.ReactNode; badge?: Rea
                                 ...(badge ? {} : {flex: 1}),
                             }}
                         >
-                            <GravityText variant="subheader-2" ellipsis>
+                            <KitText variant="subheader-2" ellipsis>
                                 {title}
-                            </GravityText>
+                            </KitText>
                         </span>
                     </Tooltip>
                 ) : (
@@ -177,13 +177,13 @@ function ItemCardHeaderRow({
                 <TitleAndBadgeBlock title={title} badge={badge} />
             </div>
             {corner === null || corner === undefined ? null : (
-                <GravityText
+                <KitText
                     variant="body-2"
                     color="secondary"
                     className="dg-item-card-two-rows__corner"
                 >
                     {corner}
-                </GravityText>
+                </KitText>
             )}
             <div
                 className={[
@@ -252,10 +252,10 @@ export function MetaValue({icon, value, tooltip}: MetaValueProps) {
     const content = tooltip ? `${tooltip}: ${String(value)}` : undefined;
     // A long value (an address, a connection string) ends with an ellipsis, never a hard cut.
     const inner = (
-        <GravityText variant="body-2" color="secondary" className="dg-item-card-two-rows__meta">
+        <KitText variant="body-2" color="secondary" className="dg-item-card-two-rows__meta">
             {icon ? <Icon data={icon} size={12} /> : null}
             <span className="dg-item-card-two-rows__meta-text">{value}</span>
-        </GravityText>
+        </KitText>
     );
     if (content) {
         return (

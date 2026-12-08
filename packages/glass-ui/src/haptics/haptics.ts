@@ -11,7 +11,7 @@
 
 import type * as TauriHapticsModule from '@tauri-apps/plugin-haptics';
 import {isTauriShell} from '../platform/isTauriShell';
-import {type Platform, detectPlatform} from '../platform';
+import {type Platform, detectPlatform} from '../platform/index';
 
 export type HapticImpact = 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
 export type HapticNotification = 'success' | 'warning' | 'error';

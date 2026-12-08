@@ -6,6 +6,7 @@ import {
     useState,
 } from 'react';
 import {flushSync} from 'react-dom';
+import './ResizeHandle.scss';
 
 type ResizeHandleProps = {
     value: number;

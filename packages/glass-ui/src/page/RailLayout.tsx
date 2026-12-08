@@ -8,6 +8,7 @@ import {nativeTooltipTitle} from '../native/nativeTooltipTitle';
 
 import {ShortcutHint, getAriaKeyShortcut} from '../components/ShortcutHint';
 import {RailResizeHandle} from './RailResizeHandle';
+import './PageFrame.scss';
 
 type ShortcutKey = 'mod' | 'alt' | 'shift' | 'B';
 

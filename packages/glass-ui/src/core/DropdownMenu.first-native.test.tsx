@@ -1,7 +1,7 @@
 import {act, cleanup, render, waitFor} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import type * as NativeGlass from '@duckbug/glass-native';
-import {setLiquidGlass} from '../appearance';
+import {setLiquidGlass} from '../appearance/index';
 import {DropdownMenu} from './DropdownMenu';
 
 const bridge = vi.hoisted(() => ({invoke: vi.fn(), listen: vi.fn()}));

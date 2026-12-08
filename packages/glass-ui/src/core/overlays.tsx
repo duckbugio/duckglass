@@ -10,7 +10,7 @@ import {
     useState,
 } from 'react';
 import {createPortal} from 'react-dom';
-import {useLiquidGlass} from '../appearance';
+import {useLiquidGlass} from '../appearance/index';
 import {getCompactMediaQuery} from '../layout/breakpoints';
 import {detectPlatform} from '../platform/platform';
 import {

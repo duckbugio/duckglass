@@ -1,5 +1,5 @@
 import {isElement} from '../../lib/dom/guards';
-import {hapticImpact} from '../../haptics';
+import {hapticImpact} from '../../haptics/index';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {RefObject, TouchEvent} from 'react';
 import {useMediaQuery} from '../../lib/useMediaQuery';

@@ -1,5 +1,5 @@
 import {useCallback, useContext, useLayoutEffect, useRef, useState} from 'react';
-import {useLiquidGlass} from '../appearance';
+import {useLiquidGlass} from '../appearance/index';
 import {isTauriShell} from '../platform/isTauriShell';
 import {useNativeGlassSupport} from '../lib/useNativeGlassSupport';
 import {type NativePicker, changeNativePickerQuery, readNativePicker} from './nativePickerModel';

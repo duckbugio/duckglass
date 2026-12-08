@@ -6,7 +6,7 @@ import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {TestRouter} from '../../test/navigation';
 import {expect, it, vi} from 'vitest';
 import {installSideBar} from '../platform/sideBar';
-import {Toolbar} from '../page';
+import {Toolbar} from '../page/index';
 import {SearchField} from '../page/SearchField';
 import {SettingsButton} from '../page/SettingsButton';
 import {SettingsLayerContext, SettingsOpenerContext} from './settingsLayerContext';

@@ -1,4 +1,4 @@
-import {Flex, Text as GravityText, Tooltip} from '../../core';
+import {Flex, Text as KitText, Tooltip} from '../../core';
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 
 type MetaRowProps = {
@@ -9,13 +9,13 @@ type MetaRowProps = {
 export function MetaRow({label, value}: MetaRowProps) {
     return (
         <Flex gap={1} alignItems="baseline" style={{marginBottom: 4}}>
-            <GravityText variant="body-2" color="secondary" style={{minWidth: 0}}>
+            <KitText variant="body-2" color="secondary" style={{minWidth: 0}}>
                 {label}:
-            </GravityText>
+            </KitText>
             <Tooltip content={value} openDelay={TOOLTIP_OPEN_DELAY}>
-                <GravityText variant="body-2" color="primary">
+                <KitText variant="body-2" color="primary">
                     {value}
-                </GravityText>
+                </KitText>
             </Tooltip>
         </Flex>
     );

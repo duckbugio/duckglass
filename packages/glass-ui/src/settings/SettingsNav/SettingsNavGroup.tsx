@@ -25,7 +25,7 @@ export const SettingsNavGroup: FC<Props> = ({
     }
 
     return (
-        <Flex className="settings-nav-group" direction="column" gap={2}>
+        <Flex className="dg-settings-nav-group" direction="column" gap={2}>
             {children}
             {trailingDivider ? <Divider /> : null}
         </Flex>

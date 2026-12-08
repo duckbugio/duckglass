@@ -10,6 +10,7 @@ import {
     createNativeSemanticSurface,
     useNativeSemanticSurface,
 } from '../native/nativeSemanticSurface';
+import './PageFrame.scss';
 
 export const Toolbar = ({
     className,

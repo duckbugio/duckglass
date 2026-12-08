@@ -10,7 +10,7 @@ import {
     useSyncExternalStore,
 } from 'react';
 import {type MountOptions, type NavigationItem, getCapabilities} from '@duckbug/glass-native';
-import {useLiquidGlass} from '../appearance';
+import {useLiquidGlass} from '../appearance/index';
 import {useNativeChromeScope} from '../page/NativeGlassScope';
 import {isTauriShell} from '../platform/isTauriShell';
 import {rasterizeNativeControlPoster} from './nativeControlArtwork';

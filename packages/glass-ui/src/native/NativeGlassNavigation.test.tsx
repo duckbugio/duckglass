@@ -19,7 +19,7 @@ import {FilterMenu} from '../filters/FilterMenu/FilterMenu';
 import {Funnel} from '../lib/icons';
 import {useNativeGlassControl} from './useNativeGlassControl';
 import {dismissNativeOutsideOverlays, useOverlayLayer} from '../core/useOverlayLayer';
-import {setLiquidGlass as liquidGlassChanged} from '../appearance';
+import {setLiquidGlass as liquidGlassChanged} from '../appearance/index';
 import {DropdownMenu} from '../core/DropdownMenu';
 import {OverlaySurface} from '../core/overlaySurface';
 import {Button as AppButton} from '../core/Button';
@@ -30,7 +30,7 @@ import {
     NativeGlassScrollContent,
     NativeGlassScrollContext,
 } from './NativeGlassScrollContent';
-import {RailLayout} from '../page';
+import {RailLayout} from '../page/index';
 import {Filters} from '../filters/Filters/Filters';
 import {FloatingTooltip} from '../components/FloatingTooltip';
 import {Switch, TextInput} from '../core';
