@@ -339,10 +339,10 @@ html {
 }
 
 .dg-root_theme_light {
-    --dg-accent-1000-solid: rgb(50 37 60);
-    --dg-accent-950-solid: rgb(56 40 68);
-    --dg-accent-900-solid: rgb(67 45 85);
-    --dg-accent-850-solid: rgb(78 50 102);
+    --dg-accent-1000-solid: color-mix(in sRGB, var(--dg-accent-tone) 13%, rgb(34 29 34));
+    --dg-accent-950-solid: color-mix(in sRGB, var(--dg-accent-tone) 18%, rgb(34 29 34));
+    --dg-accent-900-solid: color-mix(in sRGB, var(--dg-accent-tone) 27%, rgb(34 29 34));
+    --dg-accent-850-solid: color-mix(in sRGB, var(--dg-accent-tone) 36%, rgb(34 29 34));
     --dg-accent-800-solid: color-mix(in sRGB, var(--dg-accent-tone) 53%, #000);
     --dg-accent-750-solid: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
     --dg-accent-700-solid: color-mix(in sRGB, var(--dg-accent-tone) 66%, #000);
@@ -356,8 +356,8 @@ html {
     --dg-accent-250-solid: color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff);
     --dg-accent-200-solid: color-mix(in sRGB, var(--dg-accent-tone) 31%, #fff);
     --dg-accent-150-solid: color-mix(in sRGB, var(--dg-accent-tone) 21%, #fff);
-    --dg-accent-100-solid: rgb(238 229 247);
-    --dg-accent-50-solid: rgb(244 238 250);
+    --dg-accent-100-solid: color-mix(in sRGB, var(--dg-accent-tone) 15%, #fff);
+    --dg-accent-50-solid: color-mix(in sRGB, var(--dg-accent-tone) 10%, #fff);
 
     --dg-text-accent: var(--dg-accent-700-solid);
     --dg-text-link: var(--dg-accent-600-solid);
@@ -367,7 +367,7 @@ html {
     --dg-base-selection: var(--dg-accent-200);
     --dg-base-selection-hover: var(--dg-accent-300);
 
-    --dg-glass-bg: rgba(244, 238, 250, 0.55);
+    --dg-glass-bg: color-mix(in sRGB, var(--dg-accent-50-solid) 55%, transparent);
     --dg-glass-border: color-mix(in sRGB, var(--dg-ui-accent) 12%, transparent);
     --dg-glass-shadow: 0 2px 12px color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent);
 
@@ -419,7 +419,7 @@ html {
 }
 
 .dg-root_theme_dark {
-    --dg-accent-1000-solid: rgb(238 229 247);
+    --dg-accent-1000-solid: color-mix(in sRGB, var(--dg-accent-tone) 15%, #fff);
     --dg-accent-950-solid: color-mix(in sRGB, var(--dg-accent-tone) 21%, #fff);
     --dg-accent-900-solid: color-mix(in sRGB, var(--dg-accent-tone) 31%, #fff);
     --dg-accent-850-solid: color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff);
@@ -433,11 +433,11 @@ html {
     --dg-accent-400-solid: color-mix(in sRGB, var(--dg-accent-tone) 66%, #000);
     --dg-accent-350-solid: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
     --dg-accent-300-solid: color-mix(in sRGB, var(--dg-accent-tone) 53%, #000);
-    --dg-accent-250-solid: rgb(78 50 102);
-    --dg-accent-200-solid: rgb(67 45 85);
-    --dg-accent-150-solid: rgb(56 40 68);
-    --dg-accent-100-solid: rgb(50 37 60);
-    --dg-accent-50-solid: rgb(45 34 51);
+    --dg-accent-250-solid: color-mix(in sRGB, var(--dg-accent-tone) 36%, rgb(34 29 34));
+    --dg-accent-200-solid: color-mix(in sRGB, var(--dg-accent-tone) 27%, rgb(34 29 34));
+    --dg-accent-150-solid: color-mix(in sRGB, var(--dg-accent-tone) 18%, rgb(34 29 34));
+    --dg-accent-100-solid: color-mix(in sRGB, var(--dg-accent-tone) 13%, rgb(34 29 34));
+    --dg-accent-50-solid: color-mix(in sRGB, var(--dg-accent-tone) 9%, rgb(34 29 34));
 
     --dg-text-accent: var(--dg-accent-600-solid);
     --dg-text-on-accent: var(--dg-text-dark-primary);

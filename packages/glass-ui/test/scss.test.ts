@@ -39,3 +39,29 @@ it('declares the default accent on the root alone, so nested .dg-root elements i
         ':where(:root)',
     ]);
 });
+
+it('derives both stops of the primary action gradients from the accent', () => {
+    for (const mode of ['light', 'dark']) {
+        const {css} = compileString(
+            `@use 'src/styles/actionMaterial' as material; .x { @include material.${mode}; }`,
+            {loadPaths: [root]},
+        );
+        const gradients = [...css.matchAll(/--dg-(?:action|action-hover|counter)-bg:([^;]+);/g)];
+        expect(gradients.length).toBeGreaterThan(0);
+        for (const [, value] of gradients) {
+            // White sheens and black or white shading aside, every colour comes from the accent.
+            const brand = value
+                .replace(/rgb\(255 255 255 \/ [\d.]+\)/g, '')
+                .replace(/#(?:000|fff)\b/g, '');
+            expect(brand).not.toMatch(/rgb\(|#[0-9a-f]{3,8}\b/i);
+            expect(value).toMatch(/oklch\(from var\(--dg-accent-tone\)/);
+        }
+    }
+});
+
+it('mixes every accent shade from the accent tone', () => {
+    const {css} = compileString(`@use 'src/styles/globals';`, {loadPaths: [root], importers});
+    const shades = [...css.matchAll(/--dg-accent-\d+-solid:([^;]+);/g)];
+    expect(shades.length).toBeGreaterThan(20);
+    for (const [, value] of shades) expect(value).toMatch(/var\(--dg-accent-tone\)/);
+});
