@@ -1069,6 +1069,11 @@ html.dg-shell-canvas {
     .dg-app-shell--mobile {
         @include mobile-chrome-metrics;
 
+        // The phone shell does not pad itself: its content and chrome take the page's side
+        // insets (a folded phone's bar side included) from the root, past the zeros above.
+        --dg-safe-left: inherit;
+        --dg-safe-right: inherit;
+
         padding-inline: 0;
 
         box-sizing: border-box;
