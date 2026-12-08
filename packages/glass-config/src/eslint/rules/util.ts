@@ -44,3 +44,26 @@ export function isReference(node: TSESTree.Identifier): boolean {
         return parent.computed && parent.key === node;
     return true;
 }
+
+/** Whether a node is `name`, `window.name`, `globalThis.name` or `self.name`. */
+export function isGlobal(node: TSESTree.Node, name: string): boolean {
+    if (node.type === 'Identifier') return node.name === name;
+    return (
+        node.type === 'MemberExpression' &&
+        propertyName(node) === name &&
+        node.object.type === 'Identifier' &&
+        ['window', 'globalThis', 'self'].includes(node.object.name)
+    );
+}
+
+/** The name of the last segment of an expression: `a` → a, `a.b.c` → c. */
+export function lastName(node: TSESTree.Node): string | undefined {
+    if (node.type === 'Identifier') return node.name;
+    if (node.type === 'MemberExpression') return propertyName(node);
+    return undefined;
+}
+
+/** Whether `node` is a `.style` member (`el.style`, `ref.current.style`). */
+export function isStyleObject(node: TSESTree.Node): boolean {
+    return node.type === 'MemberExpression' && propertyName(node) === 'style';
+}

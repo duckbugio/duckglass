@@ -1,6 +1,6 @@
 import type {TSESTree} from '@typescript-eslint/utils';
 
-import {createRule, staticString} from './util.js';
+import {calleeName, createRule, staticString} from './util.js';
 
 /** Raw elements an app must not render, with the kit component that replaces each. */
 const ELEMENTS: Record<string, string> = {
@@ -9,10 +9,31 @@ const ELEMENTS: Record<string, string> = {
     textarea: 'TextArea',
     select: 'Select',
     dialog: 'Dialog, ConfirmDialog or a sheet from defineSheet',
-    header: 'the shell header (useHeaderTitle, useHeaderAction)',
 };
 
+/** Input types with no visible control of their own: a file picker's input, a hidden value. */
+const PLAIN_INPUT_TYPES = new Set(['file', 'hidden']);
+
 /** ARIA roles that turn a plain element into one of the controls above. */
+const attributeValue = (attribute: TSESTree.JSXAttribute): string | undefined => {
+    const {value} = attribute;
+    if (value?.type !== 'JSXExpressionContainer') return staticString(value);
+    return value.expression.type === 'JSXEmptyExpression'
+        ? undefined
+        : staticString(value.expression);
+};
+
+const inputType = (node: TSESTree.JSXOpeningElement): string | undefined => {
+    for (const attribute of node.attributes)
+        if (
+            attribute.type === 'JSXAttribute' &&
+            attribute.name.type === 'JSXIdentifier' &&
+            attribute.name.name === 'type'
+        )
+            return attributeValue(attribute);
+    return undefined;
+};
+
 const ROLES: Record<string, string> = {
     button: 'Button or Pressable',
     dialog: 'Dialog or a sheet from defineSheet',
@@ -34,7 +55,7 @@ export const noRawControls = createRule<Options, 'element' | 'role'>({
         type: 'problem',
         docs: {
             description:
-                'Disallow raw buttons, inputs, dialogs, headers and control roles in app code: the kit components own their native presentation.',
+                'Disallow raw buttons, inputs, dialogs and control roles in app code: the kit components own their native presentation.',
         },
         schema: [
             {
@@ -56,19 +77,22 @@ export const noRawControls = createRule<Options, 'element' | 'role'>({
                 if (node.name.type !== 'JSXIdentifier') return;
                 const {name} = node.name;
                 const replacement = ELEMENTS[name];
-                if (replacement && !allowed.has(name))
-                    context.report({node, messageId: 'element', data: {name, replacement}});
+                if (!replacement || allowed.has(name)) return;
+                if (name === 'input' && PLAIN_INPUT_TYPES.has(inputType(node) ?? '')) return;
+                context.report({node, messageId: 'element', data: {name, replacement}});
+            },
+            CallExpression(node: TSESTree.CallExpression) {
+                // document.createElement('button'), React.createElement('input', …)
+                const callee = calleeName(node);
+                if (callee !== 'createElement' && callee !== 'createElementNS') return;
+                const tag = staticString(node.arguments[callee === 'createElement' ? 0 : 1]);
+                const replacement = tag ? ELEMENTS[tag.toLowerCase()] : undefined;
+                if (tag && replacement && !allowed.has(tag.toLowerCase()))
+                    context.report({node, messageId: 'element', data: {name: tag, replacement}});
             },
             JSXAttribute(node: TSESTree.JSXAttribute) {
                 if (node.name.type !== 'JSXIdentifier' || node.name.name !== 'role') return;
-                const value =
-                    node.value?.type === 'JSXExpressionContainer'
-                        ? staticString(
-                              node.value.expression.type === 'JSXEmptyExpression'
-                                  ? null
-                                  : node.value.expression,
-                          )
-                        : staticString(node.value);
+                const value = attributeValue(node);
                 for (const role of value?.split(/\s+/) ?? []) {
                     const replacement = ROLES[role];
                     if (replacement && !allowed.has(`role=${role}`))

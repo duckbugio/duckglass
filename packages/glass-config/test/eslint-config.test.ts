@@ -50,6 +50,23 @@ describe('eslint presets', () => {
         expect(base.some((config) => config.plugins?.glass)).toBe(false);
     });
 
+    it('make missing effect dependencies an error in apps only', async () => {
+        expect(await lint(app, 'Counter.tsx')).toContain('react-hooks/exhaustive-deps');
+        expect(await lint(kit, 'Counter.tsx')).not.toContain('react-hooks/exhaustive-deps');
+        expect(await lint(base, 'Counter.tsx')).not.toContain('react-hooks/exhaustive-deps');
+    });
+
+    it('lint a tool config outside the tsconfig without type information', async () => {
+        const eslint = new ESLint({cwd, overrideConfigFile: true, overrideConfig: app});
+        const [result] = await eslint.lintFiles(['tools/vite.config.ts']);
+        expect(result.messages.filter((message) => message.fatal)).toEqual([]);
+    });
+
+    it('allow long locale dictionaries', () => {
+        const locales = app.find((config) => config.files?.includes('**/locales/**'));
+        expect(locales?.rules?.['max-lines']).toBe('off');
+    });
+
     it('forbid routers, data and state libraries in the kit', async () => {
         const rules = await lint(kit, 'kit-imports.ts');
         expect(rules.filter((rule) => rule === 'no-restricted-imports')).toHaveLength(5);

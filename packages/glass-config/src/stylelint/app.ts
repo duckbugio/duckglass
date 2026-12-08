@@ -13,6 +13,8 @@ const app: Config = {
         'glass/no-position-fixed': true,
         'glass/hover-in-hover-media': true,
         'glass/font-size-units': true,
+        'glass/no-kit-selectors': true,
+        'glass/no-kit-tokens': true,
     },
 };
 

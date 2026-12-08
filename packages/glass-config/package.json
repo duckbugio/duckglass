@@ -73,6 +73,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "postcss-html": "^2.0.1",
     "postcss-scss": "^4.0.9",
     "postcss-value-parser": "^4.2.0",
     "stylelint-prettier": "^5.1.0",
@@ -87,9 +88,6 @@
   },
   "peerDependenciesMeta": {
     "stylelint": {
-      "optional": true
-    },
-    "prettier": {
       "optional": true
     }
   },

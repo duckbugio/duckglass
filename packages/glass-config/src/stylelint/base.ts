@@ -1,3 +1,4 @@
+import postcssHtml from 'postcss-html';
 import postcssScss from 'postcss-scss';
 import type {Config} from 'stylelint';
 import stylelintPrettier from 'stylelint-prettier';
@@ -56,4 +57,13 @@ export const base: Config = {
 
         'prettier/prettier': true,
     },
+    overrides: [
+        {
+            // <style> blocks and style attributes of HTML pages get the same guards; Prettier
+            // formats HTML as a whole, not its style fragments.
+            files: ['**/*.html'],
+            customSyntax: postcssHtml,
+            rules: {'prettier/prettier': null},
+        },
+    ],
 };

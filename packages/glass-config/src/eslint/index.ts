@@ -237,16 +237,36 @@ const typescript: Config[] = [
     },
 ];
 
+/**
+ * `exhaustive-deps` is not in `base` or `kit`: the kit omits dependencies on purpose in 16 places
+ * (effects keyed to a sheet's identity, stable refs passed as props), and `eslint-disable` is
+ * banned, so a warning would stay forever. Apps get it as an error (see `appHooks`).
+ */
+/**
+ * Tool configs (`vite.config.ts`, `vitest.config.ts`) lint without type information, so they
+ * need not be in a tsconfig. `allowDefaultProject` would do that with types, but typescript-eslint
+ * refuses a file that is also in a tsconfig, and apps and the kit include theirs.
+ */
+const toolConfigs: Config[] = [
+    {files: ['**/*.config.{ts,mts,cts}'], ...tseslint.configs.disableTypeChecked},
+];
+
 const react: Config[] = [
     {
         files: ['**/*.{jsx,tsx}', '**/use*.{js,ts}'],
         plugins: {'react-hooks': reactHooks},
-        rules: {
-            'react-hooks/rules-of-hooks': ERROR,
-            'react-hooks/exhaustive-deps': WARNING,
-        },
+        rules: {'react-hooks/rules-of-hooks': ERROR},
     },
 ];
+
+/**
+ * Apps: missing effect dependencies are an error, with no inline waiver (eslint-disable is
+ * banned): an effect that must not re-run on a value reads it through `useEffectEvent`.
+ */
+const appHooks: Config = {
+    files: ['**/*.{jsx,tsx}', '**/use*.{js,ts}'],
+    rules: {'react-hooks/exhaustive-deps': ERROR},
+};
 
 const commonjs: Config[] = [
     {
@@ -274,6 +294,9 @@ const tests: Config[] = [
     },
 ];
 
+/** Dictionaries are long flat tables by nature. */
+const locales: Config[] = [{files: ['**/locales/**'], rules: {'max-lines': OFF}}];
+
 type GuardLevel = typeof ERROR | typeof OFF;
 
 const guards = (level: GuardLevel): Config => ({
@@ -286,6 +309,9 @@ const guards = (level: GuardLevel): Config => ({
         'glass/no-platform-checks': level,
         'glass/no-navigation-handlers': level,
         'glass/no-chrome-styles': level,
+        'glass/no-dom-building': level,
+        'glass/no-chrome-imports': level,
+        'glass/no-kit-classes': level,
         // Neither apps nor the kit import another UI or icon kit.
         'glass/no-foreign-ui': ERROR,
     },
@@ -294,18 +320,23 @@ const guards = (level: GuardLevel): Config => ({
 const baseConfigs: Config[] = [
     ...javascript,
     ...typescript,
+    ...toolConfigs,
     ...react,
     ...commonjs,
     ...scripts,
     ...tests,
+    ...locales,
     prettierRecommended,
 ];
 
-/** TypeScript, React hooks, imports and Prettier, without the kit's app guards. */
+/** TypeScript, React hooks (rules of hooks), imports and Prettier, without the kit's app guards. */
 export const base = baseConfigs as Linter.Config[];
 
-/** For apps: `base` plus every app guard (no raw controls, platform checks, chrome styles, ...). */
-export const app = [...baseConfigs, guards(ERROR)] as Linter.Config[];
+/**
+ * For apps: `base` plus every app guard (no raw controls, platform checks, chrome styles, DOM
+ * building, chrome imports, kit classes, ...) and `react-hooks/exhaustive-deps` as an error.
+ */
+export const app = [...baseConfigs, guards(ERROR), appHooks] as Linter.Config[];
 
 /** Libraries a UI kit must not import: it is router-, data- and state-agnostic. */
 export const KIT_RESTRICTED_IMPORTS = [

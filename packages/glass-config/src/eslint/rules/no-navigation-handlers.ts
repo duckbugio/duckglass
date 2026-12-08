@@ -1,9 +1,10 @@
 import type {TSESTree} from '@typescript-eslint/utils';
 
-import {calleeName, createRule, propertyName, staticString} from './util.js';
+import {calleeName, createRule, isGlobal, propertyName, staticString} from './util.js';
 
 const EVENTS = new Set([
     'popstate',
+    'navigate',
     'hashchange',
     'touchstart',
     'touchmove',
@@ -13,31 +14,54 @@ const EVENTS = new Set([
 const PROPERTIES = new Set([
     'onpopstate',
     'onhashchange',
+    'onnavigate',
     'ontouchstart',
     'ontouchmove',
     'ontouchend',
 ]);
+/** History and Navigation API calls that move between entries. */
+const HISTORY_METHODS = new Set(['back', 'forward', 'go', 'pushState', 'replaceState']);
+const NAVIGATION_METHODS = new Set(['back', 'forward', 'navigate', 'traverseTo', 'reload']);
+
 const JSX_PROPS = new Set(['onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel']);
 
-export const noNavigationHandlers = createRule<[], 'handler'>({
+export const noNavigationHandlers = createRule<[], 'handler' | 'history'>({
     name: 'no-navigation-handlers',
     meta: {
         type: 'problem',
         docs: {
             description:
-                'Disallow history and touch handlers in app code: the shell owns Back, edge swipes, drawers and history.',
+                'Disallow history and touch handlers and direct history calls in app code: the shell owns Back, edge swipes, drawers and history.',
         },
         schema: [],
         messages: {
             handler:
                 '{{name}} handlers belong to the shell, which owns Back, edge swipes and history. Use routes, glassRoute({parent}) and kit components.',
+            history:
+                '`{{name}}` moves through history behind the router: navigate with the router, and leave Back to the shell.',
         },
     },
     defaultOptions: [],
     create(context) {
         return {
             CallExpression(node: TSESTree.CallExpression) {
-                if (calleeName(node) !== 'addEventListener') return;
+                const method = calleeName(node);
+                if (node.callee.type === 'MemberExpression' && method) {
+                    const {object} = node.callee;
+                    if (
+                        (HISTORY_METHODS.has(method) && isGlobal(object, 'history')) ||
+                        (NAVIGATION_METHODS.has(method) && isGlobal(object, 'navigation'))
+                    ) {
+                        const owner = isGlobal(object, 'history') ? 'history' : 'navigation';
+                        context.report({
+                            node,
+                            messageId: 'history',
+                            data: {name: `${owner}.${method}()`},
+                        });
+                        return;
+                    }
+                }
+                if (method !== 'addEventListener') return;
                 const event = staticString(node.arguments[0]);
                 if (event && EVENTS.has(event))
                     context.report({node, messageId: 'handler', data: {name: event}});

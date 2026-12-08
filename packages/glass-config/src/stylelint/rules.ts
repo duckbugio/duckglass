@@ -1,4 +1,4 @@
-import type {AtRule, Declaration, Node as PostcssNode} from 'postcss';
+import type {AtRule, Declaration, Node as PostcssNode, Root} from 'postcss';
 import valueParser, {type Node as ValueNode} from 'postcss-value-parser';
 
 import {defineRule} from './rule.js';
@@ -37,7 +37,8 @@ const walkValue = (value: string, visit: (node: ValueNode, inMath: boolean) => v
     const walk = (nodes: ValueNode[], inMath: boolean) => {
         for (const node of nodes) {
             visit(node, inMath);
-            if (node.type === 'function')
+            // url(#fade) names a fragment, not a colour.
+            if (node.type === 'function' && node.value.toLowerCase() !== 'url')
                 walk(node.nodes, inMath || MATH_FUNCTIONS.has(node.value.toLowerCase()));
         }
     };
@@ -76,19 +77,19 @@ export const noSafeAreaEnv = defineRule(
     },
 );
 
-/** No `100vw` and no viewport units inside calc(), min(), max() or clamp(). */
+/** No full-viewport sizes (`100vw`, `100dvh`, …) and no viewport units inside calc(), min(), max() or clamp(). */
 export const noViewportArithmetic = defineRule(
     'no-viewport-arithmetic',
     (word) =>
-        `Unexpected "${word}": viewport arithmetic belongs to the shell; size content by its container`,
+        `Unexpected "${word}": viewport sizes and arithmetic belong to the shell; size content by its container`,
     (root, fail) => {
         root.walkDecls((decl) => {
             walkValue(decl.value, (node, inMath) => {
                 if (node.type !== 'word') return;
                 const unit = valueParser.unit(node.value);
                 if (!unit || !VIEWPORT_UNIT.test(unit.unit)) return;
-                const fullWidth = Number(unit.number) === 100 && /vw$/i.test(unit.unit);
-                if (inMath || fullWidth) fail(decl, node.value, node.value);
+                const full = Number(unit.number) === 100 && /^(d|s|l)?v[hw]$/i.test(unit.unit);
+                if (inMath || full) fail(decl, node.value, node.value);
             });
         });
     },
@@ -131,27 +132,110 @@ export const hoverInHoverMedia = defineRule(
     },
 );
 
-/** Font sizes in plain `px` or `--dg-type-*` tokens, which Dynamic Type scales. */
+const badFontSize = (node: ValueNode): boolean => {
+    if (node.type !== 'word') return false;
+    if (FONT_SIZE_KEYWORDS.has(node.value.toLowerCase())) return true;
+    const unit = valueParser.unit(node.value);
+    return Boolean(
+        unit && unit.unit && unit.unit.toLowerCase() !== 'px' && Number(unit.number) !== 0,
+    );
+};
+
+/** The size in a `font` shorthand: the top-level word before `/` or before the family. */
+const shorthandSizes = (value: string): ValueNode[] => {
+    const nodes = valueParser(value).nodes.filter((node) => node.type !== 'space');
+    const sizes: ValueNode[] = [];
+    nodes.forEach((node, index) => {
+        if (node.type !== 'word') return;
+        const previous = nodes[index - 1];
+        // The word after `/` is the line height, which may be unitless or in em.
+        if (previous?.type === 'div' && previous.value === '/') return;
+        const unit = valueParser.unit(node.value);
+        if ((unit && unit.unit) || FONT_SIZE_KEYWORDS.has(node.value.toLowerCase()))
+            sizes.push(node);
+    });
+    return sizes;
+};
+
+/** Font sizes in plain `px` or `--dg-type-*` tokens, which Dynamic Type scales; `font:` too. */
 export const fontSizeUnits = defineRule(
     'font-size-units',
     (word) =>
         `Unexpected font size "${word}": use px or a --dg-type-* token, which Dynamic Type scales`,
     (root, fail) => {
-        root.walkDecls(/^font-size$/i, (decl) => {
+        root.walkDecls(/^font(-size)?$/i, (decl) => {
+            if (decl.prop.toLowerCase() === 'font') {
+                for (const node of shorthandSizes(decl.value))
+                    if (badFontSize(node)) fail(decl, node.value, node.value);
+                return;
+            }
             walkValue(decl.value, (node) => {
-                if (node.type !== 'word') return;
-                if (FONT_SIZE_KEYWORDS.has(node.value.toLowerCase())) {
-                    fail(decl, node.value, node.value);
-                    return;
-                }
-                const unit = valueParser.unit(node.value);
-                if (
-                    unit &&
-                    unit.unit &&
-                    unit.unit.toLowerCase() !== 'px' &&
-                    Number(unit.number) !== 0
-                )
-                    fail(decl, node.value, node.value);
+                if (badFontSize(node)) fail(decl, node.value, node.value);
+            });
+        });
+    },
+);
+
+/** Classes of the kit (`.dg-*`), of Gravity UI (`.g-*`) and of DuckBug's former kit (`.db-*`). */
+const KIT_CLASS_SELECTOR = /\.(?:g|dg|db)-[a-z][\w-]*/i;
+const KIT_CLASS_ATTRIBUTE = /\bclass(?:Name)?\s*=\s*["']([^"']*)["']/gi;
+const KIT_CLASS_NAME = /(?<![\w-])(?:g|dg|db)-[a-z][\w-]*/i;
+const checkedDocuments = new WeakSet<object>();
+
+/**
+ * No selectors on kit or Gravity classes: an app styles its own classes and lets kit components
+ * style themselves. In HTML (postcss-html), `class` attributes of the page are checked as well.
+ */
+export const noKitSelectors = defineRule(
+    'no-kit-selectors',
+    (word) =>
+        `Unexpected kit class "${word}": style your own classes; kit components style themselves`,
+    (root, fail) => {
+        root.walkRules((rule) => {
+            const match = KIT_CLASS_SELECTOR.exec(rule.selector);
+            if (match) fail(rule, match[0], match[0]);
+        });
+        const {document} = root as Root & {document?: PostcssNode};
+        const html = document?.source?.input.css;
+        if (!document || !html || checkedDocuments.has(document)) return;
+        checkedDocuments.add(document);
+        for (const [, classes] of html.matchAll(KIT_CLASS_ATTRIBUTE)) {
+            const match = KIT_CLASS_NAME.exec(classes ?? '');
+            if (match) fail(root, match[0]);
+        }
+    },
+);
+
+const FOREIGN_TOKEN = /^--(g|db)-/i;
+const SHELL_TOKEN = /^--dg-(safe|nav|native)-/i;
+const BRAND_TOKENS = new Set(['--dg-accent', '--dg-accent-dark']);
+
+const tokenMessage = (name: string, declared: boolean): string | undefined => {
+    if (FOREIGN_TOKEN.test(name))
+        return `Unexpected "${name}": a Gravity UI or former DuckBug token; use the --dg-* token that replaced it`;
+    if (!declared && SHELL_TOKEN.test(name))
+        return `Unexpected "${name}": a shell measurement; page content never reads it, the shell already placed the page`;
+    if (declared && /^--dg-/i.test(name) && !BRAND_TOKENS.has(name.toLowerCase()))
+        return `Unexpected "${name}": an app sets only --dg-accent and --dg-accent-dark; the kit derives every other --dg-* token`;
+    return undefined;
+};
+
+/**
+ * Custom properties of the kit: no Gravity (`--g-*`) or former DuckBug (`--db-*`) tokens, no reads
+ * of shell measurements (`--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`), and no declarations of
+ * `--dg-*` other than the brand input `--dg-accent[-dark]`.
+ */
+export const noKitTokens = defineRule(
+    'no-kit-tokens',
+    (message) => message,
+    (root, fail) => {
+        root.walkDecls((decl) => {
+            const declared = decl.prop.startsWith('--') ? tokenMessage(decl.prop, true) : undefined;
+            if (declared) fail(decl, declared, decl.prop);
+            walkValue(decl.value, (node) => {
+                if (node.type !== 'word' || !node.value.startsWith('--')) return;
+                const message = tokenMessage(node.value, false);
+                if (message) fail(decl, message, node.value);
             });
         });
     },
@@ -164,4 +248,6 @@ export const rules = [
     noPositionFixed,
     hoverInHoverMedia,
     fontSizeUnits,
+    noKitSelectors,
+    noKitTokens,
 ];

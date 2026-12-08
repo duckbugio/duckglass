@@ -53,6 +53,19 @@ describe('stylelint guards', () => {
         ['.a {\n    &:hover {\n        opacity: 0.8;\n    }\n}\n', 'glass/hover-in-hover-media'],
         ['.a {\n    font-size: 1.2rem;\n}\n', 'glass/font-size-units'],
         ['.a {\n    font-size: small;\n}\n', 'glass/font-size-units'],
+        ['.a {\n    font: 600 1.2rem/1.4 system-ui;\n}\n', 'glass/font-size-units'],
+        ['.a {\n    font: small-caps large serif;\n}\n', 'glass/font-size-units'],
+        ['.a {\n    min-height: 100dvh;\n}\n', 'glass/no-viewport-arithmetic'],
+        ['.a {\n    height: 100svh;\n}\n', 'glass/no-viewport-arithmetic'],
+        ['.g-root .card {\n    padding: 0;\n}\n', 'glass/no-kit-selectors'],
+        ['.list :global(.dg-row) {\n    padding: 0;\n}\n', 'glass/no-kit-selectors'],
+        ['.a {\n    color: var(--g-color-text-primary);\n}\n', 'glass/no-kit-tokens'],
+        ['.a {\n    --g-color-base-brand: var(--dg-accent);\n}\n', 'glass/no-kit-tokens'],
+        ['.a {\n    gap: var(--db-space-2);\n}\n', 'glass/no-kit-tokens'],
+        [':root {\n    --dg-text-primary: var(--brand-ink);\n}\n', 'glass/no-kit-tokens'],
+        ['.a {\n    padding-top: var(--dg-safe-top);\n}\n', 'glass/no-kit-tokens'],
+        ['.a {\n    bottom: calc(var(--dg-native-tab-height) + 8px);\n}\n', 'glass/no-kit-tokens'],
+        ['.a {\n    top: var(--dg-nav-height);\n}\n', 'glass/no-kit-tokens'],
     ])('rejects in an app: %s', async (code, rule) => {
         expect(await rulesOf(app, code)).toContain(rule);
     });
@@ -77,6 +90,57 @@ describe('stylelint guards', () => {
         expect(await warnings(app, code)).toEqual([]);
     });
 
+    it('lets an app set the brand input, read kit tokens and reference SVG fragments', async () => {
+        const code = `:root {
+    --dg-accent: var(--brand-green);
+    --dg-accent-dark: var(--brand-green-dark);
+    --brand-gap: 12px;
+}
+
+.chart {
+    gap: var(--brand-gap);
+
+    color: var(--dg-text-primary);
+    font: 600 15px/1.4 var(--dg-font-family);
+    background: var(--dg-surface);
+    mask: url(#fade);
+}
+
+.title {
+    font: var(--dg-type-title);
+}
+`;
+        expect(await warnings(app, code)).toEqual([]);
+    });
+
+    it('checks styles and class attributes of HTML pages', async () => {
+        const html = `<!doctype html>
+<html>
+    <body class="g-root g-root_theme_light">
+        <style>
+            .a { position: fixed; color: #fff; }
+        </style>
+        <div style="padding-top: env(safe-area-inset-top)"></div>
+    </body>
+</html>
+`;
+        const {results} = await stylelint.lint({
+            code: html,
+            config: app,
+            codeFilename: 'index.html',
+        });
+        const rules = results[0].warnings.map(({rule}) => rule);
+        expect(rules).toEqual(
+            expect.arrayContaining([
+                'glass/no-position-fixed',
+                'glass/no-raw-colors',
+                'glass/no-safe-area-env',
+                'glass/no-kit-selectors',
+            ]),
+        );
+        expect(rules).not.toContain('prettier/prettier');
+    });
+
     it('lets the kit define colours, safe areas and fixed layers but keeps hover and font sizes', async () => {
         const code = `.layer {
     position: fixed;
@@ -92,6 +156,11 @@ describe('stylelint guards', () => {
 }
 `;
         expect(await rulesOf(kit, code)).toEqual(['glass/hover-in-hover-media']);
+        const kitRules = await rulesOf(
+            kit,
+            '.dg-row {\n    --dg-line: var(--dg-separator);\n    padding: var(--dg-safe-top);\n}\n',
+        );
+        expect(kitRules.filter((rule) => rule?.startsWith('glass/'))).toEqual([]);
     });
 
     it('keeps the inherited Gravity rules and Prettier formatting', async () => {

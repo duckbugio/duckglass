@@ -5,6 +5,8 @@ export default rules;
 export {
     fontSizeUnits,
     hoverInHoverMedia,
+    noKitSelectors,
+    noKitTokens,
     noPositionFixed,
     noRawColors,
     noSafeAreaEnv,

@@ -19,20 +19,23 @@ export default [{ignores: ['dist/**']}, ...app];
 
 | Preset | Holds |
 | --- | --- |
-| `base` | JS and TypeScript rules (type-aware through the project service), React hooks, import rules (`import/…` from eslint-plugin-import-x), JSDoc, Prettier, no `eslint-disable` |
-| `app` | `base` plus every `glass/*` guard |
-| `kit` | `base` plus `glass/no-foreign-ui`, `glass/no-dom-instanceof` and a ban on router, data and state libraries (`react-router*`, `@tanstack/react-query`, `effector*`, `lottie-web`, `bem-cn-lite`); the other guards are off, since the kit implements what they forbid |
+| `base` | JS and TypeScript rules (type-aware through the project service; `*.config.ts` files lint without types, so they need not be in a tsconfig), `react-hooks/rules-of-hooks`, import rules (`import/…` from eslint-plugin-import-x), JSDoc, Prettier, no `eslint-disable`, no `max-lines` in `**/locales/**` |
+| `app` | `base` plus every `glass/*` guard and `react-hooks/exhaustive-deps` as an error (with `eslint-disable` banned, an effect that must not re-run on a value reads it through `useEffectEvent`) |
+| `kit` | `base` plus `glass/no-foreign-ui`, `glass/no-dom-instanceof` and a ban on router, data and state libraries (`react-router*`, `@tanstack/react-query`, `effector*`, `lottie-web`, `bem-cn-lite`); the other guards are off, since the kit implements what they forbid. `exhaustive-deps` is off: the kit omits dependencies on purpose (effects keyed to a sheet's identity, refs passed as props) |
 
 Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 
 | Rule | Rejects |
 | --- | --- |
-| `no-raw-controls` | `<button>`, `<input>`, `<textarea>`, `<select>`, `<dialog>`, `<header>`, and `role` `button`, `dialog`, `alertdialog`, `tablist`, `tab`, `tabpanel`, `menu*`, `banner`; option `allow` |
-| `no-dom-instanceof` | `x instanceof HTMLElement` and other DOM classes: use `isElement`, `isHTMLTag`, `isSvg` |
-| `no-platform-checks` | `navigator.userAgent`, `.platform`, `.maxTouchPoints`…; names such as `isIPad`, `isMobile`, `isTauriShell`, `detectPlatform`; `@tauri-apps/plugin-os` |
+| `no-raw-controls` | `<button>`, `<input>` (except `type="file"` and `type="hidden"`), `<textarea>`, `<select>`, `<dialog>`, `createElement('button')` and the like, and `role` `button`, `dialog`, `alertdialog`, `tablist`, `tab`, `tabpanel`, `menu*`, `banner`; option `allow` |
+| `no-dom-instanceof` | `x instanceof HTMLElement` and other DOM classes (a class the file declares or imports itself is skipped): use `isElement`, `isHTMLTag`, `isSvg` |
+| `no-platform-checks` | platform sources: `navigator.userAgent`, `.platform`, `.maxTouchPoints`…; `__TAURI__`, `__TAURI_INTERNALS__`; `@tauri-apps/plugin-os`; `matchMedia` on pointer, hover, width, orientation or display mode; `innerWidth < 768` and other window sizes compared with a number; platform-named imports (`isIPad`, `isTauri`…) from outside the kit, and own detectors (`function isIOS()`). The kit's API (`useLayoutMedia().isMobile`) is not a source |
 | `no-foreign-ui` | `@gravity-ui/*`, `lucide-react`, `react-icons`, `@radix-ui/*`, `@mui/*` and other UI or icon kits; option `allow` |
-| `no-navigation-handlers` | `popstate`, `hashchange` and touch listeners, `onpopstate`, JSX `onTouch*` |
-| `no-chrome-styles` | `position: 'fixed'`, `env(safe-area-inset-*)` and viewport arithmetic in inline styles |
+| `no-navigation-handlers` | `popstate`, `hashchange`, `navigate` and touch listeners, `onpopstate`, JSX `onTouch*`; `history.back()`, `.pushState()`, `.replaceState()`, `.go()`; `navigation.navigate()` |
+| `no-chrome-styles` | in inline styles and CSS strings: `position: 'fixed'` (objects, `el.style.position`, `style="…"` in HTML strings), `env(safe-area-inset-*)`, `100vw`/`100dvh` and viewport arithmetic, reads of `--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`, raw colours on colour properties, `style.setProperty` and `style.cssText` |
+| `no-dom-building` | `innerHTML`/`outerHTML` assignments, `insertAdjacentHTML`, `document.createElement`, `document.write`, `dangerouslySetInnerHTML` |
+| `no-chrome-imports` | `@duckbug/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow`, `@duckbug/glass-ui/platform`: the kit and the shell own them; option `allow` |
+| `no-kit-classes` | class strings and selectors with `g-*` (Gravity UI), `dg-*` (the kit) or `db-*` (DuckBug's former kit) classes |
 
 ## Prettier
 
@@ -54,12 +57,18 @@ SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glas
 
 | Rule | Rejects | `app` | `kit` |
 | --- | --- | --- | --- |
-| `glass/no-raw-colors` | hex, `rgb()`, `hsl()`, `oklch()`…: colours come from `--dg-*` tokens | on | off |
+| `glass/no-raw-colors` | hex, `rgb()`, `hsl()`, `oklch()`…: colours come from `--dg-*` tokens (`url(#id)` is not a colour) | on | off |
 | `glass/no-safe-area-env` | `env(safe-area-inset-*)` | on | off |
-| `glass/no-viewport-arithmetic` | `100vw`, viewport units inside `calc()`, `min()`, `max()`, `clamp()` | on | off |
+| `glass/no-viewport-arithmetic` | `100vw`, `100dvh` and other full-viewport sizes, viewport units inside `calc()`, `min()`, `max()`, `clamp()` | on | off |
 | `glass/no-position-fixed` | `position: fixed` | on | off |
+| `glass/no-kit-selectors` | selectors on `.g-*`, `.dg-*`, `.db-*` classes; in HTML, such classes in `class` attributes | on | off |
+| `glass/no-kit-tokens` | `--g-*` and `--db-*` tokens; reads of `--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`; declarations of `--dg-*` other than `--dg-accent` and `--dg-accent-dark` | on | off |
 | `glass/hover-in-hover-media` | `:hover` outside `@media (hover: hover)` | on | on |
-| `glass/font-size-units` | font sizes other than `px` or `--dg-type-*` tokens | on | on |
+| `glass/font-size-units` | font sizes, in `font-size` and the `font` shorthand, other than `px` or `--dg-type-*` tokens | on | on |
+
+HTML files are parsed with `postcss-html`: `<style>` blocks and `style` attributes of `index.html`
+get the same guards (`stylelint "src/**/*.scss" index.html`). A page with no style at all is not
+seen by stylelint; `glass doctor` will check its `class` attributes.
 
 ## TypeScript
 
