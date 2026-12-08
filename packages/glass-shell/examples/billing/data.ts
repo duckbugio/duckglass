@@ -36,6 +36,12 @@ export function markPaid(id: string) {
     changed();
 }
 
+/** Removes an invoice. */
+export function deleteInvoice(id: string) {
+    invoices = invoices.filter((invoice) => invoice.id !== id);
+    changed();
+}
+
 /** Adds a due invoice at the top of the list and returns it. */
 export function createInvoice(): Invoice {
     const id = String(Math.max(...invoices.map((invoice) => Number(invoice.id))) + 1);

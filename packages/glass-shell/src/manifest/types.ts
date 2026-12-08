@@ -95,6 +95,10 @@ export type GlassManifest<SectionId extends string = string> = {
     /** Avatar entry closing the first group. */
     account?: AccountSlot;
     signedOut?: SignedOut;
-    /** Rare desktop extras above the account. */
+    /**
+     * Rare desktop extras above the account in the sidebar (web and macOS). Not in the phone
+     * drawer, whose foot is the account alone (DuckBug's Do Not Disturb and keep-awake live
+     * here and are desktop-only too); a phone reaches the same things from a settings page.
+     */
     sidebarFooter?: ComponentType<{collapsed: boolean}>;
 };

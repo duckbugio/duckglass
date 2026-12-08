@@ -50,14 +50,14 @@ describe('desktop chrome derived from the manifest', () => {
         await waitFor(() => expect(screen.getByText('Invoice 1042')).toBeInTheDocument());
         // The list stays mounted under the sheet.
         expect(screen.getByText('#1040 · Ada Lovelace')).toBeInTheDocument();
-        fireEvent.click(await screen.findByRole('button', {name: 'Done'}));
+        fireEvent.click(await screen.findByRole('button', {name: 'Close', hidden: true}));
         await waitFor(() => expect(router.state.location.search).toBe(''));
         expect(router.state.historyAction).toBe('POP');
     });
 
     it('replaces a cold deep link to a sheet when it closes', async () => {
         const {router} = renderApp('/invoices?invoice=1043');
-        fireEvent.click(await screen.findByRole('button', {name: 'Done'}));
+        fireEvent.click(await screen.findByRole('button', {name: 'Close', hidden: true}));
         await waitFor(() => expect(router.state.location.search).toBe(''));
         expect(router.state.historyAction).toBe('REPLACE');
     });

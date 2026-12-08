@@ -8,6 +8,8 @@ import {findInvoice} from './data';
 export const invoiceSheet = defineSheet({
     param: 'invoice',
     size: 'compact',
+    // The sheet scrolls its facts itself, so its footer action stays over them.
+    scroll: 'own',
     load: () => import('./InvoiceSheet'),
     title: (id) => (findInvoice(id) ? `Invoice ${id}` : 'Invoice'),
 });

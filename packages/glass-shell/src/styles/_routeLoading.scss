@@ -1,6 +1,11 @@
+// The indicator stands in the middle of what is loading (DuckBug's loading state centred its
+// duck; the kit's spinner needs the grid).
+
 .dg-route-loading {
+    display: grid;
     height: 100%;
     min-height: 100%;
+    place-items: center;
 }
 
 .dg-route-loading.dg-loading-state--viewport {

@@ -27,6 +27,12 @@ html.dg-shell-canvas {
     body {
         background: transparent;
     }
+
+    // The startup splash shows the same canvas as the launch screen and the static page before
+    // it, not a white sheet between them.
+    .dg-startup-splash {
+        background: var(--dg-shell-canvas);
+    }
 }
 
 .dg-app-shell {

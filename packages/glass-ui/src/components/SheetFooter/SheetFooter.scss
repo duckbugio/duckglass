@@ -1,5 +1,9 @@
 .dg-sheet-footer {
     flex: none;
+    // The sheet's one side inset (`--dg-detail-inset` of `DetailSheet`, the page gutter
+    // elsewhere), so an app never pads its footer; the native sheet's bottom clearance below.
+    padding: var(--dg-space-3) var(--dg-detail-inset, var(--dg-space-5))
+        calc(var(--dg-native-sheet-bottom-inset, 0px) + var(--dg-space-4));
 }
 
 .dg-modal--sheet :has(> .dg-sheet-footer) {

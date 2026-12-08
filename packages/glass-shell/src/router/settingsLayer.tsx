@@ -2,6 +2,7 @@ import {
     type NavigateOptions,
     NavigationProvider,
     createNavigation,
+    useAppStarting,
     useNavigation,
 } from '@duckbug/glass-ui';
 import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
@@ -200,7 +201,10 @@ export function SettingsRoutes({
     useEffect(() => {
         if (entry) setLeaving({entry, location});
     }, [entry, location]);
-    const shown = entry ? {entry, location} : leaving;
+    // A cold link opens the layer once the startup splash is gone, over the page it covers.
+    const starting = useAppStarting();
+    const current = entry ? {entry, location} : leaving;
+    const shown = starting ? null : current;
     const isLayer = useCallback((href: string) => isLayerRoute(routes, href), [routes]);
     const open = useCallback<OpenSettings>(
         (href, label, options) => {

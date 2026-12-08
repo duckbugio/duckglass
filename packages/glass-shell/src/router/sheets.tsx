@@ -1,9 +1,13 @@
-import {NavigationProvider, createNavigation, useNavigation} from '@duckbug/glass-ui';
+import {
+    NavigationProvider,
+    createNavigation,
+    useAppStarting,
+    useNavigation,
+} from '@duckbug/glass-ui';
 import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
 import {
     DetailSheet,
     type DetailSheetSize,
-    PageContent,
     SCREEN_QUERY_KEYS,
     ScrollArea,
     SettingsLayerContext,
@@ -53,8 +57,9 @@ export type SheetDef = {
     /** The sheet's title until its content names it (`useSheetHeader`). */
     title?: (id: string) => string;
     /**
-     * `shell` (default): the content sits in the sheet's scroll area and column, with the
-     * sheet's inset. `own`: the content brings its own `ScrollArea` (a list with a sticky
+     * `shell` (default): the content sits in the sheet's `ScrollArea`, which carries the sheet's
+     * inset (no `PageContent`: it pulls out by a page's inset, which a sheet has not). `own`: the
+     * content brings its own `ScrollArea` (a `SheetFooter` beside it, a list with a sticky
      * toolbar, a split view).
      */
     scroll?: 'shell' | 'own';
@@ -192,9 +197,7 @@ function SheetLayer({sheet, fallback}: {sheet: SheetDef; fallback: ReactNode}) {
                                     <Content id={id} close={handle.close} />
                                 ) : (
                                     <ScrollArea>
-                                        <PageContent>
-                                            <Content id={id} close={handle.close} />
-                                        </PageContent>
+                                        <Content id={id} close={handle.close} />
                                     </ScrollArea>
                                 )}
                             </Suspense>
@@ -253,9 +256,13 @@ export const coveredBySheets = <T extends Pick<Location, 'search'>>(
 
 /**
  * Mounts every sheet the screen accepts. Each opens as its own overlay layer, so a sheet opened
- * from another stacks over it and closing it returns focus there.
+ * from another stacks over it and closing it returns focus there. A cold link waits for the
+ * startup splash: a sheet portals out of the hidden shell, so it would open over an empty canvas
+ * instead of the page it covers.
  */
 export function SheetHost({sheets, fallback}: {sheets: SheetDef[]; fallback: ReactNode}) {
+    const starting = useAppStarting();
+    if (starting) return null;
     return (
         <>
             {sheets.map((sheet) => (

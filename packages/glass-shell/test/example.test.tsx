@@ -35,7 +35,7 @@ describe('the example app', () => {
         expect(active().querySelector('.dg-shell-nav__badge')).toBeNull();
     });
 
-    it('creates an invoice and opens it in a compact sheet that wraps its content', async () => {
+    it('creates an invoice and opens it in a compact sheet with facts and a footer action', async () => {
         const {router} = renderApp('/invoices');
         await screen.findByText('#1040 · Ada Lovelace');
         fireEvent.click(screen.getByRole('button', {name: 'New invoice', hidden: true}));
@@ -44,10 +44,12 @@ describe('the example app', () => {
         await screen.findByText('Amount');
         const sheet = document.querySelector('.dg-detail-sheet') as HTMLElement;
         expect(sheet).toHaveClass('dg-detail-sheet--compact');
-        // The shell gives sheet content the sheet's scroll area and column.
-        expect(sheet.querySelector('.dg-scroll-area .dg-page-content')).not.toBeNull();
-        fireEvent.click(within(sheet).getByRole('button', {name: 'Mark paid', hidden: true}));
-        expect(await within(sheet).findByText('paid')).toBeInTheDocument();
+        // The sheet scrolls its facts itself; the action floats in the kit's sheet footer.
+        expect(sheet.querySelector('.dg-scroll-area .dg-sheet-fact')).not.toBeNull();
+        const footer = sheet.querySelector('.dg-sheet-footer') as HTMLElement;
+        fireEvent.click(within(footer).getByRole('button', {name: 'Mark paid', hidden: true}));
+        expect(await within(sheet).findByText('Paid')).toBeInTheDocument();
+        expect(sheet.querySelector('.dg-sheet-footer')).toBeNull();
     });
 
     it('names the phone header with the page title and a live subtitle', async () => {
@@ -65,6 +67,21 @@ describe('the example app', () => {
         await screen.findByText('#1040 · Ada Lovelace');
         const footer = container.querySelector('.dg-shell-sidebar__footer') as HTMLElement;
         expect(within(footer).getByText('Free plan · 24 of 100 invoices')).toBeInTheDocument();
+    });
+
+    it('keeps the sidebar footer out of the phone drawer, as DuckBug does', async () => {
+        renderApp('/invoices', {phone: true});
+        await screen.findByText('#1040 · Ada Lovelace');
+        fireEvent.click(
+            screen.getAllByRole('button', {name: 'Open navigation menu', hidden: true})[0],
+        );
+        const menu = await waitFor(() => {
+            const node = document.querySelector('.dg-mobile-menu');
+            expect(node).not.toBeNull();
+            return node as HTMLElement;
+        });
+        expect(within(menu).getByText('Ada Lovelace')).toBeInTheDocument();
+        expect(within(menu).queryByText('Free plan · 24 of 100 invoices')).toBeNull();
     });
 
     it('sends a signed-out visitor to the standalone sign-in page and back', async () => {
