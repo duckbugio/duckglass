@@ -1,0 +1,199 @@
+@use '../../styles/divider';
+@use '../../styles/list/controls' as controls;
+
+.dg-filter-shortcuts {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+
+    &__trigger {
+        @include controls.secondary;
+
+        display: inline-flex;
+        min-width: var(--dg-toolbar-control-size, 40px);
+        min-height: var(--dg-toolbar-control-size, 40px);
+        align-items: center;
+        justify-content: center;
+        gap: var(--dg-space-2);
+        padding: 0 var(--dg-space-3);
+        font-size: var(--dg-toolbar-control-font-size, 14px);
+        font-weight: var(--dg-toolbar-control-font-weight, 500);
+        cursor: var(--dg-cursor-action, pointer);
+
+        > .dg-icon {
+            flex-shrink: 0;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--dg-interaction-focus);
+            outline-offset: 2px;
+        }
+
+        &[data-filter-active='true'] {
+            @include controls.filter-active;
+        }
+
+        > b {
+            display: grid;
+            min-width: 18px;
+            height: 18px;
+            padding-inline: var(--dg-space-1);
+            box-sizing: border-box;
+            place-items: center;
+            border-radius: var(--dg-radius-pill);
+            color: var(--dg-on-accent);
+            background: var(--dg-fill-accent);
+            font-size: 11px;
+        }
+    }
+
+    &__name {
+        max-inline-size: 12rem;
+        overflow: hidden;
+        font-size: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        @media (max-width: 768px) {
+            max-inline-size: 8rem;
+        }
+    }
+
+    &__popover {
+        width: min(300px, calc(100vw - 24px));
+    }
+
+    &__empty.dg-empty-state {
+        min-block-size: 184px;
+        border: 0;
+        background: transparent;
+    }
+
+    &__popover .dg-filter-shortcuts__panel {
+        max-height: min(560px, calc(100dvh - 32px));
+        overflow: auto;
+    }
+
+    &__panel > .dg-menu {
+        background: transparent;
+        box-shadow: none;
+    }
+
+    &__panel .dg-menu__group {
+        display: grid;
+        gap: var(--dg-space-1);
+    }
+
+    &__panel .dg-menu__label {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        border-radius: var(--dg-radius-xs);
+        transition: background-color var(--dg-transition);
+
+        &:has(> .dg-menu__item:focus-visible) {
+            background-color: var(--dg-interaction-hover);
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--dg-interaction-hover);
+            }
+        }
+
+        &:has(> .dg-menu__item[aria-current='true']) {
+            background-color: var(--dg-interaction-selected);
+        }
+
+        > .dg-menu__item {
+            @media (hover: hover) {
+                &:is(:hover, :focus-visible) {
+                    background-color: transparent;
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--dg-interaction-focus);
+                outline-offset: -2px;
+            }
+
+            > span {
+                flex: 1;
+                overflow-wrap: anywhere;
+                white-space: normal;
+            }
+        }
+    }
+
+    &__row-actions {
+        display: flex;
+        padding-inline-end: var(--dg-space-1);
+    }
+
+    &__check {
+        color: var(--dg-fill-accent);
+    }
+}
+
+.dg-filter-sheet .dg-filter-shortcuts__panel {
+    > .dg-menu {
+        padding: 0;
+    }
+
+    > .dg-menu:has(> .dg-menu__group) {
+        gap: var(--dg-space-3);
+
+        > .dg-menu__separator + .dg-menu__label {
+            margin-block-start: var(--dg-space-3);
+        }
+    }
+
+    .dg-menu__separator {
+        display: none;
+    }
+
+    .dg-menu__group {
+        gap: 0;
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--dg-filter-sheet-group-bg, var(--dg-toolbar-control-bg));
+
+        > :not(:last-child) {
+            @include divider.edge(bottom);
+        }
+    }
+
+    .dg-menu__item {
+        min-height: 48px;
+        padding-inline: var(--dg-space-4);
+        gap: var(--dg-space-3);
+        border-radius: 0;
+        font-size: 17px;
+        font-weight: 400;
+
+        .dg-icon {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .dg-menu__label {
+        padding: 0 var(--dg-space-4);
+        font-size: 15px;
+    }
+
+    .dg-filter-shortcuts__row {
+        border-radius: 0;
+
+        &:has(> .dg-filter-shortcuts__row-actions) {
+            padding-inline-end: var(--dg-space-2);
+        }
+    }
+}

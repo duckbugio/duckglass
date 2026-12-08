@@ -17,8 +17,8 @@ export const FilterSheetModeContext = createContext(false);
 
 function updateTopEdge({currentTarget}: UIEvent<HTMLDivElement>) {
     const fade = `${Math.max(0, Math.min(16, currentTarget.scrollTop))}px`;
-    if (currentTarget.style.getPropertyValue('--filter-sheet-top-fade') !== fade)
-        currentTarget.style.setProperty('--filter-sheet-top-fade', fade);
+    if (currentTarget.style.getPropertyValue('--dg-filter-sheet-top-fade') !== fade)
+        currentTarget.style.setProperty('--dg-filter-sheet-top-fade', fade);
 }
 
 export function useFilterSheet() {

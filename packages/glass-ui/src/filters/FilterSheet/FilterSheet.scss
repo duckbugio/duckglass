@@ -1,6 +1,6 @@
 @use '../../styles/scrollEdge';
 
-$grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-filter-option-switch, .dg-filter-select__option, .dg-select__sheet-option, .dg-menu__item, .project-folders__item, [data-filter-sheet-option]';
+$grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-filter-option-switch, .dg-filter-select__option, .dg-select__sheet-option, .dg-menu__item, [data-filter-sheet-option]';
 
 /* A filter sheet is the layer's scroll owner: the option lists drop the
    popup's own height cap and scroller, and rows get full-width touch targets. */
@@ -70,13 +70,13 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
     .dg-select__sheet-options {
         overflow: hidden;
         border-radius: 14px;
-        background: var(--filter-sheet-group-bg, var(--dg-toolbar-control-bg));
+        background: var(--dg-filter-sheet-group-bg, var(--dg-toolbar-control-bg));
     }
 
     .dg-filter-menu__floating-menu > label,
     .dg-filter-select__option,
     .dg-select__sheet-option,
-    .project-folders__item {
+    [data-filter-sheet-option] {
         position: relative;
         min-height: 48px;
         padding-inline: var(--dg-space-4);
@@ -88,7 +88,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
     .dg-filter-menu__floating-menu > label:not(:last-child)::after,
     .dg-filter-select__option:not(:last-child)::after,
     .dg-select__sheet-option:not(:last-child)::after,
-    .project-folders__item:not(:last-child)::after {
+    [data-filter-sheet-option]:not(:last-child)::after {
         position: absolute;
         right: 16px;
         bottom: 0;
@@ -110,8 +110,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
         flex-shrink: 0;
     }
 
-    .dg-menu__item,
-    .org-chat__chip-option {
+    .dg-menu__item {
         min-height: 48px;
     }
 
@@ -157,15 +156,11 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
         .dg-filter-select__options,
         .dg-select__sheet-options,
         .dg-menu,
-        .project-folders
+        [data-filter-sheet-options]
     ):has(> [role='separator'], > .dg-filter-menu__group-label) {
         overflow: visible;
         gap: 0;
         background: transparent;
-
-        > .project-folders__header {
-            margin-block-end: var(--dg-space-2);
-        }
 
         > [role='separator'] {
             height: 0;
@@ -178,29 +173,32 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
         }
 
         > :is(#{$grouped-option-rows}) {
-            --filter-sheet-option-bg: var(--filter-sheet-group-bg, var(--dg-toolbar-control-bg));
-            --filter-sheet-option-highlight: color-mix(
+            --dg-filter-sheet-option-bg: var(
+                --dg-filter-sheet-group-bg,
+                var(--dg-toolbar-control-bg)
+            );
+            --dg-filter-sheet-option-highlight: color-mix(
                 in sRGB,
-                var(--filter-sheet-option-bg),
+                var(--dg-filter-sheet-option-bg),
                 var(--dg-text-primary) 8%
             );
 
             border-radius: 14px;
-            background-color: var(--filter-sheet-option-bg);
+            background-color: var(--dg-filter-sheet-option-bg);
 
             &:is(:focus-visible, :has(:focus-visible)) {
-                background-color: var(--filter-sheet-option-highlight);
+                background-color: var(--dg-filter-sheet-option-highlight);
             }
 
             @media (hover: hover) {
                 &:hover {
-                    background-color: var(--filter-sheet-option-highlight);
+                    background-color: var(--dg-filter-sheet-option-highlight);
                 }
             }
         }
 
-        > .project-folders__item[aria-current] {
-            --filter-sheet-option-bg: var(--dg-navigation-active-hover);
+        > [data-filter-sheet-option][aria-current] {
+            --dg-filter-sheet-option-bg: var(--dg-navigation-active-hover);
         }
 
         > :is(#{$grouped-option-rows}) + :is(#{$grouped-option-rows}) {
@@ -224,7 +222,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
 }
 
 .dg-modal--native-sheet.dg-filter-sheet {
-    --filter-sheet-group-bg: color-mix(in sRGB, var(--dg-text-primary) 5%, transparent);
+    --dg-filter-sheet-group-bg: color-mix(in sRGB, var(--dg-text-primary) 5%, transparent);
 }
 
 body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet.dg-filter-sheet {
@@ -235,11 +233,11 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet.
     .dg-dialog__body {
         // Scroll the bottom clearance into view so the last row finishes above the fade.
         padding-block-end: var(--dg-native-sheet-bottom-inset);
-        mask-image: scrollEdge.mask-both(bottom, var(--filter-sheet-top-fade, 0px), 16px);
+        mask-image: scrollEdge.mask-both(bottom, var(--dg-filter-sheet-top-fade, 0px), 16px);
     }
 }
 
 .dg-modal--native-sheet.dg-modal--sheet-large.dg-filter-sheet,
 html[data-native-sheet-detent='large'] .dg-modal--native-sheet.dg-filter-sheet {
-    --filter-sheet-group-bg: var(--dg-surface-solid);
+    --dg-filter-sheet-group-bg: var(--dg-surface-solid);
 }

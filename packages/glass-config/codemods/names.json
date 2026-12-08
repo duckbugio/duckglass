@@ -55,7 +55,10 @@
     "WorkspaceRailResizeHandle": "RailResizeHandle",
     "useWorkspaceRightRailWidth": "useRailWidth",
     "ObservabilityFilterSelect": "FilterSelect",
-    "WorkspaceRecord": "RecordItem"
+    "WorkspaceRecord": "RecordItem",
+    "WorkspaceFilterOption": "FilterOption",
+    "WorkspaceFilterControls": "FilterControls",
+    "FilterParticipantMetadata": "FilterPersonMetadata"
   },
   "modules": {
     "@/shared/ui/DuckUi": "@duckbug/glass-ui",

@@ -1,0 +1,84 @@
+.dg-compact-filters {
+    --dg-field-height: 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--dg-space-2);
+    font-size: 13px;
+    font-weight: 400;
+
+    > .dg-filter-menu-option {
+        grid-column: 1 / -1;
+        padding-inline: 0;
+    }
+
+    &__header {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--dg-space-2);
+
+        h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 650;
+            color: var(--dg-text-primary);
+        }
+    }
+
+    .dg-field,
+    .dg-select,
+    .dg-date-picker {
+        width: 100%;
+    }
+
+    .dg-field__control,
+    .dg-select__control,
+    .dg-select__custom-control,
+    .dg-date-picker input {
+        box-sizing: border-box;
+        height: var(--dg-field-height);
+        border-radius: var(--dg-toolbar-control-radius, 12px);
+        background: var(--dg-toolbar-control-bg);
+        box-shadow: none;
+    }
+
+    .dg-field__control input,
+    .dg-select__native,
+    .dg-select__custom-control,
+    .dg-date-picker input {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--dg-text-primary);
+    }
+}
+
+.dg-compact-filters .dg-filter-field--active {
+    position: relative;
+
+    &::after {
+        position: absolute;
+        z-index: 1;
+        top: -2px;
+        right: -2px;
+        width: 6px;
+        height: 6px;
+        border: 2px solid var(--dg-surface-solid);
+        border-radius: 50%;
+        background: var(--dg-purple-strong);
+        content: '';
+        pointer-events: none;
+    }
+}
+
+.dg-compact-filters .dg-filter-field--active:has([data-native-glass-active='true'])::after,
+.dg-compact-filters [data-native-glass-active='true'] .dg-filter-field--active::after {
+    content: none;
+}
+
+@media (pointer: coarse) {
+    .dg-compact-filters {
+        --dg-field-height: 44px;
+    }
+}

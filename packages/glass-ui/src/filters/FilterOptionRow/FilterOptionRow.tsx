@@ -7,7 +7,7 @@ import {
 import type {IconData} from '../../core';
 import './FilterOptionRow.scss';
 
-export type WorkspaceFilterOption = {
+export type FilterOption = {
     value: string;
     content: ReactNode;
     icon?: IconData;
@@ -28,7 +28,7 @@ export type WorkspaceFilterOption = {
 };
 
 type Props = {
-    option: WorkspaceFilterOption;
+    option: FilterOption;
     checked: boolean;
     selectionMode?: 'multiple' | 'single';
     name?: string;

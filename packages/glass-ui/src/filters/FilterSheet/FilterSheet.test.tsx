@@ -5,13 +5,10 @@ import {LayoutMediaProvider} from '../../layout/layoutMediaContext';
 import {useFilterSheet} from './FilterSheet';
 
 describe('useFilterSheet', () => {
-    it.each([true, false])(
-        'uses the workspace mobile layout (%s) outside the toolbar',
-        (mobile) => {
-            const wrapper = ({children}: {children: ReactNode}) => (
-                <LayoutMediaProvider isMobileLayout={mobile}>{children}</LayoutMediaProvider>
-            );
-            expect(renderHook(useFilterSheet, {wrapper}).result.current).toBe(mobile);
-        },
-    );
+    it.each([true, false])('uses the compact layout (%s) outside the toolbar', (mobile) => {
+        const wrapper = ({children}: {children: ReactNode}) => (
+            <LayoutMediaProvider isMobileLayout={mobile}>{children}</LayoutMediaProvider>
+        );
+        expect(renderHook(useFilterSheet, {wrapper}).result.current).toBe(mobile);
+    });
 });

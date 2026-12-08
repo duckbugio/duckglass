@@ -59,6 +59,6 @@ export const getAvatarStyleByInitials = (initials: string) => {
     return {
         background,
         color,
-        outline: '0 0 0 1px var(--g-color-line-generic)',
+        outline: '0 0 0 1px var(--dg-line-generic)',
     } as const;
 };

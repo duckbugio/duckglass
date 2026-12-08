@@ -1,0 +1,312 @@
+.dg-filter-bar {
+    position: relative;
+    z-index: 8;
+    container-name: dg-filter-bar;
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--dg-space-2);
+    margin-bottom: var(--dg-space-2);
+}
+
+.dg-filter-bar__search {
+    --dg-search-expanded-width: 236px;
+}
+
+.dg-filter-bar__controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--dg-space-2);
+}
+
+.dg-filter-bar__overflow {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    border-radius: var(--dg-toolbar-control-radius);
+    color: var(--dg-text-secondary);
+    background: var(--dg-toolbar-control-bg);
+    box-shadow: var(--dg-toolbar-control-shadow);
+    backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+    transition: var(--dg-toolbar-control-material-transition);
+}
+
+.dg-filter-bar__overflow:has(> [data-native-glass-active='true']) {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    transition: none;
+}
+
+.dg-filter-bar__overflow-trigger {
+    box-sizing: border-box;
+    display: flex;
+    width: max-content;
+    min-height: var(--dg-toolbar-block-size, 40px);
+    align-items: center;
+    gap: var(--dg-space-2);
+    padding: 0 var(--dg-space-3);
+    border: 0;
+    border-radius: var(--dg-toolbar-control-radius);
+    color: inherit;
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    font: inherit;
+    font-size: var(--dg-toolbar-control-font-size, 14px);
+    font-weight: var(--dg-toolbar-control-font-weight, 500);
+    transition: var(--dg-toolbar-control-material-transition);
+}
+
+.dg-filter-bar__overflow-trigger > span {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.dg-filter-bar__overflow-trigger > b {
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: var(--dg-space-1);
+    place-items: center;
+    border-radius: var(--dg-radius-pill);
+    color: var(--dg-on-accent);
+    background: var(--dg-fill-accent);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dg-filter-bar__overflow-trigger:focus-visible {
+    outline: 2px solid var(--dg-interaction-focus);
+    outline-offset: 2px;
+}
+
+.dg-filter-bar__overflow:has(.dg-filter-bar__overflow-clear) .dg-filter-bar__overflow-trigger {
+    padding-right: var(--dg-space-1);
+}
+
+.dg-filter-bar__overflow-clear {
+    box-sizing: border-box;
+    display: grid;
+    width: 32px;
+    height: var(--dg-toolbar-block-size, 40px);
+    flex: 0 0 auto;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 0 var(--dg-toolbar-control-radius) var(--dg-toolbar-control-radius) 0;
+    color: inherit;
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    transition: var(--dg-toolbar-control-material-transition);
+}
+
+.dg-filter-bar__overflow-clear:focus-visible {
+    outline: 2px solid var(--dg-interaction-focus);
+    outline-offset: 2px;
+}
+
+.dg-filter-bar__overflow:has(.dg-filter-bar__overflow-trigger[aria-expanded='true']):not(
+        :has(> [data-native-glass-active='true'])
+    ) {
+    color: var(--dg-text-primary);
+    background: var(--dg-toolbar-control-hover);
+}
+
+.dg-filter-bar__overflow-popup {
+    width: min(620px, calc(100vw - 24px));
+}
+
+.dg-filter-bar__overflow-panel {
+    --dg-filter-hover: var(--dg-base-generic-hover);
+
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dg-space-2);
+    max-height: min(540px, 70vh);
+    overflow: visible;
+    padding: var(--dg-space-2);
+}
+
+.dg-filter-bar__overflow-popup:has(.dg-filter-bar__overflow-panel > .dg-filter-menu:only-child) {
+    width: max-content;
+
+    .dg-filter-bar__overflow-panel {
+        grid-template-columns: minmax(180px, 1fr);
+    }
+}
+
+.dg-filter-bar__overflow-panel .dg-filter-menu {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.dg-filter-bar__overflow-panel .dg-filter-menu[open] {
+    z-index: 1;
+}
+
+.dg-filter-bar__overflow-panel .dg-filter-menu > summary {
+    width: 100%;
+}
+
+.dg-filter-bar--skeleton {
+    flex-wrap: nowrap;
+}
+
+.dg-filter-bar__control-skeleton {
+    display: block;
+    flex: 0 0 148px;
+    width: 148px;
+    height: var(--dg-toolbar-block-size, 40px);
+    border-radius: var(--dg-toolbar-control-radius, 12px);
+    background: linear-gradient(
+        100deg,
+        var(--dg-ui-skeleton, color-mix(in srgb, var(--dg-text-hint) 9%, transparent)) 20%,
+        var(--dg-ui-skeleton-highlight, rgba(255, 255, 255, 0.72)) 45%,
+        var(--dg-ui-skeleton, color-mix(in srgb, var(--dg-text-hint) 9%, transparent)) 70%
+    );
+    background-size: 220% 100%;
+    animation: dg-filter-shimmer 1.5s linear infinite;
+}
+
+@keyframes dg-filter-shimmer {
+    to {
+        background-position-x: -220%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-filter-bar__control-skeleton {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .dg-filter-bar {
+        flex-wrap: nowrap;
+        margin: 0 -10px;
+        padding: var(--dg-space-2) var(--dg-space-3) var(--dg-space-3);
+        overflow: auto hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .dg-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dg-filter-menu {
+        flex: 0 0 auto;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-filter-bar__overflow:hover:not(:has(> [data-native-glass-active='true'])) {
+        color: var(--dg-text-primary);
+        background: var(--dg-toolbar-control-hover);
+    }
+
+    .dg-filter-bar__overflow-clear:hover {
+        background: var(--dg-base-generic-hover);
+    }
+}
+
+@media (max-width: 768px) {
+    .dg-filter-bar__overflow-popup {
+        width: min(360px, calc(100vw - 24px));
+    }
+
+    .dg-filter-bar__overflow-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .dg-filter-bar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: var(--dg-space-3);
+        padding-left: var(--dg-space-3);
+    }
+}
+
+.dg-filters {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--dg-space-2);
+    min-width: 100px;
+}
+
+.dg-filters__leading {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--dg-space-2);
+}
+
+.dg-filters__leading:empty {
+    display: none;
+}
+
+.dg-filters__inline,
+.dg-filters .dg-filter-bar__controls,
+.dg-filters__overflow {
+    flex: 0 0 auto;
+    width: max-content;
+}
+
+.dg-filters[data-compact='true'] {
+    min-width: max-content;
+}
+
+.dg-filters .dg-filter-bar__controls {
+    flex-wrap: nowrap;
+}
+
+.dg-filters__measurement {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.dg-filters[data-native-semantic-rail-active='true'] {
+    flex: 0 1 auto;
+    margin-inline-end: auto;
+    overflow: clip;
+
+    .dg-filters__rail-overflow {
+        display: contents;
+    }
+}
+
+/* Filters on the web are pills, lower than the search and the actions beside
+   them, like the native rail. A narrow window already draws them this way. */
+
+@media (min-width: 769px) {
+    html:not(.dg-native-shell) {
+        .dg-filters {
+            --dg-toolbar-control-radius: 999px;
+            --dg-toolbar-block-size: 34px;
+        }
+
+        .dg-toolbar .dg-filter-select__trigger,
+        .dg-filters .dg-filter-select__trigger,
+        .dg-filter-menu > summary,
+        .dg-filter-shortcuts__trigger,
+        .dg-filter-bar__overflow-trigger {
+            height: 34px;
+            min-height: 34px;
+            border-radius: var(--dg-radius-pill);
+        }
+    }
+}

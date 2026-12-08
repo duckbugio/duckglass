@@ -1,18 +1,18 @@
-import {Avatar, type AvatarProps} from '../../components/Avatar';
+import {Avatar, type AvatarKind, type AvatarProps} from '../../components/Avatar';
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 import {Tooltip} from '../../core/overlays';
 
 import './FilterPersonOption.scss';
 
-export type FilterParticipantMetadata = {
+export type FilterPersonMetadata = {
     name?: string;
     userId?: string;
-    kind?: 'users' | 'organization-agents';
+    kind?: AvatarKind;
     src?: string;
     icon?: AvatarProps['icon'];
 };
 
-export type FilterPersonOptionProps = FilterParticipantMetadata & {
+export type FilterPersonOptionProps = FilterPersonMetadata & {
     name: string;
     label?: string;
     tooltip?: string;

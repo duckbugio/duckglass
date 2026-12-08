@@ -1,0 +1,104 @@
+.dg-date-range.dg-popup {
+    box-sizing: border-box;
+    width: min(280px, calc(100vw - 16px));
+    min-width: 0;
+    padding: var(--dg-space-3);
+    border: 1px solid var(--dg-toolbar-control-border);
+    border-radius: 15px;
+    background: var(--dg-surface-solid);
+    color: var(--dg-text-primary);
+    box-shadow: var(--dg-toolbar-control-shadow);
+    font-size: 13px;
+}
+
+.dg-date-range__content {
+    button {
+        display: grid;
+        place-items: center;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--dg-radius-sm);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: var(--dg-cursor-action, pointer);
+
+        @media (hover: hover) {
+            &:hover {
+                background: var(--dg-interaction-hover);
+            }
+        }
+        &:focus-visible {
+            outline: 2px solid var(--dg-interaction-focus);
+            outline-offset: 1px;
+        }
+    }
+
+    strong {
+        font-size: 13px;
+        font-weight: 500;
+    }
+}
+
+.dg-date-range__heading,
+.dg-date-range__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+
+    button {
+        width: 32px;
+    }
+}
+
+.dg-date-range__hint {
+    margin: var(--dg-space-1) 0 var(--dg-space-3);
+    color: var(--dg-neutral-color);
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.dg-date-range__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--dg-space-1);
+
+    button[data-outside='true'] {
+        color: var(--dg-neutral-color);
+        opacity: 0.6;
+    }
+    button[data-range='true'] {
+        background: var(--dg-interaction-hover);
+    }
+    button[aria-current='date'] {
+        box-shadow: inset 0 0 0 1px var(--dg-fill-accent);
+    }
+    button[aria-pressed='true'] {
+        background: var(--dg-fill-accent);
+        color: var(--dg-on-accent);
+        opacity: 1;
+    }
+}
+
+.dg-date-range__weekday {
+    padding: var(--dg-space-1) 0;
+    color: var(--dg-neutral-color);
+    font-size: 11px;
+    text-align: center;
+}
+
+.dg-filter-sheet .dg-date-range__content {
+    button {
+        height: 40px;
+    }
+
+    .dg-date-range__heading:has(strong[hidden]) {
+        justify-content: flex-end;
+
+        &:not(:has(button)) {
+            display: none;
+        }
+    }
+}

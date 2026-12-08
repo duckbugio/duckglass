@@ -1,4 +1,4 @@
-@use '../../styles/list/controls' as workspace-controls;
+@use '../../styles/list/controls' as list-controls;
 
 .dg-filter-menu {
     font: inherit;
@@ -163,17 +163,11 @@
 }
 
 .dg-filter-menu > summary[data-filter-active='true'] {
-    @include workspace-controls.filter-active;
+    @include list-controls.filter-active;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .dg-filter-menu__chevron {
         transition-duration: 0.01ms;
     }
-}
-
-/* A selected name, unlike a fixed label, has no bounded length. */
-
-.dg-filter-menu--project > summary span {
-    max-width: 220px;
 }

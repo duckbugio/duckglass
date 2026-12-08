@@ -1,6 +1,6 @@
 import {Children, Fragment, type ReactNode, isValidElement} from 'react';
 import type {IconData} from './primitives';
-import {type FilterParticipantMetadata, FilterPersonOption} from '../filters/FilterPersonOption';
+import {type FilterPersonMetadata, FilterPersonOption} from '../filters/FilterPersonOption';
 
 export type SelectOption<T extends string = string> = {
     icon?: IconData;
@@ -13,7 +13,7 @@ export type SelectOption<T extends string = string> = {
     groupLabel?: string;
     /** Plain text of rich content, for search. */
     searchText?: string;
-    participant?: FilterParticipantMetadata;
+    participant?: FilterPersonMetadata;
     data?: {hasFlame?: boolean; [key: string]: unknown};
 };
 

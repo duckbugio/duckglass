@@ -23,11 +23,11 @@ import {
     optionsHaveMarks,
 } from '../FilterSheet/filterOptions';
 
-import {FilterOptionRow, type WorkspaceFilterOption} from '../FilterOptionRow/FilterOptionRow';
-export {type WorkspaceFilterOption} from '../FilterOptionRow/FilterOptionRow';
+import {type FilterOption, FilterOptionRow} from '../FilterOptionRow/FilterOptionRow';
+export {type FilterOption} from '../FilterOptionRow/FilterOptionRow';
 
 const FilterOptions: FC<{
-    options: WorkspaceFilterOption[];
+    options: FilterOption[];
     value: string[];
     selectionMode: 'multiple' | 'single';
     radioName: string;
@@ -36,7 +36,7 @@ const FilterOptions: FC<{
 }> = ({options, value, selectionMode, radioName, onChange, onClose}) => {
     const {resets, choices} = groupFilterOptions(options, selectionMode === 'single');
     const marked = optionsHaveMarks(choices);
-    const renderOption = (option: WorkspaceFilterOption) => (
+    const renderOption = (option: FilterOption) => (
         <FilterOptionRow
             key={option.value}
             option={option}
@@ -238,7 +238,7 @@ type Props = {
     /** Use the web popup for custom content the native picker cannot represent. */
     nativePicker?: boolean;
     value: string[];
-    options: WorkspaceFilterOption[];
+    options: FilterOption[];
     onChange: (value: string[]) => void;
     /** Returns a multiple choice to its default; an empty selection unless given. */
     onClear?: () => void;
