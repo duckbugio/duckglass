@@ -1,0 +1,14 @@
+.dg-card-delete-menu__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-1);
+    min-width: 0;
+    white-space: normal;
+}
+
+.dg-card-delete-menu__hint {
+    max-width: 240px;
+    color: var(--dg-text-secondary);
+    font-size: 12px;
+    line-height: 1.35;
+}

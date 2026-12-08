@@ -1,4 +1,4 @@
-const PORTALS = '.dg-popup, .dg-tooltip, .floating-tooltip__content, .dg-toast';
+const PORTALS = '.dg-popup, .dg-tooltip, .dg-floating-tooltip__content, .dg-toast';
 const portalElements = (surface: HTMLElement) =>
     [...surface.ownerDocument.querySelectorAll<HTMLElement>(PORTALS)].filter(
         (element) => !surface.contains(element),

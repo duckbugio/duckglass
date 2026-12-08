@@ -53,17 +53,17 @@
         padding: var(--dg-space-1) var(--dg-space-3) var(--dg-space-1);
     }
 
-    &:first-child > .filter-option-separator,
-    .filter-option-separator + & > .filter-option-separator {
+    &:first-child > .dg-filter-option-separator,
+    .dg-filter-option-separator + & > .dg-filter-option-separator {
         display: none;
     }
 }
 
-.filter-sheet .dg-filter-menu__group-label {
+.dg-filter-sheet .dg-filter-menu__group-label {
     font-size: 15px;
 
     // Each group is its own card, so its name stands above it.
-    > .filter-option-separator {
+    > .dg-filter-option-separator {
         display: none;
     }
 

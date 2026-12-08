@@ -14,8 +14,8 @@ type TextAreaWithClearProps = Omit<TextAreaProps, 'rightContent'> & {
     optional?: boolean;
 };
 
-const WRAPPER_CLASS = 'text-area-with-clear-optional';
-const CLEAR_BTN_CLASS = 'input-clear-btn';
+const WRAPPER_CLASS = 'dg-text-area-with-clear-optional';
+const CLEAR_BTN_CLASS = 'dg-input-clear-button';
 
 export const TextAreaWithClear: FC<TextAreaWithClearProps> = ({
     onClear,

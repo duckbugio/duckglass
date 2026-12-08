@@ -202,7 +202,7 @@ html {
      * roadmap and other modules; kept in globals.scss to avoid
      * duplicate tone colors. */
 
-    .app-badge {
+    .dg-badge {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -217,23 +217,23 @@ html {
         line-height: 1;
     }
 
-    .app-badge_tone_danger {
+    .dg-badge_tone_danger {
         background: var(--dg-base-danger-heavy, #ff3d57);
     }
 
-    .app-badge_tone_warning {
+    .dg-badge_tone_warning {
         background: var(--dg-base-warning-heavy, #ff8c00);
     }
 
-    .app-badge_tone_info {
+    .dg-badge_tone_info {
         background: var(--dg-base-info-heavy, var(--dg-text-info));
     }
 
-    .app-badge_tone_brand {
+    .dg-badge_tone_brand {
         background: var(--dg-accent-550-solid, var(--dg-ui-accent));
     }
 
-    .app-badge_tone_neutral {
+    .dg-badge_tone_neutral {
         background: var(--dg-base-misc-heavy, #6b7280);
     }
 }
@@ -742,34 +742,34 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
 
 // Cleaning cross only at optional fields and only when hovering
 
-.input-with-clear-optional .input-clear-btn,
-.text-area-with-clear-optional .input-clear-btn {
+.dg-input-with-clear-optional .dg-input-clear-button,
+.dg-text-area-with-clear-optional .dg-input-clear-button {
     opacity: 0;
     transition: opacity 0.15s ease;
 }
 
 @media (hover: hover) {
-    .input-with-clear-optional:hover .input-clear-btn,
-    .text-area-with-clear-optional:hover .input-clear-btn {
+    .dg-input-with-clear-optional:hover .dg-input-clear-button,
+    .dg-text-area-with-clear-optional:hover .dg-input-clear-button {
         opacity: 1;
     }
 }
 
-.settings-form-body,
-.settings-form-fields {
+.dg-settings-form-body,
+.dg-settings-form-fields {
     display: flex;
     flex-direction: column;
     gap: var(--dg-space-4);
     min-width: 0;
 }
 
-.settings-form-fields {
+.dg-settings-form-fields {
     margin: 0;
     padding: 0;
     border: 0;
 }
 
-.settings-form-body > :is(.dg-ui-button, .dg-ui-icon-button) {
+.dg-settings-form-body > :is(.dg-ui-button, .dg-ui-icon-button) {
     align-self: flex-start;
 }
 
@@ -928,7 +928,7 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         right: var(--dg-native-sheet-inset-right);
         gap: var(--dg-space-2);
 
-        button:not(.filter-sheet__clear) {
+        button:not(.dg-filter-sheet__clear) {
             width: 44px;
             height: 44px;
             border-radius: 50%;

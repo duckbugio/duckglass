@@ -25,7 +25,7 @@ const glyphSize = (size: number) => (size >= 40 ? 16 : 14);
 /** What stands on the corner for a state: nothing, the pulse, or the state's glyph. */
 function markBadge(state: AvatarMarkState, size: number): ReactNode {
     if (state === 'quiet') return null;
-    if (state === 'running') return <span className="avatar-mark__pulse" />;
+    if (state === 'running') return <span className="dg-avatar-mark__pulse" />;
     return <Icon data={GLYPHS[state].icon} size={glyphSize(size)} />;
 }
 
@@ -40,7 +40,7 @@ function MarkCorner({
     children: ReactNode;
 }) {
     const corner = (
-        <span className="avatar-mark__state" style={{color}} aria-hidden>
+        <span className="dg-avatar-mark__state" style={{color}} aria-hidden>
             {children}
         </span>
     );
@@ -68,7 +68,7 @@ export function AvatarMark({
     const badge = markBadge(state, size);
     return (
         <span
-            className="avatar-mark"
+            className="dg-avatar-mark"
             data-state={state}
             style={{width: size, height: size}}
             role={label ? 'img' : undefined}

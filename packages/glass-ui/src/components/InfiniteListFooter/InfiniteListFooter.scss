@@ -1,0 +1,16 @@
+.dg-infinite-list-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--dg-space-2);
+    min-height: 32px;
+    padding: var(--dg-space-3);
+    color: var(--dg-neutral-color);
+    font-size: 12px;
+    line-height: 18px;
+
+    &__spinner {
+        display: inline-flex;
+    }
+}

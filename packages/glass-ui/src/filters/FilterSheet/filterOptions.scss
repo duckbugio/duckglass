@@ -1,10 +1,10 @@
-.filter-option-separator {
+.dg-filter-option-separator {
     height: 1px;
     margin: var(--dg-space-1) var(--dg-space-1);
     background: var(--dg-divider);
 }
 
-.filter-option-mark {
+.dg-filter-option-mark {
     display: grid;
     box-sizing: border-box;
     width: 18px;
@@ -14,22 +14,22 @@
     color: transparent;
 }
 
-input[type='checkbox'] ~ .filter-option-mark {
+input[type='checkbox'] ~ .dg-filter-option-mark {
     border: 1px solid color-mix(in sRGB, var(--dg-text-primary) 46%, transparent);
     border-radius: var(--dg-radius-2xs);
 }
 
-input[type='checkbox']:checked ~ .filter-option-mark {
+input[type='checkbox']:checked ~ .dg-filter-option-mark {
     border-color: var(--dg-fill-accent);
     background: var(--dg-fill-accent);
     color: var(--dg-on-accent);
 }
 
-input[type='radio']:checked ~ .filter-option-mark {
+input[type='radio']:checked ~ .dg-filter-option-mark {
     color: var(--dg-fill-accent);
 }
 
-.filter-option-switch.dg-switch {
+.dg-filter-option-switch.dg-switch {
     display: flex;
     min-height: 36px;
     padding-inline: var(--dg-space-3);
@@ -37,17 +37,17 @@ input[type='radio']:checked ~ .filter-option-mark {
     font-size: 13px;
 }
 
-.filter-option-switch > .dg-switch__track {
+.dg-filter-option-switch > .dg-switch__track {
     order: 1;
     margin-inline-start: auto;
 }
 
-.filter-option-switch:has(:focus-visible) {
+.dg-filter-option-switch:has(:focus-visible) {
     outline: 2px solid var(--dg-interaction-focus);
     outline-offset: -2px;
 }
 
-.filter-option-icon {
+.dg-filter-option-icon {
     display: grid;
     flex: none;
     place-items: center;

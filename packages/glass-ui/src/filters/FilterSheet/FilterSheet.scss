@@ -1,11 +1,11 @@
 @use '../../styles/scrollEdge';
 
-$grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter-option-switch, .observability-select__option, .dg-select__sheet-option, .dg-menu__item, .project-folders__item, [data-filter-sheet-option]';
+$grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-filter-option-switch, .dg-filter-select__option, .dg-select__sheet-option, .dg-menu__item, .project-folders__item, [data-filter-sheet-option]';
 
 /* A filter sheet is the layer's scroll owner: the option lists drop the
    popup's own height cap and scroller, and rows get full-width touch targets. */
 
-.filter-sheet {
+.dg-filter-sheet {
     .dg-dialog {
         display: flex;
         flex-direction: column;
@@ -16,7 +16,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
         flex-shrink: 0;
     }
 
-    .dg-dialog__header-actions > .filter-sheet__clear {
+    .dg-dialog__header-actions > .dg-filter-sheet__clear {
         width: max-content;
         height: 44px;
         padding-inline: var(--dg-space-4);
@@ -29,7 +29,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
         cursor: var(--dg-cursor-action, pointer);
     }
 
-    .dg-dialog__header:has(.filter-sheet__clear) {
+    .dg-dialog__header:has(.dg-filter-sheet__clear) {
         padding-inline: 116px;
 
         h2 {
@@ -48,7 +48,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
 
     .dg-filter-menu--floating,
     .dg-filter-menu__floating-menu,
-    .observability-select__options {
+    .dg-filter-select__options {
         width: 100%;
         min-width: 0;
         max-width: none;
@@ -66,7 +66,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
     }
 
     .dg-filter-menu__floating-menu,
-    .observability-select__options,
+    .dg-filter-select__options,
     .dg-select__sheet-options {
         overflow: hidden;
         border-radius: 14px;
@@ -74,7 +74,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
     }
 
     .dg-filter-menu__floating-menu > label,
-    .observability-select__option,
+    .dg-filter-select__option,
     .dg-select__sheet-option,
     .project-folders__item {
         position: relative;
@@ -86,7 +86,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
     }
 
     .dg-filter-menu__floating-menu > label:not(:last-child)::after,
-    .observability-select__option:not(:last-child)::after,
+    .dg-filter-select__option:not(:last-child)::after,
     .dg-select__sheet-option:not(:last-child)::after,
     .project-folders__item:not(:last-child)::after {
         position: absolute;
@@ -98,13 +98,13 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
         content: '';
     }
 
-    .filter-option-mark {
+    .dg-filter-option-mark {
         width: 20px;
         height: 20px;
         flex-basis: 20px;
     }
 
-    .filter-option-mark svg {
+    .dg-filter-option-mark svg {
         width: 16px;
         height: 16px;
         flex-shrink: 0;
@@ -154,7 +154,7 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
     // A semantic separator splits adjacent options into distinct rounded surfaces.
     :is(
         .dg-filter-menu__floating-menu,
-        .observability-select__options,
+        .dg-filter-select__options,
         .dg-select__sheet-options,
         .dg-menu,
         .project-folders
@@ -218,16 +218,16 @@ $grouped-option-rows: '.dg-filter-menu-option, .filter-options-skeleton, .filter
         }
     }
 
-    .observability-select__toolbar {
+    .dg-filter-select__toolbar {
         margin-bottom: var(--dg-space-2);
     }
 }
 
-.dg-modal--native-sheet.filter-sheet {
+.dg-modal--native-sheet.dg-filter-sheet {
     --filter-sheet-group-bg: color-mix(in sRGB, var(--dg-text-primary) 5%, transparent);
 }
 
-body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet.filter-sheet {
+body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet.dg-filter-sheet {
     .dg-dialog {
         padding-block-end: 0;
     }
@@ -239,7 +239,7 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet.
     }
 }
 
-.dg-modal--native-sheet.dg-modal--sheet-large.filter-sheet,
-html[data-native-sheet-detent='large'] .dg-modal--native-sheet.filter-sheet {
+.dg-modal--native-sheet.dg-modal--sheet-large.dg-filter-sheet,
+html[data-native-sheet-detent='large'] .dg-modal--native-sheet.dg-filter-sheet {
     --filter-sheet-group-bg: var(--dg-surface-solid);
 }

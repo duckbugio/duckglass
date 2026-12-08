@@ -1,9 +1,9 @@
-.dg-filter-menu__empty.filter-options-skeleton {
+.dg-filter-menu__empty.dg-filter-options-skeleton {
     min-width: 200px;
     padding: 0;
 }
 
-.filter-options-skeleton__label {
+.dg-filter-options-skeleton__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -12,7 +12,7 @@
     white-space: nowrap;
 }
 
-.filter-options-skeleton__row {
+.dg-filter-options-skeleton__row {
     display: flex;
     min-height: 36px;
     align-items: center;
@@ -20,29 +20,29 @@
     padding: 0 var(--dg-space-3);
 }
 
-.filter-options-skeleton__mark {
+.dg-filter-options-skeleton__mark {
     width: 22px;
     height: 22px;
     flex: none;
     border-radius: 50%;
 }
 
-.filter-options-skeleton__text {
+.dg-filter-options-skeleton__text {
     width: 55%;
     height: 14px;
 }
 
-.filter-options-skeleton__row:nth-child(3) .filter-options-skeleton__text {
+.dg-filter-options-skeleton__row:nth-child(3) .dg-filter-options-skeleton__text {
     width: 70%;
 }
 
-.filter-sheet {
-    .filter-options-skeleton {
+.dg-filter-sheet {
+    .dg-filter-options-skeleton {
         border-radius: 14px;
         background: var(--filter-sheet-group-bg, var(--dg-toolbar-control-bg));
     }
 
-    .filter-options-skeleton__row {
+    .dg-filter-options-skeleton__row {
         min-height: 48px;
         padding-inline: var(--dg-space-4);
     }

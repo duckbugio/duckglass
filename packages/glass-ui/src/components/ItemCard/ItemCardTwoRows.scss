@@ -1,0 +1,134 @@
+.dg-item-card-two-rows {
+    position: relative;
+}
+
+.dg-item-card-two-rows__header {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-2);
+}
+
+.dg-item-card-two-rows__corner {
+    flex: none;
+    white-space: nowrap;
+}
+
+.dg-item-card-two-rows__actions {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-1);
+    opacity: 1;
+}
+
+.dg-item-card-two-rows__actions--reserved {
+    position: static;
+    flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-item-card-two-rows__actions {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 150ms ease;
+    }
+
+    // A switch shows a state, not an action: it is never hidden until hover.
+    .dg-item-card-two-rows:hover .dg-item-card-two-rows__actions,
+    .dg-item-card-two-rows:focus-within .dg-item-card-two-rows__actions,
+    .dg-item-card-two-rows__actions:has(> .dg-switch) {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.dg-item-card-neon {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--dg-radius-md);
+    transition: box-shadow 0.25s ease;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--dg-gradient-neon-border);
+        /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs -webkit-mask */
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs -webkit-mask-composite */
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            box-shadow: var(--dg-shadow-neon-item);
+        }
+    }
+
+    @media (hover: hover) {
+        &:hover::before {
+            opacity: 1;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-item-card-two-rows__actions {
+        transition-duration: 0.01ms;
+    }
+}
+
+.dg-item-card-two-rows__with-leading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--dg-space-3);
+}
+
+.dg-item-card-two-rows--loading {
+    pointer-events: none;
+
+    .dg-item-card-two-rows__actions {
+        opacity: 1;
+        pointer-events: none;
+    }
+}
+
+.dg-item-card-two-rows__leading {
+    display: flex;
+    align-items: center;
+}
+
+.dg-item-card-two-rows__content {
+    min-width: 0;
+}
+
+// One value of the meta line: it may shrink to the row, and its text ends with an ellipsis.
+
+.dg-item-card-two-rows__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dg-space-1);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.dg-item-card-two-rows__meta-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

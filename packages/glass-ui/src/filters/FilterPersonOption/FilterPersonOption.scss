@@ -1,16 +1,16 @@
-.filter-participant-option {
+.dg-filter-person-option {
     display: inline-flex;
     min-width: 0;
     align-items: center;
     gap: var(--dg-space-2);
 }
 
-.filter-participant-option > :first-child {
+.dg-filter-person-option > :first-child {
     display: inline-flex;
     flex: 0 0 auto;
 }
 
-.filter-participant-option__label {
+.dg-filter-person-option__label {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

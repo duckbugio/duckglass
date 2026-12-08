@@ -1,0 +1,22 @@
+.dg-choice-item {
+    color: var(--dg-text-primary);
+    background: transparent;
+    transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-choice-item.dg-choice-item--selected,
+.dg-choice-item:active {
+    background: var(--dg-toolbar-control-active);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-choice-item:hover {
+        background: var(--dg-toolbar-control-active);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-choice-item {
+        transition-duration: 0.01ms;
+    }
+}

@@ -27,13 +27,13 @@ const contentClasses = (
     extra?: string,
 ) =>
     [
-        'floating-tooltip__content',
+        'dg-floating-tooltip__content',
         base,
-        open && 'floating-tooltip__content--open',
+        open && 'dg-floating-tooltip__content--open',
         open && `${base}--open`,
-        below && 'floating-tooltip__content--below',
+        below && 'dg-floating-tooltip__content--below',
         below && `${base}--below`,
-        left && 'floating-tooltip__content--left',
+        left && 'dg-floating-tooltip__content--left',
         left && `${base}--left`,
         extra,
     ]
@@ -66,7 +66,7 @@ export const FloatingTooltip = ({
     className,
     triggerClassName,
     contentClassName,
-    contentClassBase = 'floating-tooltip__content',
+    contentClassBase = 'dg-floating-tooltip__content',
     placement = 'auto',
     openDelay = TOOLTIP_OPEN_DELAY,
 }: FloatingTooltipProps) => {
@@ -82,10 +82,10 @@ export const FloatingTooltip = ({
     useTooltipLayer(visible && position !== null, hide, anchorRef, tooltipRef);
 
     return (
-        <span className={['floating-tooltip', className].filter(Boolean).join(' ')}>
+        <span className={['dg-floating-tooltip', className].filter(Boolean).join(' ')}>
             <span
                 ref={triggerRef}
-                className={['floating-tooltip__trigger', triggerClassName]
+                className={['dg-floating-tooltip__trigger', triggerClassName]
                     .filter(Boolean)
                     .join(' ')}
                 aria-describedby={visible ? id : undefined}

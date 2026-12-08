@@ -1,0 +1,80 @@
+@use '../../styles/variables' as app-vars;
+
+/* Minimum menu bar height at a narrow width (~44px touch target). */
+
+.dg-side-menu-button {
+    justify-content: flex-start;
+    width: 100%;
+    border-radius: var(--dg-radius-sm);
+
+    > .dg-ui-button__label {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    @media (max-width: app-vars.$app-layout-mobile-max-width) {
+        min-height: var(--dg-min-hit, 44px);
+    }
+
+    @media (max-width: app-vars.$app-layout-phone-max-width) {
+        min-height: var(--dg-mobile-control-height, 48px);
+    }
+}
+
+.dg-side-menu-button__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+}
+
+.dg-side-menu-button__main {
+    display: flex;
+    gap: var(--dg-space-2);
+    align-items: center;
+    min-width: 0;
+    line-height: 1.2;
+    white-space: normal;
+
+    &_with-right {
+        padding-right: 28px;
+    }
+}
+
+.dg-side-menu-button__right {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    transform: translateY(-50%);
+}
+
+/* stylelint-disable declaration-no-important -- Redefinition of Gravity UI styles */
+
+.dg-side-menu-button-destructive {
+    color: var(--dg-text-danger) !important;
+}
+
+.dg-side-menu-button-neon {
+    transition:
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+    background: var(--dg-nav-bg) !important;
+    box-shadow:
+        inset 0 0 0 1px var(--dg-nav-border),
+        var(--dg-nav-shadow);
+    border-color: transparent !important;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--dg-nav-hover-bg) !important;
+            box-shadow:
+                inset 0 0 0 1px var(--dg-nav-hover-border-color),
+                var(--dg-nav-hover-shadow);
+        }
+    }
+}
+
+/* stylelint-enable declaration-no-important */

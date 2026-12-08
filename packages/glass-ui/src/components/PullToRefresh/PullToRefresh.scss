@@ -1,25 +1,25 @@
-.pull-to-refresh--fill {
+.dg-pull-to-refresh--fill {
     display: flex;
     min-height: 0;
     flex: 1;
     flex-direction: column;
 }
 
-.pull-to-refresh__indicator {
+.dg-pull-to-refresh__indicator {
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 
-    .dg-pull-refresh__stage {
+    .dg-pull-to-refresh__stage {
         display: grid;
         place-items: center;
         transform: scale(calc(0.6 + 0.4 * var(--dg-pull-refresh-progress)));
         opacity: var(--dg-pull-refresh-progress);
     }
 
-    .dg-pull-refresh__spinner {
+    .dg-pull-to-refresh__spinner {
         width: 22px;
         height: 22px;
         box-sizing: border-box;
@@ -29,19 +29,19 @@
         transform: rotate(calc(300deg * var(--dg-pull-refresh-progress)));
 
         &[data-active] {
-            animation: dg-pull-refresh-spin 0.8s linear infinite;
+            animation: dg-pull-to-refresh-spin 0.8s linear infinite;
         }
     }
 }
 
-@keyframes dg-pull-refresh-spin {
+@keyframes dg-pull-to-refresh-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pull-to-refresh__indicator .dg-pull-refresh__spinner[data-active] {
+    .dg-pull-to-refresh__indicator .dg-pull-to-refresh__spinner[data-active] {
         animation-duration: 2.4s;
     }
 }

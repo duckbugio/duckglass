@@ -51,7 +51,7 @@ const SheetClearButton = ({onClear}: {onClear: () => void}) => {
             ref={ref}
             {...native}
             type="button"
-            className="filter-sheet__clear"
+            className="dg-filter-sheet__clear"
             onClick={onClear}
         >
             {t('common.clear')}
@@ -83,7 +83,7 @@ export function FilterSheet({
                 onClose={onClose}
                 onExited={onExited}
                 size="s"
-                className="filter-sheet"
+                className="dg-filter-sheet"
                 expandable
             >
                 <Dialog.Header

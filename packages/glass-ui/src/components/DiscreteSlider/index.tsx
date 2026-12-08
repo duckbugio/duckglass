@@ -52,15 +52,15 @@ export function DiscreteSlider<T extends string>({
     const show = (option: Option<T>) => option.content ?? option.label;
     return (
         <div
-            className={`caffeinate-duration ${className ?? ''}`}
+            className={`dg-duration-slider ${className ?? ''}`}
             data-disabled={disabled ? true : undefined}
         >
-            <div className="caffeinate-duration__heading">
+            <div className="dg-duration-slider__heading">
                 {hideLabel ? null : <label htmlFor={id}>{label}</label>}
                 <output htmlFor={id}>{show(options[step])}</output>
             </div>
-            <div className="caffeinate-duration__slider" style={style}>
-                <div className="caffeinate-duration__track" aria-hidden="true">
+            <div className="dg-duration-slider__slider" style={style}>
+                <div className="dg-duration-slider__track" aria-hidden="true">
                     {options.map((option, position) => (
                         <i key={option.value} data-filled={position <= step || undefined} />
                     ))}
@@ -96,7 +96,7 @@ export function DiscreteSlider<T extends string>({
                     }}
                 />
             </div>
-            <div className="caffeinate-duration__ends" aria-hidden="true">
+            <div className="dg-duration-slider__ends" aria-hidden="true">
                 <span>{show(options[0])}</span>
                 <span>{show(options[options.length - 1])}</span>
             </div>

@@ -1,10 +1,10 @@
-.floating-tooltip,
-.floating-tooltip__trigger {
+.dg-floating-tooltip,
+.dg-floating-tooltip__trigger {
     display: inline-flex;
     min-width: 0;
 }
 
-.floating-tooltip__content,
+.dg-floating-tooltip__content,
 .dg-tooltip {
     position: fixed;
     z-index: 1500;
@@ -32,12 +32,12 @@
         transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.floating-tooltip__content--below {
+.dg-floating-tooltip__content--below {
     transform: translateY(-4px) scale(0.98);
     transform-origin: 50% 0;
 }
 
-.floating-tooltip__content--open,
+.dg-floating-tooltip__content--open,
 .dg-tooltip {
     opacity: 1;
     visibility: visible;
@@ -51,7 +51,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .floating-tooltip__content {
+    .dg-floating-tooltip__content {
         transition-duration: 0.01ms;
         filter: none;
         transform: none;
@@ -59,6 +59,6 @@
 }
 
 .dg-control-tooltip,
-.dg-control-tooltip > .floating-tooltip__trigger {
+.dg-control-tooltip > .dg-floating-tooltip__trigger {
     display: contents;
 }

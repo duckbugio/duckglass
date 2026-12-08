@@ -1,0 +1,30 @@
+.dg-pagination-with-controls {
+    margin-top: var(--dg-space-4);
+}
+
+/* Cursor mode has no page numbers to centre, so the row is laid out here
+   rather than inline like the numbered variant. Same height and margin, so a
+   view can switch modes without the surrounding layout shifting. */
+
+.dg-pagination-with-controls--cursor,
+.dg-pagination-with-controls--numbered {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--dg-space-3);
+}
+
+/* On a phone the range, the pager and the page size do not fit one row. The
+   row wraps as a whole instead of squeezing the pager until "1 / 1" stood in a
+   column. */
+
+.dg-pagination-with-controls--numbered {
+    flex-wrap: wrap;
+    row-gap: var(--dg-space-2);
+}
+
+.dg-pagination-with-controls__cursor-buttons {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-2);
+}

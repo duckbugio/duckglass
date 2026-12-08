@@ -1128,7 +1128,7 @@ html.dg-native-shell_ios .dg-check__mark {
     content: '';
 }
 
-.dg-switch-group__rows > .settings-mobile-hub-row {
+.dg-switch-group__rows > .dg-settings-row {
     /* An action row among a group's fields (play a sample, copy) takes the row's size. */
     min-height: 48px;
     padding-block: var(--dg-space-2);
@@ -1149,7 +1149,7 @@ html.dg-native-shell_ios .dg-check__mark {
     .dg-switch-group.dg-switch-group.dg-switch-group.dg-switch-group
     .dg-switch-group__rows
     > :is(.dg-select, .dg-field),
-.settings-groups.settings-groups
+.dg-settings-groups.dg-settings-groups
     .dg-switch-group.dg-switch-group.dg-switch-group.dg-switch-group
     .dg-switch-group__rows
     > :is(.dg-select, .dg-field) {
@@ -1163,7 +1163,7 @@ html.dg-native-shell_ios .dg-check__mark {
     line-height: 1.4;
 }
 
-.dg-modal--sheet .dg-switch-group__rows > :is(.dg-switch, .settings-mobile-hub-row) {
+.dg-modal--sheet .dg-switch-group__rows > :is(.dg-switch, .dg-settings-row) {
     font-size: 17px;
 }
 
@@ -2707,7 +2707,7 @@ html.dg-native-shell_ios .dg-check__mark {
         right: 16px;
         gap: var(--dg-space-2);
 
-        button:not(.filter-sheet__clear) {
+        button:not(.dg-filter-sheet__clear) {
             width: 44px;
             height: 44px;
             border-radius: 50%;
@@ -2776,7 +2776,7 @@ html.dg-native-shell_ios .dg-check__mark {
     }
 }
 
-.app-divider-table {
+.dg-divider-table {
     @include divider.table-rows;
 }
 

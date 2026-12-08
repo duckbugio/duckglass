@@ -294,7 +294,7 @@ it('retains navigation intent through child layout effects until modal effects c
     expect(hasPendingOverlay()).toBe(false);
 });
 
-it.each(['dg-popup', 'dg-tooltip', 'floating-tooltip__content', 'dg-toast'])(
+it.each(['dg-popup', 'dg-tooltip', 'dg-floating-tooltip__content', 'dg-toast'])(
     'updates native mask regions when a %s portal appears, changes size and disappears',
     async (kind) => {
         lease.update.mockReset().mockResolvedValue(undefined);

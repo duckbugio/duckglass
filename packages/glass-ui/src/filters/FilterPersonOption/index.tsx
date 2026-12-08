@@ -27,7 +27,7 @@ export const FilterPersonOption = ({
     icon,
     tooltip,
 }: FilterPersonOptionProps) => (
-    <span className="filter-participant-option">
+    <span className="dg-filter-person-option">
         <span aria-hidden="true">
             <Avatar
                 name={name}
@@ -40,10 +40,10 @@ export const FilterPersonOption = ({
         </span>
         {tooltip ? (
             <Tooltip content={tooltip} openDelay={TOOLTIP_OPEN_DELAY}>
-                <span className="filter-participant-option__label">{label}</span>
+                <span className="dg-filter-person-option__label">{label}</span>
             </Tooltip>
         ) : (
-            <span className="filter-participant-option__label">{label}</span>
+            <span className="dg-filter-person-option__label">{label}</span>
         )}
     </span>
 );

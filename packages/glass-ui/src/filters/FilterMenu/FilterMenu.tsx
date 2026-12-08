@@ -111,7 +111,7 @@ const FilterMenuContent = ({
                 <>
                     <FilterOptionSeparator />
                     <button type="button" className="dg-filter-menu__clear" onClick={onClear}>
-                        <i className="filter-option-mark" aria-hidden="true">
+                        <i className="dg-filter-option-mark" aria-hidden="true">
                             <Icon data={Xmark} size={14} />
                         </i>
                         {t('common.clear')}

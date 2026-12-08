@@ -1,0 +1,22 @@
+.dg-row-actions-menu-trigger {
+    width: var(--dg-row-action-size, 26px);
+    height: var(--dg-row-action-size, 26px);
+}
+
+:is(tr, .dg-item-card-two-rows, [data-row-actions]):has(.dg-row-actions-menu-anchor) {
+    position: relative;
+}
+
+.dg-row-actions-menu-anchor {
+    position: absolute;
+    inset-inline-end: 8px;
+    pointer-events: none;
+}
+
+.dg-row-actions-menu-anchor .dg-row-actions-menu-trigger:not(:focus-visible) {
+    opacity: 0;
+}
+
+.dg-row-actions-menu-anchor .dg-row-actions-menu-trigger:focus-visible {
+    pointer-events: auto;
+}

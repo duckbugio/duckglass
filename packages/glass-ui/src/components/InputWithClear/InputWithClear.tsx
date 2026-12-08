@@ -13,8 +13,8 @@ type InputWithClearProps = Omit<TextInputProps, 'endContent'> & {
     optional?: boolean;
 };
 
-const WRAPPER_CLASS = 'input-with-clear-optional';
-const CLEAR_BTN_CLASS = 'input-clear-btn';
+const WRAPPER_CLASS = 'dg-input-with-clear-optional';
+const CLEAR_BTN_CLASS = 'dg-input-clear-button';
 
 export const InputWithClear: FC<InputWithClearProps> = ({
     onClear,

@@ -26,19 +26,19 @@ export const RangeSlider: FC<RangeSliderProps> = ({
     description,
 }) => {
     return (
-        <div className="range-slider">
-            <div className="range-slider__header">
+        <div className="dg-range-slider">
+            <div className="dg-range-slider__header">
                 <Text as="label" variant="subheader-2">
                     {label}
                 </Text>
                 {valueLabel === undefined ? null : (
-                    <Text variant="body-2" color="secondary" className="range-slider__value">
+                    <Text variant="body-2" color="secondary" className="dg-range-slider__value">
                         {valueLabel}
                     </Text>
                 )}
             </div>
             <Slider
-                className="range-slider__input"
+                className="dg-range-slider__input"
                 min={min}
                 max={max}
                 step={step}

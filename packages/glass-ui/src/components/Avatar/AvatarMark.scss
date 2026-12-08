@@ -2,7 +2,7 @@
 // surface under the row (a card by default; `--avatar-mark-surface` elsewhere), so it reads over
 // any picture in both themes. Running is a small pulsing dot; locked dims the avatar.
 
-.avatar-mark {
+.dg-avatar-mark {
     position: relative;
     display: inline-flex;
     flex: none;
@@ -41,7 +41,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .avatar-mark__pulse {
+    .dg-avatar-mark__pulse {
         animation: none;
     }
 }

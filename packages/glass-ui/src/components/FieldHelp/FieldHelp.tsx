@@ -24,7 +24,7 @@ export const FieldHelp = ({title, env, description}: FieldHelpProps) => {
             <button
                 ref={anchorRef}
                 type="button"
-                className="field-help"
+                className="dg-field-help"
                 aria-label={title ? t('common.helpFor', {field: title}) : t('common.help')}
                 aria-describedby={open ? id : undefined}
                 onMouseEnter={enter}
@@ -42,12 +42,12 @@ export const FieldHelp = ({title, env, description}: FieldHelpProps) => {
                 anchorRef={anchorRef}
                 placement="bottom-end"
                 onOpenChange={setOpen}
-                className="field-help-popup"
+                className="dg-field-help-popup"
             >
                 <div
                     id={id}
                     role="tooltip"
-                    className="field-help-content"
+                    className="dg-field-help-content"
                     onMouseEnter={show}
                     onMouseLeave={leave}
                 >

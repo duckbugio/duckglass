@@ -59,6 +59,7 @@ export const CircleCheck = iconComponent(icons.circleCheck);
 export const CircleQuestion = iconComponent(icons.circleHelp);
 export const CodeMerge = iconComponent(icons.gitMerge);
 export const Copy = iconComponent(icons.copy);
+export const Ellipsis = iconComponent(icons.ellipsis);
 export const FileText = iconComponent(icons.fileText);
 export const Info = iconComponent(icons.info);
 export const List = iconComponent(icons.list);
@@ -69,6 +70,7 @@ export const Plus = iconComponent(icons.plus);
 export const SearchIcon = ({size = 18, ...props}: SvgIconProps) => (
     <SvgIcon icon={icons.search} size={size} {...props} />
 );
+export const TrashBin = iconComponent(icons.trash2);
 export const TriangleAlert = iconComponent(icons.triangleAlert);
 export const TriangleExclamation = TriangleAlert;
 export const X = iconComponent(icons.close);

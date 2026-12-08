@@ -1,0 +1,429 @@
+@use '../../styles/divider';
+
+.dg-record {
+    display: grid;
+    gap: var(--dg-space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dg-record__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-1) var(--dg-space-3);
+    flex-wrap: wrap;
+    min-height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+
+    > :first-child {
+        display: flex;
+        flex: 1 1 12ch;
+        min-width: 0;
+    }
+
+    > :nth-child(2) {
+        display: flex;
+        max-width: 100%;
+    }
+
+    .dg-record__action.dg-ui-button {
+        height: auto;
+        min-height: 20px;
+        padding: 0;
+        border: 0;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        text-align: start;
+
+        .dg-ui-button__label {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+.dg-record-table__row-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--dg-space-2);
+    min-width: 0;
+
+    > :first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.dg-record-table.dg-card {
+    --dg-record-selection-width: 44px;
+    --dg-record-row-radius: 24px;
+
+    position: relative;
+    margin-bottom: var(--dg-space-4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    // A transparent shell has nothing to frost; the blur only cost a layer per table,
+    // and grouped pull requests stack dozens of them in one scroller.
+    backdrop-filter: none;
+
+    .dg-table-wrap {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    .dg-table {
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .dg-table thead::after {
+        content: '';
+        display: table-row;
+        height: 12px;
+    }
+
+    .dg-table th {
+        box-sizing: border-box;
+        height: 40px;
+        padding: 0 var(--dg-space-4);
+        border-bottom: 0;
+        background: var(--dg-toolbar-control-bg);
+        background-clip: padding-box;
+        color: var(--dg-text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+
+    .dg-table th:first-child {
+        border-top-left-radius: var(--dg-radius-md);
+        border-bottom-left-radius: var(--dg-radius-md);
+    }
+
+    .dg-table th:last-child {
+        border-top-right-radius: var(--dg-radius-md);
+        border-bottom-right-radius: var(--dg-radius-md);
+    }
+
+    .dg-table td {
+        padding: var(--dg-space-3) var(--dg-space-4);
+        background: var(--dg-surface-solid);
+        border-bottom: 0;
+    }
+
+    .dg-table .dg-record-table__actions {
+        padding-inline: var(--dg-space-2);
+    }
+
+    .dg-table tbody tr.dg-table__row--selected td {
+        background: var(--dg-navigation-active-hover);
+    }
+
+    // A touch leaves no hover behind.
+    @media (hover: hover) {
+        .dg-table tbody tr[data-interactive='true']:hover {
+            background: transparent;
+
+            td {
+                background: color-mix(in sRGB, var(--dg-surface-solid) 97%, var(--dg-fill-accent));
+            }
+        }
+    }
+
+    &.dg-record-table--grouped
+        .dg-table-wrap
+        .dg-table
+        tbody
+        tr.dg-record-table__group-end:not(:last-child)
+        > td:last-child::after {
+        content: none;
+    }
+
+    .dg-table tbody td:first-child {
+        position: relative;
+    }
+
+    @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+        .dg-table tbody tr[data-interactive='true']:hover td:first-child::before {
+            position: absolute;
+            inset: var(--dg-record-marker-top, 8px) auto var(--dg-record-marker-bottom, 8px) 0;
+            min-height: 8px;
+            max-height: calc(100% - 16px);
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--dg-fill-accent);
+            content: '';
+        }
+    }
+
+    .dg-table tbody tr:first-child td:first-child {
+        --dg-record-marker-top: min(var(--dg-record-row-radius), calc(50% - 4px));
+        border-top-left-radius: var(--dg-record-row-radius);
+    }
+
+    .dg-table tbody tr:first-child td:last-child {
+        border-top-right-radius: var(--dg-record-row-radius);
+    }
+
+    .dg-table tbody tr:last-child td:first-child {
+        --dg-record-marker-bottom: min(var(--dg-record-row-radius), calc(50% - 4px));
+        border-bottom-left-radius: var(--dg-record-row-radius);
+    }
+
+    .dg-table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: var(--dg-record-row-radius);
+    }
+
+    .dg-table td .dg-link {
+        color: var(--dg-text-primary);
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 400;
+        text-decoration: none;
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration: none;
+            }
+        }
+    }
+
+    .dg-record-table__message {
+        --dg-record-message-gap: 2px;
+    }
+
+    .dg-record-table__metadata + div {
+        margin-top: var(--dg-space-1);
+    }
+
+    .dg-record-table__metadata {
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 400;
+    }
+
+    .dg-table .dg-table__selection {
+        box-sizing: border-box;
+        width: var(--dg-record-selection-width);
+        padding-inline: 0;
+        text-align: center;
+
+        .dg-check {
+            display: flex;
+            width: max-content;
+            margin-inline: auto;
+        }
+    }
+
+    .dg-table th:nth-child(2),
+    .dg-table td:nth-child(2) {
+        padding-left: 0;
+    }
+}
+
+.dg-record-table:has(.dg-record-table__bulk-actions) .dg-table th:not(:first-child) {
+    color: transparent;
+
+    > * {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.dg-record-table.dg-card .dg-record-table__bulk-actions {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    left: var(--dg-record-selection-width);
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+    height: 40px;
+    gap: var(--dg-space-2);
+    padding: var(--dg-space-1) var(--dg-space-2);
+    overflow: auto hidden;
+    border-radius: 0 16px 16px 0;
+    scrollbar-width: thin;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    :is(.dg-ui-button, .dg-ui-icon-button) {
+        box-sizing: border-box;
+        min-width: 32px;
+        min-height: 32px;
+        height: 32px;
+        padding: 0 var(--dg-space-3);
+        border: 0;
+        border-radius: var(--dg-toolbar-control-radius, 12px);
+        color: var(--dg-neutral-color);
+        background: var(--dg-toolbar-control-bg);
+        box-shadow: var(--dg-toolbar-control-shadow);
+        font-size: 13px;
+        font-weight: 400;
+        backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+        transition: var(--dg-toolbar-control-material-transition);
+
+        @media (hover: hover) {
+            &:hover:not(:disabled) {
+                color: var(--dg-text-primary);
+                background: var(--dg-surface-solid);
+                box-shadow: var(--dg-toolbar-control-shadow);
+            }
+        }
+
+        &:active:not(:disabled) {
+            background: var(--dg-interaction-pressed);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--dg-interaction-focus);
+            outline-offset: 2px;
+        }
+
+        &::after {
+            content: none;
+        }
+
+        .dg-icon {
+            width: 16px;
+            height: 16px;
+            animation: none;
+        }
+    }
+}
+
+.dg-record-table--compact.dg-card .dg-table {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
+        width: calc(100% + 2 * var(--dg-page-inset, 12px));
+        margin-inline: calc(-1 * var(--dg-page-inset, 12px));
+
+        .dg-table-wrap {
+            overflow: clip;
+        }
+
+        .dg-table thead::after {
+            height: 0;
+        }
+
+        .dg-table :is(th, td):not(.dg-table__selection) {
+            padding-inline: var(--dg-page-inset, var(--dg-space-3));
+        }
+
+        .dg-table :is(thead, tbody) tr :is(th, td):is(:first-child, :last-child) {
+            border-radius: 0;
+        }
+
+        .dg-table {
+            @include divider.table-rows;
+        }
+
+        .dg-table tbody {
+            > .dg-record-table__group-start > td {
+                @include divider.list-edges(start);
+            }
+
+            > .dg-record-table__group-end > td {
+                @include divider.list-edges(end);
+
+                &:last-child::after {
+                    content: none;
+                }
+            }
+        }
+
+        .dg-table th {
+            background: transparent;
+        }
+    }
+}
+
+// Beside a foldable's side bar the list cannot run to the screen edge, so it stays a card
+// on the same line as the toolbar.
+
+@media (max-width: 768px) {
+    html[data-side-bar] .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
+        width: 100%;
+        margin-inline: 0;
+
+        .dg-table tbody {
+            > .dg-record-table__group-start > td {
+                &:first-child {
+                    border-start-start-radius: var(--dg-record-row-radius);
+                }
+
+                &:last-child {
+                    border-start-end-radius: var(--dg-record-row-radius);
+                }
+            }
+
+            > .dg-record-table__group-end > td {
+                &:first-child {
+                    border-end-start-radius: var(--dg-record-row-radius);
+                }
+
+                &:last-child {
+                    border-end-end-radius: var(--dg-record-row-radius);
+                }
+            }
+
+            > :is(.dg-record-table__group-start, .dg-record-table__group-end) > td {
+                border-block: 0;
+                box-shadow: none;
+            }
+        }
+    }
+}
+
+// A record list inside a sheet stands edge to edge between two hairlines, as a page lists
+// them on a phone: no card, no rounded cells (a pull request's runs, a server's history).
+
+.dg-sheet-records {
+    .dg-table-wrap {
+        overflow: clip;
+    }
+
+    .dg-record-table.dg-card:has(.dg-table) {
+        @include divider.list-edges;
+
+        border-inline: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .dg-table :is(th, td):not(.dg-table__selection) {
+        padding-inline: var(--dg-native-sheet-inset-left, var(--dg-space-5));
+    }
+
+    // As specific as the table's own corner cells, which round the first and last row.
+    .dg-record-table.dg-card .dg-table tbody > tr > td:is(:first-child, :last-child),
+    .dg-table tbody tr > td {
+        border-radius: 0;
+    }
+
+    .dg-table {
+        @include divider.table-rows;
+    }
+}
+
+.dg-record-table .dg-table__empty {
+    padding: 0;
+}

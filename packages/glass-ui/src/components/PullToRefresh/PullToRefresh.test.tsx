@@ -31,7 +31,7 @@ const finishCycle = (target: Element) => {
     fireEvent(
         target,
         Object.assign(new Event('webkitAnimationIteration', {bubbles: true}), {
-            animationName: 'dg-pull-refresh-spin',
+            animationName: 'dg-pull-to-refresh-spin',
         }),
     );
 };
@@ -83,7 +83,7 @@ describe('mobile list pull to refresh', () => {
         expect(firstMove.defaultPrevented).toBe(true);
         expect(hapticImpact).not.toHaveBeenCalled();
         fireEvent.touchMove(list, {touches: [{clientX: 10, clientY: 110}]});
-        expect(list.querySelector('.pull-to-refresh__indicator')).toHaveStyle({height: '60px'});
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toHaveStyle({height: '60px'});
         fireEvent.touchMove(list, {touches: [{clientX: 10, clientY: 111}]});
         expect(hapticImpact).toHaveBeenCalledExactlyOnceWith('light');
         fireEvent.touchEnd(list);
@@ -209,7 +209,7 @@ describe('mobile list pull to refresh', () => {
         attempt(10, 20);
         attempt(130, 150);
         expect(refresh).not.toHaveBeenCalled();
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeNull();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeNull();
     });
 
     it('discards a fully armed pull when the system cancels the touch', () => {
@@ -217,10 +217,10 @@ describe('mobile list pull to refresh', () => {
         mobile(<PullList refresh={refresh} />);
         const list = screen.getByTestId('list');
         pullDown(list);
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeVisible();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeVisible();
         fireEvent.touchCancel(list);
         expect(refresh).not.toHaveBeenCalled();
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeNull();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeNull();
     });
 
     it('lets a nested list own its gesture without refreshing the outer list', () => {
@@ -270,7 +270,7 @@ describe('mobile list pull to refresh', () => {
         screen.getByTestId('page').setAttribute('data-navigation-dragging', 'true');
         fireEvent.touchEnd(list);
         expect(refresh).not.toHaveBeenCalled();
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeNull();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeNull();
     });
 
     it('does not refresh the page when an overlay opens before release', () => {
@@ -287,7 +287,7 @@ describe('mobile list pull to refresh', () => {
         rerender(page(true));
         fireEvent.touchEnd(list);
         expect(refresh).not.toHaveBeenCalled();
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeNull();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeNull();
     });
 
     it('leaves a list inside a modal to the swipe that closes it', async () => {
@@ -303,7 +303,7 @@ describe('mobile list pull to refresh', () => {
             fireEvent.touchEnd(list);
         });
         expect(refresh).not.toHaveBeenCalled();
-        expect(list.querySelector('.pull-to-refresh__indicator')).toBeNull();
+        expect(list.querySelector('.dg-pull-to-refresh__indicator')).toBeNull();
     });
 
     it('leaves desktop list gestures unchanged', () => {

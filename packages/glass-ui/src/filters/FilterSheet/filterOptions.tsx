@@ -20,7 +20,7 @@ export function FilterOptionSeparator({label, className}: {label?: string; class
     return (
         <div
             className={
-                className ? `filter-option-separator ${className}` : 'filter-option-separator'
+                className ? `dg-filter-option-separator ${className}` : 'dg-filter-option-separator'
             }
             role="separator"
             aria-label={label}
@@ -30,7 +30,7 @@ export function FilterOptionSeparator({label, className}: {label?: string; class
 
 export function FilterOptionMark() {
     return (
-        <i className="filter-option-mark" aria-hidden="true" data-native-picker-decoration>
+        <i className="dg-filter-option-mark" aria-hidden="true" data-native-picker-decoration>
             <Check size={14} />
         </i>
     );
@@ -70,7 +70,7 @@ export function FilterOptionIcon({
     const data = option.icon ?? (reset && marked ? List : undefined);
     if (!data) return null;
     return (
-        <span className="filter-option-icon" aria-hidden="true">
+        <span className="dg-filter-option-icon" aria-hidden="true">
             <Icon data={data} size={18} style={{color: option.color}} />
         </span>
     );

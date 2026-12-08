@@ -107,7 +107,7 @@ export const SwitchGroup = ({
     hint?: ReactNode;
 }) => (
     <div className="dg-switch-group">
-        {title ? <div className="settings-mobile-hub-group__header">{title}</div> : null}
+        {title ? <div className="dg-settings-group__header">{title}</div> : null}
         <div className="dg-switch-group__rows">{children}</div>
         {hint ? <p className="dg-switch-group__hint">{hint}</p> : null}
     </div>

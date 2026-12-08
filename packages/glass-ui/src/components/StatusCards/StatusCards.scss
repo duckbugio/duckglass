@@ -1,0 +1,174 @@
+@use '../../styles/list/theme' as list-theme;
+@use '../../styles/scrollEdge';
+
+.dg-status-cards {
+    @include list-theme.light;
+
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    gap: var(--dg-space-2);
+    /* Room for the card shadow inside the scroll area. */
+    margin-block: -4px;
+    padding-block: var(--dg-space-1) var(--dg-space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.dg-root_theme_dark .dg-status-cards {
+    @include list-theme.dark;
+}
+
+@media (max-width: 768px) {
+    .dg-app-shell--mobile .dg-status-cards {
+        margin-inline: calc(var(--dg-page-inset, 0px) * -1);
+        padding-inline: var(--dg-page-inset, 0px);
+        scrollbar-width: none;
+    }
+
+    // Beside a foldable's side bar the cards end with the list, not under the bar.
+    html[data-side-bar='right'] .dg-app-shell--mobile .dg-status-cards {
+        margin-right: 0;
+        padding-right: 0;
+    }
+
+    html[data-side-bar='left'] .dg-app-shell--mobile .dg-status-cards {
+        margin-left: 0;
+        padding-left: 0;
+    }
+}
+
+/* Cards that go on past an edge fade out there. Without overflow the timeline is inactive
+   and nothing fades. */
+
+@property --status-cards-fade-start {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@property --status-cards-fade-end {
+    inherits: false;
+    initial-value: 0px;
+    syntax: '<length>';
+}
+
+@keyframes status-cards-fade {
+    0% {
+        --status-cards-fade-start: 0px;
+        --status-cards-fade-end: 24px;
+    }
+
+    10%,
+    90% {
+        --status-cards-fade-start: 24px;
+        --status-cards-fade-end: 24px;
+    }
+
+    100% {
+        --status-cards-fade-start: 24px;
+        --status-cards-fade-end: 0px;
+    }
+}
+
+@mixin edge-fade {
+    mask-image: scrollEdge.mask-both(
+        right,
+        var(--status-cards-fade-start),
+        var(--status-cards-fade-end)
+    );
+    animation: status-cards-fade linear;
+    animation-timeline: scroll(self inline);
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (min-width: 769px) {
+        .dg-status-cards {
+            @include edge-fade;
+        }
+    }
+
+    @media (max-width: 768px) {
+        html[data-side-bar] .dg-app-shell--mobile .dg-status-cards {
+            @include edge-fade;
+        }
+    }
+}
+
+.dg-status-card {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 150px;
+    min-height: 86px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--dg-space-2);
+    padding: var(--dg-space-3) var(--dg-space-4);
+    border: 1px solid var(--dg-ui-card-border);
+    border-radius: var(--dg-radius-md);
+    color: var(--dg-ui-text);
+    background: var(--dg-ui-card-bg);
+    box-shadow: var(--dg-ui-card-shadow);
+    font: inherit;
+    text-align: left;
+    cursor: var(--dg-cursor-action, pointer);
+
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--dg-ui-card-border-hover);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dg-ui-focus);
+        outline-offset: -2px;
+    }
+
+    &[aria-pressed='true'] .dg-status-card__label {
+        color: var(--dg-ui-text);
+    }
+}
+
+/* The filter carries the accent; a choice here only quiets the other cards. */
+
+.dg-status-cards:has([aria-pressed='true']) .dg-status-card[aria-pressed='false'] {
+    border-color: transparent;
+    background: color-mix(in sRGB, var(--dg-ui-card-bg) 45%, transparent);
+    box-shadow: none;
+
+    .dg-status-card__count,
+    .dg-status-card__icon {
+        opacity: 0.55;
+    }
+}
+
+.dg-status-card__label {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-2);
+    min-width: 0;
+    color: var(--dg-ui-muted);
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+.dg-status-card__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+.dg-status-card__count {
+    font-size: 26px;
+    font-weight: 650;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.dg-status-card__skeleton {
+    width: 54px;
+    height: 26px;
+}

@@ -86,7 +86,7 @@
     padding: var(--dg-space-2) var(--dg-space-2) 0;
 }
 
-.filter-sheet .dg-filter-menu__search {
+.dg-filter-sheet .dg-filter-menu__search {
     padding: 0 0 var(--dg-space-3);
 }
 
@@ -121,7 +121,7 @@
     text-align: left;
     cursor: var(--dg-cursor-action, pointer);
 
-    > .filter-option-mark {
+    > .dg-filter-option-mark {
         color: inherit;
     }
 

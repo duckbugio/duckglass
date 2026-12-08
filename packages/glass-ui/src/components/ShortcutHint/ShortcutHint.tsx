@@ -40,9 +40,9 @@ export const ShortcutHint = ({
     const label = getShortcutLabel(keys);
 
     return (
-        <span className="shortcut-hint">
+        <span className="dg-shortcut-hint">
             <span>{children}</span>
-            <kbd className="shortcut-hint__keys">{label}</kbd>
+            <kbd className="dg-shortcut-hint__keys">{label}</kbd>
         </span>
     );
 };

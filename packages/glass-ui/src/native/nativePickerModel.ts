@@ -5,10 +5,10 @@ import {nativePickerArtworkIsTemplate} from './nativePickerArtwork';
 export type NativePicker = NonNullable<NavigationItem['picker']>;
 const QUERY_INPUT = 'input:not([type="checkbox"]):not([type="radio"])';
 const OPTIONS =
-    'button, input[type="checkbox"], input[type="radio"], .dg-filter-menu__empty, .observability-select__empty';
+    'button, input[type="checkbox"], input[type="radio"], .dg-filter-menu__empty, .dg-filter-select__empty';
 
 const optionState = (option: HTMLElement) => {
-    if (option.matches('.dg-filter-menu__empty, .observability-select__empty'))
+    if (option.matches('.dg-filter-menu__empty, .dg-filter-select__empty'))
         return {selectionMode: 'action' as const, selected: false, disabled: true};
     if (isHTMLTag(option, 'input')) {
         const choiceMode = option.type === 'radio' ? 'single' : 'multiple';
@@ -111,7 +111,7 @@ export function readNativePicker(
         separator = null;
     }
     const emptyText = root
-        .querySelector('.dg-filter-menu__empty, .observability-select__empty')
+        .querySelector('.dg-filter-menu__empty, .dg-filter-select__empty')
         ?.textContent?.trim();
     return {
         title,

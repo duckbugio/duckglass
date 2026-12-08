@@ -28,7 +28,7 @@ const stageProps = (refreshing: boolean) =>
 
 const defaultIndicator: PullRefreshIndicator = ({refreshing}) => (
     <span
-        className="dg-pull-refresh__spinner"
+        className="dg-pull-to-refresh__spinner"
         data-pull-refresh-cycle=""
         data-active={refreshing || undefined}
     />
@@ -61,7 +61,7 @@ export const usePullToRefresh = <T extends HTMLElement = HTMLDivElement>(
     };
     const indicator = refresh && pull.distance > 0 && (
         <div
-            className="pull-to-refresh__indicator"
+            className="dg-pull-to-refresh__indicator"
             data-refreshing={pull.refreshing || undefined}
             style={indicatorStyle}
             onAnimationIteration={(event) => {
@@ -69,7 +69,7 @@ export const usePullToRefresh = <T extends HTMLElement = HTMLDivElement>(
                     pull.finishAnimation();
             }}
         >
-            <span className="dg-pull-refresh__stage" {...stageProps(pull.refreshing)}>
+            <span className="dg-pull-to-refresh__stage" {...stageProps(pull.refreshing)}>
                 {renderIndicator({progress: pull.progress, refreshing: pull.refreshing})}
             </span>
         </div>
@@ -99,7 +99,7 @@ export const PullToRefresh = ({
     );
     return (
         <div
-            className={[className, fill && 'pull-to-refresh--fill'].filter(Boolean).join(' ')}
+            className={[className, fill && 'dg-pull-to-refresh--fill'].filter(Boolean).join(' ')}
             aria-busy={refreshing || undefined}
             {...gestureProps}
         >
