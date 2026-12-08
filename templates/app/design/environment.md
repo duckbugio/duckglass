@@ -36,10 +36,13 @@ the dev server.
 | --- | --- |
 | The app in the Tauri shell | `npm run macos` (`tauri dev` on port 5173) |
 | A debug bundle | `npm run macos:build`: `src-tauri/target/debug/bundle/macos/Billing.app` |
-| A capture | Not yet verified (no capture of the macOS content so far). Intended: the window id of `Billing` from `CGWindowListCopyWindowInfo` (the `swift -e` line in the skill's `references/environment.md`), then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission |
+| A capture | The window id of `Billing` from `CGWindowListCopyWindowInfo` (the `swift -e` line in the skill's `references/environment.md`), then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission. Bring the window to the front first: an inactive window draws its controls dimmed and create without the accent. Verified for `list-macos-dark` |
+| The theme | The app follows the system appearance or Settings → Preferences → Appearance. The ad-hoc signed debug bundle refuses a debugger, so storage cannot be set from outside |
 
-**How to tell it is running correctly**: one titlebar with the traffic lights over the
-sidebar; glass toolbar controls; the sidebar resizes and collapses.
+**How to tell it is running correctly**: one 32 px titlebar band with the traffic lights
+and "Billing · Invoices" above the sidebar and the page; the toolbar's search, "…",
+settings and create are glass buttons, create in the accent; the sidebar resizes and
+collapses.
 
 ## iPhone, iPad and iPhone Duo simulators
 

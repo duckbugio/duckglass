@@ -25,7 +25,7 @@ seems to need it has found a kit gap. Report it; do not bridge it in a page.
 | Action menus (`presentation="actions"`), the row long press | System menu; context menu with a lifted row | Anchored popup; the kit's sheet |
 | `Button native`, `SheetTabs`, segmented controls | System control | HTML control |
 | `DatePicker`, native pickers behind `Select` | The platform's picker | The kit's popup |
-| Sidebar, window titlebar on macOS | Glass material under one drag region | HTML sidebar |
+| Window titlebar on macOS | One drag region the width of the window: the traffic lights and the app · section · page title. The sidebar below it is the HTML sidebar; there is no native sidebar material yet | No titlebar band |
 
 Older systems, a pinch-zoomed page and every browser get the HTML presentation of the
 same component. You write one composition; you do not choose.
@@ -120,7 +120,7 @@ Seen native while building the template (`templates/app/design/references/`):
 | iPhone 17 | Tab bar (accent selection, badge), header title with subtitle and the trailing glass group, filter strip and native filter sheet, search circle expanding to a field over the keyboard, context menu on a row (disabled items with descriptions, Delete last), the sheet's "…" menu, the record page sheet with its footer, the unsaved-changes prompt from the close button and from a swipe, the settings layer and hub, a cold start without a flash; light and dark |
 | iPad Pro 13-inch (M5) | Sidebar with badge and plan footer; toolbar with facets, search, "…", settings and create, in glass. From captures only: not driven by taps |
 | iPhone Duo | Closed: tabs and header in the vertical strip beside the page. Open: rail sidebar and toolbar. The invoice sheet kept open across open, half open and closed; light and dark |
-| macOS | `macos:build` builds and the window opens. Its content is not yet verified: titlebar drag, sidebar glass, toolbar controls and tint |
+| macOS | Dark, from a capture of the debug bundle: one 32 px titlebar band with the traffic lights and the window title above the sidebar and the page; the toolbar's search, "…", settings and create as glass buttons, create in the accent; the sidebar is the HTML one on a solid surface. Not seen: a pointer drag of the titlebar (the band is `data-tauri-drag-region`), the light theme, the record sheet, settings and sign-in |
 
 Not yet verified on any device: the accent tint in pickers, alerts and a window opened
 after the tint was set; the back-swipe underlay; tab takeover between section roots;
