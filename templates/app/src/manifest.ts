@@ -1,6 +1,8 @@
 import {icons} from '@duckbug/glass-icons';
 import {t} from '@duckbug/glass-intl';
 import {defineManifest} from '@duckbug/glass-shell';
+import {createElement} from 'react';
+import markUrl from './icons/mark.svg';
 import {signOut, useSessionRestoring, useSignedOut, useUser} from './mock/session';
 import {useDueCount} from './sections/invoices/data';
 import {PlanFooter} from './sections/settings/PlanFooter';
@@ -10,7 +12,9 @@ import {PlanFooter} from './sections/settings/PlanFooter';
  * state's icon all derive from this list. Titles are functions so they follow the language.
  */
 export const manifest = defineManifest({
-    app: {name: 'Billing'},
+    // The collapsed rail shows the mark (the app icon's glyph, Lucide file-text, ISC); with
+    // none it shows nothing, never an initial.
+    app: {name: 'Billing', mark: createElement('img', {src: markUrl, alt: ''})},
     groups: [{id: 'main'}],
     sections: [
         {
