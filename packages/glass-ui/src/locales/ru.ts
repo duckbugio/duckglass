@@ -79,6 +79,7 @@ export const ru: Dictionary = {
     'layout.resizeSidebar': 'Изменить ширину боковой панели',
     'layout.sideMenu.defaultTitle': 'Меню',
     'list.loadMore': 'Загрузить ещё',
+    'list.emptyHint': 'Попробуйте изменить фильтры, поисковый запрос или период.',
     'mediaViewer.download': 'Скачать',
     'mediaViewer.next': 'Следующее',
     'mediaViewer.openOriginal': 'Открыть оригинал',

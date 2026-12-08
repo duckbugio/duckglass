@@ -19,7 +19,9 @@ export const AvatarImageProvider = AvatarImageContext.Provider;
 
 export type AvatarProps = {
     name: string;
+    /** A picture URL; it wins over the stored picture of `entityId`. */
     src?: string;
+    /** Looked up through `AvatarImageProvider` when there is no `src`. */
     entityId?: string;
     /**
      * Glyph for an entity that has no stored picture at all — it replaces the

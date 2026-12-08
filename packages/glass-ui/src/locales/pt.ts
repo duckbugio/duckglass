@@ -81,6 +81,7 @@ export const pt: Dictionary = {
     'layout.resizeSidebar': 'Redimensionar painel lateral',
     'layout.sideMenu.defaultTitle': 'Menu',
     'list.loadMore': 'Carregar mais',
+    'list.emptyHint': 'Tente alterar os filtros, a pesquisa ou o período.',
     'mediaViewer.download': 'Transferir',
     'mediaViewer.next': 'Seguinte',
     'mediaViewer.openOriginal': 'Abrir original',

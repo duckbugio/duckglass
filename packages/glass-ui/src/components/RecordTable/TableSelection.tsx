@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {shouldHandleSpaLinkNavigation} from '../../navigation/shouldHandleSpaLinkNavigation';
 import {usePullToRefresh} from '../PullToRefresh';
+import {t} from '../../intl';
 import './RecordTable.scss';
 import {
     Card,
@@ -29,6 +30,7 @@ type TableProps<I extends TableDataItem> = {
     data: I[];
     columns: TableColumnConfig<I>[];
     emptyMessage: string;
+    /** Under the empty title; defaults to a hint to change the filters, search or period. */
     emptyDescription?: string;
     /** Replaces the default empty state of a `records` table. */
     empty?: ReactNode;
@@ -131,7 +133,7 @@ const TableSelection = <I extends TableDataItem>({
                         <EmptyState
                             fill
                             title={emptyMessage}
-                            description={emptyDescription}
+                            description={emptyDescription ?? t('list.emptyHint')}
                             className="dg-record-table__empty-state"
                         />
                     )}

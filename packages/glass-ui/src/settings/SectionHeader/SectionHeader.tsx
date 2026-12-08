@@ -42,9 +42,12 @@ function SectionHeaderView({
     );
 }
 
-// The sheet's header, the shell's compact header or a settings layer may already name the
-// open section. When this heading says exactly the same, it is dropped instead of repeating
-// the header right below it; subsection headings with their own text stay.
+/**
+ * A section heading with an optional subtitle. On every layout, a heading equal to the title of
+ * `HeaderTitleContext` or `SheetTitleContext` (the shell's header, a sheet's header or a
+ * settings layer) is dropped instead of repeating the header right above it; the subtitle and
+ * subsection headings with their own text stay.
+ */
 export function SectionHeader(props: SectionHeaderProps) {
     const sheetTitle = useContext(SheetTitleContext);
     const headerTitle = useContext(HeaderTitleContext);

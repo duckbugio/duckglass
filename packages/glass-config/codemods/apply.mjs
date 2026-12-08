@@ -23,6 +23,7 @@ const TEXT_EXTENSIONS = new Set([...SOURCE_EXTENSIONS, ...STYLE_EXTENSIONS, '.ht
 
 /**
  * @param {{exact: Record<string, string>, prefixes: [string, string][]}} table
+ * @returns {(name: string) => string} the new name of an old one, or the name itself
  */
 function makeRenamer(table) {
     const {exact} = table;
@@ -36,7 +37,10 @@ function makeRenamer(table) {
     };
 }
 
-/** Builds the rewriters from the JSON maps. */
+/**
+ * Builds the rewriters from the JSON maps.
+ * @returns {object} the property, class, identifier and module renamers
+ */
 export function loadMaps() {
     const tokens = readJson('tokens.json');
     const names = readJson('names.json');
@@ -89,6 +93,7 @@ function protectSpecifiers(text, rewriteModule) {
  * @param {ReturnType<typeof loadMaps>} maps
  * @param {{tokens?: boolean, classes?: boolean, names?: boolean, modules?: boolean}} what
  * @param {(kind: string, from: string, to: string) => void} [seen]
+ * @returns {string} the rewritten text
  */
 export function rewrite(text, extension, maps, what, seen = () => {}) {
     const style = STYLE_EXTENSIONS.has(extension);

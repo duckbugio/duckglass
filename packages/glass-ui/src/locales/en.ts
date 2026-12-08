@@ -80,6 +80,7 @@ export const en: Dictionary = {
     'layout.resizeSidebar': 'Resize sidebar',
     'layout.sideMenu.defaultTitle': 'Menu',
     'list.loadMore': 'Load more',
+    'list.emptyHint': 'Try changing the filters, search query, or date range.',
     'mediaViewer.download': 'Download',
     'mediaViewer.next': 'Next',
     'mediaViewer.openOriginal': 'Open original',

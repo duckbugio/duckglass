@@ -42,6 +42,20 @@ describe('selectable record table', () => {
         expect(screen.queryByText('No signals')).not.toBeInTheDocument();
     });
 
+    it('hints at the filters when the empty state has no description of its own', () => {
+        render(
+            <TableSelection
+                variant="records"
+                columns={[{id: 'title', name: 'Title'}]}
+                emptyMessage="No signals"
+                data={[]}
+            />,
+        );
+        expect(
+            screen.getByText('Try changing the filters, search query, or date range.'),
+        ).toBeVisible();
+    });
+
     it('selects individual rows and all rows through the shared table', () => {
         render(<SelectionTable />);
         const checkboxes = screen.getAllByRole('checkbox');

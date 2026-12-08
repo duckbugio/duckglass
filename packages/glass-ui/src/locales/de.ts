@@ -82,6 +82,7 @@ export const de: Dictionary = {
     'layout.resizeSidebar': 'Breite der Seitenleiste ändern',
     'layout.sideMenu.defaultTitle': 'Menü',
     'list.loadMore': 'Mehr Ladung',
+    'list.emptyHint': 'Ändere die Filter, den Suchbegriff oder den Zeitraum.',
     'mediaViewer.download': 'Herunterladen',
     'mediaViewer.next': 'Weiter',
     'mediaViewer.openOriginal': 'Original öffnen',
