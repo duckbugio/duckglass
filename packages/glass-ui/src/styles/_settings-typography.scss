@@ -1,5 +1,9 @@
 @mixin heading {
-    font-size: clamp(20px, 2.4vw, 28px);
+    font-size: 20px;
+
+    @media (min-width: 960px) {
+        font-size: 24px;
+    }
     font-weight: 750;
     letter-spacing: -0.035em;
     line-height: 1.08;

@@ -5,8 +5,12 @@
     --dg-ui-bg: #f7f5fb;
     --dg-ui-text: #1a171f;
     --dg-ui-muted: #807988;
-    --dg-ui-accent: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
-    --dg-ui-accent-soft: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 92%, black) 9%, transparent);
+    --dg-ui-accent: color-mix(in sRGB, var(--dg-accent-tone) 92%, #000);
+    --dg-ui-accent-soft: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 92%, #000) 9%,
+        transparent
+    );
     --dg-ui-focus: var(--dg-interaction-focus, rgba(94, 87, 103, 0.52));
     --dg-ui-card-bg: rgba(255, 255, 255, 0.78);
     --dg-ui-card-bg-solid: #fff;

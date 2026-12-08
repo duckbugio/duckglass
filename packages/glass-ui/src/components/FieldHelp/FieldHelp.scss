@@ -13,9 +13,11 @@
     vertical-align: middle;
     cursor: help;
 
-    &:hover {
-        background: var(--dg-ui-control-hover);
-        color: var(--dg-ui-text);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--dg-ui-control-hover);
+            color: var(--dg-ui-text);
+        }
     }
 
     &:focus-visible {

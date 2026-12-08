@@ -9,9 +9,14 @@
     font-size: 13px;
 }
 
-.dg-filter-menu-option:hover,
 .dg-filter-menu-option:has(input:focus-visible) {
     background: var(--dg-filter-hover, var(--dg-interaction-hover));
+}
+
+@media (hover: hover) {
+    .dg-filter-menu-option:hover {
+        background: var(--dg-filter-hover, var(--dg-interaction-hover));
+    }
 }
 
 .dg-filter-menu-option[data-disabled='true'] {

@@ -27,12 +27,7 @@ html.dg-mobile-viewport {
     --dg-layout-height: var(--dg-visible-height, 100dvh);
     --dg-visible-safe-bottom: max(
         0px,
-        calc(
-            env(safe-area-inset-bottom, 0px) - max(
-                    0px,
-                    100dvh - var(--dg-visible-height, 100dvh)
-                )
-        )
+        calc(env(safe-area-inset-bottom, 0px) - max(0px, 100dvh - var(--dg-visible-height, 100dvh)))
     );
     height: var(--dg-layout-height);
     min-height: 0;
@@ -255,8 +250,7 @@ html {
     html.dg-mobile-scrollbar-hidden::-webkit-scrollbar,
     body.dg-mobile-scrollbar-hidden::-webkit-scrollbar,
     html.dg-mobile-scrollbar-hidden #root::-webkit-scrollbar,
-    html.dg-mobile-scrollbar-hidden
-        .dg-mobile-shell:not(.dg-mobile-shell_chat)::-webkit-scrollbar {
+    html.dg-mobile-scrollbar-hidden .dg-mobile-shell:not(.dg-mobile-shell_chat)::-webkit-scrollbar {
         display: none;
         width: 0;
         height: 0;
@@ -281,18 +275,58 @@ html {
 
 .dg-root_theme_dark,
 .dg-root_theme_light {
-    --dg-accent-50: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 10%, transparent);
-    --dg-accent-100: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 15%, transparent);
-    --dg-accent-150: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 20%, transparent);
-    --dg-accent-200: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 30%, transparent);
-    --dg-accent-250: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 40%, transparent);
-    --dg-accent-300: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 50%, transparent);
-    --dg-accent-350: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 60%, transparent);
-    --dg-accent-400: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 70%, transparent);
-    --dg-accent-450: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 80%, transparent);
-    --dg-accent-500: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 90%, transparent);
-    --dg-accent-550: color-mix(in srgb, var(--dg-accent-tone) 87%, black);
-    --dg-accent-550-solid: color-mix(in srgb, var(--dg-accent-tone) 87%, black);
+    --dg-accent-50: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 10%,
+        transparent
+    );
+    --dg-accent-100: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 15%,
+        transparent
+    );
+    --dg-accent-150: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 20%,
+        transparent
+    );
+    --dg-accent-200: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 30%,
+        transparent
+    );
+    --dg-accent-250: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 40%,
+        transparent
+    );
+    --dg-accent-300: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 50%,
+        transparent
+    );
+    --dg-accent-350: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 60%,
+        transparent
+    );
+    --dg-accent-400: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 70%,
+        transparent
+    );
+    --dg-accent-450: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 80%,
+        transparent
+    );
+    --dg-accent-500: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 87%, #000) 90%,
+        transparent
+    );
+    --dg-accent-550: color-mix(in sRGB, var(--dg-accent-tone) 87%, #000);
+    --dg-accent-550-solid: color-mix(in sRGB, var(--dg-accent-tone) 87%, #000);
     --dg-text-accent-heavy: var(--dg-accent-700-solid);
     --dg-accent-solid: var(--dg-accent-550-solid);
     --dg-accent-line: var(--dg-accent-600-solid);
@@ -309,19 +343,19 @@ html {
     --dg-accent-950-solid: rgb(56 40 68);
     --dg-accent-900-solid: rgb(67 45 85);
     --dg-accent-850-solid: rgb(78 50 102);
-    --dg-accent-800-solid: color-mix(in srgb, var(--dg-accent-tone) 53%, black);
-    --dg-accent-750-solid: color-mix(in srgb, var(--dg-accent-tone) 59%, black);
-    --dg-accent-700-solid: color-mix(in srgb, var(--dg-accent-tone) 66%, black);
-    --dg-accent-650-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, black);
-    --dg-accent-600-solid: color-mix(in srgb, var(--dg-accent-tone) 80%, black);
-    --dg-accent-500-solid: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
-    --dg-accent-450-solid: color-mix(in srgb, var(--dg-accent-tone) 83%, white);
-    --dg-accent-400-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, white);
-    --dg-accent-350-solid: color-mix(in srgb, var(--dg-accent-tone) 62%, white);
-    --dg-accent-300-solid: color-mix(in srgb, var(--dg-accent-tone) 52%, white);
-    --dg-accent-250-solid: color-mix(in srgb, var(--dg-accent-tone) 41%, white);
-    --dg-accent-200-solid: color-mix(in srgb, var(--dg-accent-tone) 31%, white);
-    --dg-accent-150-solid: color-mix(in srgb, var(--dg-accent-tone) 21%, white);
+    --dg-accent-800-solid: color-mix(in sRGB, var(--dg-accent-tone) 53%, #000);
+    --dg-accent-750-solid: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
+    --dg-accent-700-solid: color-mix(in sRGB, var(--dg-accent-tone) 66%, #000);
+    --dg-accent-650-solid: color-mix(in sRGB, var(--dg-accent-tone) 73%, #000);
+    --dg-accent-600-solid: color-mix(in sRGB, var(--dg-accent-tone) 80%, #000);
+    --dg-accent-500-solid: color-mix(in sRGB, var(--dg-accent-tone) 92%, #000);
+    --dg-accent-450-solid: color-mix(in sRGB, var(--dg-accent-tone) 83%, #fff);
+    --dg-accent-400-solid: color-mix(in sRGB, var(--dg-accent-tone) 73%, #fff);
+    --dg-accent-350-solid: color-mix(in sRGB, var(--dg-accent-tone) 62%, #fff);
+    --dg-accent-300-solid: color-mix(in sRGB, var(--dg-accent-tone) 52%, #fff);
+    --dg-accent-250-solid: color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff);
+    --dg-accent-200-solid: color-mix(in sRGB, var(--dg-accent-tone) 31%, #fff);
+    --dg-accent-150-solid: color-mix(in sRGB, var(--dg-accent-tone) 21%, #fff);
     --dg-accent-100-solid: rgb(238 229 247);
     --dg-accent-50-solid: rgb(244 238 250);
 
@@ -386,19 +420,19 @@ html {
 
 .dg-root_theme_dark {
     --dg-accent-1000-solid: rgb(238 229 247);
-    --dg-accent-950-solid: color-mix(in srgb, var(--dg-accent-tone) 21%, white);
-    --dg-accent-900-solid: color-mix(in srgb, var(--dg-accent-tone) 31%, white);
-    --dg-accent-850-solid: color-mix(in srgb, var(--dg-accent-tone) 41%, white);
-    --dg-accent-800-solid: color-mix(in srgb, var(--dg-accent-tone) 52%, white);
-    --dg-accent-750-solid: color-mix(in srgb, var(--dg-accent-tone) 62%, white);
-    --dg-accent-700-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, white);
-    --dg-accent-650-solid: color-mix(in srgb, var(--dg-accent-tone) 83%, white);
-    --dg-accent-600-solid: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
-    --dg-accent-500-solid: color-mix(in srgb, var(--dg-accent-tone) 80%, black);
-    --dg-accent-450-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, black);
-    --dg-accent-400-solid: color-mix(in srgb, var(--dg-accent-tone) 66%, black);
-    --dg-accent-350-solid: color-mix(in srgb, var(--dg-accent-tone) 59%, black);
-    --dg-accent-300-solid: color-mix(in srgb, var(--dg-accent-tone) 53%, black);
+    --dg-accent-950-solid: color-mix(in sRGB, var(--dg-accent-tone) 21%, #fff);
+    --dg-accent-900-solid: color-mix(in sRGB, var(--dg-accent-tone) 31%, #fff);
+    --dg-accent-850-solid: color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff);
+    --dg-accent-800-solid: color-mix(in sRGB, var(--dg-accent-tone) 52%, #fff);
+    --dg-accent-750-solid: color-mix(in sRGB, var(--dg-accent-tone) 62%, #fff);
+    --dg-accent-700-solid: color-mix(in sRGB, var(--dg-accent-tone) 73%, #fff);
+    --dg-accent-650-solid: color-mix(in sRGB, var(--dg-accent-tone) 83%, #fff);
+    --dg-accent-600-solid: color-mix(in sRGB, var(--dg-accent-tone) 92%, #000);
+    --dg-accent-500-solid: color-mix(in sRGB, var(--dg-accent-tone) 80%, #000);
+    --dg-accent-450-solid: color-mix(in sRGB, var(--dg-accent-tone) 73%, #000);
+    --dg-accent-400-solid: color-mix(in sRGB, var(--dg-accent-tone) 66%, #000);
+    --dg-accent-350-solid: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
+    --dg-accent-300-solid: color-mix(in sRGB, var(--dg-accent-tone) 53%, #000);
     --dg-accent-250-solid: rgb(78 50 102);
     --dg-accent-200-solid: rgb(67 45 85);
     --dg-accent-150-solid: rgb(56 40 68);
@@ -444,7 +478,11 @@ html {
     --dg-nav-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 22px rgb(13 9 22 / 0.42),
         0 0 18px color-mix(in sRGB, var(--dg-ui-accent) 16%, transparent);
-    --dg-nav-border: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 62%, white) 34%, transparent);
+    --dg-nav-border: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 62%, #fff) 34%,
+        transparent
+    );
     --dg-nav-hover-bg:
         linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.025)),
         linear-gradient(
@@ -455,7 +493,11 @@ html {
     --dg-nav-hover-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 24px rgb(13 9 22 / 0.48),
         0 0 22px color-mix(in sRGB, var(--dg-ui-accent) 22%, transparent);
-    --dg-nav-hover-border-color: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 45%, white) 46%, transparent);
+    --dg-nav-hover-border-color: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 45%, #fff) 46%,
+        transparent
+    );
     @include action-material.dark;
 
     --dg-tabs-shadow:
@@ -566,10 +608,7 @@ html:not(.dg-atmosphere) {
 // (`.dg-modal--bare` with a `.dg-modal__surface--bare`: the media viewer) paints the whole
 // screen itself and takes none of the card frame below.
 
-.dg-modal__surface:not(
-    .dg-drawer-surface,
-    .dg-modal__surface--bare
-) {
+.dg-modal__surface:not(.dg-drawer-surface, .dg-modal__surface--bare) {
     top: 4% !important;
     transform: none !important;
     margin-top: 0 !important;
@@ -584,10 +623,7 @@ html:not(.dg-atmosphere) {
     overflow: hidden;
 }
 
-.dg-modal__surface[data-glass-material='true']:not(
-        .dg-drawer-surface,
-        .dg-modal__surface--bare
-    ) {
+.dg-modal__surface[data-glass-material='true']:not(.dg-drawer-surface, .dg-modal__surface--bare) {
     @include glass-material.surface(var(--dg-surface-solid), 94%);
 
     --glass-modal-shadow: var(--dg-shadow-md);
@@ -633,19 +669,13 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
         ) !important;
     }
 
-    .dg-modal__surface:not(
-        .dg-drawer-surface,
-        .dg-modal__surface--bare
-    ) {
+    .dg-modal__surface:not(.dg-drawer-surface, .dg-modal__surface--bare) {
         margin: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
             max(4px, var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px)))
             max(8px, env(safe-area-inset-left, 0px)) !important;
         max-width: calc(100vw - 16px) !important;
         max-height: calc(
-            var(--dg-visible-height, 100dvh) - max(
-                    12px,
-                    env(safe-area-inset-top, 0px)
-                ) - max(
+            var(--dg-visible-height, 100dvh) - max(12px, env(safe-area-inset-top, 0px)) - max(
                     12px,
                     var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px))
                 )
@@ -655,16 +685,10 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
         -webkit-overflow-scrolling: touch;
     }
 
-    .dg-modal__surface:not(
-        .dg-drawer-surface,
-        .dg-modal__surface--bare
-    ) {
+    .dg-modal__surface:not(.dg-drawer-surface, .dg-modal__surface--bare) {
         max-width: calc(100vw - 16px) !important;
         max-height: calc(
-            var(--dg-visible-height, 100dvh) - max(
-                    16px,
-                    env(safe-area-inset-top, 0px)
-                ) - max(
+            var(--dg-visible-height, 100dvh) - max(16px, env(safe-area-inset-top, 0px)) - max(
                     16px,
                     var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px))
                 )
@@ -673,10 +697,7 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
 
     /* A phone dialog is one card: it fills its surface, which keeps the edges and safe areas,
        and shares its corners. A narrower dialog left a second, offset card showing behind it. */
-    .dg-modal__surface:not(
-        .dg-drawer-surface,
-        .dg-modal__surface--bare
-    ) {
+    .dg-modal__surface:not(.dg-drawer-surface, .dg-modal__surface--bare) {
         border-radius: 24px !important;
     }
 
@@ -727,9 +748,11 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
     transition: opacity 0.15s ease;
 }
 
-.input-with-clear-optional:hover .input-clear-btn,
-.text-area-with-clear-optional:hover .input-clear-btn {
-    opacity: 1;
+@media (hover: hover) {
+    .input-with-clear-optional:hover .input-clear-btn,
+    .text-area-with-clear-optional:hover .input-clear-btn {
+        opacity: 1;
+    }
 }
 
 .settings-form-body,

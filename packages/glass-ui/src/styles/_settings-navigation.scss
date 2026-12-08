@@ -1,3 +1,11 @@
+@mixin row-highlight {
+    border-color: transparent;
+    color: var(--dg-navigation-text);
+    background: var(--dg-navigation-hover);
+    box-shadow: none;
+    transform: none;
+}
+
 @mixin row {
     min-height: 44px;
     padding: 0 var(--dg-space-2) 0 var(--dg-space-2);
@@ -14,13 +22,14 @@
         color 150ms cubic-bezier(0.23, 1, 0.32, 1),
         background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 
-    &:hover:not(:disabled):not([aria-disabled='true']),
     &:focus-visible {
-        border-color: transparent;
-        color: var(--dg-navigation-text);
-        background: var(--dg-navigation-hover);
-        box-shadow: none;
-        transform: none;
+        @include row-highlight;
+    }
+
+    @media (hover: hover) {
+        &:hover:not(:disabled):not([aria-disabled='true']) {
+            @include row-highlight;
+        }
     }
 
     &:active:not(:disabled):not([aria-disabled='true']) {

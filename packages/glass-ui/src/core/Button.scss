@@ -101,7 +101,8 @@
     color: var(--dg-text-danger-heavy);
     border: 1px solid color-mix(in sRGB, var(--dg-ui-danger) 22%, transparent);
     background:
-        linear-gradient(145deg, var(--dg-ui-control-highlight), transparent 46%), var(--dg-ui-danger-soft);
+        linear-gradient(145deg, var(--dg-ui-control-highlight), transparent 46%),
+        var(--dg-ui-danger-soft);
     box-shadow:
         0 8px 20px color-mix(in sRGB, var(--dg-ui-danger) 10%, transparent),
         inset 0 1px var(--dg-ui-control-inset);
@@ -214,17 +215,21 @@
     height: var(--dg-action-island-icon-size);
 }
 
-.dg-ui-action-island__item:hover:not(:is(:disabled, [aria-disabled='true'])) {
-    background: var(--dg-ui-control-hover);
+@media (hover: hover) {
+    .dg-ui-action-island__item:hover:not(:is(:disabled, [aria-disabled='true'])) {
+        background: var(--dg-ui-control-hover);
+    }
 }
 
-.dg-ui-action-island
-    .dg-ui-action-island__item.dg-ui-icon-button--danger:hover:not(
-        :is(:disabled, [aria-disabled='true'])
-    ) {
-    color: var(--dg-ui-danger);
-    background: var(--dg-ui-danger-soft);
-    box-shadow: none;
+@media (hover: hover) {
+    .dg-ui-action-island
+        .dg-ui-action-island__item.dg-ui-icon-button--danger:hover:not(
+            :is(:disabled, [aria-disabled='true'])
+        ) {
+        color: var(--dg-ui-danger);
+        background: var(--dg-ui-danger-soft);
+        box-shadow: none;
+    }
 }
 
 .dg-ui-button__spinner {

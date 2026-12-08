@@ -13,8 +13,7 @@
                 )
         );
     }
-    border-radius: var(--dg-window-content-radius, 0px)
-        var(--dg-window-content-radius, 0px) 0 0;
+    border-radius: var(--dg-window-content-radius, 0px) var(--dg-window-content-radius, 0px) 0 0;
 }
 
 @mixin top-blur {

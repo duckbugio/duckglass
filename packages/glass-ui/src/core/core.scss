@@ -37,8 +37,8 @@
     --dg-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --dg-transition: 180ms var(--dg-ease);
     --dg-fill-accent: var(--dg-accent-tone);
-    --dg-purple-strong: color-mix(in srgb, var(--dg-accent-tone) 88%, black);
-    --dg-filter-rail-accent: color-mix(in srgb, var(--dg-accent-tone) 93%, black);
+    --dg-purple-strong: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
+    --dg-filter-rail-accent: color-mix(in sRGB, var(--dg-accent-tone) 93%, #000);
     --dg-fill-info: #648cff;
     --dg-system-tag-color: var(--dg-fill-info);
     --dg-release-tag-color: var(--dg-fill-info);
@@ -48,58 +48,86 @@
     --dg-fill-positive: #39d7a0;
     --dg-fill-warning: #ffad42;
     --dg-on-accent: #fff;
-    --dg-brand-text: color-mix(in srgb, var(--dg-accent-tone) 74%, white);
-    --dg-brand-text-hover: color-mix(in srgb, var(--dg-accent-tone) 50%, white);
+    --dg-brand-text: color-mix(in sRGB, var(--dg-accent-tone) 74%, #fff);
+    --dg-brand-text-hover: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
     --dg-tooltip-bg: #1c1a20;
     --dg-tooltip-text: #fff;
-    --dg-brand-action-border: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 32%, white) 34%, transparent);
+    --dg-brand-action-border: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 32%, #fff) 34%,
+        transparent
+    );
     --dg-brand-action-border-hover: rgb(238 222 255 / 0.5);
     --dg-brand-action-sheen: rgb(255 255 255 / 0.18);
     --dg-brand-action-sheen-hover: rgb(255 255 255 / 0.22);
-    --dg-brand-action-bg: linear-gradient(135deg, var(--dg-accent-tone), color-mix(in srgb, var(--dg-accent-tone) 82%, black) 58%, color-mix(in srgb, var(--dg-accent-tone) 70%, #3b4cca));
-    --dg-brand-action-bg-hover: linear-gradient(135deg, color-mix(in srgb, var(--dg-accent-tone) 88%, white), color-mix(in srgb, var(--dg-accent-tone) 92%, black) 58%, color-mix(in srgb, var(--dg-accent-tone) 70%, #4b5fe0));
+    --dg-brand-action-bg: linear-gradient(
+        135deg,
+        var(--dg-accent-tone),
+        color-mix(in srgb, var(--dg-accent-tone) 82%, #000) 58%,
+        color-mix(in srgb, var(--dg-accent-tone) 70%, #3b4cca)
+    );
+    --dg-brand-action-bg-hover: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--dg-accent-tone) 88%, #fff),
+        color-mix(in srgb, var(--dg-accent-tone) 92%, #000) 58%,
+        color-mix(in srgb, var(--dg-accent-tone) 70%, #4b5fe0)
+    );
     --dg-brand-action-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 22px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 83%, black) 25%, transparent),
-        0 0 20px color-mix(in srgb, var(--dg-accent-tone) 13%, transparent);
+        inset 0 1px 0 rgb(255 255 255 / 0.28),
+        0 8px 22px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 83%, #000) 25%, transparent),
+        0 0 20px color-mix(in sRGB, var(--dg-accent-tone) 13%, transparent);
     --dg-brand-action-shadow-hover:
-        inset 0 1px 0 rgb(255 255 255 / 0.34), 0 10px 28px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 83%, black) 32%, transparent),
-        0 0 26px color-mix(in srgb, var(--dg-accent-tone) 18%, transparent);
+        inset 0 1px 0 rgb(255 255 255 / 0.34),
+        0 10px 28px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 83%, #000) 32%, transparent),
+        0 0 26px color-mix(in sRGB, var(--dg-accent-tone) 18%, transparent);
     --dg-contrast-line: rgb(255 255 255 / 0.12);
     --dg-contrast-soft: rgb(255 255 255 / 0.08);
     --dg-danger-line: rgb(255 87 108 / 0.3);
     --dg-danger-line-strong: rgb(255 87 108 / 0.58);
     --dg-success-line: rgb(57 215 160 / 0.26);
     --dg-warning-line: rgb(255 173 66 / 0.26);
-    --dg-brand-line: color-mix(in srgb, var(--dg-accent-tone) 25%, transparent);
+    --dg-brand-line: color-mix(in sRGB, var(--dg-accent-tone) 25%, transparent);
     --dg-toggle-thumb-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
-    --dg-toggle-active-line: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 73%, white) 46%, transparent);
-    --dg-progress-glow: 0 0 14px color-mix(in srgb, var(--dg-accent-tone) 30%, transparent);
+    --dg-toggle-active-line: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 73%, #fff) 46%,
+        transparent
+    );
+    --dg-progress-glow: 0 0 14px color-mix(in sRGB, var(--dg-accent-tone) 30%, transparent);
     --dg-badge-tint-weight: 18%;
     --dg-badge-ink-weight: 48%;
     --dg-badge-line-weight: 24%;
     --dg-glow-flow: conic-gradient(
         from 12deg,
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, white) 10%, transparent),
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, white) 78%, transparent) 13%,
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 88%, #fff) 10%, transparent),
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 88%, #fff) 78%, transparent) 13%,
         rgb(255 164 131 / 0.72) 25%,
         rgb(255 214 170 / 0.18) 36%,
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 94%, black) 68%, transparent) 53%,
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 70%, white) 76%, transparent) 68%,
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 94%, #000) 68%, transparent) 53%,
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 70%, #fff) 76%, transparent) 68%,
         rgb(255 166 135 / 0.56) 83%,
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, white) 10%, transparent)
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 88%, #fff) 10%, transparent)
     );
     --dg-glow-inner: radial-gradient(
         circle at 24% 50%,
-        color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 93%, white) 46%, transparent),
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 93%, #fff) 46%, transparent),
         rgb(241 128 141 / 0.22) 18%,
         transparent 43%
     );
     --dg-glow-shadow-focus:
-        -8px 5px 24px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 95%, black) 10%, transparent), 9px 5px 24px rgb(239 137 110 / 0.08);
+        -8px 5px 24px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 95%, #000) 10%, transparent),
+        9px 5px 24px rgb(239 137 110 / 0.08);
     --dg-glow-shadow-typing:
-        -8px 5px 24px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 95%, black) 9%, transparent), 8px 5px 24px rgb(239 137 110 / 0.07);
+        -8px 5px 24px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 95%, #000) 9%, transparent),
+        8px 5px 24px rgb(239 137 110 / 0.07);
     --dg-glow-shadow-pending:
-        -10px 5px 28px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 95%, black) 13%, transparent), 10px 5px 28px rgb(239 137 110 / 0.1);
+        -10px 5px 28px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 95%, #000) 13%, transparent),
+        10px 5px 28px rgb(239 137 110 / 0.1);
     --dg-border-radius-s: var(--dg-radius-xs);
     --dg-border-radius-m: var(--dg-radius-sm);
     --dg-border-radius-l: var(--dg-radius-md);
@@ -203,20 +231,33 @@
     --dg-surface-solid: #2c2a33;
     --dg-surface-raised: rgb(57 54 66 / 0.9);
     --dg-surface-hover: rgb(74 70 85 / 0.88);
-    --dg-line: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 41%, white) 16%, transparent);
-    --dg-line-strong: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 64%, white) 38%, transparent);
+    --dg-line: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff) 16%,
+        transparent
+    );
+    --dg-line-strong: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 64%, #fff) 38%,
+        transparent
+    );
     --dg-text-primary: #f6f2fb;
     --dg-text-secondary: #bbb4c5;
     --dg-text-hint: #a8a1b2;
-    --dg-brand-text: color-mix(in srgb, var(--dg-accent-tone) 74%, white);
-    --dg-brand-text-hover: color-mix(in srgb, var(--dg-accent-tone) 50%, white);
+    --dg-brand-text: color-mix(in sRGB, var(--dg-accent-tone) 74%, #fff);
+    --dg-brand-text-hover: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
     --dg-shadow-sm: 0 8px 28px rgb(0 0 0 / 0.22);
-    --dg-shadow-md: 0 18px 56px rgb(0 0 0 / 0.34), 0 0 32px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 7%, transparent);
+    --dg-shadow-md:
+        0 18px 56px rgb(0 0 0 / 0.34),
+        0 0 32px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 7%, transparent);
     // A dialog or sheet over the page (build 1363): a deep neutral shadow and a dimmer backdrop,
     // so the layers part; no coloured glow at the corners.
     --dg-shadow-dialog: 0 28px 80px rgb(0 0 0 / 0.55), 0 2px 10px rgb(0 0 0 / 0.35);
     --dg-dialog-dim: 0.5;
-    --dg-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--dg-accent-tone) 12%, transparent), 0 0 28px color-mix(in srgb, var(--dg-accent-tone) 12%, transparent);
+    --dg-shadow-focus:
+        0 0 0 3px color-mix(in sRGB, var(--dg-accent-tone) 12%, transparent),
+        0 0 28px color-mix(in sRGB, var(--dg-accent-tone) 12%, transparent);
     --dg-control-sheen: rgb(255 255 255 / 0.055);
     --dg-control-sheen-hover: rgb(255 255 255 / 0.08);
     --dg-control-bg-subtle: rgb(255 255 255 / 0.025);
@@ -228,14 +269,18 @@
     --dg-tooltip-shadow: 0 12px 34px rgb(0 0 0 / 0.3);
     --dg-skeleton-base: rgb(255 255 255 / 0.04);
     --dg-skeleton-highlight: rgb(255 255 255 / 0.11);
-    --dg-brand-soft: color-mix(in srgb, var(--dg-accent-tone) 11%, transparent);
-    --dg-brand-glow: color-mix(in srgb, var(--dg-accent-tone) 24%, transparent);
+    --dg-brand-soft: color-mix(in sRGB, var(--dg-accent-tone) 11%, transparent);
+    --dg-brand-glow: color-mix(in sRGB, var(--dg-accent-tone) 24%, transparent);
     --dg-danger-soft: rgb(255 87 108 / 0.08);
     --dg-success-soft: rgb(57 215 160 / 0.08);
     --dg-warning-soft: rgb(255 173 66 / 0.08);
     --dg-drawer-shadow: -18px 0 54px rgb(0 0 0 / 0.28);
     --dg-date-bg: rgb(255 255 255 / 0.025);
-    --dg-page-accent-primary: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 73%, black) 13%, transparent);
+    --dg-page-accent-primary: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 73%, #000) 13%,
+        transparent
+    );
     --dg-page-accent-secondary: rgb(67 104 204 / 0.08);
     --dg-aside-sheen: rgb(255 255 255 / 0.025);
     --dg-aside-bg: rgb(32 30 38 / 0.88);
@@ -257,10 +302,10 @@
     --dg-base-simple-hover: rgb(255 255 255 / 0.07);
     --dg-base-simple-hover-solid: #302d37;
     --dg-accent-solid: var(--dg-fill-accent);
-    --dg-accent-solid-hover: color-mix(in srgb, var(--dg-accent-tone) 85%, white);
-    --dg-accent-soft: color-mix(in srgb, var(--dg-accent-tone) 16%, transparent);
-    --dg-base-selection: color-mix(in srgb, var(--dg-accent-tone) 20%, transparent);
-    --dg-base-selection-hover: color-mix(in srgb, var(--dg-accent-tone) 28%, transparent);
+    --dg-accent-solid-hover: color-mix(in sRGB, var(--dg-accent-tone) 85%, #fff);
+    --dg-accent-soft: color-mix(in sRGB, var(--dg-accent-tone) 16%, transparent);
+    --dg-base-selection: color-mix(in sRGB, var(--dg-accent-tone) 20%, transparent);
+    --dg-base-selection-hover: color-mix(in sRGB, var(--dg-accent-tone) 28%, transparent);
     --dg-base-danger-light: rgb(255 87 108 / 0.14);
     --dg-base-danger-medium: rgb(255 87 108 / 0.24);
     --dg-base-danger-heavy: var(--dg-fill-danger);
@@ -275,15 +320,23 @@
     --dg-base-info-light: rgb(100 140 255 / 0.14);
     --dg-base-info-medium: rgb(100 140 255 / 0.24);
     --dg-base-info-heavy: #7da0ff;
-    --dg-base-misc-light: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 72%, white) 14%, transparent);
-    --dg-base-misc-medium: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 72%, white) 24%, transparent);
-    --dg-base-misc-heavy: color-mix(in srgb, var(--dg-accent-tone) 72%, white);
-    --dg-text-accent: color-mix(in srgb, var(--dg-accent-tone) 69%, white);
-    --dg-text-accent-heavy: color-mix(in srgb, var(--dg-accent-tone) 47%, white);
-    --dg-text-link: color-mix(in srgb, var(--dg-accent-tone) 70%, white);
-    --dg-text-link-hover: color-mix(in srgb, var(--dg-accent-tone) 50%, white);
-    --dg-text-link-visited: color-mix(in srgb, var(--dg-accent-tone) 62%, white);
-    --dg-text-link-visited-hover: color-mix(in srgb, var(--dg-accent-tone) 38%, white);
+    --dg-base-misc-light: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 72%, #fff) 14%,
+        transparent
+    );
+    --dg-base-misc-medium: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 72%, #fff) 24%,
+        transparent
+    );
+    --dg-base-misc-heavy: color-mix(in sRGB, var(--dg-accent-tone) 72%, #fff);
+    --dg-text-accent: color-mix(in sRGB, var(--dg-accent-tone) 69%, #fff);
+    --dg-text-accent-heavy: color-mix(in sRGB, var(--dg-accent-tone) 47%, #fff);
+    --dg-text-link: color-mix(in sRGB, var(--dg-accent-tone) 70%, #fff);
+    --dg-text-link-hover: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
+    --dg-text-link-visited: color-mix(in sRGB, var(--dg-accent-tone) 62%, #fff);
+    --dg-text-link-visited-hover: color-mix(in sRGB, var(--dg-accent-tone) 38%, #fff);
     --dg-text-danger: #ff7182;
     --dg-text-danger-heavy: #ff8c99;
     --dg-text-positive: #55dbad;
@@ -292,18 +345,34 @@
     --dg-text-warning-heavy: #ffd393;
     --dg-text-info: #86a6ff;
     --dg-text-info-heavy: #a6bcff;
-    --dg-text-misc: color-mix(in srgb, var(--dg-accent-tone) 61%, white);
-    --dg-line-generic-accent: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 41%, white) 22%, transparent);
-    --dg-line-generic-active: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 64%, white) 42%, transparent);
-    --dg-line-generic-hover: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 41%, white) 30%, transparent);
+    --dg-text-misc: color-mix(in sRGB, var(--dg-accent-tone) 61%, #fff);
+    --dg-line-generic-accent: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff) 22%,
+        transparent
+    );
+    --dg-line-generic-active: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 64%, #fff) 42%,
+        transparent
+    );
+    --dg-line-generic-hover: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff) 30%,
+        transparent
+    );
     --dg-line-generic-solid: #4b4653;
-    --dg-line-focus: color-mix(in srgb, var(--dg-accent-tone) 87%, white);
+    --dg-line-focus: color-mix(in sRGB, var(--dg-accent-tone) 87%, #fff);
     --dg-line-danger: rgb(255 87 108 / 0.58);
     --dg-line-info: rgb(100 140 255 / 0.58);
     --dg-color-sfx-shadow: rgb(0 0 0 / 0.42);
     --dg-text-input-background-color: rgb(255 255 255 / 0.035);
-    --dg-text-input-border-color-hover: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 41%, white) 30%, transparent);
-    --dg-text-input-focus-outline-color: color-mix(in srgb, var(--dg-accent-tone) 16%, transparent);
+    --dg-text-input-border-color-hover: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 41%, #fff) 30%,
+        transparent
+    );
+    --dg-text-input-focus-outline-color: color-mix(in sRGB, var(--dg-accent-tone) 16%, transparent);
     color-scheme: dark;
 }
 
@@ -323,17 +392,28 @@
     --dg-surface-raised: rgb(255 255 255 / 0.92);
     --dg-surface-hover: rgb(239 233 248 / 0.92);
     --dg-line: rgb(83 59 112 / 0.12);
-    --dg-line-strong: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 30%, transparent);
+    --dg-line-strong: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 30%,
+        transparent
+    );
     --dg-text-primary: #211d28;
     --dg-text-secondary: #665f70;
     --dg-text-hint: #706978;
-    --dg-brand-text: color-mix(in srgb, var(--dg-accent-tone) 81%, black);
-    --dg-brand-text-hover: color-mix(in srgb, var(--dg-accent-tone) 64%, black);
-    --dg-shadow-sm: 0 8px 28px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 25%, black) 8%, transparent);
-    --dg-shadow-md: 0 20px 56px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 34%, black) 12%, transparent), 0 0 28px color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 5%, transparent);
+    --dg-brand-text: color-mix(in sRGB, var(--dg-accent-tone) 81%, #000);
+    --dg-brand-text-hover: color-mix(in sRGB, var(--dg-accent-tone) 64%, #000);
+    --dg-shadow-sm: 0 8px 28px
+        color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 25%, #000) 8%, transparent);
+    --dg-shadow-md:
+        0 20px 56px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 34%, #000) 12%, transparent),
+        0 0 28px
+            color-mix(in sRGB, color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 5%, transparent);
     --dg-shadow-dialog: 0 28px 72px rgb(31 20 48 / 0.24), 0 2px 10px rgb(31 20 48 / 0.1);
     --dg-dialog-dim: 0.28;
-    --dg-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--dg-accent-tone) 10%, transparent), 0 0 24px color-mix(in srgb, var(--dg-accent-tone) 10%, transparent);
+    --dg-shadow-focus:
+        0 0 0 3px color-mix(in sRGB, var(--dg-accent-tone) 10%, transparent),
+        0 0 24px color-mix(in sRGB, var(--dg-accent-tone) 10%, transparent);
     --dg-control-sheen: rgb(255 255 255 / 0.56);
     --dg-control-sheen-hover: rgb(255 255 255 / 0.76);
     --dg-control-bg-subtle: rgb(83 59 112 / 0.025);
@@ -345,8 +425,16 @@
     --dg-tooltip-shadow: 0 12px 34px rgb(46 32 60 / 0.24);
     --dg-skeleton-base: rgb(83 59 112 / 0.055);
     --dg-skeleton-highlight: rgb(255 255 255 / 0.72);
-    --dg-brand-soft: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 10%, transparent);
-    --dg-brand-glow: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 20%, transparent);
+    --dg-brand-soft: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 10%,
+        transparent
+    );
+    --dg-brand-glow: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 20%,
+        transparent
+    );
     --dg-danger-soft: rgb(225 54 77 / 0.08);
     --dg-success-soft: rgb(19 139 100 / 0.08);
     --dg-warning-soft: rgb(178 108 14 / 0.08);
@@ -354,7 +442,11 @@
     --dg-contrast-soft: #211d28;
     --dg-drawer-shadow: -18px 0 54px rgb(46 32 60 / 0.14);
     --dg-date-bg: var(--dg-control-bg-subtle);
-    --dg-page-accent-primary: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 9%, transparent);
+    --dg-page-accent-primary: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 9%,
+        transparent
+    );
     --dg-page-accent-secondary: rgb(55 107 214 / 0.055);
     --dg-aside-sheen: rgb(255 255 255 / 0.5);
     --dg-aside-bg: rgb(255 255 255 / 0.78);
@@ -376,10 +468,22 @@
     --dg-base-simple-hover: rgb(83 59 112 / 0.07);
     --dg-base-simple-hover-solid: #eeeaf4;
     --dg-accent-solid: var(--dg-purple-strong);
-    --dg-accent-solid-hover: color-mix(in srgb, var(--dg-accent-tone) 81%, black);
-    --dg-accent-soft: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 12%, transparent);
-    --dg-base-selection: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 14%, transparent);
-    --dg-base-selection-hover: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 20%, transparent);
+    --dg-accent-solid-hover: color-mix(in sRGB, var(--dg-accent-tone) 81%, #000);
+    --dg-accent-soft: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 12%,
+        transparent
+    );
+    --dg-base-selection: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 14%,
+        transparent
+    );
+    --dg-base-selection-hover: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 20%,
+        transparent
+    );
     --dg-base-danger-light: rgb(225 54 77 / 0.1);
     --dg-base-danger-medium: rgb(225 54 77 / 0.18);
     --dg-base-danger-heavy: #d9364d;
@@ -394,15 +498,23 @@
     --dg-base-info-light: rgb(55 107 214 / 0.1);
     --dg-base-info-medium: rgb(55 107 214 / 0.18);
     --dg-base-info-heavy: #2858b9;
-    --dg-base-misc-light: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 10%, transparent);
-    --dg-base-misc-medium: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 18%, transparent);
-    --dg-base-misc-heavy: color-mix(in srgb, var(--dg-accent-tone) 81%, black);
-    --dg-text-accent: color-mix(in srgb, var(--dg-accent-tone) 81%, black);
-    --dg-text-accent-heavy: color-mix(in srgb, var(--dg-accent-tone) 64%, black);
-    --dg-text-link: color-mix(in srgb, var(--dg-accent-tone) 75%, black);
-    --dg-text-link-hover: color-mix(in srgb, var(--dg-accent-tone) 59%, black);
-    --dg-text-link-visited: color-mix(in srgb, var(--dg-accent-tone) 70%, black);
-    --dg-text-link-visited-hover: color-mix(in srgb, var(--dg-accent-tone) 51%, black);
+    --dg-base-misc-light: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 10%,
+        transparent
+    );
+    --dg-base-misc-medium: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 18%,
+        transparent
+    );
+    --dg-base-misc-heavy: color-mix(in sRGB, var(--dg-accent-tone) 81%, #000);
+    --dg-text-accent: color-mix(in sRGB, var(--dg-accent-tone) 81%, #000);
+    --dg-text-accent-heavy: color-mix(in sRGB, var(--dg-accent-tone) 64%, #000);
+    --dg-text-link: color-mix(in sRGB, var(--dg-accent-tone) 75%, #000);
+    --dg-text-link-hover: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
+    --dg-text-link-visited: color-mix(in sRGB, var(--dg-accent-tone) 70%, #000);
+    --dg-text-link-visited-hover: color-mix(in sRGB, var(--dg-accent-tone) 51%, #000);
     --dg-text-danger: #cf3148;
     --dg-text-danger-heavy: #a91f34;
     --dg-text-positive: #087b56;
@@ -411,18 +523,26 @@
     --dg-text-warning-heavy: #855008;
     --dg-text-info: #2858b9;
     --dg-text-info-heavy: #1d448f;
-    --dg-text-misc: color-mix(in srgb, var(--dg-accent-tone) 78%, black);
+    --dg-text-misc: color-mix(in sRGB, var(--dg-accent-tone) 78%, #000);
     --dg-line-generic-accent: rgb(83 59 112 / 0.18);
-    --dg-line-generic-active: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 36%, transparent);
+    --dg-line-generic-active: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 36%,
+        transparent
+    );
     --dg-line-generic-hover: rgb(83 59 112 / 0.24);
     --dg-line-generic-solid: #d8d1e1;
-    --dg-line-focus: color-mix(in srgb, var(--dg-accent-tone) 88%, black);
+    --dg-line-focus: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
     --dg-line-danger: rgb(207 49 72 / 0.48);
     --dg-line-info: rgb(40 88 185 / 0.45);
     --dg-color-sfx-shadow: rgb(46 32 60 / 0.18);
     --dg-text-input-background-color: rgb(255 255 255 / 0.66);
     --dg-text-input-border-color-hover: rgb(83 59 112 / 0.24);
-    --dg-text-input-focus-outline-color: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 88%, black) 12%, transparent);
+    --dg-text-input-focus-outline-color: color-mix(
+        in sRGB,
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 12%,
+        transparent
+    );
     color-scheme: light;
 }
 
@@ -462,7 +582,11 @@
 
 .dg-text--header-1,
 .dg-text--header-2 {
-    font-size: clamp(24px, 3vw, 36px);
+    font-size: 24px;
+
+    @media (min-width: 960px) {
+        font-size: 32px;
+    }
     font-weight: 750;
     letter-spacing: -0.035em;
     line-height: 1.08;
@@ -1201,8 +1325,10 @@ html.dg-native-shell_ios .dg-check__mark {
     transition: color var(--dg-transition);
 }
 
-.dg-link:hover {
-    color: var(--dg-brand-text-hover);
+@media (hover: hover) {
+    .dg-link:hover {
+        color: var(--dg-brand-text-hover);
+    }
 }
 
 :where(.dg-skeleton) {
@@ -1815,7 +1941,7 @@ html.dg-native-shell_ios .dg-check__mark {
         94%
     );
 
-    --dg-toast-accent: color-mix(in srgb, var(--dg-accent-tone) 72%, black);
+    --dg-toast-accent: color-mix(in sRGB, var(--dg-accent-tone) 72%, #000);
     --dg-toast-secondary: var(--dg-text-secondary);
 
     position: relative;
@@ -1823,14 +1949,16 @@ html.dg-native-shell_ios .dg-check__mark {
     border-color: color-mix(in sRGB, var(--dg-toast-accent) 20%, transparent);
     color: var(--dg-text-primary);
 
-    .dg-toast__close:hover {
-        color: var(--dg-text-primary);
-        background: color-mix(in sRGB, var(--dg-toast-accent) 12%, transparent);
+    @media (hover: hover) {
+        .dg-toast__close:hover {
+            color: var(--dg-text-primary);
+            background: color-mix(in sRGB, var(--dg-toast-accent) 12%, transparent);
+        }
     }
 }
 
 :is(.dg-root_theme_dark, [data-theme='dark']) .dg-toast[data-theme='merged'] {
-    --dg-toast-accent: color-mix(in srgb, var(--dg-accent-tone) 50%, white);
+    --dg-toast-accent: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
 }
 
 .dg-toast__merge-pattern {
@@ -2044,9 +2172,11 @@ html.dg-native-shell_ios .dg-check__mark {
         background var(--dg-transition);
 }
 
-.dg-toast__close:hover {
-    color: var(--dg-on-accent);
-    background: rgb(255 255 255 / 0.12);
+@media (hover: hover) {
+    .dg-toast__close:hover {
+        color: var(--dg-on-accent);
+        background: rgb(255 255 255 / 0.12);
+    }
 }
 
 .dg-toast__close:focus-visible {
@@ -2259,8 +2389,10 @@ html.dg-native-shell_ios .dg-check__mark {
     cursor: var(--dg-cursor-action, pointer);
 }
 
-.dg-navigation-logo:hover {
-    background: var(--dg-surface-hover);
+@media (hover: hover) {
+    .dg-navigation-logo:hover {
+        background: var(--dg-surface-hover);
+    }
 }
 
 .dg-navigation-logo__content {
@@ -2307,8 +2439,7 @@ html.dg-native-shell_ios .dg-check__mark {
         transform var(--dg-transition);
 }
 
-.dg-navigation-item:hover,
-.dg-navigation-item[data-current='true'] {
+@mixin navigation-item-active {
     border-color: var(--dg-line);
     color: var(--dg-text-primary);
     background:
@@ -2316,8 +2447,16 @@ html.dg-native-shell_ios .dg-check__mark {
     box-shadow: var(--dg-nav-active-shadow);
 }
 
-.dg-navigation-item:hover {
-    transform: translateY(-1px);
+.dg-navigation-item[data-current='true'] {
+    @include navigation-item-active;
+}
+
+@media (hover: hover) {
+    .dg-navigation-item:hover {
+        @include navigation-item-active;
+
+        transform: translateY(-1px);
+    }
 }
 
 .dg-navigation-item__inside,
@@ -2349,10 +2488,19 @@ html.dg-native-shell_ios .dg-check__mark {
         transform 160ms var(--dg-ease);
 }
 
-.dg-navigation-item:hover .dg-navigation-item__title,
-.dg-navigation-item:focus-visible .dg-navigation-item__title {
+@mixin navigation-item-title-shown {
     opacity: 1;
     transform: translate(0, -50%);
+}
+
+.dg-navigation-item:focus-visible .dg-navigation-item__title {
+    @include navigation-item-title-shown;
+}
+
+@media (hover: hover) {
+    .dg-navigation-item:hover .dg-navigation-item__title {
+        @include navigation-item-title-shown;
+    }
 }
 
 .dg-navigation-menu__divider {
