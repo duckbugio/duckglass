@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: Build, lint and test the packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Each workspace lints with its preset: `kit` holds the kit's boundaries (no router, data
+      # or state library, no foreign UI kit), glass-ui's tests check its entry imports.
+      - run: npm run lint
+      - run: npm test
+
+  rust:
+    name: Plugin and the wry patch (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # --locked: Cargo.lock pins the one Tauri and wry a release supports (ARCHITECTURE section 9).
+      - run: cargo check --locked -p tauri-plugin-native-glass
+      - run: cargo test --locked -p tauri-plugin-native-glass
+      # The child-request regression of the patched wry: reruns on every Tauri or wry bump.
+      - run: cargo run --locked -p wry-protocol-check
