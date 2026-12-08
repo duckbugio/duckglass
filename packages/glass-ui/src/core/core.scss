@@ -10,11 +10,16 @@
 
 /* The kit's foundation: tokens for light and dark, and the core components. */
 
+:where(:root) {
+    /* Brand is one input: an app sets --dg-accent (and optionally --dg-accent-dark). Every accent
+       shade, tint, line and glow below is mixed from it. The default sits on the root alone, with no
+       specificity, so an app's value wins whatever the order, and a nested .dg-root (body, portals)
+       inherits the app's accent instead of resetting it to the default. */
+    --dg-accent: #2f6fed;
+}
+
 :root,
 .dg-root {
-    /* Brand is one input: an app sets --dg-accent (and optionally --dg-accent-dark). Every
-       accent shade, tint, line and glow below is mixed from it. */
-    --dg-accent: #2f6fed;
     --dg-accent-tone: var(--dg-accent);
     --dg-divider-color: rgba(207, 199, 218, 0.1);
     --dg-divider: linear-gradient(
