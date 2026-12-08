@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/tauri-plugin-native-glass"]
+# The patched wry is a [patch] source, not a member: it keeps upstream's package metadata.
+exclude = ["crates/wry"]
+
+# Check the plugin against the patched wry it ships with (docs/ARCHITECTURE.md section 9).
+# Consumers add the same line pointing at this repository's tag.
+[patch.crates-io]
+wry = { path = "crates/wry" }
