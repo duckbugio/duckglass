@@ -647,6 +647,90 @@ plan above:
   768 (phone header with subtitle, dock, nested page with one title) and 390 (dock and
   search, drawer, compact sheet, `/login`).
 
+### Step 4 as built (2026-12-08)
+
+`templates/app` (workspace `@duckbug/glass-template`, product "Billing", bundle id
+`io.duckbug.glass.template`) is the app an agent copies. It imports only public entries;
+`npx glass doctor` passes on it.
+
+- **Layout.** `src/main.tsx` (`createGlassApp`), `manifest.ts`, `routes.tsx`, `theme.json`,
+  `mock/{api,scenario,session}.ts`, `sections/invoices/*` (page, `InvoiceRow` on the kit's
+  `RecordItem` with a leading mark, one `invoiceItems` builder for the row menu and the
+  sheet's "…" menu, destructive last, disabled with a description rather than hidden, the
+  record sheet, facets), `sections/settings/*` (hub, detail pages, account, plan footer),
+  `login/LoginPage.tsx` (standalone, in the shell's `StandalonePage`), `locales/{en,ru}.ts`,
+  `scripts/ios-sim.mjs`, `design/{screen.config.json,sections.json,references/}`.
+- **States.** Every list has loading, empty, error with retry, filtered-empty and a
+  locked/no-access state. `?scenario=loading|empty|filtered|error|no-access|locked|long` (kept
+  for the tab's session) or `VITE_SCENARIO` for a native build picks one; the mock data lives
+  in `mock/api.ts` alone.
+- **Sheets.** A `SheetDef` has no guard field: the sheet's content calls
+  `useSheetGuard(dirty)` (glass-shell), which asks "Discard changes?" before a swipe, the
+  close button or Escape; the native page sheet asks React first through
+  `nativeDismissGuard`. The shell wraps a sheet's content in `ScrollArea` alone.
+- **Native projects.** `src-tauri` registers the plugin and the haptics plugin, grants
+  `native-glass:default` and the macOS window permissions, opens one Overlay-titlebar
+  window with a hidden title and first-mouse clicks, and patches wry from
+  `crates/wry` by path (the git-and-tag form for consumers is in `Cargo.toml` and the
+  template README). `gen/apple` uses the scene lifecycle, has no `UIRequiresFullScreen` and
+  lets iPad take every orientation. The template's `src-tauri` is a Cargo workspace of its
+  own and the root workspace excludes it.
+- **Theme to native.** `glass native` writes `theme.json` into the `AccentColor` colour set
+  (accent / dark accent), `LaunchBackground` (the launch screen) and the window
+  `backgroundColor`, all from `canvasColors(theme)` (the template's green gives
+  `#ecf1f2` / `#131b1c`). `index.html` is a static splash with no kit class or colour: the
+  `glass()` preset puts `<style data-glass="canvas">` and `<script data-glass="theme">` in
+  `<head>`, so a cold start shows one surface from the launch screen to the page.
+- **Pins.** `@tauri-apps/api` is `~2.12.5` across the workspace (root override), the line
+  the plugin's Rust side speaks.
+- **Scripts.** `dev` (web, port 5173), `macos` (`tauri dev`), `macos:build`, `ios:sim
+  [--device name|udid] [--no-build]`, `doctor`, `native`, `lint`, `test`.
+
+Fixed while running it on devices (the package fixes each with a test):
+
+- The default accent is declared on `:where(:root)` only: `.dg-root` on `<body>` reset the
+  app's accent to the kit blue in light, so the native tab bar tint was indigo.
+- Native controls stay hidden while the app is starting (`useAppStarting` in
+  `useNativeOverlayPolicy`): the filter strip showed over the splash.
+- Every accent shade and the action gradients mix from `--dg-accent-tone` (an oklch
+  companion of the accent instead of DuckBug's fixed blue stop); the DuckBug theme sheet
+  restores the old literals.
+- The native sheet's dismiss request is `native-glass:sheet-dismiss-requested` again (the
+  React side listened for a `dg-` name, so a guarded swipe closed nothing and asked nothing);
+  a contract test reads the plugin's Objective-C for every event the kit listens to.
+- A settings page inside a sheet clears the sheet header.
+- The phone shell inherits `--dg-safe-left/right`: the shell root zeroes them for the
+  desktop shell, which pads itself, so on a closed iPhone Duo the vertical bar covered every
+  row's amount.
+- A record's grid tracks are `minmax(0, 1fr)`: a long title (`?scenario=long`) pushed the
+  amount out of the row instead of ellipsizing.
+- A test file inside `src/locales` was bundled as a language chunk by the dynamic
+  ``import(`./locales/${language}.ts`)``; the template keeps only languages there.
+
+Verified, with captures in `templates/app/design/references/`:
+
+- **iPhone 17**, light and dark: native tab bar (accent selection and badge), header title
+  with subtitle and trailing glass group, filter strip and native filter sheet, search
+  circle expanding to a field over the keyboard, native context menu (disabled items with
+  descriptions, Delete last), the sheet's "…" menu, the record page sheet with its footer,
+  the unsaved-changes guard from the close button and from a swipe, the settings layer and
+  hub, a cold start without a flash.
+- **iPad Pro 13-inch (M5)**, light and dark, static: sidebar with badge and plan footer,
+  toolbar with facets, search, "…", settings and the create button. Not driven by taps.
+- **iPhone Duo**: open (rail sidebar and toolbar), half open and closed with the invoice
+  sheet kept open across the folds, closed with the native bars in the vertical strip
+  beside the page; light and dark.
+- **Web** at 1280 and 390, light and dark.
+- **macOS**: `macos:build` builds and the window opens; its content was not captured (no
+  screen-recording grant for the capture tools), so the titlebar drag, sidebar glass,
+  toolbar and tint are not verified.
+
+Open: on the open Duo the system's battery ring hangs a few points below the top safe
+area and touches the create button; the Duo's side clock stays dark in dark mode on the
+open screen (both system-drawn); the settings layer header keeps the entry's title on
+nested pages without an in-layer Back (DuckBug's behaviour); the row menu's Copy link icon
+differs from the sheet menu's.
+
 ## 5. Replacing Gravity
 
 | Was | Becomes |
@@ -755,7 +839,7 @@ the `glass doctor` command (section 8).
 - Browserslist refuses `extends` for packages not named `browserslist-config-*`, so the
   query is exported as an array (`@duckbug/glass-config/browserslist`) and the README
   shows the one-line query to copy into `package.json`.
-- `glass()` and `glass doctor` are stubs until step 4 of the migration plan.
+- `glass()`, `glass doctor` and `glass native` landed with step 4 (section 4, "Step 4 as built").
 
 ## 6. Theming
 

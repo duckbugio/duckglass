@@ -4,15 +4,17 @@ Fable review of 8e73539..289bb56 (2026-12-08). The code items are done; what cha
 ARCHITECTURE.md, "Step 3 review follow-ups". What remains is not code for now.
 
 ## Step 4
-- No native path has run with dg- ids; check tab takeover between roots, back swipe underlay, sheet as UIKit
-  page sheet with useSheetHeader actions, Duo fold with an open query sheet. Static splash in index.html (mount waits
-  for language). `@tauri-apps/api` hard peer for web-only.
-- Check on a device what the follow-ups could only compile: tab and filter rail selection in the resolved
-  accent (light and dark), `set_tint` reaching sheets, pickers, UIMenu checkmarks, the caret and alerts, and a
-  window opened after the tint was set.
-- The app template: an `AccentColor` asset from `theme.accent`/`accentDark`; `index.html` puts
-  `SHELL_CANVAS_CLASS` on `<html>` and paints the `canvasColors(theme)` pair (light and dark media) before the
-  bundle loads; Tauri `backgroundColor` and the iOS launch screen use the same pair.
+Done in step 4 (ARCHITECTURE.md, "Step 4 as built"): native paths with dg- ids (tab bar, header group,
+filter strip and sheet, context and sheet menus, page sheet with header actions and the unsaved-changes
+guard, the settings layer) on iPhone 17; the Duo fold with an open sheet (open, half open, closed); the static
+splash; accent selection of tabs and filters in light and dark; the template's `AccentColor`, canvas
+`index.html`, window `backgroundColor` and launch screen from one pair. `@tauri-apps/api` stays a peer, pinned to
+`~2.12.5` in the workspace.
+
+Still open:
+- On a device: `set_tint` reaching pickers, alerts and a window opened after the tint was set (the sheets,
+  menus and caret were seen in the accent); the back-swipe underlay and tab takeover between roots were not
+  driven; iPad was captured but not driven by taps; macOS content was not captured.
 - Port DuckBug's iPad filter rail test (a wide filter group in its own rail beside a search field) once the
   shell tests can emulate iPad detection.
 
