@@ -30,7 +30,15 @@ export type TextVariant =
 
 /** The text colours of `Text`; `brand` and `info` are the accent's text tone. */
 export type TextColor =
-    'primary' | 'secondary' | 'hint' | 'complementary' | 'danger' | 'success' | 'brand' | 'info';
+    | 'primary'
+    | 'secondary'
+    | 'hint'
+    | 'complementary'
+    | 'danger'
+    | 'warning'
+    | 'success'
+    | 'brand'
+    | 'info';
 
 export type TextProps = Omit<HTMLAttributes<HTMLElement>, 'color'> & {
     as?: ElementType;
