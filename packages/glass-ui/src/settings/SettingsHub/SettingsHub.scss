@@ -262,6 +262,13 @@
     line-height: 1.4;
 }
 
+// A settings layer opens its page right under the sheet's header, with no scroll area of its
+// own: the page keeps the top clearance a sheet's scroll area gives its content.
+
+.dg-detail-sheet__body > .dg-settings-hub {
+    padding-top: 16px;
+}
+
 // Rows stand apart from the text around them in a dialog.
 
 .dg-dialog__body > .dg-settings-group {
