@@ -1,0 +1,351 @@
+{
+  "note": "JavaScript regular expressions matched per line. files and allowFiles match the path relative to the repository root. A hit is a place to look, not a verdict: the ESLint and stylelint guards of @duckbug/glass-config (the app preset) are the gate, and these rules cover what lint cannot see and codebases lint has not been on yet. An exception is a comment containing duckscreen-allow and the reason, on the line or the line above.",
+  "rules": [
+    {
+      "id": "raw-button",
+      "severity": "P1",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<button[\\s>]|role=[\\\"']button[\\\"']",
+      "message": "Raw button. An action is Button or IconButton, a clickable surface is Pressable (lint: glass/no-raw-controls)"
+    },
+    {
+      "id": "raw-field",
+      "severity": "P1",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<(input|textarea|select)[\\s>/]",
+      "message": "Raw field. Use TextInput, TextArea, Select, Switch, Checkbox, DatePicker",
+      "allow": "type=[\\\"'](file|hidden)[\\\"']"
+    },
+    {
+      "id": "raw-overlay-role",
+      "severity": "P1",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<dialog[\\s>]|role=[\\\"'](dialog|alertdialog|menu|menuitem|tablist|tab|tabpanel|banner)[\\\"']",
+      "message": "Hand-made dialog, menu, tabs or header. Use Dialog, a defineSheet sheet, DropdownMenu, TabList; chrome is the shell's"
+    },
+    {
+      "id": "create-portal",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "\\bcreatePortal\\(",
+      "message": "Own portal. Overlays go through the kit's stack (Dialog, sheets, Popup, DropdownMenu, Tooltip)"
+    },
+    {
+      "id": "dom-building",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "\\.innerHTML\\s*=|\\.outerHTML\\s*=|insertAdjacentHTML\\(|document\\.createElement\\(|document\\.write\\(|dangerouslySetInnerHTML",
+      "message": "Hand-built DOM. Pages are React components from the kit (lint: glass/no-dom-building)"
+    },
+    {
+      "id": "inline-svg",
+      "severity": "P2",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<svg[\\s>]",
+      "message": "Inline SVG. An icon is a GlassIcon from @duckbug/glass-icons or defineIcon; a chart is content and may stay with a duckscreen-allow reason"
+    },
+    {
+      "id": "foreign-ui",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "from\\s+[\\\"'](@gravity-ui/|lucide-react|react-icons|@radix-ui/|@mui/|@headlessui/|antd|@chakra-ui/)",
+      "message": "Another UI or icon kit (lint: glass/no-foreign-ui)"
+    },
+    {
+      "id": "chrome-import",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "from\\s+[\\\"'](@duckbug/glass-native|@duckbug/glass-ui/(platform|internal)|@tauri-apps/api/(window|webview|webviewWindow))",
+      "message": "The kit and the shell own native and window calls (lint: glass/no-chrome-imports)"
+    },
+    {
+      "id": "deep-import",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "from\\s+[\\\"']@duckbug/glass-(ui|shell|icons|intl)/(src|dist)/",
+      "message": "Deep import. Import from a package entry"
+    },
+    {
+      "id": "copied-kit",
+      "severity": "P0",
+      "files": "(vite|esbuild|webpack|rollup)\\.config\\.[cm]?[jt]s$|tsconfig.*\\.json$",
+      "pattern": "[\\\"']@duckbug/glass-[a-z]+[\\\"']\\s*:\\s*[\\\"'\\[]|alias.*glass-(ui|shell|native)",
+      "message": "A bundler or tsconfig alias for a kit package: packages come from the registry at one version, never from a checkout"
+    },
+    {
+      "id": "hex-colour",
+      "severity": "P1",
+      "files": "(\\.s?css|\\.html)$",
+      "pattern": "#[0-9a-fA-F]{3,8}\\b",
+      "message": "Literal colour. Use a --dg-* token; brand is theme.accent (stylelint: glass/no-raw-colors)",
+      "allow": "url\\(#|&#|href=|<meta|canvas"
+    },
+    {
+      "id": "functional-colour",
+      "severity": "P1",
+      "files": "\\.s?css$",
+      "pattern": "\\b(rgba?|hsla?|oklch|oklab|lab|lch)\\(",
+      "message": "Literal colour. Use a --dg-* token or color-mix() of tokens"
+    },
+    {
+      "id": "inline-colour",
+      "severity": "P1",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "(color|background|backgroundColor|borderColor|fill|stroke)\\s*:\\s*[\\\"'](#|rgb|hsl)",
+      "message": "Literal colour in an inline style (lint: glass/no-chrome-styles)"
+    },
+    {
+      "id": "position-fixed",
+      "severity": "P1",
+      "files": "\\.(s?css|tsx|jsx|html)$",
+      "pattern": "position\\s*:\\s*[\\\"']?fixed",
+      "message": "Fixed positioning. Chrome is the shell's; register actions through the kit"
+    },
+    {
+      "id": "safe-area",
+      "severity": "P1",
+      "files": "\\.(s?css|tsx|ts|jsx|html)$",
+      "pattern": "safe-area-inset|--dg-safe-|--dg-nav-|--dg-native-",
+      "message": "Safe areas, navigation and native insets are the shell's, added once"
+    },
+    {
+      "id": "viewport-unit",
+      "severity": "P1",
+      "files": "\\.(s?css|tsx|jsx|html)$",
+      "pattern": "\\b100d?v[wh]\\b|calc\\([^)]*\\d(d|s|l)?v[wh]",
+      "message": "Full-viewport size or viewport arithmetic. Width and height come from the container"
+    },
+    {
+      "id": "chrome-offset",
+      "severity": "P1",
+      "files": "\\.s?css$",
+      "pattern": "--[a-z0-9-]*(header|tabbar|tab-bar|dock|nav|lift|offset)[a-z0-9-]*\\s*:|padding-bottom\\s*:\\s*(6[4-9]|[7-9]\\d|1\\d\\d)px",
+      "message": "A variable or padding that positions around chrome. The shell reserves header and dock clearance; a wrong offset is a kit defect to report"
+    },
+    {
+      "id": "kit-class",
+      "severity": "P1",
+      "files": "\\.(s?css|tsx|jsx|html)$",
+      "pattern": "[.\\\"'\\s](dg|g|db)-[a-z][a-z0-9_-]*",
+      "message": "A kit class in app code or styles. Never style or set dg-* classes; no classes of another kit",
+      "allow": "--dg-|data-dg-|@duckbug/"
+    },
+    {
+      "id": "kit-token-declared",
+      "severity": "P1",
+      "files": "(\\.s?css|\\.html)$",
+      "pattern": "(^|[\\s;{])--dg-[a-z0-9-]+\\s*:",
+      "message": "Declaring a --dg-* token. Brand is theme.accent in createGlassApp; nothing else is overridden"
+    },
+    {
+      "id": "platform-check",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "navigator\\.(userAgent|platform|maxTouchPoints|vendor)|__TAURI(_INTERNALS)?__|@tauri-apps/plugin-os|matchMedia\\(|inner(Width|Height)\\s*[<>]=?\\s*\\d|\\bis(IOS|IPad|IPhone|Mac|Tauri|Mobile|Safari)\\w*\\(",
+      "message": "Platform or width check. One component serves every device; ask useLayoutMedia() or useTabletLayout() for the app's own content only"
+    },
+    {
+      "id": "navigation-handler",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "[\\\"'](popstate|hashchange|touchstart|touchmove|touchend)[\\\"']|onTouch(Start|Move|End)|history\\.(back|go|pushState|replaceState)\\(|window\\.location\\.(href|assign|replace)",
+      "message": "Own navigation or gesture handling. Back is parent in the route handle; moves are useNavigation().navigate"
+    },
+    {
+      "id": "router-navigate",
+      "severity": "P2",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "\\buseNavigate\\(|<(Link|NavLink)\\s[^>]*\\bto=",
+      "message": "react-router navigation. Use kit navigation (useNavigation, useLinkProps, useSpaLinkProps, sheet.link); required inside a sheet or settings layer"
+    },
+    {
+      "id": "route-data-fields",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "^\\s*(lazy|loader|action|errorElement|ErrorBoundary|shouldRevalidate|HydrateFallback)\\s*:",
+      "message": "Data-router field on a route. Routes are plain objects; split with React.lazy in element",
+      "allow": "action\\s*:\\s*\\(|action\\s*:\\s*[a-zA-Z_.]+\\s*[,}]"
+    },
+    {
+      "id": "onclick-navigation",
+      "severity": "P2",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "onClick=\\{\\(\\)\\s*=>\\s*(navigation\\.)?navigate\\(",
+      "message": "Navigation on click without href. Make it a real link: href, useSpaLinkProps or sheet.link"
+    },
+    {
+      "id": "native-title",
+      "severity": "P3",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<[a-z][a-zA-Z0-9]*\\s[^>]*\\btitle=",
+      "message": "Native title tooltip. Use Tooltip",
+      "allow": "<iframe"
+    },
+    {
+      "id": "local-fade",
+      "severity": "P2",
+      "files": "\\.s?css$",
+      "pattern": "mask-image|backdrop-filter|-webkit-mask",
+      "message": "Hand-written fade or blur. Use the scroll-edge-* mixins from @duckbug/glass-ui/scss; scrolling goes through ScrollArea"
+    },
+    {
+      "id": "font-size-unit",
+      "severity": "P2",
+      "files": "\\.s?css$",
+      "pattern": "font(-size)?\\s*:[^;]*\\d(\\.\\d+)?(rem|em)\\b",
+      "message": "Font size in rem or em. Plain px or --dg-type-* so Dynamic Type scales it"
+    },
+    {
+      "id": "fixed-text-height",
+      "severity": "P3",
+      "files": "\\.s?css$",
+      "pattern": "^\\s*height\\s*:\\s*\\d+px",
+      "message": "A fixed height. Never around text: use min-height with a token",
+      "allowNear": {
+        "pattern": "duckscreen-allow|Skeleton|skeleton|icon|avatar",
+        "lines": 4
+      }
+    },
+    {
+      "id": "off-scale-radius",
+      "severity": "P3",
+      "files": "\\.s?css$",
+      "pattern": "border-radius\\s*:\\s*\\d+px",
+      "message": "Literal radius. Use --dg-radius-*"
+    },
+    {
+      "id": "prefers-color-scheme",
+      "severity": "P2",
+      "files": "\\.s?css$",
+      "pattern": "prefers-color-scheme",
+      "message": "Theme styled by hand. Colours come from tokens; the theme is the shell's"
+    },
+    {
+      "id": "menu-without-actions-presentation",
+      "severity": "P2",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "<DropdownMenu\\b(?![^>]*presentation=)",
+      "message": "A DropdownMenu without presentation. A menu of actions takes presentation=\"actions\" (or use RowActionsMenu, ActionsMenu)"
+    },
+    {
+      "id": "menu-item-hidden-by-state",
+      "severity": "P2",
+      "files": "(ActionItems|Actions|MenuItems|actions|items)\\.(tsx|ts)$",
+      "pattern": "(\\?\\s*\\[?\\s*\\{\\s*id\\s*:|&&\\s*\\{\\s*id\\s*:|\\.filter\\(\\s*\\(?\\s*item)",
+      "message": "A menu item that may be dropped by a condition. Unavailable is disabled with the reason in description; absent only when it never applies or the viewer has no right"
+    },
+    {
+      "id": "typed-symbol",
+      "severity": "P2",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "\\b(symbol|nativeSymbol)\\s*[:=]\\s*[\\\"']",
+      "message": "A typed SF Symbol name. Pass the GlassIcon; the kit reads its symbol",
+      "allow": "defineIcon|^\\s*symbol\\s*:\\s*[\\\"'][a-z0-9.]*[\\\"'],?\\s*$"
+    },
+    {
+      "id": "hand-made-hint",
+      "severity": "P3",
+      "files": "\\.s?css$",
+      "pattern": "__(hint|help|description|note)\\b",
+      "message": "A hand-placed explanation. What explains a choice is the group's hint; a field's help is FieldHelp"
+    },
+    {
+      "id": "local-section",
+      "severity": "P3",
+      "files": "\\.s?css$",
+      "pattern": "__(section|group|header|toolbar|tabs|segment|pill|chip|button)\\b",
+      "message": "A local block that the kit has: SheetSection, SettingsGroup, Toolbar, TabList, Filters, Button"
+    },
+    {
+      "id": "label-colon-count",
+      "severity": "P2",
+      "files": "locales/.*\\.(ts|json)$",
+      "pattern": ":\\s*\\{\\{count\\}\\}|:\\s*\\{\\{[a-zA-Z]*[Cc]ount\\}\\}",
+      "message": "Label: N. Write a phrase through countText"
+    },
+    {
+      "id": "manual-plural",
+      "severity": "P2",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "count\\s*===?\\s*1\\s*\\?|Intl\\.PluralRules|getPluralRules",
+      "message": "Hand-picked plural form. Use countText(key, count)"
+    },
+    {
+      "id": "long-dash",
+      "severity": "P3",
+      "files": "locales/.*\\.(ts|json)$",
+      "pattern": "[a-zA-Zа-яА-Я0-9.,!?] — [a-zA-Zа-яА-Я0-9]",
+      "message": "Long dash in interface text. Use a period, colon or comma; a range uses the en dash"
+    },
+    {
+      "id": "raw-date-format",
+      "severity": "P2",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "toLocale(Date|Time)?String\\(|new Intl\\.(DateTimeFormat|RelativeTimeFormat|NumberFormat)\\(",
+      "message": "Raw Intl formatting. Use @duckbug/glass-intl/date and /number"
+    },
+    {
+      "id": "string-literal-in-jsx",
+      "severity": "P3",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": ">\\s*[A-ZА-Я][a-zа-я]+(\\s+[a-zа-яA-Z]+)+\\s*<",
+      "message": "A literal string in JSX. Every string goes through t or countText, in every locale"
+    },
+    {
+      "id": "unstable-key",
+      "severity": "P2",
+      "files": "\\.(tsx|jsx)$",
+      "pattern": "\\bkey=\\{\\s*(index|idx|i|Math\\.random\\(\\))\\s*\\}",
+      "message": "Key by the entity id, with a prefix when kinds share a parent"
+    },
+    {
+      "id": "listener-or-timer",
+      "severity": "P3",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "\\.addEventListener\\(|\\bsetInterval\\(|\\bsetTimeout\\(",
+      "message": "Needs a cleanup in the same effect"
+    },
+    {
+      "id": "observer",
+      "severity": "P3",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "new (Resize|Mutation|Intersection)Observer\\(",
+      "message": "Needs a disconnect in the same effect; layout the kit owns is not observed by a page"
+    },
+    {
+      "id": "refetch-interval",
+      "severity": "P2",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "refetchInterval|setInterval\\([^)]*(fetch|refetch|reload)",
+      "message": "Polling. Only for a short operation with a known end, never beside live data"
+    },
+    {
+      "id": "state-from-query",
+      "severity": "P3",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "useState\\(\\s*(data|query\\.data|result\\.data|props\\.[a-zA-Z]+)\\b|useEffect\\(\\s*\\(\\)\\s*=>\\s*\\{?\\s*set[A-Z][A-Za-z]*\\((data|query\\.data)",
+      "message": "Server data mirrored into state. Read it from the data layer"
+    },
+    {
+      "id": "pull-to-refresh-in-sheet",
+      "severity": "P2",
+      "files": "Sheet\\.(tsx|jsx)$",
+      "pattern": "onRefresh=|<PullToRefresh\\b",
+      "message": "Pull to refresh in a sheet takes the swipe that dismisses it. Refresh is an item of the sheet's \"...\" menu"
+    },
+    {
+      "id": "tabs-in-sheet",
+      "severity": "P2",
+      "files": "Sheet\\.(tsx|jsx)$",
+      "pattern": "<(SheetTabs|TabList|SegmentedRadioGroup)\\b",
+      "message": "Tabs in a sheet. Parts are rows that open their own sheet; a segmented control is for a value choice only"
+    },
+    {
+      "id": "eslint-disable",
+      "severity": "P1",
+      "files": "\\.(tsx|ts|jsx|js)$",
+      "pattern": "eslint-disable|stylelint-disable|@ts-ignore|@ts-nocheck",
+      "message": "A waived guard. Fix the code; a guard that seems wrong is a question to duckglass"
+    }
+  ]
+}

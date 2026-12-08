@@ -7,29 +7,28 @@ documents to rewrite product-neutrally (paths relative to the DuckBug repository
 
 ```text
 skills/duckglass/
-  SKILL.md                 the contract and the three recipes; under 150 lines
+  SKILL.md                 the contract and the three recipes; under 200 lines
   references/
-    start-app.md           from the template to a running app on every device
-    shell.md               manifest, routes, sheets, what a page registers
-    components.md          need → component tables; tokens; "do not use"
+    start-app.md           from the template to a running app; Tauri side; doctor
+    shell.md               manifest, routes, sheets, settings layer, navigation from app code
+    components.md          need → component tables with import entries; tokens; "do not use"
     devices.md             the device matrix and the rules that hold everywhere
     chrome.md              where navigation, search, filters and actions stand; taps
     sheets.md              sheet chrome, sizes, insets, URL, nested steps
     lists-and-rows.md      rows, the items builder, row menu, long press
     menus.md               action and selection menus, groups, order, native
     filters.md             facets, strip, filter sheet, shortcuts
-    forms-and-settings.md  short form dialog, settings form of rows, settings hub
     states.md              empty, filtered zero, loading, failed, no access, feature state
     feedback.md            tooltips, popovers, confirmations, toasts, inline errors
     icons.md               one meaning, one icon; adding an icon; native artwork
     copy.md                wording, plurals, dates, languages
     theming.md             accent, light and dark, Dynamic Type, accessibility
     performance.md         subscriptions, keys, long lists, layout stability
-    native.md              plugin facts a screen author needs; doctor; what not to touch
+    native.md              what is native, acknowledgement, blocked and dimmed; what not to touch
     environment.md         how to run and capture each platform
-    audit.md               the checklist and the searches
+    audit.md               the gates, the checklist and the searches
     migrating.md           moving an existing app (vanilla or copied code) onto the kit
-    blueprints/            one file per screen archetype (below)
+    blueprints/            README (chooser), one file per full archetype, other-archetypes.md
 ```
 
 ## Relation to duckscreen
@@ -233,3 +232,58 @@ Project
 - English only. The skill never restates the duckscreen method.
 - A rule that the lint or `doctor` enforces says so, so the agent runs the check
   instead of reading the code.
+
+## As built (step 5, 2026-12-08)
+
+Where `skills/duckglass/` and `design/` differ from the outline above, and why. The
+skill is authoritative; the text above keeps the DuckBug source names in its "Distils"
+columns.
+
+- **Names.** Every rule is written with the short public names of ARCHITECTURE section 3
+  (`Page`, `Toolbar`, `ScrollArea`, `PageContent`, `Filters`, `SearchField`,
+  `ActionsMenu`, `CreateButton`, `SettingsButton`, `DetailSheet`, `SettingsGroup`,
+  `SettingsRow`, `ConfirmDialog`), not `Workspace*`. There is no `section()` helper:
+  a section is an object of `defineManifest({sections})`, and routes use
+  `manifest.route(...)`.
+- **Sheets.** Records are `defineSheet` sheets wrapped by the shell in `ScrollArea` +
+  `PageContent` (`scroll: 'own'` is the exception); the skill no longer tells a sheet to
+  build its own scroll with `useSheetUnderHeader`. Sizes are `wide` (default, content)
+  and `compact` (forms, short records). The sheet names itself with `useSheetHeader`.
+  A sheet is listed on its route.
+- **Settings.** Settings beside a page are a route with `layer: 'settings'` opened by
+  `SettingsButton href` (there is no `SectionDef.settings`). The hub blueprint is built
+  on `SettingsHub` / `SettingsGroup` / `SettingsRow` as the billing example uses them.
+- **Layouts.** `layout: 'immersive'` was dropped from the shell: a page with its own
+  fixed regions marks its root `data-dg-fixed-content` (and `data-yields-back-swipe`
+  for a board). Conversation and board stay "generic rules only" with a
+  `TODO(step4/7)` for a kit thread frame.
+- **Shell rules added to SKILL.md** from the step 3 review: hook-named manifest fields
+  (`title` is not a hook), plain route objects (no `lazy`/`loader`), kit navigation
+  inside a sheet or layer, sheets listed on their route, `useVisible` is not a guard,
+  `dockSearch: false`.
+- **Icons.** A menu item carries `icon` (a `GlassIcon`); `symbol` and
+  `nativeIconSelector` are no longer something an app sets. `icons.md` says so and
+  documents `defineIcon` and `npm run icon:add`.
+- **`forms-and-settings.md` is not a file.** Its rules live in the three form
+  blueprints (`settings-hub.md`, `settings-form-sheet.md`, `short-form-dialog.md`) and
+  the Forms table of `components.md`, so each rule has one home.
+- **Blueprints.** Six full files (list with a detail sheet, entity detail sheet,
+  settings hub, settings form in a sheet, short form dialog, standalone page) and one
+  `other-archetypes.md` holding the generic rules of dashboard, decision queue, board,
+  conversation and browser with a reader. The gallery fixtures the outline named for
+  three of them do not exist yet.
+- **SKILL.md** is under 200 lines (not 150): each rule names the `glass-config` guard
+  that enforces it. Rule 10 is "guards pass, doctor passes, every state, every device
+  next to the template reference".
+- **`design/`** is a config that passes duckscreen's `validate.mjs` (0 errors). Because
+  the validator requires the blueprint headings in `design/blueprints/<id>.md`, those
+  files are short stubs with the headings that point to the skill's blueprint, not bare
+  links. `sections.json` ships with no sections and a `sectionTemplate`; the template's
+  own sections are added in step 4. `anti-patterns.md` is pre-filled with the kit-level
+  rows (`K-001` …), each naming the guard or scan rule that catches it; `scan.json` has
+  48 rules in duckglass names.
+- **Not done here** (outline, "Writing rules"): the test that greps the skill for
+  identifiers and resolves them against the package exports. It belongs to a package
+  test folder, which this step did not touch.
+- **Waiting for step 4**: every `TODO(step4)` in the skill and in `design/` (template
+  file names, task names, simulator commands, reference captures, `doctor` output).

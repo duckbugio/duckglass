@@ -1,0 +1,52 @@
+{
+  "statuses": {
+    "reference": "The owner named it as a model. Copy how it uses the kit.",
+    "conforming": "Follows the kit, not audited. Readable, not a model.",
+    "in-rework": "Being rebuilt to its blueprint. Build from the blueprint, not the current code.",
+    "legacy": "Not a reference. Never copy from it."
+  },
+  "blueprints": [
+    {"id": "list-detail-sheet", "title": "List with a detail sheet", "references": []},
+    {"id": "entity-detail-sheet", "title": "Entity detail sheet", "references": []},
+    {"id": "settings-hub", "title": "Settings hub and stack", "references": []},
+    {"id": "settings-form-sheet", "title": "Settings form in a sheet", "references": []},
+    {"id": "short-form-dialog", "title": "Short form dialog", "references": []},
+    {"id": "standalone-page", "title": "Standalone page", "references": []},
+    {"id": "chrome-navigation", "title": "Chrome and navigation", "block": true},
+    {"id": "sheet-chrome", "title": "Sheet chrome", "block": true},
+    {"id": "entity-row-and-menu", "title": "Entity row and entity menu", "block": true},
+    {"id": "menus", "title": "Menus", "block": true},
+    {"id": "filters", "title": "Filters", "block": true},
+    {"id": "states", "title": "States and feature state", "block": true},
+    {"id": "popups-and-feedback", "title": "Popups and feedback", "block": true},
+    {"id": "icons", "title": "Icon synchronisation", "block": true},
+    {"id": "performance", "title": "Performance and stability", "block": true}
+  ],
+  "sections": [],
+  "todo": "TODO(step4): add the template's sections (its list section with blueprints list-detail-sheet, entity-detail-sheet, short-form-dialog, settings-form-sheet; its settings with settings-hub; its sign-in with standalone-page), status reference, files globs, fixture and crud blocks; then name them in each blueprint's references above.",
+  "sectionTemplate": {
+    "id": "<section id, the manifest's>",
+    "name": "<Name in the interface>",
+    "aliases": ["<what the owner calls it, in every language they use>"],
+    "routes": ["/<path>"],
+    "blueprints": ["list-detail-sheet", "entity-detail-sheet"],
+    "status": "conforming",
+    "files": ["src/sections/<id>/**"],
+    "exclude": [],
+    "excludeSections": [],
+    "fixture": "",
+    "notes": "",
+    "knownDefects": [],
+    "crud": {
+      "entity": "<entity>",
+      "testPrefix": "duckscreen-test",
+      "actions": [
+        {"id": "create", "how": "CreateButton in the toolbar", "production": "safe"},
+        {"id": "rename", "production": "safe"},
+        {"id": "delete", "production": "safe"}
+      ],
+      "failures": "<scenarios that reach server error, offline, double submit>"
+    }
+  },
+  "crudNote": "Per section: the actions on its entity and whether each is safe on production. The CRUD pass runs them only on entities the agent created (testPrefix), never on existing data."
+}

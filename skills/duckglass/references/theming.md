@@ -1,0 +1,122 @@
+# Theming: brand, themes, text size, accessibility
+
+## Brand is one input
+
+```ts
+createGlassApp({theme: {accent: '#2f6fed', accentDark: '#7aa5ff'}, ...})
+```
+
+`accent` is the brand colour; `accentDark` is optional, for a brand colour too dark on
+dark surfaces. From it the kit derives the whole ramp with `color-mix()`: accent text,
+text on accent, solid and soft fills, the active filter tint, the focus ring, the
+canvas tint. The shell sets it before first paint and passes the same colour to the
+native tint, so tab selection, the filter rail, prominent native buttons, sheets,
+pickers, menu checkmarks, the caret and alerts follow it.
+
+That is the **only** brand setting. An app:
+
+- never declares or overrides a `--dg-*` token (stylelint `glass/no-kit-tokens` allows
+  only `--dg-accent` and `--dg-accent-dark`, and the shell sets those: use `theme`);
+- never styles a `dg-*` class or copies kit CSS (stylelint `glass/no-kit-selectors`);
+- never writes a colour literal: no hex, `rgb()`, `hsl()`, `oklch()` (stylelint
+  `glass/no-raw-colors`; ESLint `glass/no-chrome-styles` for inline styles);
+- never sets `style.setProperty` on a kit variable.
+
+A kit surface that looks wrong with your accent is a kit defect: report it with the
+accent value and a capture in both themes.
+
+## Colours in the app's own styles
+
+An app's stylesheet is small: layout of its own content. When it needs a colour:
+
+| Need | Token |
+| --- | --- |
+| Text | `--dg-text-primary`, `-secondary`, `-hint`, `-accent`, `-danger`, `-positive`, `-warning`, `-info`. The only text colours |
+| A surface | `--dg-canvas` (page), `--dg-surface` (card), `--dg-surface-raised`, `--dg-border` |
+| A row or control state | `--dg-interaction-hover`, `-selected`, `-pressed`, `-focus` |
+| A dot, a chart series, an entity's own fill | `--dg-fill-accent`, `-danger`, `-positive`, `-warning`, `-info`, or a `color-mix()` of tokens |
+
+- **Fills are fills, never text.** Text on a tinted fill is checked for contrast in
+  both themes.
+- An app may define fill colours for its own entities **from** `--dg-fill-*`; it never
+  defines a new text colour.
+- Meaning of colour: `components.md`, "Colour meaning".
+- Prefer the component's prop (`Text color="secondary"`, `Label` tone, `Button tone`)
+  to a token in CSS; most app code needs no colour at all.
+
+## Light and dark
+
+- The theme is `'system' | 'light' | 'dark'`, state in `@duckbug/glass-ui/appearance`
+  (`useAppearance`, `setTheme`, `setLiquidGlass`). The shell applies it: the class on
+  `<html>` is copied into every native sheet document, the macOS window follows.
+- A theme switch in settings calls `setTheme`; it does not add a class or a media
+  query of its own.
+- **Both themes are checked for every change.** Colours come from tokens, so a theme is
+  never styled by hand; a `prefers-color-scheme` block in app CSS is a defect.
+- The first frame matches the theme: the template's `index.html` pre-paint block and
+  the Tauri `backgroundColor` carry the two canvas colours derived from the accent
+  (`start-app.md`).
+
+## Text size (Dynamic Type)
+
+- Font sizes and line heights are plain `px` or `--dg-type-*` (body 17, callout 16,
+  subhead 15, footnote 13, caption 12), never `rem` or `em` (stylelint
+  `glass/font-size-units`). The iPhone scales them in WebKit; the iPad bundle scales
+  them at build time through the `glass()` Vite preset.
+- Prefer `Text variant` to a font size in CSS.
+- **No fixed height around text.** Rows, buttons and cards grow with their text; use
+  `min-height` with a token, never `height`, on anything that holds a label.
+- Check the largest system text size: rows grow, nothing clips, titles do not overlap
+  header controls.
+
+## Motion and transparency
+
+- **Reduce Motion**: the kit's transitions and motion drivers already stop. An app's
+  own animation uses `--dg-transition` / `--dg-ease` and needs a
+  `prefers-reduced-motion` branch. Decorative motion is not added at all.
+- **Reduce Transparency**: glass falls back to the solid surface token. Do not add
+  `backdrop-filter` or translucent backgrounds of your own.
+- Surfaces that carry native controls are not animated from app CSS at all
+  (`native.md`, `performance.md`).
+- No large background blurs or diffuse shadows; structure is restrained surfaces and
+  thin separators (`divider-*` mixins from `@duckbug/glass-ui/scss`).
+
+## Accessibility
+
+- Every control has an accessible name; an icon-only control takes `label`.
+- Focus is visible (the kit's ring, `--dg-interaction-focus`) and returns to the
+  trigger when an overlay closes. Do not remove outlines.
+- Targets are 44 pt on touch (`--dg-min-hit`).
+- Status is never colour alone: pair it with an icon or a word.
+- Loading regions carry `role="status"`, failures `role="alert"`.
+- Hover-only actions are reachable on touch and by keyboard.
+- Headings are real headings, lists are the kit's list components, links have `href`.
+- Clickable surfaces use the kit's cursor through `Pressable`/`Button`; a `div` with
+  `onClick` has no name, no focus and no keyboard.
+
+## Fonts and art
+
+The kit ships no font and no raster asset: text renders in the system font, which is
+what native bars, menus and sheets use. An app's illustrations and logo are its own
+files; the logo goes into `manifest.app.mark`. Do not add a web font for interface text
+unless the owner asks: native surfaces will not follow it.
+
+## Must not
+
+- A colour literal; a `--dg-*` declaration; a rule on a `.dg-*` selector; an imported
+  copy of the kit's stylesheet with edits.
+- `:root { --dg-accent: … }` in app CSS (use `theme.accent`, which also tints native).
+- A second accent for one section.
+- `prefers-color-scheme` in app CSS; a theme class of the app's own.
+- `rem`/`em` font sizes; `height` on a text container.
+- `backdrop-filter`, a hand-written blur or gradient mask.
+
+## Acceptance
+
+1. Lint and stylelint pass with no waiver.
+2. Light and dark at 1280 and 390: text on every tinted fill is readable.
+3. The largest text size on the iPhone simulator: nothing clips or overlaps.
+4. Reduce Motion and Reduce Transparency on: the screen still reads and works.
+5. Native tint: tab selection, a filter pill, a menu checkmark and the caret in a field
+   are the accent, in both themes.
+6. Keyboard only, on the web: every control reached, focus visible, overlays return it.

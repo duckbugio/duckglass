@@ -1,0 +1,159 @@
+---
+name: duckglass
+description: Build, change or audit the interface of a Tauri app made with the duckglass packages (@duckbug/glass-shell, glass-ui, glass-icons, glass-intl, glass-config) so it is right on macOS, iPhone, iPad, iPhone Duo and the web. Use when starting such an app from the template, adding a section, page, sheet, dialog, list, row, form, filter, menu, action or state, touching navigation, headers, tabs or Back, checking a screen against the guidelines ("what is wrong here", "audit this page"), or moving an existing app onto the kit. Read before editing any UI file of an app that depends on @duckbug/glass-*.
+---
+
+# duckglass
+
+duckglass 0.1. An app is **a manifest, routes and pages**. The shell draws all chrome on
+every device; the kit owns every control and its native Liquid Glass presentation. You
+write content and declare where it belongs. You never write chrome.
+
+The model to copy is the template app (`templates/app`, started with
+`npx degit duckbugio/duckglass/templates/app my-app`); it mirrors
+`packages/glass-shell/examples/billing` (`app.tsx`, `InvoicesPage.tsx`, `InvoiceSheet.tsx`,
+`SettingsPages.tsx`, `sheets.ts`). Copy how it uses a component (props, nesting), never styles.
+
+## Rules that are not negotiable
+
+Each is checked by the `app` preset of `@duckbug/glass-config` (`npm run lint`) or by
+`npx glass doctor` where a guard is named. A failing guard is fixed in the code, never
+waived: `eslint-disable` is banned.
+
+1. **Only the kit.** Every element is a component, token or mixin of `@duckbug/glass-*`,
+   imported from a package entry, never a deep path. No local button, field, tab strip,
+   dialog, header, colour, radius or fade; no other UI or icon package. A need with no
+   component: stop and ask. Guards: `glass/no-raw-controls`, `glass/no-foreign-ui`.
+2. **The app has no chrome.** No header, tab bar, sidebar, Back button, drawer, swipe or
+   `popstate` handler in app code. Never `position: fixed`, `env(safe-area-inset-*)`,
+   `100vw`/`100dvh` arithmetic, a bottom padding "for the tab bar" or a header offset
+   variable. Chrome comes from the manifest and from what a page registers. Guards:
+   `glass/no-chrome-styles`, `glass/no-navigation-handlers`, stylelint
+   `glass/no-position-fixed`, `glass/no-safe-area-env`, `glass/no-viewport-arithmetic`.
+3. **Fix the owner.** A kit component that looks wrong is a duckglass defect: report it
+   (or fix it in duckglass), then check every caller. Never a page margin, offset,
+   `:has()` patch, override of a `dg-*` class or `--dg-*` token, or a copied component.
+   Guards: `glass/no-kit-classes`, stylelint `glass/no-kit-selectors`, `glass/no-kit-tokens`.
+4. **Never copy kit code.** Packages are installed at one version from the registry, the
+   crate by its git tag. No vendored bundle, copied plugin, SDK or stylesheet, no
+   bundler alias into another checkout. The app never imports `@duckbug/glass-native`,
+   `@tauri-apps/api/window|webview` or `@duckbug/glass-ui/platform`. Guard:
+   `glass/no-chrome-imports`; `doctor` compares versions.
+5. **One component, every device.** The component owns its native presentation. A page
+   never branches on platform, device, user agent or a width number; the sanctioned
+   answers are `useLayoutMedia()` and `useTabletLayout()`. Guard: `glass/no-platform-checks`.
+6. **React pages from the kit.** No `innerHTML`, `document.createElement`,
+   `dangerouslySetInnerHTML`, no hand-built DOM, no "island" inside a hand-made page.
+   `index.html` holds the root node and the template's pre-paint block, nothing else.
+   Guard: `glass/no-dom-building`; `doctor` checks `index.html`.
+7. **One place per decision.** A section is declared once, in the manifest. An entity
+   has one row component, one icon and tone map, one items builder used by every menu.
+8. **Tokens, not literals.** No hex, `rgb()`, one-off radius or spacing. Text sizes in
+   plain `px` or `--dg-type-*`. Brand is `theme.accent` only. `:hover` only inside
+   `@media (hover: hover)`. Guards: stylelint `glass/no-raw-colors`,
+   `glass/font-size-units`, `glass/hover-in-hover-media`.
+9. **Every string through `t` / `countText`**, in every language of the app, in the
+   same change. Sentence case, no long dashes, no `Label: N`.
+10. **Look before "done".** Lint and `doctor` pass; every state reached; both themes;
+    every device the change touches captured next to the template's reference screen.
+    Say what was not checked.
+
+Shell rules that compile but break at run time:
+
+- Manifest fields the shell calls as hooks are named `use*` (`useBadge`, `useVisible`,
+  `useSignedOut`, `usePending`, `useAvatar`, `useSubtitle`, `useMenu`,
+  `startup.useReady`, `startup.usePending`): call hooks only there. `title`, `redirect`,
+  `match` are plain functions: no hooks inside; `title` is called at render so the
+  language can change.
+- Routes are plain objects (`GlassRouteObject`): no `lazy`, `loader`, `action`,
+  `errorElement`. Code splitting is `React.lazy` in `element`; data is the app's layer.
+- Inside a sheet or a settings layer navigate with the kit (`useNavigation`,
+  `useLinkProps`, the shell's `useSpaLinkProps`, `sheet.link`/`open`/`close`), never
+  react-router's `useNavigate` or `<Link>`.
+- Every sheet is listed in `sheets` of the route it opens over (a parent route's list
+  covers its children). `useVisible` hides a navigation entry; it is not a route guard.
+
+## Recipe 1: start an app
+
+1. `npx degit duckbugio/duckglass/templates/app my-app`. Never a blank Tauri project and
+   never files copied from another product.
+2. Set the name, bundle id and `theme.accent` where `references/start-app.md` lists them.
+3. `npm install`, then `npx glass doctor`. Fix every finding before any UI work.
+4. Run web, macOS and the simulators by `design/environment.md`; confirm the three
+   signs of a native launch in `references/environment.md`.
+5. Put one line in the app's `AGENTS.md`: "UI: use the `duckglass` skill. UI project
+   config: `design/`".
+
+## Recipe 2: add a section
+
+1. Pick the archetype by the chooser in `references/blueprints/README.md`. No match:
+   ask one question; do not invent an archetype.
+2. One entry in `sections` of the manifest: `id`, `group`, `title: () => t(...)`,
+   `path`, `icon` (a `GlassIcon`), optional `useBadge`, `dockSearch: false` when the
+   section has no list to search.
+3. Routes with `manifest.route({section, sheets})`; a nested route adds `parent` and
+   `title`.
+4. The page: `Page` → `Toolbar` (`Filters`, `SearchField`, `ActionsMenu`,
+   `SettingsButton`, `CreateButton`) → `ScrollArea` → `PageContent`;
+   `useHeaderTitle(title, subtitle?)`.
+5. Next to the entity: its row component, its icon and tone map, its items builder.
+6. `defineSheet` for the record, listed on the route; rows use `sheet.link(id)`.
+7. Every state: loading skeleton, empty, filtered zero, failed, no access.
+8. Strings in every locale file; `checkParity` passes.
+9. The audit checklist (`references/audit.md`) on the device matrix.
+
+## Recipe 3: add a screen, sheet, filter or action
+
+- **Screen or sheet.** Name the need, find its row in `references/components.md`, open
+  the blueprint and the template's reference screen. A record or editor is a
+  `defineSheet` sheet (`wide` for content, `compact` for forms and short records); two
+  to six fields are a `Dialog`; a decision is a `ConfirmDialog`. A nested page is a
+  route with `parent`. Settings beside a page are a route with `layer: 'settings'`
+  opened by `SettingsButton href`.
+- **Filter.** Add a `FilterFacet` to the section's one facet list passed to
+  `<Filters facets onClear>`. Nothing else: the shell places it per device.
+- **Action.** Add it to the entity's items builder, in its group; open the row menu and
+  the sheet menu and compare. A page-level action goes into the `Toolbar`
+  (`ActionsMenu` item, or `CreateButton` for the one create action). Unavailable is
+  `disabled` with the reason in `description`, never hidden.
+
+## Where to look next
+
+| The task mentions | Read |
+| --- | --- |
+| a new app, Cargo, capabilities, `index.html`, doctor | `references/start-app.md` |
+| manifest, routes, Back, `defineSheet`, sign-in, badges | `references/shell.md` |
+| "which component for…", imports, tokens | `references/components.md` |
+| iPhone, iPad, iPhone Duo, macOS, web, safe areas, widths | `references/devices.md` |
+| header, toolbar, search, tabs, drawer, taps | `references/chrome.md` |
+| a sheet, its header, inset, scroll, size, nested step | `references/sheets.md` |
+| a list, a row, long press, pagination, refresh | `references/lists-and-rows.md` |
+| a menu, "…", destructive action, disabled item | `references/menus.md` |
+| filters, facets, saved filters | `references/filters.md` |
+| empty, loading, error, no access, feature off | `references/states.md` |
+| tooltip, popover, confirmation, toast, form error | `references/feedback.md` |
+| an icon, a native menu's artwork | `references/icons.md` |
+| wording, plurals, dates, languages | `references/copy.md` |
+| brand colour, dark theme, text size, accessibility | `references/theming.md` |
+| re-renders, keys, long lists, layout jumps | `references/performance.md` |
+| native glass, "not acknowledged", blocked or dimmed controls | `references/native.md` |
+| running a simulator, capturing a screen | `references/environment.md` |
+| check, clean up, "before saying done" | `references/audit.md` |
+| an existing app with copied or hand-made UI | `references/migrating.md` |
+| which screen shape; forms; settings; sign-in page | `references/blueprints/README.md` |
+
+## With duckscreen
+
+`duckscreen` is the build and audit method; this skill is the knowledge about the kit.
+The app's `design/` folder (shipped by the template) is a ready duckscreen project
+config. With duckscreen installed, run its flows and read this skill for every rule
+about components and devices. Without it, the recipes above and `references/audit.md`
+are enough; installing duckscreen is recommended. The app's `design/` holds only what is
+its own (sections, product blueprints, owner decisions, vocabulary); a kit rule is never
+restated there.
+
+## Report back
+
+What changed, by file. Checks run and their result (lint, stylelint, tests, parity,
+`doctor`). Per device and theme: what was looked at next to which reference. States
+reached. What was not checked and why. Kit defects found and reported. Questions.
