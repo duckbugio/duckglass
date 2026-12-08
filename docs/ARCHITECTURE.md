@@ -722,15 +722,59 @@ Verified, with captures in `templates/app/design/references/`:
   sheet kept open across the folds, closed with the native bars in the vertical strip
   beside the page; light and dark.
 - **Web** at 1280 and 390, light and dark.
-- **macOS**: `macos:build` builds and the window opens; its content was not captured (no
-  screen-recording grant for the capture tools), so the titlebar drag, sidebar glass,
-  toolbar and tint are not verified.
+- **macOS**, dark: the debug bundle's window, captured after the step 4 review (below).
 
-Open: on the open Duo the system's battery ring hangs a few points below the top safe
-area and touches the create button; the Duo's side clock stays dark in dark mode on the
-open screen (both system-drawn); the settings layer header keeps the entry's title on
-nested pages without an in-layer Back (DuckBug's behaviour); the row menu's Copy link icon
-differs from the sheet menu's.
+Open items of this list were taken up by the review that follows.
+
+### Step 4 review follow-ups (2026-12-08)
+
+The Fable review of the template and the skill (`docs/reviews/step4-review.md`, each
+finding with its resolution). Where the result differs from the review or from the list
+above:
+
+- **A copy works as the skill says.** The template lints every stylesheet and carries the
+  Prettier config; `glass init` renames the copy (package, Cargo, bundle id, Cargo.lock);
+  the crate lines are release lines; `AGENTS.md`, the skill install step and one complete
+  `design/` ship with it; a CI job copies the template and runs doctor, lint, tests, build,
+  `cargo check --locked` and `duckscreen validate`. The path through published packages
+  waits for the first publish and tag.
+- **Doctor and lint.** `glass doctor` refuses a kvitno-style app (versions, crate sources,
+  `index.html`, foreign UI kits, copies of the kit, the skill). The `app` ESLint preset
+  forbids hand-built chrome, `react-router`'s `useNavigate`, inline styles, `onClick` on
+  intrinsic elements and literal text.
+- **Kit and shell.** Standalone pages paint the shell's canvas; `useReturnTo`; a nested
+  settings-layer route shows its own title and a leading Back that stays in the layer,
+  with close trailing in a phone or native sheet; `SettingsRow` takes an icon, group titles
+  are in sentence case, every settings page clears the header by one space and a desktop
+  settings page sits in a readable column; native menus draw the kit's artwork on every
+  path; the iOS window paints `LaunchBackground` in both appearances; a short native
+  sheet's glass covers the footer and dock beneath it; a dated moment uses one 24-hour
+  clock; a tab badge is the accent everywhere; the rail shows the app's mark or nothing;
+  the web phone header keeps the filter chips out of its fade.
+- **Template.** The list sits in `PageContent`; a due invoice is marked in the warning hue;
+  one delete dialog for the page; mutations report failure through a toast; settings are a
+  usable model; sign-in is a real form; a failed or locked list shows no due count.
+  `examples/billing` is now `packages/glass-shell/test/fixtures/billing`.
+- **Seen on devices after the fixes.** Web 1280 and 390, iPhone 17, iPad (row tap, row
+  "…", sheet close, filter rail and sidebar toggle by taps), iPhone Duo closed and open,
+  macOS dark. `templates/app/design/references/README.md` lists every capture with its
+  commit and status.
+
+Still open:
+
+- **Duo open (8c).** The battery ring sits over "Create invoice". UIKit reports a 2 pt
+  status bar and a top safe area that does not include the ring, so the fix needs a device
+  profile for the open posture; the two `list-open-duo-*` captures are `defect`.
+- **Desktop settings destination (8e-desktop).** On web 1280 and macOS a settings
+  destination has no Back and no heading; it needs a heading design for the desktop shell.
+- **macOS.** No native sidebar material (the sidebar is HTML); the light theme, the record
+  sheet, settings, sign-in and a pointer drag of the titlebar were not seen.
+- **Not reproduced.** The Duo's dark clock (8d) is white in a settled frame with the app
+  forced dark on a light system; it is black only mid-fold. A sheet that seemed to ignore
+  input was the simulator's display stalling under host load: the app had already
+  closed it.
+- **iPad split view** at one third and the Duo record sheet across the folds were not
+  driven again after the fixes.
 
 ## 5. Replacing Gravity
 
