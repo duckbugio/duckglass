@@ -74,3 +74,20 @@ export const useSearchParamsHref = () => {
         [pathname, search],
     );
 };
+
+/** Whether `href` is a path of this app: `/x`, not `//host`, `/\host` or another scheme. */
+export const isAppPath = (href: string | null | undefined): href is string =>
+    typeof href === 'string' &&
+    /^\/(?![/\\])/.test(href) &&
+    ![...href].some((char) => (char.codePointAt(0) ?? 0) < 0x20);
+
+/**
+ * Where a page that interrupted the visitor (sign-in, a second factor) sends them on:
+ * `?returnTo=` when it is a path of this app, else `fallback`. A full URL or `//host` is
+ * refused, so a crafted link cannot send a person off the app after they sign in.
+ */
+export function useReturnTo(param = 'returnTo', fallback = '/'): string {
+    const location = useLocation();
+    const value = new URLSearchParams(location.search).get(param);
+    return isAppPath(value) ? value : fallback;
+}

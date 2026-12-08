@@ -12,6 +12,7 @@ import {type ComponentType, type ReactNode, StrictMode, useLayoutEffect} from 'r
 import {createRoot} from 'react-dom/client';
 import {RouterProvider, createBrowserRouter} from 'react-router';
 import {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './GlassLayout';
+import {storedLanguage} from './language';
 
 export type GlassTheme = {
     /** The brand colour (`--dg-accent`): the kit derives its ramp, and native controls take it. */
@@ -85,7 +86,7 @@ async function prepareLanguage(options: GlassIntlOptions | undefined) {
     const chosen =
         language && rest.languages.includes(language)
             ? language
-            : detectBrowserLanguage(rest.languages, fallback);
+            : (storedLanguage(rest.languages) ?? detectBrowserLanguage(rest.languages, fallback));
     try {
         await intl.prepare(chosen);
         intl.setLanguage(chosen);

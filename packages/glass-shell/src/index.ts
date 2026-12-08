@@ -45,7 +45,10 @@ export {
     type SpaLinkOptions,
     type SpaLinkProps,
     buildSearchParamsHref,
+    isAppPath,
+    useReturnTo,
     useSearchParamsHref,
     useSpaLinkProps,
 } from './router/links';
+export {type LanguageSetting, languageName, useLanguage} from './app/language';
 export {StandalonePage, type StandalonePageProps} from './chrome/StandalonePage';
