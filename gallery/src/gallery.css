@@ -1,0 +1,130 @@
+/* Gallery chrome only: the components below draw themselves from the kit's tokens. */
+body {
+    margin: 0;
+    background: var(--dg-canvas);
+    color: var(--dg-text-primary);
+    font-family: var(--dg-font-sans);
+}
+
+.gallery {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+}
+
+.gallery-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--dg-canvas);
+    border-bottom: 1px solid var(--dg-line);
+}
+
+.gallery-bar__title {
+    margin: 0 auto 0 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.gallery-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 16px 0 0;
+    font-size: 13px;
+}
+
+.gallery-nav a {
+    color: var(--dg-text-link);
+    text-decoration: none;
+}
+
+.gallery-section {
+    padding-top: 32px;
+    scroll-margin-top: 64px;
+}
+
+.gallery-section__title {
+    margin: 0 0 16px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.gallery-section__body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.gallery-demo {
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--dg-line);
+    border-radius: 14px;
+}
+
+.gallery-demo_wide {
+    grid-column: 1 / -1;
+}
+
+.gallery-demo__name {
+    margin-bottom: 10px;
+    color: var(--dg-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gallery-demo__stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+
+.gallery-demo__stage > .gallery-fill {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.gallery-frame {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    border-radius: 12px;
+    outline: 1px dashed var(--dg-line);
+    /* Fixed-position chrome (a phone's bottom bar, a startup cover) stays inside the frame. */
+    transform: translateZ(0);
+}
+
+.gallery-thumb {
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.gallery-thumb img {
+    display: block;
+    object-fit: cover;
+}
+
+/* ChoiceItem leaves layout to the app, as a list row does. */
+.gallery-choice {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* RouteErrorPage fills the window in an app; here it fills its frame. */
+.gallery-frame .dg-route-error-page {
+    min-height: 100%;
+}

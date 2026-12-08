@@ -1,0 +1,27 @@
+{
+  "name": "@duckbug/glass-gallery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Every glass-ui component on one page, in light and dark",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "lint": "tsc -p tsconfig.json && eslint ."
+  },
+  "dependencies": {
+    "@duckbug/glass-icons": "0.1.0",
+    "@duckbug/glass-intl": "0.1.0",
+    "@duckbug/glass-ui": "0.1.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.0.0",
+    "remark-gfm": "^4.0.0"
+  },
+  "devDependencies": {
+    "@duckbug/glass-config": "0.1.0",
+    "vite": "^8.4.2"
+  }
+}
