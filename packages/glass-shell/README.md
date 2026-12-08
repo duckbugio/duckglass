@@ -24,6 +24,9 @@ createGlassApp({
 - `defineSheet({param, size, load, title?})` and `useSheet(sheet)` open a record in a sheet
   addressed by a query parameter (`/invoices?invoice=42`) over the page it came from.
 - A `SettingsButton` opens its route as a settings layer over the page.
+- Manifest fields the shell calls as hooks are named `use*` (`useBadge`, `useVisible`,
+  `useSignedOut`, `usePending`, `useAvatar`, `useSubtitle`, `useMenu`, `startup.useReady`),
+  so `rules-of-hooks` checks them: `useBadge: () => useDueCount()`.
 - `createGlassRoutes(config)` is the route table `createGlassApp` uses, for tests and apps
   that build their own router.
 

@@ -49,6 +49,7 @@ Everything that is left is listed here. Counts are uses in the scratch run.
 | `LazyLottieIcon` poster | set `data-native-icon-poster` on the poster and `--dg-native-icon-poster` on the icon (was `.lazy-lottie-icon__poster`, `--lottie-poster`) |
 | `ChatThreadScroll` | add `data-native-clip` to the scroller (was `.org-chat__thread-scroll`) |
 | `data-workspace-create` in `_mobileHeader` overrides | `data-create` |
+| native glass scopes keyed by `memoryTab`, `server`, `folder`, `document`, `entity` | pass them to `nativeGlassScope(route, [...SCREEN_QUERY_KEYS, ...])` where DuckBug scopes a screen; the shell's own scopes use `tab` and `section` only |
 | `PullRequestsPanel` declares `--observability-marker-top/-bottom` for the kit's record table | the kit reads `--dg-record-marker-*` and apps may not declare `--dg-*`: drop the override or ask for a table prop |
 
 ## Product rules removed from kit files

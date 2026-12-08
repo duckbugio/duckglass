@@ -228,6 +228,86 @@ Where the kit differs from the plan above:
   switches; `?theme=light|dark` pins the theme. Checked at 1280 and 390 in both themes with
   a clean console.
 
+### Step 2 review follow-ups (2026-12-08)
+
+Changes after the review of step 2, and the deviations it asked to record:
+
+- **Icon contract.** An icon prop takes an `IconSource`: a glass-icons `GlassIcon` or a
+  component. `iconComponent(icon)` keeps the `GlassIcon` on the component (`glassIcon`), so
+  `iconSymbol(source, fallback)` finds the SF Symbol from either form. The app never types a
+  symbol name. The affected props:
+  - `Button native` is `true` (the symbol of `icon`) or a `GlassIcon`.
+  - The symbols of header actions, `ActionsMenu`, `SettingsButton`, `FilterSelect`/`FilterMenu`
+    and `DropdownMenu` items come from their `icon`.
+  - `nativeSymbol`, `MenuItem.symbol` and `filterName` are gone.
+
+  This also fixes the ported bug where `HeaderActionButton` always drew `plus`. A component
+  icon with no symbol still falls back to `plus`.
+- **Entries.** `@duckbug/glass-ui/internal` holds the `Mobile*` contexts, providers, toolbar
+  targets, `BackUnderlay`, `WindowTitlebar` and the overlay-stack and surface-motion
+  primitives. Only `glass-shell` imports it.
+
+  `/page` exports the public names: `HeaderAction`, `useHeaderAction`, `HeaderLead`,
+  `useHeaderLead`, `useHeaderSlot`, `HeaderToolbarAction`, `ToolbarScopeContext`,
+  `useToolbarScope`, `useSideBarToolbarTarget`, and also `HeaderTitleContext` and
+  `SheetTitleContext` beside `useHeaderTitle`.
+- **Surface.**
+  - The no-op `ThemeProvider` and the root `Theme` type are gone (`Theme` is in
+    `/appearance`).
+  - `Text variant`/`color` and `MenuItem.theme` are unions (`TextVariant`, `TextColor`,
+    `MenuItemTheme`).
+  - Prop types are exported for `Page`, `Toolbar`, `ScrollArea`, `PageContent`,
+    `SearchField`, `Filters`, `DetailSheet`, `CreateButton`, `ActionsMenu`,
+    `SettingsButton`, `SettingsRow` and `SettingsGroup`.
+  - `Page`/`RailLayout` `workspaceClassName` is `mainClassName`.
+  - `FilterShortcutConfig.legacy` is dropped.
+  - `FILTER_ICONS` keeps `status`, `created`, `author`, `people` and `display`, and
+    `AppIcon` lost `branch`, `cube`, `log`, `pulse` and `pull-request`; both were product
+    keys.
+- **Filters.** `Filters` draws the `dg-filter-bar` wrapper, takes `facets` (rendered as
+  facet menus) and derives `activeCount` from them; children still go after the facets.
+- **Only `dg-` names.**
+  - `glass-ui/test/names.test.ts` fails on any class, custom property, keyframes name or
+    selector string in kit SCSS/TS that is not `dg-`. The allowlist is
+    `prevent_autofill` (browser autofill) and `--removed-body-scroll-bar-size`
+    (react-remove-scroll).
+  - The leftovers were renamed: `db-*`/`workspace-*` keyframes, `--dg-purple-strong` →
+    `--dg-accent-strong`, `--dg-shell-workspace-top-gap` → `--dg-shell-page-top-gap`, and
+    the unprefixed `--page-container-*`, `--settings-*`, `--status-cards-fade-*` and the
+    others to `--dg-*`.
+  - Product hooks are now attributes: `[data-native-clip]` replaces
+    `.org-chat__thread-scroll`, `[data-native-icon-poster]` with `--dg-native-icon-poster`
+    replaces the Lottie poster class, and `data-create` replaces `data-workspace-create`.
+  - The codemod table has every rename.
+- **Recorded deviations.**
+  - `.dg-text--header-1/-2` are 24px, then 32px from 960px. DuckBug's fluid
+    `clamp(24px, 3vw, 36px)` and the header-2/dialog/route-error sizes return through the
+    DuckBug theme sheet (section 6).
+  - Hover styles sit under `@media (hover: hover)`. An iPad whose primary pointer is touch
+    gets no hover highlight even with a trackpad attached. This matches iPadOS apps and
+    was not checked on a device.
+  - `SectionHeader` drops a heading equal to `HeaderTitleContext`/`SheetTitleContext` on
+    every layout, not only on a phone.
+  - `Avatar src` wins over the stored picture of `entityId` (DuckBug preferred the stored
+    one).
+  - `TableSelection` again defaults the empty description to a hint to change the filters
+    (`list.emptyHint`).
+  - Native glass scopes are `dg:N:` and the shell's shared root scope is `dg:root:`. They
+    were `workspace:N:` and `workspace:root:`. The default selection keys are `tab` and
+    `section`. DuckBug's `memoryTab` and detail keys (`server`, `folder`, `document`,
+    `entity`) are product keys: `nativeGlassScope(route, keys)` takes them. In step 7 the
+    shell's own scope calls still use the defaults.
+  - Appearance storage keys are `dg.appearance.*` (no migration).
+  - The zod `FilterShortcutSchema` is gone (the app's store validates). The shortcut scope
+    is the screen alone; DuckBug's also included the user and organisation, so an app
+    that wants per-user shortcuts keys its `UseSavedShortcuts` store by user.
+  - `@tauri-apps/api` is a hard peer even for web-only use (`/platform` imports it).
+    Step 4 decides whether it becomes optional.
+- **Left for step 7.** The product rules dropped from kit files and the hand edits of the
+  codemod are in `glass-config/codemods/MANUAL-EDITS.md`. `glass-shell`'s `_shell.scss`
+  still has one product selector, `.dg-app-shell--mobile:has(.org-chat)`; it goes with the
+  shell review.
+
 ## 4. `@duckbug/glass-shell`: the app shell
 
 The piece the first consumer lacked. It is `widgets/Layout` with every product concept
@@ -270,7 +350,7 @@ type GlassManifest = {
     sections: SectionDef[];
     home: string;                            // section id opened at '/'
     account?: AccountSlot;                   // avatar entry closing the first group
-    signedOut?: {when: () => boolean; redirect: (returnTo: string) => string};
+    signedOut?: {useSignedOut: () => boolean; redirect: (returnTo: string) => string};
     sidebarFooter?: ComponentType<{collapsed: boolean}>;   // rare desktop extras
 };
 type NavGroup = {id: string; title?: () => string};
@@ -282,16 +362,16 @@ type SectionDef = {
     icon: GlassIcon;                     // SVG + SF Symbol: one artwork on every surface
     iconAnimation?: IconAnimation;       // optional selection motion, web and native tab
     match?: (location: Location) => boolean;   // default: pathname starts with path
-    badge?: () => number | undefined;    // hook; shown in sidebar, drawer, dock, native tab
-    visible?: () => boolean;             // hook; rights and feature gates
+    useBadge?: () => number | undefined; // hook; shown in sidebar, drawer, dock, native tab
+    useVisible?: () => boolean;          // hook; rights and feature gates
     search?: 'dock' | 'header' | 'none'; // the section's search on a phone; default 'dock'
     settings?: SheetDef;                 // the section's gear opens this sheet
 };
 type AccountSlot = {
-    title: () => string;
-    avatar: () => {src?: string; name: string};
+    title: () => string;                 // label ("Account"): screen title and dock label, not a hook
+    useAvatar: () => {src?: string; name: string};   // hook; the name heads the sidebar card
     path: string;                        // the account's settings hub
-    menu?: () => MenuItem[];             // desktop sidebar popup
+    useMenu?: () => MenuItem[];          // hook; desktop sidebar popup
 };
 ```
 
@@ -384,7 +464,7 @@ Where the shell differs from the plan above:
   `packages/glass-shell`).
 - **API.** `createGlassApp({manifest, routes, theme, intl, providers, startup, open,
   basename})` returns `{router, mount(target = '#root'): Promise<void>}`; `mount` waits for
-  the start language. `startup` gates the splash with `ready`/`pending` hooks, an
+  the start language. `startup` gates the splash with `useReady`/`usePending` hooks, an
   `indicator` and `onReady`. `open` is the handler for modified clicks (the Tauri opener in a
   desktop shell; the kit's `window.open` by default, so the shell needs no opener plugin).
   `createGlassRoutes(config)` is the route table it builds (one pathless root route whose
@@ -392,14 +472,19 @@ Where the shell differs from the plan above:
   `glassRoute`, `defineSheet`, `useSheet`, `useSheetHeader`, `useSpaLinkProps`,
   `buildSearchParamsHref`, `useSearchParamsHref`, `useManifest`, `useScreen`, `ACCOUNT_ID`,
   `applyAccent` and the types.
-- **Additions to the contract.** `AccountSlot.subtitle` (the identity's second line);
-  `SignedOut.pending` (a hook: while truthy the shell keeps the URL and shows the loading
+- **Additions to the contract.** `AccountSlot.useSubtitle` (the identity's second line);
+  `SignedOut.usePending` (a hook: while truthy the shell keeps the URL and shows the loading
   fallback, or the node it returns, such as a retry screen; this is DuckBug's session
   restore); `GlassRouteHandle.section` is optional (a standalone route needs none) and an
   account route names `section: ACCOUNT_ID` or lives under `account.path`; `SheetDef.title`
-  and `useSheetHeader({title, subtitle, actions})` name a sheet from inside it. Manifest
-  hooks (`when`, `pending`, `badge`, `visible`) are called as hooks, so an app passes
-  functions named `use*` to satisfy `rules-of-hooks`.
+  and `useSheetHeader({title, subtitle, actions})` name a sheet from inside it. Every
+  manifest field that is called as a hook is named `use*` (`useBadge`, `useVisible`,
+  `useSignedOut`, `usePending`, `useAvatar`, `useSubtitle`, `useMenu`, `startup.useReady`,
+  `startup.usePending`), so `rules-of-hooks` checks both the shell and an app's inline
+  arrows. Plain functions keep plain names: `title`, `redirect`, `match`.
+  `AccountSlot.title` is the static label of the account screen and dock item; the sidebar
+  card shows `useAvatar().name`. `examples/billing` drives the Invoices badge from a store
+  through `useSyncExternalStore`, and a test pays an invoice and watches the badge drop.
 - **Behaviour.** Content scroll: the content area scrolls unless the page renders a
   `Page`/`RailLayout` frame (`.dg-rail-layout`), which scrolls itself (DuckBug kept a path
   list). A settings layer is DuckBug's `WorkspaceSettingsRoutes`: `SettingsOpenerContext`
@@ -412,7 +497,7 @@ Where the shell differs from the plan above:
   (DuckBug's `_chat-thread`) and keeps phone scroll bars; other screens get
   `dg-mobile-scrollbar-hidden`. The kanban back-swipe exception is the
   `[data-yields-back-swipe]` attribute.
-- **Dropped product pieces** (they become `sidebarFooter`, `account.menu` or
+- **Dropped product pieces** (they become `sidebarFooter`, `account.useMenu` or
   `iconAnimation` in DuckBug): organisation switcher and list, Do Not Disturb, keep-awake,
   Lottie scenes, layout debug, lavender atmosphere, the project tab chrome scope and the
   header subtitle SF Symbol mapping. `react-hotkeys-hook` is replaced by a plain `Cmd/Ctrl+B`
@@ -455,7 +540,7 @@ Where the shell differs from the plan above:
   mobile menu motion, route content host, links and search params. New, against
   `examples/billing`: desktop and phone chrome from the manifest (order, active, badge,
   dock with the account, Menu vs Back, title under a sheet), sheets (open in place, close
-  back, cold deep link), session restore (`signedOut.pending`, redirect with `returnTo`),
+  back, cold deep link), session restore (`signedOut.usePending`, redirect with `returnTo`),
   settings layer navigation, sidebar width, accent and tint. DuckBug's product chrome tests
   (projects, organisations, caffeinate, layout debug) were not ported.
 - **Demo.** `packages/glass-shell/demo` (port 5181) mounts `examples/billing` with
