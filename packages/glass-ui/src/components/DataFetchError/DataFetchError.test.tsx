@@ -26,14 +26,8 @@ describe('DataFetchError', () => {
     it('renders retry button when onRetry provided', () => {
         const onRetry = vi.fn();
         render(
-            <DataFetchError
-                errorMessage="boom"
-                onRetry={onRetry}
-                retryText={tt('dataFetchError.test.retryText')}
-            />,
+            <DataFetchError errorMessage="boom" onRetry={onRetry} retryText="Retry once more" />,
         );
-        expect(
-            screen.getByRole('button', {name: tt('dataFetchError.test.retryText')}),
-        ).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'Retry once more'})).toBeInTheDocument();
     });
 });

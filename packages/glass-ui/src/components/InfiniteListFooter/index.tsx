@@ -51,7 +51,7 @@ export const InfiniteListFooter = ({
     return (
         <div ref={sentinel} className="dg-infinite-list-footer">
             <Button size="sm" onClick={loadMore}>
-                {t(loadMoreError ? 'common.retry' : 'kanban.loadMore')}
+                {t(loadMoreError ? 'common.retry' : 'list.loadMore')}
             </Button>
         </div>
     );

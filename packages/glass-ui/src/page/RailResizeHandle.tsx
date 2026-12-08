@@ -21,7 +21,7 @@ export const RailResizeHandle = ({
         maxValue={RAIL_WIDTH_MAX}
         resetValue={RAIL_WIDTH_DEFAULT}
         growDirection={side === 'left' ? 'right' : 'left'}
-        ariaLabel={t('workspace.shell.resizeSidebar')}
+        ariaLabel={t('layout.resizeSidebar')}
         className="dg-rail-resize-handle"
         onValueChange={onWidthChange}
         onResizingChange={onResizingChange}

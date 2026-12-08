@@ -11,7 +11,7 @@ interface DataFetchErrorProps {
      * own error handling and logs.
      */
     errorMessage?: string;
-    /** What failed, in the interface's words (`t('calls.loadError')`); a generic line otherwise. */
+    /** What failed, in the interface's words ("Could not load the list"); a generic line otherwise. */
     description?: string;
     onRetry?: () => void;
     retryText?: string;

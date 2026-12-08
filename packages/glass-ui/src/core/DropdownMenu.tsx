@@ -88,7 +88,7 @@ type NativeTrigger = {label: string; symbol: string; text?: string; disabled?: b
 const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: NativeTrigger) => {
     const ref = useRef<HTMLSpanElement>(null);
     const [fallbackDescriptor, setDescriptor] = useState({
-        label: t('projectObservability.actions'),
+        label: t('common.actions'),
         text: '',
         disabled: false,
     });
@@ -102,7 +102,7 @@ const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: Nat
             const text = root.textContent?.trim() ?? '';
             const label =
                 [text, button?.getAttribute('aria-label'), button?.title].find(Boolean) ??
-                t('projectObservability.actions');
+                t('common.actions');
             const next = {label, text, disabled: button?.disabled ?? false};
             setDescriptor((current) =>
                 JSON.stringify(current) === JSON.stringify(next) ? current : next,

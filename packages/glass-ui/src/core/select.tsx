@@ -96,7 +96,7 @@ function SelectSearch({
 }) {
     return (
         <TextInput
-            label={label ?? t('errors.filters.searchPlaceholder')}
+            label={label ?? t('search.placeholder')}
             value={value}
             disabled={disabled}
             hasClear

@@ -11,7 +11,7 @@ import {readNativePickerArtwork} from './nativePickerArtwork';
 const localizePicker = (picker: NativePicker): NativePicker => ({
     ...picker,
     emptyText: picker.emptyText ?? t('filters.noOptions'),
-    searchPlaceholder: t('observability.filters.search'),
+    searchPlaceholder: t('search.placeholder'),
 });
 
 export function useNativePickerSource(

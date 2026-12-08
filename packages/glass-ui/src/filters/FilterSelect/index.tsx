@@ -198,7 +198,7 @@ const FilterOptions = ({
                     <TextInput
                         value={query}
                         onUpdate={setQuery}
-                        placeholder={t('observability.filters.search')}
+                        placeholder={t('search.placeholder')}
                         hasClear
                     />
                 ) : null}

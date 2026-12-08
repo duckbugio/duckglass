@@ -40,9 +40,7 @@ export const HelpButton = ({
                 >
                     <Icon data={toolbar ? QuestionMark : CircleQuestion} size={toolbar ? 20 : 16} />
                     {toolbar ? null : (
-                        <span className="dg-help-button__trigger-label">
-                            {t('knowledge.help.action')}
-                        </span>
+                        <span className="dg-help-button__trigger-label">{t('help.action')}</span>
                     )}
                 </Trigger>
             </Action>

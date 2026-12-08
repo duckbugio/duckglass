@@ -55,10 +55,7 @@ const SearchFieldControl = forwardRef<HTMLInputElement, SearchFieldControlProps>
             onValueChange,
             onClear,
             findShortcut,
-            label:
-                inputProps['aria-label'] ??
-                inputProps.placeholder ??
-                t('observability.filters.search'),
+            label: inputProps['aria-label'] ?? inputProps.placeholder ?? t('search.placeholder'),
         });
         return (
             <label
@@ -150,7 +147,7 @@ const SearchFieldPlaceholder = ({className}: {className?: string}) => {
     const {shortcutRef, native} = useNativeSearch({
         inputRef,
         value: '',
-        label: t('observability.filters.search'),
+        label: t('search.placeholder'),
         findShortcut: false,
         onValueChange: ignoreValue,
         enabled: slot === 'search' && header === null,

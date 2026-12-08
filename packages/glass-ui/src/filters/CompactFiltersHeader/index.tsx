@@ -20,7 +20,7 @@ export const CompactFiltersHeader = ({
     const rail = [useMobileToolbarScope(), useFilterControlSheet()].some(Boolean);
     return (
         <div className="dg-compact-filters__header">
-            <h3>{t('projectObservability.filters')}</h3>
+            <h3>{t('filters.title')}</h3>
             {hasFilters && !rail ? <ResetFilters onReset={onReset} /> : null}
         </div>
     );
@@ -28,7 +28,7 @@ export const CompactFiltersHeader = ({
 
 function ResetFilters({onReset}: {onReset: () => void}) {
     const anchor = useRef<HTMLButtonElement>(null);
-    const label = t('logs.filters.reset');
+    const label = t('filters.reset');
     const native = useNativeGlassControl(anchor, {
         filterRail: true,
         label,

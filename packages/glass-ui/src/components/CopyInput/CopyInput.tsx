@@ -11,9 +11,16 @@ interface CopyInputProps {
     label?: string;
     value: string | null;
     size?: 's' | 'm' | 'l' | 'xl';
+    /** What the copy button copies ("Copy key"); "Copy" by default. */
+    copyLabel?: string;
 }
 
-export const CopyInput: React.FC<CopyInputProps> = ({label, value, size = 'l'}) => {
+export const CopyInput: React.FC<CopyInputProps> = ({
+    label,
+    value,
+    size = 'l',
+    copyLabel = t('common.copy'),
+}) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [isCopied, setIsCopied] = useState(false);
 
@@ -34,12 +41,12 @@ export const CopyInput: React.FC<CopyInputProps> = ({label, value, size = 'l'}) 
             value={value ?? ''}
             readOnly
             endContent={
-                <Tooltip content={t('common.copyDsn')} openDelay={TOOLTIP_OPEN_DELAY}>
+                <Tooltip content={copyLabel} openDelay={TOOLTIP_OPEN_DELAY}>
                     <Button
                         tone="ghost"
                         size={getButtonSize(size)}
                         onClick={handleCopyClick}
-                        aria-label={t('common.copyDsn')}
+                        aria-label={copyLabel}
                     >
                         <span className="dg-ui-button__icon">
                             <Copy />
