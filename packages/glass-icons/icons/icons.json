@@ -1,0 +1,249 @@
+{
+  "$comment": "drawings: icons/<name>.svg with the SF Symbol native surfaces fall back to; meanings: shared names that point at a drawing (and may override its symbol). Generated modules are camelCase.",
+  "meanings": {
+    "create": {
+      "drawing": "plus"
+    },
+    "search": {
+      "drawing": "search"
+    },
+    "filter": {
+      "drawing": "funnel"
+    },
+    "filterClear": {
+      "drawing": "funnel-x"
+    },
+    "settings": {
+      "drawing": "settings"
+    },
+    "more": {
+      "drawing": "ellipsis"
+    },
+    "close": {
+      "drawing": "x"
+    },
+    "back": {
+      "drawing": "chevron-left"
+    },
+    "refresh": {
+      "drawing": "refresh-cw"
+    },
+    "edit": {
+      "drawing": "pencil"
+    },
+    "delete": {
+      "drawing": "trash-2"
+    },
+    "copy": {
+      "drawing": "copy"
+    },
+    "share": {
+      "drawing": "share"
+    },
+    "open": {
+      "drawing": "external-link"
+    }
+  },
+  "drawings": {
+    "activity": {
+      "symbol": "waveform.path",
+      "source": "lucide:activity"
+    },
+    "arrow-down": {
+      "symbol": "arrow.down",
+      "source": "lucide:arrow-down"
+    },
+    "arrow-left": {
+      "symbol": "arrow.left",
+      "source": "lucide:arrow-left"
+    },
+    "bot": {
+      "symbol": "cpu",
+      "source": "lucide:bot"
+    },
+    "calendar": {
+      "symbol": "calendar",
+      "source": "lucide:calendar"
+    },
+    "check": {
+      "symbol": "checkmark",
+      "source": "lucide:check"
+    },
+    "chevron-down": {
+      "symbol": "chevron.down",
+      "source": "lucide:chevron-down"
+    },
+    "chevron-left": {
+      "symbol": "chevron.left",
+      "source": "lucide:chevron-left"
+    },
+    "chevron-right": {
+      "symbol": "chevron.right",
+      "source": "lucide:chevron-right"
+    },
+    "circle-alert": {
+      "symbol": "exclamationmark.circle",
+      "source": "lucide:circle-alert"
+    },
+    "circle-check": {
+      "symbol": "checkmark.circle",
+      "source": "lucide:circle-check"
+    },
+    "circle-help": {
+      "symbol": "questionmark.circle",
+      "source": "lucide:circle-question-mark"
+    },
+    "circle-user": {
+      "symbol": "person.crop.circle",
+      "source": "lucide:circle-user"
+    },
+    "copy": {
+      "symbol": "doc.on.doc",
+      "source": "lucide:copy"
+    },
+    "ellipsis": {
+      "symbol": "ellipsis",
+      "source": "lucide:ellipsis"
+    },
+    "external-link": {
+      "symbol": "arrow.up.right.square",
+      "source": "lucide:external-link"
+    },
+    "eye": {
+      "symbol": "eye",
+      "source": "lucide:eye"
+    },
+    "file-text": {
+      "symbol": "doc.text",
+      "source": "lucide:file-text"
+    },
+    "flag": {
+      "symbol": "flag",
+      "source": "lucide:flag"
+    },
+    "funnel": {
+      "symbol": "line.3.horizontal.decrease",
+      "source": "lucide:funnel"
+    },
+    "funnel-x": {
+      "symbol": "line.3.horizontal.decrease.circle",
+      "source": "lucide:funnel-x"
+    },
+    "git-merge": {
+      "symbol": "arrow.triangle.merge",
+      "source": "lucide:git-merge"
+    },
+    "git-pull-request": {
+      "symbol": "arrow.triangle.pull",
+      "source": "lucide:git-pull-request"
+    },
+    "globe": {
+      "symbol": "globe",
+      "source": "lucide:globe"
+    },
+    "heart-pulse": {
+      "symbol": "waveform.path.ecg",
+      "source": "lucide:heart-pulse"
+    },
+    "house": {
+      "symbol": "house",
+      "source": "lucide:house"
+    },
+    "info": {
+      "symbol": "info.circle",
+      "source": "lucide:info"
+    },
+    "layout-grid": {
+      "symbol": "square.grid.2x2",
+      "source": "lucide:layout-grid"
+    },
+    "list": {
+      "symbol": "list.bullet",
+      "source": "lucide:list"
+    },
+    "list-checks": {
+      "symbol": "checklist",
+      "source": "lucide:list-checks"
+    },
+    "list-filter": {
+      "symbol": "line.3.horizontal.decrease",
+      "source": "lucide:list-filter"
+    },
+    "lock": {
+      "symbol": "lock",
+      "source": "lucide:lock"
+    },
+    "map": {
+      "symbol": "map",
+      "source": "lucide:map"
+    },
+    "minus": {
+      "symbol": "minus",
+      "source": "lucide:minus"
+    },
+    "panel-left": {
+      "symbol": "sidebar.left",
+      "source": "lucide:panel-left"
+    },
+    "panel-right": {
+      "symbol": "sidebar.right",
+      "source": "lucide:panel-right"
+    },
+    "pencil": {
+      "symbol": "pencil",
+      "source": "lucide:pencil"
+    },
+    "plug": {
+      "symbol": "powerplug",
+      "source": "lucide:plug"
+    },
+    "plus": {
+      "symbol": "plus",
+      "source": "lucide:plus"
+    },
+    "question-mark": {
+      "symbol": "questionmark",
+      "source": "duckglass"
+    },
+    "refresh-cw": {
+      "symbol": "arrow.clockwise",
+      "source": "lucide:refresh-cw"
+    },
+    "rotate-ccw": {
+      "symbol": "arrow.counterclockwise",
+      "source": "lucide:rotate-ccw"
+    },
+    "search": {
+      "symbol": "magnifyingglass",
+      "source": "duckglass"
+    },
+    "settings": {
+      "symbol": "gearshape",
+      "source": "lucide:settings"
+    },
+    "share": {
+      "symbol": "square.and.arrow.up",
+      "source": "lucide:share"
+    },
+    "trash-2": {
+      "symbol": "trash",
+      "source": "lucide:trash-2"
+    },
+    "triangle-alert": {
+      "symbol": "exclamationmark.triangle",
+      "source": "lucide:triangle-alert"
+    },
+    "user": {
+      "symbol": "person",
+      "source": "lucide:user"
+    },
+    "users": {
+      "symbol": "person.2",
+      "source": "lucide:users"
+    },
+    "x": {
+      "symbol": "xmark",
+      "source": "lucide:x"
+    }
+  }
+}

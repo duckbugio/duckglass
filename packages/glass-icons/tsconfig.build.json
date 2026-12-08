@@ -1,0 +1,10 @@
+{
+  "extends": "@duckbug/glass-config/tsconfig/library.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["src"]
+}

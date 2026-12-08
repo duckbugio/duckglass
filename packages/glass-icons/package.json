@@ -1,0 +1,43 @@
+{
+  "name": "@duckbug/glass-icons",
+  "version": "0.1.0",
+  "description": "One icon per meaning: SVG artwork plus the SF Symbol native surfaces fall back to",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./icons/*": {
+      "types": "./dist/generated/icons/*.d.ts",
+      "import": "./dist/generated/icons/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "icons",
+    "README.md",
+    "NOTICE",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "node scripts/build.mjs --generate",
+    "test": "vitest run",
+    "lint": "node scripts/build.mjs --generate && tsc -p tsconfig.json && eslint ."
+  },
+  "devDependencies": {
+    "@duckbug/glass-config": "0.1.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "@types/node": "26.6.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duckbugio/duckglass.git",
+    "directory": "packages/glass-icons"
+  }
+}
