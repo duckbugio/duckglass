@@ -1,0 +1,20 @@
+.range-slider {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-1);
+}
+
+.range-slider__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dg-space-3);
+}
+
+.range-slider__input {
+    width: 100%;
+}
+
+.range-slider__value {
+    white-space: nowrap;
+}

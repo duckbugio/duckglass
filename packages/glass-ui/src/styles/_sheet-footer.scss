@@ -1,0 +1,14 @@
+// Every sheet ends with its actions stacked at full width, the primary one first.
+
+@mixin actions {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--dg-space-3);
+
+    .dg-ui-button {
+        width: 100%;
+        max-width: 540px;
+        min-height: 50px;
+        border-radius: 999px;
+    }
+}

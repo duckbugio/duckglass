@@ -1,0 +1,200 @@
+import {
+    type ChangeEvent,
+    type InputHTMLAttributes,
+    type ReactNode,
+    type Ref,
+    useId,
+    useRef,
+    useState,
+} from 'react';
+import {X} from '../lib/icons';
+import {joinClassNames} from './primitives';
+import {t} from '../intl';
+type TextInputProps = Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'size' | 'onChange' | 'value' | 'defaultValue'
+> & {
+    value?: string;
+    defaultValue?: string;
+    view?: string;
+    label?: ReactNode;
+    hasClear?: boolean;
+    onUpdate?: (value: string) => void;
+    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+    controlRef?: Ref<HTMLInputElement>;
+    startContent?: ReactNode;
+    endContent?: ReactNode;
+    controlProps?: InputHTMLAttributes<HTMLInputElement>;
+    error?: ReactNode;
+};
+
+function clearInput(input: HTMLInputElement | null) {
+    if (!input) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '');
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    input.focus();
+}
+
+function inputAccessibility(
+    props: Pick<
+        InputHTMLAttributes<HTMLInputElement>,
+        'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'
+    >,
+    label: ReactNode,
+    error: ReactNode,
+    fieldId: string,
+) {
+    return {
+        'aria-labelledby':
+            props['aria-labelledby'] ??
+            (label && props['aria-label'] === undefined ? fieldId : undefined),
+        'aria-describedby':
+            [props['aria-describedby'], error ? `${fieldId}-error` : undefined]
+                .filter(Boolean)
+                .join(' ') || undefined,
+        'aria-invalid': props['aria-invalid'] ?? (error ? true : undefined),
+    };
+}
+
+export const TextInput = ({
+    value,
+    defaultValue,
+    view,
+    label,
+    hasClear,
+    onUpdate,
+    onChange,
+    controlRef,
+    startContent,
+    endContent,
+    controlProps,
+    className,
+    style,
+    disabled,
+    error,
+    ...props
+}: TextInputProps) => {
+    const fieldId = useId();
+    const Field = label ? 'label' : 'div';
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? '');
+    const update = (event: ChangeEvent<HTMLInputElement>) => {
+        setUncontrolledValue(event.currentTarget.value);
+        onChange?.(event);
+        onUpdate?.(event.currentTarget.value);
+    };
+    return (
+        <Field
+            className={joinClassNames('dg-field', 'dg-field--input', className)}
+            style={style}
+            data-view={view}
+            data-error={error ? true : undefined}
+            data-disabled={disabled ? true : undefined}
+        >
+            {label ? (
+                <span className="dg-field__label" id={fieldId}>
+                    {label}
+                </span>
+            ) : null}
+            <span className="dg-field__control">
+                {startContent ? <span className="dg-field__start">{startContent}</span> : null}
+                <input
+                    {...controlProps}
+                    {...props}
+                    {...inputAccessibility({...controlProps, ...props}, label, error, fieldId)}
+                    ref={(input) => {
+                        inputRef.current = input;
+                        if (typeof controlRef === 'function') controlRef(input);
+                        else if (controlRef) Object.assign(controlRef, {current: input});
+                    }}
+                    value={value}
+                    defaultValue={defaultValue}
+                    disabled={disabled}
+                    onChange={update}
+                />
+                {hasClear &&
+                !(props.readOnly ?? controlProps?.readOnly) &&
+                (value ?? uncontrolledValue) ? (
+                    <button
+                        type="button"
+                        className="dg-field__clear"
+                        aria-label={t('common.clear')}
+                        disabled={disabled}
+                        // Keep focus in the field: a collapsing search would
+                        // otherwise hide this button before the click lands.
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => clearInput(inputRef.current)}
+                    >
+                        <X size={14} aria-hidden="true" />
+                    </button>
+                ) : null}
+                {endContent ? <span className="dg-field__end">{endContent}</span> : null}
+            </span>
+            {error ? (
+                <span className="dg-field__error" id={`${fieldId}-error`} role="alert">
+                    {error}
+                </span>
+            ) : null}
+        </Field>
+    );
+};
+
+export type TextInputPropsPublic = TextInputProps;
+
+type TextAreaProps = Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> & {
+    size?: string;
+    label?: ReactNode;
+    minRows?: number;
+    maxRows?: number;
+    onUpdate?: (value: string) => void;
+    onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
+    controlRef?: Ref<HTMLTextAreaElement>;
+};
+
+export const TextArea = ({
+    size = 'm',
+    label,
+    minRows,
+    maxRows,
+    onUpdate,
+    onChange,
+    controlRef,
+    className,
+    rows,
+    ...props
+}: TextAreaProps) => {
+    const fieldId = useId();
+    const control = (
+        <textarea
+            {...props}
+            {...inputAccessibility(props, label, undefined, fieldId)}
+            ref={controlRef}
+            rows={rows ?? minRows}
+            className={joinClassNames('dg-textarea', className)}
+            data-size={size}
+            style={{
+                minHeight: minRows ? `${minRows * 1.5}em` : undefined,
+                maxHeight: maxRows ? `${maxRows * 1.5}em` : undefined,
+                ...props.style,
+            }}
+            onChange={(event) => {
+                onChange?.(event);
+                onUpdate?.(event.currentTarget.value);
+            }}
+        />
+    );
+    if (!label) return control;
+    return (
+        <label className="dg-field dg-field--textarea" data-size={size}>
+            <span className="dg-field__label" id={fieldId}>
+                {label}
+            </span>
+            {control}
+        </label>
+    );
+};
+
+export type TextAreaPropsPublic = TextAreaProps;
+
+export type TextInputPropsAlias = TextInputProps;
+export type TextAreaPropsAlias = TextAreaProps;

@@ -1,0 +1,14 @@
+// Zero specificity: the surface's own class decides how it looks.
+
+:where(.dg-pressable) {
+    cursor: var(--dg-cursor-action, pointer);
+}
+
+:where(.dg-pressable):disabled {
+    cursor: var(--dg-cursor-disabled, not-allowed);
+}
+
+:where(.dg-pressable):focus-visible {
+    outline: 2px solid var(--dg-interaction-focus, currentColor);
+    outline-offset: 2px;
+}

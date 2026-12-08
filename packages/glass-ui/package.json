@@ -1,0 +1,128 @@
+{
+  "name": "@duckbug/glass-ui",
+  "version": "0.1.0",
+  "description": "React kit for Tauri apps on Apple devices: tokens, styles, components and native Liquid Glass hooks",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/entries/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./page": {
+      "types": "./dist/entries/page.d.ts",
+      "import": "./dist/page.js"
+    },
+    "./filters": {
+      "types": "./dist/entries/filters.d.ts",
+      "import": "./dist/filters.js"
+    },
+    "./settings": {
+      "types": "./dist/entries/settings.d.ts",
+      "import": "./dist/settings.js"
+    },
+    "./native": {
+      "types": "./dist/entries/native.d.ts",
+      "import": "./dist/native.js"
+    },
+    "./markdown": {
+      "types": "./dist/entries/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
+    "./media": {
+      "types": "./dist/entries/media.d.ts",
+      "import": "./dist/media.js"
+    },
+    "./date-picker": {
+      "types": "./dist/entries/date-picker.d.ts",
+      "import": "./dist/date-picker.js"
+    },
+    "./appearance": {
+      "types": "./dist/entries/appearance.d.ts",
+      "import": "./dist/appearance.js"
+    },
+    "./platform": {
+      "types": "./dist/entries/platform.d.ts",
+      "import": "./dist/platform.js"
+    },
+    "./haptics": {
+      "types": "./dist/entries/haptics.d.ts",
+      "import": "./dist/haptics.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./scss": "./src/styles/_mixins.scss",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/styles",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json && eslint ."
+  },
+  "dependencies": {
+    "@duckbug/glass-icons": "0.1.0",
+    "@duckbug/glass-native": "0.1.0",
+    "@tanstack/react-virtual": "^3.14.28"
+  },
+  "peerDependencies": {
+    "@duckbug/glass-intl": "0.1.0",
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-haptics": "^2.0.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.0.0",
+    "remark-gfm": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/plugin-haptics": {
+      "optional": true
+    },
+    "prismjs": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@duckbug/glass-config": "0.1.0",
+    "@duckbug/glass-intl": "0.1.0",
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-haptics": "^2.4.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "26.6.11",
+    "@types/prismjs": "1.26.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.0.1",
+    "prismjs": "1.30.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "sass-embedded": "1.108.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duckbugio/duckglass.git",
+    "directory": "packages/glass-ui"
+  }
+}

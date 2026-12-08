@@ -1,0 +1,35 @@
+@mixin primary {
+    color: var(--dg-ui-on-accent);
+    border: 0;
+    background: var(--dg-action-bg);
+    box-shadow:
+        inset 0 0 0 1px var(--dg-action-border),
+        var(--dg-action-shadow);
+}
+
+@mixin primary-hover {
+    background: var(--dg-action-hover-bg);
+    box-shadow:
+        inset 0 0 0 1px var(--dg-action-hover-border-color),
+        var(--dg-action-hover-shadow);
+}
+
+@mixin secondary {
+    border: 0;
+    border-radius: var(--dg-toolbar-control-radius);
+    color: var(--dg-neutral-color);
+    background: var(--dg-toolbar-control-bg);
+    box-shadow: var(--dg-toolbar-control-shadow);
+    backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+    transition: var(--dg-toolbar-control-material-transition);
+}
+
+@mixin filter-active {
+    color: var(--dg-text-primary);
+    // Opaque: a translucent tint shows a seam where the blur behind it is drawn in parts.
+    background: color-mix(in sRGB, var(--dg-ui-accent) 18%, var(--dg-surface-solid));
+    box-shadow:
+        inset 0 0 0 1px color-mix(in sRGB, var(--dg-ui-accent) 45%, transparent),
+        var(--dg-toolbar-control-shadow);
+    backdrop-filter: none;
+}

@@ -1,0 +1,52 @@
+// Reserve measurable fallback geometry while system controls own focus and hit testing.
+
+[data-native-glass-active='true'],
+[data-native-tab-paint] {
+    visibility: hidden;
+}
+
+[data-native-glass-obscured] {
+    --dg-ui-toolbar-control-radius: 999px;
+    --dg-toolbar-control-radius: 999px;
+
+    pointer-events: none;
+}
+
+:is(.dg-ui-button, .dg-ui-icon-button)[data-native-glass-obscured],
+[data-native-glass-obscured] :is(.dg-ui-button, .dg-ui-icon-button) {
+    border-radius: 999px;
+    color: var(--dg-text-primary);
+    background: var(--dg-surface-solid);
+    box-shadow: inset 0 0 0 1px color-mix(in sRGB, var(--dg-line) 60%, transparent);
+    font-family: system-ui, sans-serif;
+}
+
+[data-tone='primary'][data-native-glass-obscured],
+[data-native-glass-obscured] [data-tone='primary'] {
+    color: #fff;
+    background: #0088ff;
+    box-shadow: none;
+}
+
+@supports (background: AccentColor) {
+    [data-tone='primary'][data-native-glass-obscured],
+    [data-native-glass-obscured] [data-tone='primary'] {
+        background: AccentColor;
+    }
+}
+
+.native-glass-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+// UIKit measures system text with 12pt content insets and an 8pt image gap.
+// Match that geometry before the fallback is measured for a native text button.
+
+html.dg-native-shell_apple [data-native-glass-item][data-native-glass-compact='false'] {
+    column-gap: 8px;
+    padding-inline: 12px;
+    font-family: system-ui, sans-serif;
+}

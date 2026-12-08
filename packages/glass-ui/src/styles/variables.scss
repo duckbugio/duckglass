@@ -1,0 +1,16 @@
+$gridBreakpoints: (
+    'sm': 577px,
+    'md': 769px,
+    'lg': 1081px,
+    'xl': 1185px,
+    'xxl': 1248px,
+);
+
+/** Uniform threshold of mobile layout of the application (agreed with TS `APP_LAYOUT_MOBILE_MAX_WIDTH_PX`). */
+$app-layout-mobile-max-width: 768px;
+
+/** Narrow phones (portrait): additional indentations and simplification of UI. Agreed with TS `APP_LAYOUT_PHONE_MAX_WIDTH_PX`. */
+$app-layout-phone-max-width: 480px;
+
+// A Sass value: Safari before 18 ignores custom properties in -webkit-backdrop-filter.
+$surface-blur: blur(18px) saturate(118%);

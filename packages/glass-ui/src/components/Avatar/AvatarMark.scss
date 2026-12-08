@@ -1,0 +1,47 @@
+// The state on an avatar's lower corner (AvatarMark, one rule): the glyph sits on a disc of the
+// surface under the row (a card by default; `--avatar-mark-surface` elsewhere), so it reads over
+// any picture in both themes. Running is a small pulsing dot; locked dims the avatar.
+
+.avatar-mark {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+
+    &__state {
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        display: grid;
+        place-items: center;
+        padding: 1px;
+        border-radius: 50%;
+        background: var(--avatar-mark-surface, var(--dg-base-float));
+        line-height: 0;
+    }
+
+    &__pulse {
+        width: 8px;
+        height: 8px;
+        margin: 2px;
+        border-radius: 50%;
+        background: var(--dg-text-info);
+        animation: avatar-mark-pulse 1.4s ease-in-out infinite;
+    }
+
+    &[data-state='locked'] > :first-child {
+        opacity: 0.45;
+    }
+}
+
+@keyframes avatar-mark-pulse {
+    50% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-mark__pulse {
+        animation: none;
+    }
+}

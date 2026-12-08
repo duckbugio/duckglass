@@ -1,0 +1,5 @@
+// The kit's global stylesheet: tokens for light and dark, document defaults and the core
+// components. Fonts and product palettes stay in the app.
+@use '../core/core';
+@use 'globals';
+@use 'text';

@@ -1,0 +1,1 @@
+export {InputWithClear} from './InputWithClear';

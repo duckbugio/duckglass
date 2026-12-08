@@ -1,0 +1,228 @@
+import {
+    type ComponentProps,
+    type HTMLAttributes,
+    type PropsWithChildren,
+    type ReactNode,
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+} from 'react';
+export const DialogTitleContext = createContext<
+    {id: string; register: (visible: boolean) => void} | undefined
+>(undefined);
+import {Button} from './controls';
+import {joinClassNames} from './primitives';
+import {ArrowLeft, ChevronDown, X} from '../lib/icons';
+import {IconButton} from './Button';
+import {DialogSheetContext} from './dialogSheetContext';
+import {markScrolledUnderHeader} from './sheetScrollEdge';
+import {t} from '../intl';
+
+export function DialogLeadingControl({
+    sheet,
+    backButton,
+    closeLabel,
+    disabled,
+    onClose,
+}: {
+    sheet: boolean;
+    backButton?: boolean;
+    closeLabel?: string | {minimize: string};
+    disabled?: boolean;
+    onClose: () => void;
+}) {
+    const minimize = typeof closeLabel === 'object' && !backButton;
+    let symbol = backButton ? 'chevron.left' : 'xmark';
+    let Icon = backButton ? ArrowLeft : X;
+    if (minimize) [symbol, Icon] = ['chevron.down', ChevronDown];
+    const label = typeof closeLabel === 'object' ? closeLabel.minimize : closeLabel;
+    return (
+        <IconButton
+            className="dg-dialog__close"
+            native={sheet ? symbol : undefined}
+            aria-label={label ?? t(backButton ? 'common.back' : 'common.close')}
+            disabled={disabled}
+            onClick={onClose}
+        >
+            <Icon size={18} aria-hidden="true" />
+        </IconButton>
+    );
+}
+
+/** The portal unmounts after the native lease or web spring has completed. */
+export const DialogExit = ({onExited}: {onExited: () => void}) => {
+    useEffect(() => onExited, [onExited]);
+    return null;
+};
+
+export function useDialogExit(open: boolean, onExited?: () => void) {
+    const owner = useRef(false);
+    const latest = useRef({open, onExited});
+    latest.current = {open, onExited};
+    useLayoutEffect(() => {
+        owner.current = true;
+        return () => {
+            owner.current = false;
+        };
+    }, []);
+    return useCallback(() => {
+        if (owner.current && !latest.current.open) latest.current.onExited?.();
+    }, []);
+}
+
+export const DialogHeader = ({
+    caption,
+    subtitle,
+    actions,
+    children,
+}: {
+    caption?: ReactNode;
+    /** A second, quiet line under the title, such as who is in a call. */
+    subtitle?: ReactNode;
+    /** Controls of the open step, at the trailing edge. */
+    actions?: ReactNode;
+    children?: ReactNode;
+}) => {
+    const context = useContext(DialogTitleContext);
+    const register = context?.register;
+    useEffect(() => {
+        register?.(true);
+        return () => register?.(false);
+    }, [register]);
+    return (
+        <header className="dg-dialog__header">
+            {subtitle ? (
+                <div className="dg-dialog__titles">
+                    <h2 id={context?.id}>{caption ?? children}</h2>
+                    <p className="dg-dialog__subtitle">{subtitle}</p>
+                </div>
+            ) : (
+                <h2 id={context?.id}>{caption ?? children}</h2>
+            )}
+            {actions ? <div className="dg-dialog__header-actions">{actions}</div> : null}
+        </header>
+    );
+};
+
+export const DialogBody = ({
+    children,
+    onScroll,
+    onScrollCapture,
+    className,
+}: PropsWithChildren<
+    Pick<HTMLAttributes<HTMLDivElement>, 'onScroll' | 'onScrollCapture' | 'className'>
+>) => (
+    <div
+        className={joinClassNames('dg-dialog__body', className)}
+        onScroll={onScroll}
+        onScrollCapture={onScrollCapture}
+    >
+        {children}
+    </div>
+);
+
+export const ContextualDialogContent = ({
+    title,
+    subtitle,
+    actions,
+    onClose,
+    backButton,
+    children,
+}: PropsWithChildren<{
+    title?: string;
+    subtitle?: ReactNode;
+    actions?: ReactNode;
+    onClose?: () => void;
+    backButton?: boolean;
+}>) => (
+    <>
+        {onClose && <DialogLeadingControl sheet backButton={backButton} onClose={onClose} />}
+        {title && <DialogHeader caption={title} subtitle={subtitle} actions={actions} />}
+        {/* The header's hairline shows only while content is scrolled under it (build 1363). */}
+        <DialogBody className="dg-contextual-body" onScrollCapture={markScrolledUnderHeader}>
+            {children}
+        </DialogBody>
+    </>
+);
+
+/** A plain Cancel or Close repeats the sheet's close control; a named choice ("Later") does not. */
+const repeatsClose = (label: ReactNode) =>
+    label === t('common.cancel') || label === t('common.close');
+
+/** A sheet drops a plain Cancel, its close control repeats it; a step inside the sheet keeps it. */
+export const DialogCancelButton = ({
+    className,
+    showInSheet = false,
+    ...props
+}: ComponentProps<typeof Button> & {showInSheet?: boolean}) => {
+    const sheet = useContext(DialogSheetContext);
+    if (sheet && !showInSheet && repeatsClose(props.children)) return null;
+    return (
+        <Button
+            {...props}
+            tone="secondary"
+            className={joinClassNames('dg-ui-button--dialog-cancel', className)}
+        />
+    );
+};
+
+type DialogFooterProps = PropsWithChildren<{
+    onClickButtonCancel?: () => void;
+    onClickButtonApply?: () => void;
+    textButtonApply?: ReactNode;
+    applyAction?: ReactNode;
+    textButtonCancel?: ReactNode;
+    showCancelInSheet?: boolean;
+    loading?: boolean;
+    propsButtonApply?: ComponentProps<typeof Button>;
+    propsButtonCancel?: ComponentProps<typeof Button>;
+}>;
+
+export const DialogFooter = ({
+    children,
+    onClickButtonCancel,
+    onClickButtonApply,
+    textButtonApply,
+    applyAction,
+    textButtonCancel,
+    showCancelInSheet = false,
+    loading,
+    propsButtonApply,
+    propsButtonCancel,
+}: DialogFooterProps) => {
+    const sheet = useContext(DialogSheetContext);
+    const cancel =
+        textButtonCancel && (!sheet || showCancelInSheet || !repeatsClose(textButtonCancel));
+    if (!children && !cancel && !textButtonApply && !applyAction) return null;
+    return (
+        <footer className="dg-dialog__footer">
+            {children ?? (
+                <>
+                    {cancel ? (
+                        <DialogCancelButton
+                            showInSheet
+                            onClick={onClickButtonCancel}
+                            {...propsButtonCancel}
+                        >
+                            {textButtonCancel}
+                        </DialogCancelButton>
+                    ) : null}
+                    {applyAction ??
+                        (textButtonApply ? (
+                            <Button
+                                tone="primary"
+                                onClick={onClickButtonApply}
+                                loading={loading}
+                                {...propsButtonApply}
+                            >
+                                {textButtonApply}
+                            </Button>
+                        ) : null)}
+                </>
+            )}
+        </footer>
+    );
+};

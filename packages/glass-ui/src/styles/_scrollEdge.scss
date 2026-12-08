@@ -1,0 +1,85 @@
+@use '@duckbug/glass-native/scroll-edge.scss' as scroll-edge;
+
+// App tokens only; the web material and its falloff belong to the glass package.
+
+@function mask($direction, $fade: 100%) {
+    @return scroll-edge.fade($direction, $fade);
+}
+
+// Both ends of one axis: `bottom` for a vertical list, `right` for a horizontal strip.
+
+@function mask-both($direction, $start, $end: $start) {
+    @return scroll-edge.fade-both($direction, $start, $end);
+}
+
+@mixin soft($direction) {
+    @include scroll-edge.material(
+        color-mix(in sRGB, var(--dg-canvas) 20%, transparent),
+        $direction
+    );
+}
+
+// A bar that carries a title, as the iOS scroll edge: content passing under the
+// title is softened, with an eased fade inside the lower edge of the bar.
+
+@mixin bar($direction: bottom) {
+    @include scroll-edge.material(
+        color-mix(in sRGB, var(--dg-canvas) 78%, transparent),
+        $direction,
+        $blur: 8px,
+        $fade: 32px
+    );
+}
+
+// A header over scrolling content: nearly opaque behind the title, then an eased fade
+// long enough not to read as a line.
+
+// A header whose title and controls stand on their own glass (the native shells), as a
+// messenger's top edge (D-092): the canvas only tints what scrolls under it, and the eased
+// fade runs over the whole header (status area, title row, filter row), so there is no band
+// and no lower edge. 78% of the canvas with a 12 px blur holds through the status area,
+// then falls by the eased curve from the top of the title row to nothing at the bottom:
+// text that scrolls behind the title is blurred and dimmed, not erased.
+
+@mixin header-glass {
+    @include scroll-edge.material(
+        color-mix(in sRGB, var(--dg-canvas) 78%, transparent),
+        bottom,
+        $blur: 12px,
+        $fade: 72%
+    );
+}
+
+@mixin header($fade: 48px) {
+    @include scroll-edge.material(
+        color-mix(in sRGB, var(--dg-canvas) 94%, transparent),
+        bottom,
+        $blur: 6px,
+        $fade: $fade
+    );
+}
+
+// A toolbar of chips over a list on the web, as a Mac app's toolbar (build 1360): frosted
+// glass the width of the list, no fade, and a neutral hairline at its lower edge, so the
+// chips stand in a bar instead of floating over the rows. At the top of the list there is
+// nothing under it, so the bar is not there (the chips look as before, nothing moves); it
+// fades in over 200 ms once content scrolls under it (`toolbar-bar-under`, build 1362).
+// Reduce Motion: it just appears. The native shells keep their glass.
+
+@mixin toolbar-bar {
+    // The app's neutral divider colour, as a list's rule (divider.list-edges), drawn inside.
+    box-shadow: inset 0 -1px 0 var(--dg-divider-color);
+    background: color-mix(in sRGB, var(--dg-canvas) 72%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    mask-image: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+@mixin toolbar-bar-under {
+    opacity: 1;
+}

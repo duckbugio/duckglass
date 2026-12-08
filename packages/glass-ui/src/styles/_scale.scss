@@ -1,0 +1,18 @@
+// The kit's spacing and radius scale. The product loads it through the UI kit; the landing
+// bundle, which has no kit, includes it at its root so shared primitives keep the same steps.
+
+@mixin tokens {
+    --dg-radius-2xs: 4px;
+    --dg-radius-xs: 8px;
+    --dg-radius-sm: 12px;
+    --dg-radius-md: 16px;
+    --dg-radius-lg: 22px;
+    --dg-radius-xl: 30px;
+    --dg-radius-pill: 999px;
+    --dg-space-1: 4px;
+    --dg-space-2: 8px;
+    --dg-space-3: 12px;
+    --dg-space-4: 16px;
+    --dg-space-5: 20px;
+    --dg-space-6: 24px;
+}

@@ -1,0 +1,5 @@
+/* TextInput Styles: EndContent has padding-inline-end by default (3px for l/xl), because of it, the button is not pressed to the right border. */
+
+.root :global(.dg-field__end) {
+    padding-inline-end: 0;
+}

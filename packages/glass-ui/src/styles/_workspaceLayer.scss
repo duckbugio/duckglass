@@ -1,0 +1,77 @@
+@mixin frame {
+    box-sizing: border-box;
+    top: var(
+        --dg-layer-top-inset,
+        max(var(--dg-window-header-height, 0px), env(safe-area-inset-top, 0px))
+    );
+    html.dg-mobile-viewport & {
+        bottom: auto;
+        height: calc(
+            var(--dg-visible-height, 100dvh) - var(
+                    --dg-layer-top-inset,
+                    max(var(--dg-window-header-height, 0px), env(safe-area-inset-top, 0px))
+                )
+        );
+    }
+    border-radius: var(--dg-window-content-radius, 0px)
+        var(--dg-window-content-radius, 0px) 0 0;
+}
+
+@mixin top-blur {
+    backdrop-filter: blur(3px);
+    mask-image: linear-gradient(to bottom, transparent, #000);
+    pointer-events: none;
+}
+
+// Critically damped spring: 1 - (1 + 24t) * exp(-24t), 420ms, 29 normalized samples.
+
+@mixin motion {
+    transform: translateY(100%);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-timing-function: linear(
+        0,
+        0.051184,
+        0.162862,
+        0.293778,
+        0.422092,
+        0.537413,
+        0.635868,
+        0.717115,
+        0.782561,
+        0.834333,
+        0.874717,
+        0.905868,
+        0.929676,
+        0.947735,
+        0.961345,
+        0.971545,
+        0.979153,
+        0.984804,
+        0.988986,
+        0.992071,
+        0.99434,
+        0.996004,
+        0.997222,
+        0.998111,
+        0.998759,
+        0.99923,
+        0.999572,
+        0.99982,
+        1
+    );
+
+    @media (prefers-reduced-motion: reduce) {
+        transform: none;
+        opacity: 0;
+        transition: opacity 140ms ease-out;
+    }
+}
+
+@mixin entered {
+    transform: translateY(0);
+
+    @media (prefers-reduced-motion: reduce) {
+        transform: none;
+        opacity: 1;
+    }
+}

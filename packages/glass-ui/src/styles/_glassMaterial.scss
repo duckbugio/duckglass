@@ -1,0 +1,22 @@
+@mixin surface($color, $opacity: 82%) {
+    --glass-material-background: color-mix(in sRGB, #{$color} #{$opacity}, transparent);
+
+    background: var(--glass-material-background);
+    backdrop-filter: blur(28px) saturate(125%);
+
+    @media (prefers-reduced-transparency: reduce) {
+        --glass-material-background: #{$color};
+
+        background: var(--glass-material-background);
+        backdrop-filter: none;
+    }
+}
+
+@mixin modal-backdrop($color) {
+    background: color-mix(in sRGB, #{$color} 55%, transparent);
+    backdrop-filter: blur(10px);
+
+    @media (prefers-reduced-transparency: reduce) {
+        backdrop-filter: none;
+    }
+}

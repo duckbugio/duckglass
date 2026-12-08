@@ -1,0 +1,338 @@
+@use '../styles/variables' as app-vars;
+@use '../styles/list/controls' as workspace-controls;
+
+.dg-ui-button,
+.dg-ui-icon-button {
+    font-family: inherit;
+}
+
+.dg-ui-button,
+.dg-ui-icon-button {
+    --dg-control-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    color: var(--dg-ui-text);
+    cursor: var(--dg-cursor-action, pointer);
+    white-space: nowrap;
+    transition:
+        transform 140ms var(--dg-control-ease),
+        color 180ms var(--dg-control-ease),
+        background-color 180ms var(--dg-control-ease),
+        box-shadow 180ms var(--dg-control-ease),
+        opacity 180ms var(--dg-control-ease);
+}
+
+.dg-ui-button:active:not(:is(:disabled, [aria-disabled='true'])),
+.dg-ui-icon-button:active:not(:is(:disabled, [aria-disabled='true'])) {
+    transform: scale(0.97);
+}
+
+.dg-ui-button:focus-visible,
+.dg-ui-icon-button:focus-visible {
+    outline: 2px solid var(--dg-ui-focus);
+    outline-offset: 2px;
+}
+
+.dg-ui-button:is(:disabled, [aria-disabled='true']),
+.dg-ui-icon-button:is(:disabled, [aria-disabled='true']) {
+    cursor: var(--dg-cursor-disabled, not-allowed);
+    opacity: 0.5;
+}
+
+.dg-ui-button {
+    gap: var(--dg-space-2);
+    padding: 0 var(--dg-space-4);
+    border-radius: var(--dg-radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.dg-ui-button--sm {
+    min-height: 34px;
+    padding-inline: var(--dg-space-3);
+    border-radius: var(--dg-radius-sm);
+    font-size: 13px;
+}
+
+.dg-ui-button--md {
+    min-height: 40px;
+}
+
+.dg-ui-button--lg {
+    min-height: 44px;
+    padding-inline: var(--dg-space-4);
+}
+
+.dg-ui-button--primary,
+.dg-ui-icon-button--primary {
+    @include workspace-controls.primary;
+}
+
+.dg-ui-button--success,
+.dg-ui-icon-button--success {
+    --dg-ui-on-accent: #fff;
+    --dg-action-bg: #1a7f37;
+    --dg-action-border: rgb(255 255 255 / 0.14);
+    --dg-action-shadow: 0 0 transparent;
+    --dg-action-hover-bg: #176c2f;
+    --dg-action-hover-border-color: var(--dg-action-border);
+    --dg-action-hover-shadow: 0 0 transparent;
+
+    @include workspace-controls.primary;
+}
+
+.dg-root_theme_dark :is(.dg-ui-button--success, .dg-ui-icon-button--success) {
+    --dg-action-bg: #238636;
+    --dg-action-hover-bg: #1e752f;
+}
+
+.dg-ui-button--ghost,
+.dg-ui-icon-button--ghost {
+    background: transparent;
+}
+
+.dg-ui-button--danger,
+.dg-ui-icon-button--danger {
+    color: var(--dg-text-danger-heavy);
+    border: 1px solid color-mix(in sRGB, var(--dg-ui-danger) 22%, transparent);
+    background:
+        linear-gradient(145deg, var(--dg-ui-control-highlight), transparent 46%), var(--dg-ui-danger-soft);
+    box-shadow:
+        0 8px 20px color-mix(in sRGB, var(--dg-ui-danger) 10%, transparent),
+        inset 0 1px var(--dg-ui-control-inset);
+}
+
+.dg-ui-icon-button {
+    flex: 0 0 auto;
+    padding: 0;
+    border-radius: var(--dg-radius-sm);
+}
+
+.dg-ui-icon-button--sm {
+    width: 32px;
+    height: 32px;
+}
+
+.dg-ui-icon-button--md {
+    width: 38px;
+    height: 38px;
+}
+
+.dg-ui-icon-button--lg {
+    width: 44px;
+    height: 44px;
+}
+
+.dg-ui-button--secondary,
+.dg-ui-icon-button--secondary {
+    @include workspace-controls.secondary;
+}
+
+.dg-ui-button--secondary {
+    font-weight: 400;
+}
+
+.dg-ui-button--tinted,
+.dg-ui-icon-button--tinted {
+    --button-tint: var(--dg-text-accent);
+
+    color: var(--button-tint);
+    background: color-mix(in sRGB, var(--button-tint) 10%, transparent);
+}
+
+.dg-ui-button--tinted {
+    font-weight: 400;
+}
+
+.dg-ui-button--dialog-cancel {
+    border: 1px solid var(--dg-ui-control-border);
+}
+
+.dg-ui-action-island {
+    --dg-action-island-height: 40px;
+    --dg-action-island-item-size: 36px;
+    --dg-action-island-icon-size: 22px;
+    --dg-action-island-gap: 2px;
+    --dg-action-island-padding: 2px;
+    --dg-action-island-radius: 18px;
+    --dg-action-island-item-radius: 14px;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dg-action-island-gap);
+    min-height: var(--dg-action-island-height);
+    padding: var(--dg-action-island-padding);
+    border-radius: var(--dg-action-island-radius);
+    color: var(--dg-ui-muted);
+    background: var(--dg-ui-card-bg-solid);
+    box-shadow: var(--dg-ui-control-shadow);
+    backdrop-filter: app-vars.$surface-blur;
+}
+
+// On touch every item is a 44 px target, as Apple asks of a tap target (audit C2).
+
+@media (pointer: coarse) {
+    .dg-ui-action-island {
+        --dg-action-island-height: 48px;
+        --dg-action-island-item-size: 44px;
+        --dg-action-island-radius: 22px;
+        --dg-action-island-item-radius: 18px;
+    }
+}
+
+.dg-ui-action-island .dg-tooltip-anchor,
+.dg-ui-action-island .floating-tooltip__trigger {
+    display: inline-flex;
+}
+
+.dg-ui-action-island__item,
+.dg-ui-action-island .dg-ui-action-island__item.dg-ui-icon-button {
+    width: var(--dg-action-island-item-size);
+    height: var(--dg-action-island-item-size);
+    border: 0;
+    border-radius: var(--dg-action-island-item-radius);
+    color: inherit;
+    background: transparent;
+    box-shadow: none;
+}
+
+.dg-ui-action-island .dg-ui-action-island__item.dg-ui-icon-button--danger {
+    color: var(--dg-ui-danger);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.dg-ui-action-island__item svg {
+    width: var(--dg-action-island-icon-size);
+    height: var(--dg-action-island-icon-size);
+}
+
+.dg-ui-action-island__item:hover:not(:is(:disabled, [aria-disabled='true'])) {
+    background: var(--dg-ui-control-hover);
+}
+
+.dg-ui-action-island
+    .dg-ui-action-island__item.dg-ui-icon-button--danger:hover:not(
+        :is(:disabled, [aria-disabled='true'])
+    ) {
+    color: var(--dg-ui-danger);
+    background: var(--dg-ui-danger-soft);
+    box-shadow: none;
+}
+
+.dg-ui-button__spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: projects-spin 700ms linear infinite;
+}
+
+@keyframes projects-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 480px) {
+    .dg-ui-button--lg,
+    .dg-ui-button--md {
+        min-height: 44px;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-ui-button--primary:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button--primary:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-button--success:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button--success:hover:not(:is(:disabled, [aria-disabled='true'])) {
+        @include workspace-controls.primary-hover;
+    }
+
+    .dg-ui-button--secondary:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-button--ghost:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button:not(.dg-ui-icon-button--primary):hover:not(
+            :is(:disabled, [aria-disabled='true'])
+        ) {
+        color: var(--dg-text-primary);
+        background: var(--dg-toolbar-control-hover);
+    }
+
+    .dg-ui-button--tinted:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button--tinted:hover:not(:is(:disabled, [aria-disabled='true'])) {
+        color: var(--button-tint);
+        background: color-mix(in sRGB, var(--button-tint) 16%, transparent);
+    }
+
+    .dg-ui-button--danger:hover:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button--danger:hover:not(:is(:disabled, [aria-disabled='true'])) {
+        color: color-mix(in sRGB, var(--dg-ui-danger) 88%, var(--dg-ui-on-accent));
+        border-color: color-mix(in sRGB, var(--dg-ui-danger) 34%, transparent);
+        background:
+            linear-gradient(145deg, var(--dg-ui-control-highlight), transparent 46%),
+            color-mix(in sRGB, var(--dg-ui-danger) 14%, transparent);
+        box-shadow:
+            0 10px 24px color-mix(in sRGB, var(--dg-ui-danger) 14%, transparent),
+            inset 0 1px var(--dg-ui-control-inset);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-ui-button,
+    .dg-ui-icon-button {
+        transition-duration: 0.01ms;
+    }
+
+    .dg-ui-button:active:not(:is(:disabled, [aria-disabled='true'])),
+    .dg-ui-icon-button:active:not(:is(:disabled, [aria-disabled='true'])) {
+        transform: none;
+    }
+
+    .dg-ui-button__spinner {
+        animation: none;
+    }
+
+    .dg-ui-button__spinner {
+        border-right-color: currentColor;
+        opacity: 0.6;
+    }
+}
+
+.dg-ui-button[data-full-width='true'] {
+    width: 100%;
+}
+
+.dg-ui-button,
+.dg-ui-icon-button {
+    text-decoration: none;
+}
+
+.dg-ui-button[aria-disabled='true'],
+.dg-ui-icon-button[aria-disabled='true'] {
+    cursor: var(--dg-cursor-disabled, not-allowed);
+    opacity: 0.5;
+}
+
+.dg-ui-button[data-selected='true'],
+.dg-ui-icon-button[data-selected='true'] {
+    background: var(--dg-ui-control-hover);
+    box-shadow: inset 0 0 0 1px var(--dg-ui-focus);
+}
+
+.dg-ui-button__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dg-space-2);
+}
+
+.dg-ui-button__icon {
+    display: inline-flex;
+}

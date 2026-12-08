@@ -39,7 +39,21 @@
     "useMobileHeaderAction": "useHeaderAction",
     "useMobileHeaderTitle": "useHeaderTitle",
     "MobileToolbarAction": "HeaderToolbarAction",
-    "useAppLayoutMedia": "useLayoutMedia"
+    "useAppLayoutMedia": "useLayoutMedia",
+    "AppLayoutMediaContextValue": "LayoutMedia",
+    "AppLayoutMediaProvider": "LayoutMediaProvider",
+    "useOptionalAppLayoutMedia": "useOptionalLayoutMedia",
+    "APP_LAYOUT_MOBILE_MAX_WIDTH_PX": "COMPACT_MAX_WIDTH_PX",
+    "APP_LAYOUT_PHONE_MAX_WIDTH_PX": "PHONE_MAX_WIDTH_PX",
+    "getAppLayoutMobileMediaQuery": "getCompactMediaQuery",
+    "useMobileViewport": "useCompactViewport",
+    "WorkspaceBackLink": "BackLink",
+    "WorkspaceFilterStory": "FilterStory",
+    "useWorkspaceFindShortcut": "useFindShortcut",
+    "useWorkspaceNativeSearch": "useNativeSearch",
+    "WorkspaceRailResizeHandle": "RailResizeHandle",
+    "useWorkspaceRightRailWidth": "useRailWidth",
+    "ObservabilityFilterSelect": "FilterSelect"
   },
   "modules": {
     "@/shared/ui/DuckUi": "@duckbug/glass-ui",

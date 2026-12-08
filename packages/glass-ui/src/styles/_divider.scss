@@ -1,0 +1,43 @@
+// Shared separators preserve layout and do not occupy pseudo-elements.
+
+@mixin edge($edge: bottom) {
+    border-#{$edge}: 1px solid transparent;
+    border-image-source: var(--dg-divider);
+    border-image-slice: 1;
+}
+
+@mixin list-edges($edge: null) {
+    $property: border-block;
+    @if $edge != null {
+        $property: border-block-#{$edge};
+    }
+
+    #{$property}: 1px solid var(--dg-border, var(--dg-divider-color));
+}
+
+// A table has one separator per row, never a separate fade per cell.
+
+@mixin table-rows {
+    tr {
+        position: relative;
+    }
+
+    tr > th:last-child,
+    tr > td:last-child {
+        position: static;
+    }
+
+    thead tr > th:last-child::after,
+    tbody tr:not(:last-child) > td:last-child::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 1px;
+        background: var(--dg-divider);
+        pointer-events: none;
+    }
+
+    tbody tr:not(:last-child) > td:last-child::after {
+        inset-inline-start: var(--table-row-divider-start, 0px);
+    }
+}

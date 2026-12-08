@@ -1,0 +1,75 @@
+@mixin light {
+    --dg-ui-toolbar-control-height: 40px;
+    --dg-ui-toolbar-control-radius: 12px;
+    --dg-ui-toolbar-control-gap: 8px;
+    --dg-ui-bg: #f7f5fb;
+    --dg-ui-text: #1a171f;
+    --dg-ui-muted: #807988;
+    --dg-ui-accent: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
+    --dg-ui-accent-soft: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 92%, black) 9%, transparent);
+    --dg-ui-focus: var(--dg-interaction-focus, rgba(94, 87, 103, 0.52));
+    --dg-ui-card-bg: rgba(255, 255, 255, 0.78);
+    --dg-ui-card-bg-solid: #fff;
+    --dg-ui-card-border: rgba(123, 127, 172, 0.18);
+    --dg-ui-card-border-hover: var(--dg-interaction-border-hover, rgba(94, 87, 103, 0.24));
+    --dg-ui-card-highlight: rgba(255, 255, 255, 0.74);
+    --dg-ui-card-shadow: 0 1px 2px rgba(73, 63, 91, 0.08), 0 10px 24px -16px rgba(73, 63, 91, 0.22);
+    --dg-ui-card-shadow-hover:
+        0 2px 4px rgba(73, 63, 91, 0.1), 0 16px 30px -18px rgba(73, 52, 105, 0.28);
+    --dg-ui-control-bg: rgba(255, 255, 255, 0.72);
+    --dg-ui-control-hover: var(--dg-interaction-hover, #f5f4f6);
+    --dg-ui-control-border: rgba(123, 127, 172, 0.16);
+    --dg-ui-control-highlight: rgba(255, 255, 255, 0.82);
+    --dg-ui-control-shadow: 3px 5px 20px rgba(73, 63, 91, 0.1);
+    --dg-ui-view-switch-active: var(--dg-toolbar-control-active);
+    --dg-ui-divider: rgba(123, 127, 172, 0.12);
+    --dg-ui-metric-bg: rgba(117, 104, 135, 0.08);
+    --dg-ui-metric-border: rgba(101, 91, 118, 0.16);
+    --dg-ui-danger: #d84c58;
+    --dg-ui-danger-soft: rgba(216, 76, 88, 0.1);
+    --dg-ui-danger-border: rgba(216, 76, 88, 0.2);
+    --dg-ui-success: #18865b;
+    --dg-ui-success-soft: rgba(24, 134, 91, 0.1);
+    --dg-ui-group-affordance-bg: var(--dg-toolbar-control-bg);
+    --dg-ui-group-affordance-shadow: var(--dg-toolbar-control-shadow);
+    --dg-ui-group-affordance-backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+    --dg-ui-group-action-icon: #898ca9;
+    --dg-ui-group-action-danger: #ff2936;
+    --dg-ui-warning: #95600e;
+    --dg-ui-chart-track: rgba(110, 91, 138, 0.16);
+    --dg-ui-chart-log: #e96f4e;
+    --dg-ui-chart-error: #d84c58;
+    --dg-ui-skeleton: rgba(119, 105, 140, 0.09);
+    --dg-ui-skeleton-highlight: rgba(255, 255, 255, 0.72);
+
+    color: var(--dg-ui-text);
+}
+
+@mixin dark {
+    --dg-ui-bg: #0d0a12;
+    --dg-ui-text: #f4f1f7;
+    --dg-ui-muted: #aaa4b3;
+    --dg-ui-card-bg: rgba(47, 46, 53, 0.85);
+    --dg-ui-card-bg-solid: #2f2e35;
+    --dg-ui-card-border: rgba(123, 127, 172, 0.18);
+    --dg-ui-card-highlight: rgba(255, 255, 255, 0.055);
+    --dg-ui-card-shadow: 0 1px 2px rgba(10, 7, 15, 0.18), 0 10px 24px -16px rgba(10, 7, 15, 0.48);
+    --dg-ui-card-shadow-hover:
+        0 2px 4px rgba(10, 7, 15, 0.24), 0 16px 30px -18px rgba(10, 7, 15, 0.62);
+    --dg-ui-control-bg: rgba(47, 46, 53, 0.72);
+    --dg-ui-control-border: rgba(123, 127, 172, 0.16);
+    --dg-ui-control-highlight: rgba(255, 255, 255, 0.045);
+    --dg-ui-control-shadow: 4px 5px 22px rgba(11, 8, 16, 0.22);
+    --dg-ui-divider: rgba(197, 188, 211, 0.1);
+    --dg-ui-metric-bg: rgba(210, 199, 225, 0.08);
+    --dg-ui-metric-border: rgba(210, 199, 225, 0.14);
+    --dg-ui-skeleton: rgba(196, 185, 211, 0.08);
+    --dg-ui-skeleton-highlight: rgba(255, 255, 255, 0.13);
+    --dg-ui-chart-track: rgba(109, 103, 137, 0.28);
+    --dg-ui-chart-log: #f06d4e;
+    --dg-ui-chart-error: #ef4c65;
+    --dg-ui-group-action-icon: #aaa8bd;
+    --dg-ui-group-action-danger: #ff5d6b;
+    --dg-ui-success: #49d49a;
+    --dg-ui-success-soft: rgba(73, 212, 154, 0.11);
+}

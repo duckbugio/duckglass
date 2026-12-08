@@ -1,0 +1,47 @@
+.field-help {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--dg-radius-xs);
+    background: transparent;
+    color: var(--dg-ui-muted);
+    vertical-align: middle;
+    cursor: help;
+
+    &:hover {
+        background: var(--dg-ui-control-hover);
+        color: var(--dg-ui-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dg-ui-focus);
+        outline-offset: 1px;
+    }
+}
+
+.field-help-popup.dg-popup {
+    width: min(320px, calc(100vw - 32px));
+    padding: var(--dg-space-3) var(--dg-space-4);
+    border-radius: var(--dg-radius-sm);
+    background: var(--dg-ui-card-bg-solid);
+    color: var(--dg-ui-muted);
+}
+
+.field-help-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-2);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    strong {
+        font-weight: 550;
+        color: var(--dg-ui-text);
+    }
+}

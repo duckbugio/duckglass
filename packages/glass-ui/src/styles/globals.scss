@@ -1,0 +1,997 @@
+@use './actionMaterial' as action-material;
+/* stylelint-disable declaration-no-important -- dialog placement overrides the overlay's inline layout */
+
+@use 'variables' as app-vars;
+@use 'glassMaterial' as glass-material;
+@use 'sheet-footer';
+@use 'scrollEdge';
+
+html,
+body,
+#root {
+    height: 100%;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties -- fallback: first vh, then dvh for mobile browsers */
+    min-height: 100vh;
+    min-height: 100dvh;
+    min-width: 320px;
+    margin: 0;
+}
+
+/* WKWebView can initially shrink dvh to the safe area until page content fills its bounds. */
+
+html.dg-native-shell_ios {
+    min-height: 100svh;
+}
+
+html.dg-mobile-viewport {
+    --dg-layout-height: var(--dg-visible-height, 100dvh);
+    --dg-visible-safe-bottom: max(
+        0px,
+        calc(
+            env(safe-area-inset-bottom, 0px) - max(
+                    0px,
+                    100dvh - var(--dg-visible-height, 100dvh)
+                )
+        )
+    );
+    height: var(--dg-layout-height);
+    min-height: 0;
+    overflow: hidden;
+
+    body,
+    #root {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #root {
+        padding-bottom: 0;
+    }
+}
+
+html.dg-native-shell_ios.dg-mobile-viewport:has(
+        .dg-app-shell--mobile
+            [data-search-expanded]:is([data-native-glass-active='true'], :focus-within):not(
+                [data-back-underlay] *
+            )
+    ) {
+    /* Keep the live workspace behind the system keyboard while search owns focus. */
+    --dg-layout-height: 100dvh;
+    --dg-search-keyboard-overlap: max(
+        0px,
+        calc(var(--dg-layout-height) - var(--dg-visible-height, 100dvh))
+    );
+}
+
+body {
+    color: var(--dg-text-primary, #f6f2fb);
+    background: var(--dg-canvas, #100d18);
+    font-family:
+        'Inter',
+        ui-sans-serif,
+        -apple-system,
+        'BlinkMacSystemFont',
+        'Segoe UI',
+        sans-serif;
+}
+
+/*
+ * Tauri on Apple platforms must behave like an application, not a browser tab.
+ * Scrolling stays available (including touch momentum); only browser chrome,
+ * accidental page selection and drag ghosts are removed. Text interaction is
+ * opt-in for editors, code/log output and data-native-selectable surfaces.
+ */
+
+html.dg-native-shell_apple,
+html.dg-native-shell_apple body,
+html.dg-native-shell_apple #root,
+html.dg-native-shell_apple * {
+    scrollbar-gutter: auto !important;
+    scrollbar-width: none !important;
+}
+
+html.dg-native-shell_apple::-webkit-scrollbar,
+html.dg-native-shell_apple body::-webkit-scrollbar,
+html.dg-native-shell_apple #root::-webkit-scrollbar,
+html.dg-native-shell_apple *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+html.dg-native-shell_apple body {
+    user-select: none;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- required by WKWebView */
+    -webkit-user-select: none;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- suppresses the browser callout on iOS */
+    -webkit-touch-callout: none;
+}
+
+html.dg-native-shell_apple {
+    --dg-cursor-action: default;
+    --dg-cursor-disabled: default;
+}
+
+:where(html.dg-native-shell_apple)
+    :where(a[href], button, [role='button'], [role='link'], summary) {
+    cursor: var(--dg-cursor-action);
+}
+
+html.dg-native-shell_apple
+    :where(input, textarea, [contenteditable='true'], pre, code, [data-native-selectable='true']) {
+    user-select: text;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- required by WKWebView */
+    -webkit-user-select: text;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- restore edit/copy actions where useful */
+    -webkit-touch-callout: default;
+}
+
+html.dg-native-shell_apple :where(a, img):not([draggable='true']) {
+    /* stylelint-disable-next-line property-no-vendor-prefix -- prevents WebKit link/image drag ghosts */
+    -webkit-user-drag: none;
+}
+
+html.dg-native-shell_apple :where(a, button, label, [role='button'], [role='link']) {
+    /* stylelint-disable-next-line property-no-vendor-prefix -- app controls provide their own pressed state */
+    -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Banning “web” behavior on iOS WKWebView (Tauri):
+ * pinch-zoom, double-tap-zoom and automagnification of text when rotating
+ * Make the app feel like it’s native.
+ */
+
+html,
+body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+}
+
+html {
+    /* The iOS shell follows Dynamic Type here: WebKit scales every text size, whatever its unit. */
+    /* stylelint-disable-next-line property-no-vendor-prefix -- iOS Safari/WKWebView understands only -webkit version */
+    -webkit-text-size-adjust: var(--dg-text-size-adjust, 100%);
+}
+
+/* Notches and indicator "home" on phones (you need viewport-fit=cover in index.html). */
+
+#root {
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    /*
+     * Top safe-area is NOT put on #root - otherwise between status bar and cap
+     * It's a stripe in the background of the body. It's a different color.
+     * The mobile cap/drawer itself stretches to the top of the screen.
+     * And their internal content shifts to safe-area-inset-top.
+     */
+}
+
+.dg-root {
+    --dg-font-family-monospace:
+        'Roboto Mono', 'Monaco', 'Consolas', 'Liberation Mono', 'Ubuntu Mono', 'DejaVu Sans Mono',
+        'Courier New', 'Courier', monospace;
+    --dg-mobile-screen-padding: 16px;
+    --dg-mobile-screen-padding-narrow: 12px;
+    --dg-mobile-page-top-gap: var(--dg-mobile-screen-padding);
+    --dg-mobile-page-top-gap-narrow: var(--dg-mobile-screen-padding-narrow);
+    --dg-mobile-control-height: 48px;
+    --dg-min-hit: 44px;
+    --dg-mobile-control-compact-height: 44px;
+    /* iOS text styles for phone layouts: Body 17, Callout 16, Subheadline 15, Footnote 13,
+       Caption 12. The iOS shell scales them with the system text size (Dynamic Type). */
+    --dg-type-body: 17px;
+    --dg-type-callout: 16px;
+    --dg-type-subhead: 15px;
+    --dg-type-footnote: 13px;
+    --dg-type-caption: 12px;
+    --dg-mobile-header-height: 56px;
+    --dg-mobile-bottom-dock-height: 76px;
+    --dg-mobile-section-gap: 24px;
+    --dg-mobile-card-padding: 16px;
+
+    /* Prism blocks follow the same radius as the product cards. */
+    pre[class*='language-'] {
+        border-radius: var(--dg-radius-md);
+    }
+
+    .markdown .markdown-pre-container > pre {
+        border-radius: var(--dg-radius-md);
+    }
+
+    /* Global pill-badge for counters/tags in main content (priority)
+     * chips, status counters, etc. Structurally the same style as the aside-badge.
+     * a round pill with white text and a semantic background.
+     * roadmap and other modules; kept in globals.scss to avoid
+     * duplicate tone colors. */
+
+    .app-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 16px;
+        height: 18px;
+        padding: 0 var(--dg-space-2);
+        box-sizing: border-box;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .app-badge_tone_danger {
+        background: var(--dg-base-danger-heavy, #ff3d57);
+    }
+
+    .app-badge_tone_warning {
+        background: var(--dg-base-warning-heavy, #ff8c00);
+    }
+
+    .app-badge_tone_info {
+        background: var(--dg-base-info-heavy, var(--dg-text-info));
+    }
+
+    .app-badge_tone_brand {
+        background: var(--dg-accent-550-solid, var(--dg-ui-accent));
+    }
+
+    .app-badge_tone_neutral {
+        background: var(--dg-base-misc-heavy, #6b7280);
+    }
+}
+
+@media (max-width: app-vars.$app-layout-mobile-max-width) {
+    html.dg-mobile-scrollbar-hidden,
+    body.dg-mobile-scrollbar-hidden,
+    html.dg-mobile-scrollbar-hidden #root,
+    html.dg-mobile-scrollbar-hidden .dg-mobile-shell:not(.dg-mobile-shell_chat) {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    html.dg-mobile-scrollbar-hidden::-webkit-scrollbar,
+    body.dg-mobile-scrollbar-hidden::-webkit-scrollbar,
+    html.dg-mobile-scrollbar-hidden #root::-webkit-scrollbar,
+    html.dg-mobile-scrollbar-hidden
+        .dg-mobile-shell:not(.dg-mobile-shell_chat)::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .dg-mobile-shell button,
+    .dg-mobile-shell [role='button'],
+    .dg-modal:not(.dg-drawer-backdrop) button,
+    .dg-modal:not(.dg-drawer-backdrop) [role='button'] {
+        touch-action: manipulation;
+    }
+
+    .dg-mobile-shell input,
+    .dg-mobile-shell textarea,
+    .dg-mobile-shell select,
+    .dg-modal:not(.dg-drawer-backdrop) input,
+    .dg-modal:not(.dg-drawer-backdrop) textarea,
+    .dg-modal:not(.dg-drawer-backdrop) select {
+        font-size: 16px;
+    }
+}
+
+.dg-root_theme_dark,
+.dg-root_theme_light {
+    --dg-accent-50: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 10%, transparent);
+    --dg-accent-100: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 15%, transparent);
+    --dg-accent-150: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 20%, transparent);
+    --dg-accent-200: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 30%, transparent);
+    --dg-accent-250: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 40%, transparent);
+    --dg-accent-300: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 50%, transparent);
+    --dg-accent-350: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 60%, transparent);
+    --dg-accent-400: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 70%, transparent);
+    --dg-accent-450: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 80%, transparent);
+    --dg-accent-500: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 87%, black) 90%, transparent);
+    --dg-accent-550: color-mix(in srgb, var(--dg-accent-tone) 87%, black);
+    --dg-accent-550-solid: color-mix(in srgb, var(--dg-accent-tone) 87%, black);
+    --dg-text-accent-heavy: var(--dg-accent-700-solid);
+    --dg-accent-solid: var(--dg-accent-550-solid);
+    --dg-accent-line: var(--dg-accent-600-solid);
+    --dg-radius-button: var(--dg-radius-sm);
+    --dg-radius-card: var(--dg-radius-md);
+    --dg-radius-card-lg: 20px;
+    --dg-border-card: 1px solid
+        var(--dg-accent-100, color-mix(in srgb, var(--dg-ui-accent) 12%, transparent));
+    --dg-nav-divider: var(--dg-divider);
+}
+
+.dg-root_theme_light {
+    --dg-accent-1000-solid: rgb(50 37 60);
+    --dg-accent-950-solid: rgb(56 40 68);
+    --dg-accent-900-solid: rgb(67 45 85);
+    --dg-accent-850-solid: rgb(78 50 102);
+    --dg-accent-800-solid: color-mix(in srgb, var(--dg-accent-tone) 53%, black);
+    --dg-accent-750-solid: color-mix(in srgb, var(--dg-accent-tone) 59%, black);
+    --dg-accent-700-solid: color-mix(in srgb, var(--dg-accent-tone) 66%, black);
+    --dg-accent-650-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, black);
+    --dg-accent-600-solid: color-mix(in srgb, var(--dg-accent-tone) 80%, black);
+    --dg-accent-500-solid: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
+    --dg-accent-450-solid: color-mix(in srgb, var(--dg-accent-tone) 83%, white);
+    --dg-accent-400-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, white);
+    --dg-accent-350-solid: color-mix(in srgb, var(--dg-accent-tone) 62%, white);
+    --dg-accent-300-solid: color-mix(in srgb, var(--dg-accent-tone) 52%, white);
+    --dg-accent-250-solid: color-mix(in srgb, var(--dg-accent-tone) 41%, white);
+    --dg-accent-200-solid: color-mix(in srgb, var(--dg-accent-tone) 31%, white);
+    --dg-accent-150-solid: color-mix(in srgb, var(--dg-accent-tone) 21%, white);
+    --dg-accent-100-solid: rgb(238 229 247);
+    --dg-accent-50-solid: rgb(244 238 250);
+
+    --dg-text-accent: var(--dg-accent-700-solid);
+    --dg-text-link: var(--dg-accent-600-solid);
+    --dg-text-link-hover: var(--dg-accent-800-solid);
+    --dg-base-background: rgb(255, 255, 255);
+    --dg-accent-solid-hover: var(--dg-accent-600-solid);
+    --dg-base-selection: var(--dg-accent-200);
+    --dg-base-selection-hover: var(--dg-accent-300);
+
+    --dg-glass-bg: rgba(244, 238, 250, 0.55);
+    --dg-glass-border: color-mix(in sRGB, var(--dg-ui-accent) 12%, transparent);
+    --dg-glass-shadow: 0 2px 12px color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent);
+
+    --dg-shadow-neon-card:
+        0 0 12px color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent),
+        0 0 24px color-mix(in sRGB, var(--dg-fill-info) 4%, transparent);
+    --dg-shadow-neon-item:
+        0 0 10px color-mix(in sRGB, var(--dg-ui-accent) 10%, transparent),
+        0 0 20px color-mix(in sRGB, var(--dg-fill-info) 5%, transparent);
+
+    --dg-border-card-active: 1px solid
+        var(--dg-accent-300, color-mix(in srgb, var(--dg-ui-accent) 35%, transparent));
+
+    --dg-gradient-neon-border: linear-gradient(
+        135deg,
+        color-mix(in sRGB, var(--dg-ui-accent) 18%, transparent),
+        color-mix(in sRGB, var(--dg-fill-info) 12%, transparent)
+    );
+
+    --dg-nav-bg:
+        linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(244 239 251 / 0.92)),
+        linear-gradient(
+            135deg,
+            color-mix(in sRGB, var(--dg-ui-accent) 16%, transparent),
+            color-mix(in sRGB, var(--dg-fill-info) 8%, transparent)
+        );
+    --dg-nav-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.55),
+        0 8px 20px color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent),
+        0 0 18px color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent);
+    --dg-nav-border: color-mix(in sRGB, var(--dg-ui-accent) 24%, transparent);
+    --dg-nav-hover-bg:
+        linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(238 229 249 / 0.94)),
+        linear-gradient(
+            135deg,
+            color-mix(in sRGB, var(--dg-ui-accent) 24%, transparent),
+            color-mix(in sRGB, var(--dg-fill-info) 13%, transparent)
+        );
+    --dg-nav-hover-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.6),
+        0 10px 24px color-mix(in sRGB, var(--dg-ui-accent) 10%, transparent),
+        0 0 22px color-mix(in sRGB, var(--dg-ui-accent) 12%, transparent);
+    --dg-nav-hover-border-color: color-mix(in sRGB, var(--dg-ui-accent) 34%, transparent);
+    @include action-material.light;
+
+    --dg-tabs-shadow:
+        0 0 8px color-mix(in sRGB, var(--dg-ui-accent) 22%, transparent),
+        0 0 16px color-mix(in sRGB, var(--dg-fill-info) 8%, transparent);
+}
+
+.dg-root_theme_dark {
+    --dg-accent-1000-solid: rgb(238 229 247);
+    --dg-accent-950-solid: color-mix(in srgb, var(--dg-accent-tone) 21%, white);
+    --dg-accent-900-solid: color-mix(in srgb, var(--dg-accent-tone) 31%, white);
+    --dg-accent-850-solid: color-mix(in srgb, var(--dg-accent-tone) 41%, white);
+    --dg-accent-800-solid: color-mix(in srgb, var(--dg-accent-tone) 52%, white);
+    --dg-accent-750-solid: color-mix(in srgb, var(--dg-accent-tone) 62%, white);
+    --dg-accent-700-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, white);
+    --dg-accent-650-solid: color-mix(in srgb, var(--dg-accent-tone) 83%, white);
+    --dg-accent-600-solid: color-mix(in srgb, var(--dg-accent-tone) 92%, black);
+    --dg-accent-500-solid: color-mix(in srgb, var(--dg-accent-tone) 80%, black);
+    --dg-accent-450-solid: color-mix(in srgb, var(--dg-accent-tone) 73%, black);
+    --dg-accent-400-solid: color-mix(in srgb, var(--dg-accent-tone) 66%, black);
+    --dg-accent-350-solid: color-mix(in srgb, var(--dg-accent-tone) 59%, black);
+    --dg-accent-300-solid: color-mix(in srgb, var(--dg-accent-tone) 53%, black);
+    --dg-accent-250-solid: rgb(78 50 102);
+    --dg-accent-200-solid: rgb(67 45 85);
+    --dg-accent-150-solid: rgb(56 40 68);
+    --dg-accent-100-solid: rgb(50 37 60);
+    --dg-accent-50-solid: rgb(45 34 51);
+
+    --dg-text-accent: var(--dg-accent-600-solid);
+    --dg-text-on-accent: var(--dg-text-dark-primary);
+    --dg-text-link: var(--dg-accent-550-solid);
+    --dg-text-link-hover: var(--dg-accent-700-solid);
+    --dg-base-background: rgb(34, 29, 34);
+    --dg-accent-solid-hover: var(--dg-accent-650-solid);
+    --dg-base-selection: var(--dg-accent-150);
+    --dg-base-selection-hover: var(--dg-accent-200);
+
+    --dg-glass-bg: rgba(45, 40, 50, 0.5);
+    --dg-glass-border: rgba(255, 255, 255, 0.08);
+    --dg-glass-shadow: 0 1px 8px color-mix(in sRGB, var(--dg-ui-accent) 12%, transparent);
+
+    --dg-shadow-neon-card:
+        0 0 14px color-mix(in sRGB, var(--dg-ui-accent) 14%, transparent),
+        0 0 28px color-mix(in sRGB, var(--dg-fill-info) 7%, transparent);
+    --dg-shadow-neon-item:
+        0 0 12px color-mix(in sRGB, var(--dg-ui-accent) 16%, transparent),
+        0 0 24px color-mix(in sRGB, var(--dg-fill-info) 8%, transparent);
+
+    --dg-border-card-active: 1px solid
+        var(--dg-accent-300, color-mix(in srgb, var(--dg-ui-accent) 40%, transparent));
+
+    --dg-gradient-neon-border: linear-gradient(
+        135deg,
+        color-mix(in sRGB, var(--dg-ui-accent) 25%, transparent),
+        color-mix(in sRGB, var(--dg-fill-info) 16%, transparent)
+    );
+
+    --dg-nav-bg:
+        linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015)),
+        linear-gradient(
+            135deg,
+            color-mix(in sRGB, var(--dg-ui-accent) 22%, transparent),
+            color-mix(in sRGB, var(--dg-fill-info) 12%, transparent)
+        );
+    --dg-nav-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 22px rgb(13 9 22 / 0.42),
+        0 0 18px color-mix(in sRGB, var(--dg-ui-accent) 16%, transparent);
+    --dg-nav-border: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 62%, white) 34%, transparent);
+    --dg-nav-hover-bg:
+        linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.025)),
+        linear-gradient(
+            135deg,
+            color-mix(in sRGB, var(--dg-ui-accent) 32%, transparent),
+            color-mix(in sRGB, var(--dg-fill-info) 18%, transparent)
+        );
+    --dg-nav-hover-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 24px rgb(13 9 22 / 0.48),
+        0 0 22px color-mix(in sRGB, var(--dg-ui-accent) 22%, transparent);
+    --dg-nav-hover-border-color: color-mix(in srgb, color-mix(in srgb, var(--dg-accent-tone) 45%, white) 46%, transparent);
+    @include action-material.dark;
+
+    --dg-tabs-shadow:
+        0 0 10px color-mix(in sRGB, var(--dg-ui-accent) 32%, transparent),
+        0 0 18px color-mix(in sRGB, var(--dg-fill-info) 12%, transparent);
+}
+
+// Neon accent: gradient above the background, but below the overlay portal layers (Drawer ≈990, Modal ≈1000),
+// Otherwise, the side menus and modals visually appear under this layer.
+
+.dg-root_theme_light {
+    position: relative;
+    min-height: 100%;
+
+    &::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                ellipse 72% 56% at 8% 14%,
+                color-mix(in sRGB, var(--dg-ui-accent) 10%, transparent) 0%,
+                transparent 60%
+            ),
+            radial-gradient(
+                ellipse 54% 44% at 92% 20%,
+                color-mix(in sRGB, var(--dg-fill-info) 5%, transparent) 0%,
+                transparent 58%
+            ),
+            radial-gradient(
+                ellipse 62% 52% at 18% 88%,
+                color-mix(in sRGB, var(--dg-ui-accent) 5%, transparent) 0%,
+                transparent 62%
+            );
+    }
+}
+
+.dg-root_theme_dark {
+    position: relative;
+    min-height: 100%;
+
+    &::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                ellipse 74% 58% at 10% 12%,
+                color-mix(in sRGB, var(--dg-ui-accent) 16%, transparent) 0%,
+                transparent 58%
+            ),
+            radial-gradient(
+                ellipse 50% 42% at 92% 20%,
+                color-mix(in sRGB, var(--dg-fill-info) 8%, transparent) 0%,
+                transparent 58%
+            ),
+            radial-gradient(
+                ellipse 58% 46% at 16% 88%,
+                color-mix(in sRGB, var(--dg-ui-accent) 8%, transparent) 0%,
+                transparent 62%
+            );
+    }
+}
+
+html.dg-native-shell_apple::after,
+html.dg-native-shell_apple .dg-root::after {
+    clip-path: inset(
+        var(--dg-window-header-height, 0px) 0 0 round var(--dg-window-content-radius)
+            var(--dg-window-content-radius) 0 0
+    );
+}
+
+html:not(.dg-atmosphere) {
+    --dg-calm-canvas: #f5f5f7;
+
+    &.dg-root_theme_dark {
+        --dg-calm-canvas: #101014;
+    }
+
+    &,
+    .dg-root {
+        background-color: var(--dg-calm-canvas);
+    }
+
+    &::after,
+    .dg-root::after {
+        display: none;
+    }
+}
+
+// Desktop dialogs sit 4% below the top edge. Phones keep the core Dialog
+// layout: docked to the bottom edge, within thumb reach.
+
+@media (min-width: app-vars.$app-layout-mobile-max-width + 1px) {
+    .dg-modal:not(.dg-drawer-backdrop, .dg-modal--bare) {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        padding-top: 4% !important;
+    }
+}
+
+// In case of positioning through fixed/absolute in content (Floating UI). A bare overlay
+// (`.dg-modal--bare` with a `.dg-modal__surface--bare`: the media viewer) paints the whole
+// screen itself and takes none of the card frame below.
+
+.dg-modal__surface:not(
+    .dg-drawer-surface,
+    .dg-modal__surface--bare
+) {
+    top: 4% !important;
+    transform: none !important;
+    margin-top: 0 !important;
+    border-radius: 20px !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: var(--glass-modal-shadow, none) !important;
+    background: var(
+        --glass-material-background,
+        var(--dg-base-float, var(--dg-base-background))
+    ) !important;
+    overflow: hidden;
+}
+
+.dg-modal__surface[data-glass-material='true']:not(
+        .dg-drawer-surface,
+        .dg-modal__surface--bare
+    ) {
+    @include glass-material.surface(var(--dg-surface-solid), 94%);
+
+    --glass-modal-shadow: var(--dg-shadow-md);
+}
+
+.dg-modal__surface[data-glass-material='true'] > .dg-dialog {
+    background: transparent;
+}
+
+/* The page below owns atmosphere; a transparent presentation must not duplicate its glow. */
+
+:is(html, body)[data-native-presentation]::before,
+:is(html, body)[data-native-presentation]::after {
+    display: none;
+}
+
+/* The owned native effect samples the page below this live presentation document. */
+
+body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
+    --glass-material-background: transparent;
+    background: transparent !important;
+    backdrop-filter: none !important;
+
+    > .dg-dialog {
+        background: transparent;
+    }
+}
+
+// Modals on mobile: safe-area, width/height limit of the newport, Dialog and footers
+
+@media (max-width: app-vars.$app-layout-mobile-max-width) {
+    /* The dim covers the whole screen, status bar included; the padding keeps the dialog below it. */
+    .dg-modal:not(.dg-drawer-backdrop, .dg-modal--bare) {
+        top: 0 !important;
+        html.dg-mobile-viewport & {
+            height: var(--dg-visible-height, 100dvh) !important;
+        }
+
+        padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: max(
+            8px,
+            var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px))
+        ) !important;
+    }
+
+    .dg-modal__surface:not(
+        .dg-drawer-surface,
+        .dg-modal__surface--bare
+    ) {
+        margin: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
+            max(4px, var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px)))
+            max(8px, env(safe-area-inset-left, 0px)) !important;
+        max-width: calc(100vw - 16px) !important;
+        max-height: calc(
+            var(--dg-visible-height, 100dvh) - max(
+                    12px,
+                    env(safe-area-inset-top, 0px)
+                ) - max(
+                    12px,
+                    var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px))
+                )
+        ) !important;
+        box-sizing: border-box;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dg-modal__surface:not(
+        .dg-drawer-surface,
+        .dg-modal__surface--bare
+    ) {
+        max-width: calc(100vw - 16px) !important;
+        max-height: calc(
+            var(--dg-visible-height, 100dvh) - max(
+                    16px,
+                    env(safe-area-inset-top, 0px)
+                ) - max(
+                    16px,
+                    var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px))
+                )
+        ) !important;
+    }
+
+    /* A phone dialog is one card: it fills its surface, which keeps the edges and safe areas,
+       and shares its corners. A narrower dialog left a second, offset card showing behind it. */
+    .dg-modal__surface:not(
+        .dg-drawer-surface,
+        .dg-modal__surface--bare
+    ) {
+        border-radius: 24px !important;
+    }
+
+    /* A dialog sheet (DuckUi on phones) floats an even 10px off the screen edges instead of
+       hugging the safe areas twice. Its corners follow the display's (55-62pt on current
+       iPhones, less the inset): a tighter radius ran its bottom corners into the screen's. */
+    .dg-modal.dg-modal--sheet:not(.dg-drawer-backdrop) {
+        padding: max(10px, env(safe-area-inset-top, 0px)) var(--dg-sheet-layer-inset, 10px)
+            var(--dg-sheet-layer-inset, 10px) !important;
+    }
+
+    .dg-modal.dg-modal--sheet .dg-modal__surface:not(.dg-drawer-surface) {
+        /* Positioned above its dim layer, where the desktop `top: 4%` would push it off screen. */
+        top: auto !important;
+        align-self: end;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border-radius: var(--dg-sheet-radius, 50px) !important;
+        max-height: 100% !important;
+    }
+
+    .dg-modal__surface .dg-dialog {
+        width: 100% !important;
+        max-width: 100%;
+        box-sizing: border-box;
+        border-color: transparent;
+        border-radius: inherit;
+        --_--side-padding: 16px;
+    }
+
+    .dg-dialog__footer {
+        flex-wrap: wrap;
+        align-items: stretch;
+    }
+
+    .dg-dialog__footer {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        width: 100%;
+    }
+}
+
+// Cleaning cross only at optional fields and only when hovering
+
+.input-with-clear-optional .input-clear-btn,
+.text-area-with-clear-optional .input-clear-btn {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.input-with-clear-optional:hover .input-clear-btn,
+.text-area-with-clear-optional:hover .input-clear-btn {
+    opacity: 1;
+}
+
+.settings-form-body,
+.settings-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-4);
+    min-width: 0;
+}
+
+.settings-form-fields {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.settings-form-body > :is(.dg-ui-button, .dg-ui-icon-button) {
+    align-self: flex-start;
+}
+
+/* The page's side insets. A folded phone's bar sits well inside its safe area, so the page
+   comes closer and keeps the same gap to the bar as to the other edge. */
+
+html {
+    --dg-safe-left: env(safe-area-inset-left, 0px);
+    --dg-safe-right: env(safe-area-inset-right, 0px);
+}
+
+@media (max-width: 768px) {
+    html[data-side-bar='right'] {
+        --dg-safe-right: calc(env(safe-area-inset-right, 0px) - 12px);
+    }
+
+    html[data-side-bar='left'] {
+        --dg-safe-left: calc(env(safe-area-inset-left, 0px) - 12px);
+    }
+}
+
+/* A native sheet's document has no doctype, and quirks give a form a line below it. */
+
+body[data-native-presentation] form {
+    margin: 0;
+}
+
+/* The native sheet owns the backdrop, edge and detents. The webview only lays out its content. */
+
+body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet {
+    --dg-layer-top-inset: 0px;
+    --dg-native-sheet-toolbar-inset: 18px;
+    /* UIKit resizes the webview to the measured content. Keep that measurement independent
+       of the visual viewport, which can report the previous detent during the resize. */
+    --dg-native-sheet-bottom-inset: max(20px, env(safe-area-inset-bottom, 0px));
+    --dg-native-sheet-inset-left: calc(18px + env(safe-area-inset-left, 0px));
+    --dg-native-sheet-inset-right: calc(18px + env(safe-area-inset-right, 0px));
+
+    // A short sheet floats above the home indicator, so its edge is all its action clears.
+    &:not(.dg-modal--sheet-large, .dg-modal--sheet-expandable) {
+        --dg-native-sheet-bottom-inset: 20px;
+    }
+
+    // A short sheet ends below the foldable's side status area, so it spans the full width.
+    html[data-native-sheet-detent='compact'] & {
+        @media (max-height: 500px) {
+            --dg-native-sheet-inset-left: 18px;
+            --dg-native-sheet-inset-right: 18px;
+        }
+    }
+
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    overflow: hidden;
+    background: transparent !important;
+
+    > .dg-modal__surface {
+        top: 0 !important;
+        align-self: stretch;
+        width: 100%;
+        height: 100%;
+        max-width: none !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        overflow: hidden;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        animation: none;
+    }
+
+    .dg-dialog {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        max-height: 100%;
+        // A foldable keeps its status bar on one side of a large sheet.
+        padding: var(--dg-native-sheet-toolbar-inset) var(--dg-native-sheet-inset-right)
+            var(--dg-native-sheet-bottom-inset) var(--dg-native-sheet-inset-left);
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+
+        &[data-size='panel'] {
+            padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+        }
+
+        &:not([data-size='panel'], :has(> .dg-dialog__body)) {
+            overflow: auto;
+        }
+    }
+
+    .dg-dialog__header {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 52px;
+        text-align: center;
+        touch-action: auto;
+
+        h2 {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 22px;
+            letter-spacing: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .dg-dialog__close {
+        top: var(--dg-native-sheet-toolbar-inset);
+        inset-inline: auto var(--dg-native-sheet-inset-right);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+    }
+
+    .dg-dialog:has(> .dg-dialog__header) > .dg-dialog__close {
+        inset-inline: var(--dg-native-sheet-inset-left) auto;
+    }
+
+    // UIKit's own material shows under a list, so an opaque edge fade would end in a seam.
+    .dg-scroll-area {
+        // The same eased falloff as the bars over scrolling pages.
+        $top: scrollEdge.mask(top, 28px);
+        // Under floating actions the content fades over their whole height.
+        $bottom: scrollEdge.mask(bottom, var(--dg-sheet-footer-height, 22px));
+
+        &::before,
+        &::after {
+            content: none;
+        }
+
+        &--fade-top {
+            mask-image: $top;
+        }
+
+        &--fade-bottom {
+            mask-image: $bottom;
+        }
+
+        &--fade-top.dg-scroll-area--fade-bottom {
+            mask-image: $top, $bottom;
+            mask-composite: intersect;
+        }
+    }
+
+    .dg-dialog__header-actions {
+        top: var(--dg-native-sheet-toolbar-inset);
+        right: var(--dg-native-sheet-inset-right);
+        gap: var(--dg-space-2);
+
+        button:not(.filter-sheet__clear) {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+        }
+    }
+
+    .dg-dialog__header:has(> .dg-dialog__header-actions > :nth-child(2)) {
+        padding-inline: 114px;
+    }
+
+    // A foldable's vertical bar takes a large sheet's actions, as it takes a page's.
+    @each $edge in (left, right) {
+        html[data-sheet-side-bar='#{$edge}']:not([data-native-sheet-detent='compact'])
+            &.dg-modal--contextual
+            .dg-dialog
+            > .dg-dialog__header:has(> .dg-dialog__header-actions) {
+            padding-inline: 70px;
+
+            > .dg-dialog__header-actions {
+                inset-inline: auto;
+                top: 166px;
+                #{$edge}: 18px;
+                flex-direction: column;
+                align-items: center;
+
+                > *,
+                .dg-header-action-group {
+                    flex-direction: column;
+                }
+            }
+        }
+    }
+
+    .dg-dialog__body {
+        flex: 0 1 auto;
+        min-height: 0;
+        padding: var(--dg-native-sheet-dialog-body-padding, var(--dg-space-3) 0 var(--dg-space-4));
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    &.dg-modal--contextual .dg-dialog {
+        padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+
+        // Without the dialog's own inset the header clears the close button itself.
+        > .dg-dialog__header {
+            padding-inline: 70px;
+        }
+
+        > .dg-dialog__header:has(> .dg-dialog__header-actions > :nth-child(2)) {
+            padding-inline: 122px;
+        }
+    }
+
+    .dg-dialog > .dg-contextual-body {
+        padding: 0;
+    }
+
+    .dg-dialog__footer {
+        @include sheet-footer.actions;
+
+        flex-shrink: 0;
+    }
+
+    // The scroll box reaches the sheet's edges, so it never cuts an action's shadow.
+    &:not(.dg-modal--contextual) .dg-dialog > .dg-dialog__body {
+        margin-inline: -18px;
+        padding-inline: var(--dg-space-4);
+    }
+
+    .dg-dialog__body:has(.dg-dialog__footer) {
+        margin-bottom: calc(var(--dg-native-sheet-bottom-inset) * -1);
+        padding-bottom: var(--dg-native-sheet-bottom-inset);
+    }
+}
+
+/* Expanding a compact sheet must leave its measured content height intact. */
+
+body[data-native-presentation] .dg-modal.dg-modal--native-sheet.dg-modal--sheet-large {
+    .dg-dialog {
+        height: 100%;
+    }
+
+    .dg-dialog__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+}

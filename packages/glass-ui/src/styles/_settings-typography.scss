@@ -1,0 +1,12 @@
+@mixin heading {
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+}
+
+@mixin label {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
