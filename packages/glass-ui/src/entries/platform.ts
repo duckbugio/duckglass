@@ -11,3 +11,4 @@ export {
     useSideBar,
 } from '../platform/sideBar';
 export {installMacTitlebarBehavior, syncMacWindowAppearance} from '../platform/macWindowAppearance';
+export {installAppleNativeShellBehavior} from '../platform/appleNativeShell';
