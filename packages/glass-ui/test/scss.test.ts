@@ -78,3 +78,19 @@ it('lets a record row shrink, so a long title ellipsizes and keeps the token bes
         expect(rule?.[2], selector).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     }
 });
+
+it('gives every settings page the same top clearance under the header', () => {
+    const {css} = compileString(`@use 'src/settings/SettingsHub/SettingsHub';`, {
+        loadPaths: [root],
+        importers,
+    });
+    const hub = css.match(/^\.dg-settings-hub\s*\{([^{}]*)\}/m)?.[1] ?? '';
+    expect(hub).toMatch(/padding-top:\s*var\(--dg-space-4\)/);
+    // A settings layer gets no second, sheet-only clearance.
+    expect(css).not.toMatch(/\.dg-detail-sheet__body\s*>\s*\.dg-settings-hub/);
+});
+
+it('paints a warning text in the warning hue, not the accent', () => {
+    const {css} = compileString(`@use 'src/core/core';`, {loadPaths: [root], importers});
+    expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);
+});

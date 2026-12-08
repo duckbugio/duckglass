@@ -10,7 +10,9 @@
     min-width: 0;
     width: 100%;
 
-    padding-top: 0;
+    // The first group clears the header by the same space whether it opens with a title (the
+    // hub) or with its card (a nested page).
+    padding-top: var(--dg-space-4);
     padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
 
     background: transparent;
@@ -264,13 +266,6 @@
     color: var(--dg-text-secondary);
     font-size: 13px;
     line-height: 1.4;
-}
-
-// A settings layer opens its page right under the sheet's header, with no scroll area of its
-// own: the page keeps the top clearance a sheet's scroll area gives its content.
-
-.dg-detail-sheet__body > .dg-settings-hub {
-    padding-top: 16px;
 }
 
 // Rows stand apart from the text around them in a dialog.
