@@ -1,0 +1,6 @@
+{
+  "name": "glass-config-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {"react": "*"}
+}
