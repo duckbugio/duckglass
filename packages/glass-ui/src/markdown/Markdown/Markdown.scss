@@ -1,0 +1,287 @@
+@use '../../styles/divider';
+@use '../../styles/variables' as app-vars;
+
+.dg-markdown {
+    /* Uniform body size for everything inside the markdown:
+     * Gravity has different styles of <p>/<li>/<blockquote> (13/14/14).
+     * 14px is fixed at the container level + clearly for the main blocks. */
+    font-size: 14px;
+    line-height: 1.55;
+
+    p {
+        margin: 0 0 var(--dg-space-3);
+        font-size: 14px;
+        line-height: 1.55;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    /* Heading hierarchy: H1 > H2 > H3 > H4.
+     * h1=20/h2=24, making #Title look smaller than ##Subtitle. */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin: var(--dg-space-4) 0 var(--dg-space-3);
+        line-height: 1.25;
+        font-weight: 600;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    h4,
+    h5,
+    h6 {
+        font-size: 14px;
+    }
+
+    /* `---` in markdown gives <hr>. Browser default is a sharp 1px grey line
+     * In the context of a chat babble, it looks like an "accidental scratch."
+     * We do a 1px band with a fade to the edges through linear-gradient.
+     * It reads visually as a divider, not as a border. */
+    hr {
+        margin: var(--dg-space-5) 0;
+        border: 0;
+        height: 1px;
+        background: var(--dg-divider);
+    }
+
+    .dg-markdown-pre-container {
+        position: relative;
+    }
+
+    /* Code-block typography:
+     * Line-height would be inherited from .dg-markdown (1.55)
+     *   Too airy, there is an extra gap between the lines.
+     * - font-size 13px so that the code is visually different from the prose paragraph.
+     * Prism okaidia only paints <pre> with a language tag (<code class=)
+     *   "language-xxx">. For languageless ```...```, fallback dark is required.
+     *   background/padding so that the block does not look like a regular absatz monospace. */
+    pre {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    pre:not([class*='language-']) {
+        margin: var(--dg-space-3) 0;
+        padding: var(--dg-space-3) var(--dg-space-4);
+        border-radius: var(--dg-radius-xs);
+        background: #2c2c2c;
+        color: #f8f8f2;
+        overflow-x: auto;
+        font-family: var(--dg-font-family-monospace);
+    }
+
+    .dg-markdown-copy-button-container {
+        z-index: 1;
+        position: absolute;
+        top: 0.5em;
+        right: 0.5em;
+    }
+
+    /* The Prism okaidia theme paints `<pre>` blocks with a dark background.
+       Gravity's flat Button inherits the app theme's text color, which is
+       dark in light mode — the icon disappears. Pin a light icon color
+       (and a subtly contrasting hover background) so the button is always
+       readable against the code block. */
+    .dg-markdown-copy-button {
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+
+        @media (hover: hover) {
+            &:hover {
+                color: rgba(255, 255, 255, 1);
+                background: rgba(255, 255, 255, 0.12);
+            }
+        }
+
+        .dg-icon {
+            color: inherit;
+        }
+    }
+
+    ul,
+    ol {
+        margin: var(--dg-space-3) 0;
+        padding-left: var(--dg-space-6);
+    }
+
+    li {
+        margin: var(--dg-space-1) 0;
+    }
+
+    a {
+        color: var(--dg-text-link);
+        text-decoration: none;
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    strong {
+        font-weight: 600;
+    }
+
+    em {
+        font-style: italic;
+    }
+
+    /* Inline code: a light accent background, monospace and a radius set identifiers
+     * (`itemId`, `curl`) apart from ordinary words. Code blocks are drawn by Prism. */
+    :not(pre) > code {
+        padding: 1px var(--dg-space-2);
+        border-radius: var(--dg-radius-2xs);
+        background: var(--dg-accent-50-solid);
+        color: var(--dg-accent-800-solid);
+        font-family: var(--dg-font-family-monospace);
+        /* stylelint-disable-next-line glass/font-size-units -- inline code follows the size of the text around it, which Dynamic Type already scales */
+        font-size: 0.92em;
+    }
+
+    /* Blockquote in the accent palette: an accent border on the left and a light tint, so
+     * the block reads as a takeaway, not a grey indentation. */
+    blockquote {
+        margin: var(--dg-space-3) 0;
+        padding: var(--dg-space-2) var(--dg-space-4);
+        border-left: 3px solid var(--dg-accent-550-solid);
+        background: var(--dg-accent-50-solid);
+        border-radius: 0 8px 8px 0;
+        color: var(--dg-accent-800-solid);
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    /* GFM tables (remark-gfm) render as plain `<table>` — give them card-like
+       framing, header tint, and per-cell padding so dense reference tables
+       (agent types, env vars) read as data, not as ragged text.
+
+       Tables are wrapped in .dg-markdown-table-scroll (see Markdown.tsx).
+       overflow-x lives on a wrapper. <table> itself is max-content wide.
+       (or 100% if you can), without overflow. */
+    .dg-markdown-table-scroll {
+        margin: var(--dg-space-3) 0;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        @include divider.table-rows;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--dg-line-generic);
+        border-radius: var(--dg-radius-xs);
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    thead {
+        background: var(--dg-base-generic);
+    }
+
+    th,
+    td {
+        padding: var(--dg-space-2) var(--dg-space-3);
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 0;
+    }
+
+    th {
+        font-weight: 600;
+        color: var(--dg-text-primary);
+        border-bottom: 0;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) td {
+        background: var(--dg-base-generic-ultralight);
+    }
+
+    /* Quick Start SDK: The same density as DSN hints and fields.
+     * The secondary-color for p came from <GravityText color="secondary">.
+     * After leaving for the native <p>, transfer the secondary color here to Quick.
+     * Start went on to distinguish “description” from “code” (DSN, env). */
+    &.dg-markdown--compact-typography {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin: var(--dg-space-3) 0 var(--dg-space-2);
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+
+        p {
+            margin-bottom: var(--dg-space-3);
+            color: var(--dg-text-secondary);
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        ul,
+        ol {
+            margin: var(--dg-space-2) 0;
+        }
+    }
+}
+
+/* Phones read text at the system body size, as other apps do (iOS Body, with Dynamic Type). */
+
+@media (max-width: app-vars.$app-layout-mobile-max-width) {
+    .dg-markdown,
+    .dg-markdown p,
+    .dg-markdown li,
+    .dg-markdown blockquote {
+        font-size: var(--dg-type-body);
+    }
+
+    .dg-markdown h1 {
+        font-size: calc(var(--dg-type-body) * 1.3);
+    }
+
+    .dg-markdown h2 {
+        font-size: calc(var(--dg-type-body) * 1.18);
+    }
+
+    .dg-markdown h3 {
+        font-size: calc(var(--dg-type-body) * 1.06);
+    }
+}

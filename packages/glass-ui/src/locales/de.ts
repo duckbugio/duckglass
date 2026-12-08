@@ -10,6 +10,7 @@ export const de: Dictionary = {
     'common.close': 'Schließen',
     'common.copied': 'Kopiert!',
     'common.copy': 'Kopieren',
+    'common.copyCode': 'Code kopieren',
     'common.copyDsn': 'DSN kopieren',
     'common.create': 'Erstellen',
     'common.delete': 'Löschen',

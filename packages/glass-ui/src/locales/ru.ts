@@ -10,6 +10,7 @@ export const ru: Dictionary = {
     'common.close': 'Закрыть',
     'common.copied': 'Скопировано!',
     'common.copy': 'Скопировать',
+    'common.copyCode': 'Копировать код',
     'common.copyDsn': 'Копировать DSN',
     'common.create': 'Создать',
     'common.delete': 'Удалить',
