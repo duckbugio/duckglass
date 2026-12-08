@@ -102,6 +102,20 @@ it('sets a desktop settings page in a readable column, clear of the window edges
     expect(desktop).toMatch(/padding-inline:\s*var\(--dg-space-6\)/);
 });
 
+it("keeps a sheet's close control trailing when Back leads a nested step", () => {
+    for (const entry of ['src/core/core', 'src/styles/globals']) {
+        const {css} = compileString(`@use '${entry}';`, {loadPaths: [root], importers});
+        const leading = [
+            ...css.matchAll(/([^{}]+)\{[^{}]*inset-inline:\s*(?!\s|auto)[^;]*\sauto;?[^{}]*\}/g),
+        ]
+            .map(([, selector]) => selector)
+            .filter((selector) => /\.dg-dialog__close\s*$/.test(selector.trim()));
+        expect(leading.length, entry).toBeGreaterThan(0);
+        for (const selector of leading)
+            expect(selector).toMatch(/:not\(:has\(> \.dg-dialog__back\)\)/);
+    }
+});
+
 it('paints a warning text in the warning hue, not the accent', () => {
     const {css} = compileString(`@use 'src/core/core';`, {loadPaths: [root], importers});
     expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);

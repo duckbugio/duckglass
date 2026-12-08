@@ -2752,13 +2752,25 @@ html.dg-native-shell_ios .dg-check__mark {
         line-height: 22px;
     }
 
-    .dg-modal--sheet .dg-dialog:has(> .dg-dialog__header) > .dg-dialog__close {
+    // Close leads a sheet's header, as iOS draws it; in a nested step Back leads and close
+    // stays trailing.
+    .dg-modal--sheet
+        .dg-dialog:has(> .dg-dialog__header):not(:has(> .dg-dialog__back))
+        > .dg-dialog__close {
         inset-inline: 16px auto;
     }
 
     .dg-modal--sheet .dg-dialog__close {
         top: 14px;
         right: 16px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+    }
+
+    .dg-modal--sheet .dg-dialog__back {
+        top: 14px;
+        left: 16px;
         width: 44px;
         height: 44px;
         border-radius: 50%;

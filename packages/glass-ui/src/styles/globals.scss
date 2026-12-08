@@ -893,7 +893,16 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         border-radius: 50%;
     }
 
-    .dg-dialog:has(> .dg-dialog__header) > .dg-dialog__close {
+    .dg-dialog__back {
+        top: var(--dg-native-sheet-toolbar-inset);
+        inset-inline: var(--dg-native-sheet-inset-left) auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+    }
+
+    // In a nested step Back leads and close stays trailing.
+    .dg-dialog:has(> .dg-dialog__header):not(:has(> .dg-dialog__back)) > .dg-dialog__close {
         inset-inline: var(--dg-native-sheet-inset-left) auto;
     }
 
