@@ -1,0 +1,58 @@
+.dg-startup-content {
+    display: contents;
+    visibility: hidden;
+}
+
+.dg-startup-content--ready {
+    visibility: visible;
+}
+
+.dg-startup-splash {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+    background: var(--dg-base-background);
+}
+
+// The indicator stands in the middle of the viewport.
+
+.dg-startup-splash__indicator {
+    display: grid;
+    height: 100%;
+    place-items: center;
+}
+
+// The splash's way out (the kit's buttons): Retry once it is slow, the app's recovery
+// action (a network setting) when it offers one; stacked above the home indicator.
+
+.dg-startup-splash__actions {
+    position: absolute;
+    z-index: 10001;
+    right: var(--dg-space-5);
+    bottom: max(40px, env(safe-area-inset-bottom));
+    left: var(--dg-space-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--dg-space-2);
+}
+
+.dg-startup-content--ready > * {
+    animation: dg-startup-reveal 180ms ease-out;
+}
+
+@keyframes dg-startup-reveal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-startup-content--ready > * {
+        animation: none;
+    }
+}

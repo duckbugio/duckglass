@@ -77,7 +77,7 @@ describe('native picker presentation', () => {
     it('does not repeat a picker title in subgroup headings', () => {
         const root = document.createElement('div');
         root.innerHTML =
-            '<section data-native-picker-section="Assignee"><label><input type="checkbox">David</label><div role="separator" aria-label="AI employees"></div><label><input type="checkbox">Duck</label></section>';
+            '<section data-native-picker-section="Assignee"><label><input type="checkbox">David</label><div role="separator" aria-label="AI employees"></div><label><input type="checkbox">Robin</label></section>';
         const model = readNativePicker(root, 'Assignee', true, new WeakMap(), new Map());
         expect(model.items.map((item) => item.group)).toEqual([undefined, 'AI employees']);
     });
@@ -97,7 +97,7 @@ describe('native picker presentation', () => {
     it('does not restore the root heading after a subgroup and an unnamed separator', () => {
         const root = document.createElement('div');
         root.innerHTML =
-            '<section data-native-picker-section="Assignee"><label><input type="checkbox">David</label><div role="separator" aria-label="AI employees"></div><label><input type="checkbox">Duck</label><div role="separator"></div><label><input type="checkbox">Unassigned</label></section>';
+            '<section data-native-picker-section="Assignee"><label><input type="checkbox">David</label><div role="separator" aria-label="AI employees"></div><label><input type="checkbox">Robin</label><div role="separator"></div><label><input type="checkbox">Unassigned</label></section>';
         const model = readNativePicker(root, 'Assignee', true, new WeakMap(), new Map());
         expect(model.items.map((item) => item.group)).toEqual([
             undefined,

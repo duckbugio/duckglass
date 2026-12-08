@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const pt: Dictionary = {
+    'calls.loadError': 'Não foi possível carregar as chamadas',
     'common.active': 'Ativo',
     'common.back': 'Voltar',
     'common.cancel': 'Cancelar',
@@ -13,6 +14,7 @@ export const pt: Dictionary = {
     'common.create': 'Criar',
     'common.delete': 'Eliminar',
     'common.error': 'Erro',
+    'common.goHome': 'Ir para o início',
     'common.help': 'Ajuda',
     'common.helpFor': 'Ajuda: {{field}}',
     'common.inactive': 'Inativo',
@@ -20,11 +22,30 @@ export const pt: Dictionary = {
     'common.loading': 'A carregar',
     'common.loadingEllipsis': 'A carregar…',
     'common.refresh': 'Atualizar',
+    'common.reloadPage': 'Recarregar página',
     'common.requiredField': 'Campo obrigatório',
     'common.retry': 'Tentar novamente',
     'common.save': 'Guardar',
     'common.settings': 'Definições',
+    'dataFetchError.test.retryText': 'Tenta outra vez.',
+    'errors.app.reloadPage': 'Recarregar página',
+    'errors.app.withMessage': 'Ocorreu um erro na aplicação: {{message}}',
+    'errors.dataFetch.generic': 'Não foi possível carregar os dados. Tente novamente.',
     'errors.filters.searchPlaceholder': 'Procurar...',
+    'errors.route.appOccurred': 'Ocorreu um erro no aplicativo',
+    'errors.route.appTitle': 'Erro no aplicativo',
+    'errors.route.detailsWithMessage': 'Detalhes: {{details}}',
+    'errors.route.hideDetails': 'Ocultar detalhes',
+    'errors.route.notFoundDescription':
+        'O link pode estar desatualizado ou a URL pode estar incorreta.',
+    'errors.route.notFoundTitle': 'Página não encontrada',
+    'errors.route.showDetails': 'Mostrar os detalhes',
+    'errors.route.staleFilesAfterUpdate':
+        'Parece que o navegador carregou arquivos obsoletos após uma atualização. Recarregar a página geralmente ajuda.',
+    'errors.route.staleFilesPersistent':
+        'Seu navegador ainda parece usar arquivos obsoletos. Tente abrir o site em uma janela privada ou limpar cache para este site.',
+    'errors.route.tryReloadOrHome': 'Tente recarregar a página ou retornar à página inicial.',
+    'errors.route.updateLoadFailed': 'Falha ao carregar a atualização do aplicativo',
     'filterShortcuts.builtIn': 'Atalhos predefinidos',
     'filterShortcuts.create': 'Criar atalho',
     'filterShortcuts.createTitle': 'Novo atalho',

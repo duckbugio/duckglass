@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const ru: Dictionary = {
+    'calls.loadError': 'Не удалось загрузить звонки',
     'common.active': 'Активен',
     'common.back': 'Назад',
     'common.cancel': 'Отмена',
@@ -13,6 +14,7 @@ export const ru: Dictionary = {
     'common.create': 'Создать',
     'common.delete': 'Удалить',
     'common.error': 'Ошибка',
+    'common.goHome': 'На главную',
     'common.help': 'Подсказка',
     'common.helpFor': 'Подсказка: {{field}}',
     'common.inactive': 'Неактивен',
@@ -20,11 +22,29 @@ export const ru: Dictionary = {
     'common.loading': 'Загрузка',
     'common.loadingEllipsis': 'Загрузка...',
     'common.refresh': 'Обновить',
+    'common.reloadPage': 'Обновить страницу',
     'common.requiredField': 'Обязательное поле',
     'common.retry': 'Повторить',
     'common.save': 'Сохранить',
     'common.settings': 'Настройки',
+    'dataFetchError.test.retryText': 'Ещё раз',
+    'errors.app.reloadPage': 'Перезагрузить страницу',
+    'errors.app.withMessage': 'Произошла ошибка приложения: {{message}}',
+    'errors.dataFetch.generic': 'Не удалось загрузить данные. Попробуйте ещё раз.',
     'errors.filters.searchPlaceholder': 'Поиск...',
+    'errors.route.appOccurred': 'Произошла ошибка приложения',
+    'errors.route.appTitle': 'Ошибка приложения',
+    'errors.route.detailsWithMessage': 'Детали: {{details}}',
+    'errors.route.hideDetails': 'Скрыть детали',
+    'errors.route.notFoundDescription': 'Возможно, ссылка устарела или вы ошиблись адресом.',
+    'errors.route.notFoundTitle': 'Страница не найдена',
+    'errors.route.showDetails': 'Показать детали',
+    'errors.route.staleFilesAfterUpdate':
+        'Похоже, браузер загрузил устаревшие файлы после обновления. Обычно помогает обновление страницы.',
+    'errors.route.staleFilesPersistent':
+        'Похоже, браузер продолжает использовать устаревшие файлы. Попробуйте открыть сайт в приватном окне или очистить кеш для этого сайта.',
+    'errors.route.tryReloadOrHome': 'Попробуйте обновить страницу или вернуться на главную.',
+    'errors.route.updateLoadFailed': 'Не удалось загрузить обновление приложения',
     'filterShortcuts.builtIn': 'Встроенные',
     'filterShortcuts.create': 'Создать ярлык',
     'filterShortcuts.createTitle': 'Новый ярлык',

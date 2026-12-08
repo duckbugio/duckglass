@@ -701,7 +701,7 @@ body[data-native-presentation] .dg-modal__surface:not(.dg-drawer-surface) {
         border-radius: 24px !important;
     }
 
-    /* A dialog sheet (DuckUi on phones) floats an even 10px off the screen edges instead of
+    /* A dialog sheet (the kit's dialog on phones) floats an even 10px off the screen edges instead of
        hugging the safe areas twice. Its corners follow the display's (55-62pt on current
        iPhones, less the inset): a tighter radius ran its bottom corners into the screen's. */
     .dg-modal.dg-modal--sheet:not(.dg-drawer-backdrop) {

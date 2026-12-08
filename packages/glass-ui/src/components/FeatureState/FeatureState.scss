@@ -1,0 +1,68 @@
+// A feature's state inside content: a group surface with an icon, a title, a sentence and
+// one action, or a pair (the primary and its alternative). It sits where the result will
+// be, so it takes the group's surface and width.
+
+.dg-feature-state {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--dg-space-1) var(--dg-space-3);
+    min-width: 0;
+    padding: var(--dg-space-4);
+    border-radius: var(--dg-radius-card-lg, 20px);
+    background: var(
+        --dg-sheet-group-bg,
+        color-mix(in sRGB, var(--dg-text-primary) 4%, transparent)
+    );
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--dg-radius-pill);
+        color: var(--dg-text-secondary);
+        background: color-mix(in sRGB, var(--dg-text-primary) 6%, transparent);
+    }
+
+    &__text {
+        display: grid;
+        gap: var(--dg-space-1);
+        min-width: 0;
+    }
+
+    &__title {
+        margin: 0;
+        color: var(--dg-text-primary);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    &__description {
+        margin: 0;
+        color: var(--dg-text-secondary);
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    // One action, or a pair: the primary and its alternative («Открыть тариф», «Перезвонить»).
+    &__action {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--dg-space-2);
+        grid-column: 2;
+        justify-self: start;
+        margin-top: var(--dg-space-2);
+    }
+
+    &[data-tone='progress'] &__icon {
+        color: var(--dg-text-accent);
+    }
+
+    &[data-tone='danger'] &__icon {
+        color: var(--dg-text-danger);
+        background: color-mix(in sRGB, var(--dg-fill-danger) 12%, transparent);
+    }
+}

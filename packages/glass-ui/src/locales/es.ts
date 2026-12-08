@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const es: Dictionary = {
+    'calls.loadError': 'No se pudieron cargar las llamadas',
     'common.active': 'Activo',
     'common.back': 'Atrás',
     'common.cancel': 'Cancelar',
@@ -13,6 +14,7 @@ export const es: Dictionary = {
     'common.create': 'Crear',
     'common.delete': 'Eliminar',
     'common.error': 'Error',
+    'common.goHome': 'Ir al inicio',
     'common.help': 'Ayuda',
     'common.helpFor': 'Ayuda: {{field}}',
     'common.inactive': 'Inactivo',
@@ -20,11 +22,30 @@ export const es: Dictionary = {
     'common.loading': 'Cargando',
     'common.loadingEllipsis': 'Cargando…',
     'common.refresh': 'Actualizar',
+    'common.reloadPage': 'Recargar página',
     'common.requiredField': 'Campo obligatorio',
     'common.retry': 'Reintentar',
     'common.save': 'Guardar',
     'common.settings': 'Configuración',
+    'dataFetchError.test.retryText': 'Retry una vez más',
+    'errors.app.reloadPage': 'Recargar página',
+    'errors.app.withMessage': 'Error de aplicación ocurrió: {{message}}',
+    'errors.dataFetch.generic': 'No se pudieron cargar los datos. Inténtalo de nuevo.',
     'errors.filters.searchPlaceholder': 'Buscar...',
+    'errors.route.appOccurred': 'Error de aplicación',
+    'errors.route.appTitle': 'Error de aplicación',
+    'errors.route.detailsWithMessage': 'Detalles: {{details}}',
+    'errors.route.hideDetails': 'Ocultar detalles',
+    'errors.route.notFoundDescription':
+        'El enlace puede estar obsoleto o la URL podría ser incorrecta.',
+    'errors.route.notFoundTitle': 'Página no encontrada',
+    'errors.route.showDetails': 'Mostrar detalles',
+    'errors.route.staleFilesAfterUpdate':
+        'Parece que el navegador carga los archivos de establo después de una actualización. Recargar la página generalmente ayuda.',
+    'errors.route.staleFilesPersistent':
+        'Su navegador todavía parece utilizar archivos de establo. Pruebe abrir el sitio en una ventana privada o caché transparente para este sitio.',
+    'errors.route.tryReloadOrHome': 'Trate de recargar la página o volver a la página principal.',
+    'errors.route.updateLoadFailed': 'Failed to load application update',
     'filterShortcuts.builtIn': 'Atajos predefinidos',
     'filterShortcuts.create': 'Crear atajo',
     'filterShortcuts.createTitle': 'Nuevo atajo',

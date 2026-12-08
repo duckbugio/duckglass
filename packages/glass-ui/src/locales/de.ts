@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const de: Dictionary = {
+    'calls.loadError': 'Anrufe konnten nicht geladen werden',
     'common.active': 'Aktiv',
     'common.back': 'Zurück',
     'common.cancel': 'Abbrechen',
@@ -13,6 +14,7 @@ export const de: Dictionary = {
     'common.create': 'Erstellen',
     'common.delete': 'Löschen',
     'common.error': 'Fehler',
+    'common.goHome': 'Zur Startseite',
     'common.help': 'Hilfe',
     'common.helpFor': 'Hilfe: {{field}}',
     'common.inactive': 'Inaktiv',
@@ -20,11 +22,31 @@ export const de: Dictionary = {
     'common.loading': 'Wird geladen',
     'common.loadingEllipsis': 'Wird geladen…',
     'common.refresh': 'Aktualisieren',
+    'common.reloadPage': 'Seite neu laden',
     'common.requiredField': 'Pflichtfeld',
     'common.retry': 'Erneut versuchen',
     'common.save': 'Speichern',
     'common.settings': 'Einstellungen',
+    'dataFetchError.test.retryText': 'Noch einmal wiederholen',
+    'errors.app.reloadPage': 'Seite neu laden',
+    'errors.app.withMessage': 'Anwendungsfehler aufgetreten: {{message}}',
+    'errors.dataFetch.generic': 'Die Daten konnten nicht geladen werden. Bitte versuche es erneut.',
     'errors.filters.searchPlaceholder': 'Suche ...',
+    'errors.route.appOccurred': 'Anwendungsfehler aufgetreten',
+    'errors.route.appTitle': 'Anwendungsfehler',
+    'errors.route.detailsWithMessage': 'Einzelheiten: {{details}}',
+    'errors.route.hideDetails': 'Details verbergen',
+    'errors.route.notFoundDescription':
+        'Der Link ist möglicherweise veraltet oder die URL ist möglicherweise falsch.',
+    'errors.route.notFoundTitle': 'Seite nicht gefunden',
+    'errors.route.showDetails': 'Einzelheiten',
+    'errors.route.staleFilesAfterUpdate':
+        'Es sieht so aus, als ob der Browser nach einem Update veraltete Dateien geladen hat.',
+    'errors.route.staleFilesPersistent':
+        'Versuchen Sie, die Site in einem privaten Fenster zu öffnen oder den Cache für diese Site zu löschen.',
+    'errors.route.tryReloadOrHome':
+        'Versuchen Sie, die Seite neu zu laden oder zur Startseite zurückzukehren.',
+    'errors.route.updateLoadFailed': 'Fehler beim Laden des Anwendungsupdates',
     'filterShortcuts.builtIn': 'Integrierte Verknüpfungen',
     'filterShortcuts.create': 'Kurzbefehl erstellen',
     'filterShortcuts.createTitle': 'Neuer Kurzbefehl',

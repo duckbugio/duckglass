@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const en: Dictionary = {
+    'calls.loadError': 'Could not load calls',
     'common.active': 'Active',
     'common.back': 'Back',
     'common.cancel': 'Cancel',
@@ -13,6 +14,7 @@ export const en: Dictionary = {
     'common.create': 'Create',
     'common.delete': 'Delete',
     'common.error': 'Error',
+    'common.goHome': 'Go home',
     'common.help': 'Help',
     'common.helpFor': 'Help: {{field}}',
     'common.inactive': 'Inactive',
@@ -20,11 +22,29 @@ export const en: Dictionary = {
     'common.loading': 'Loading',
     'common.loadingEllipsis': 'Loading...',
     'common.refresh': 'Refresh',
+    'common.reloadPage': 'Reload page',
     'common.requiredField': 'Required field',
     'common.retry': 'Retry',
     'common.save': 'Save',
     'common.settings': 'Settings',
+    'dataFetchError.test.retryText': 'Retry once more',
+    'errors.app.reloadPage': 'Reload page',
+    'errors.app.withMessage': 'Application error occurred: {{message}}',
+    'errors.dataFetch.generic': 'Couldn’t load data. Please try again.',
     'errors.filters.searchPlaceholder': 'Search...',
+    'errors.route.appOccurred': 'Application error occurred',
+    'errors.route.appTitle': 'Application error',
+    'errors.route.detailsWithMessage': 'Details: {{details}}',
+    'errors.route.hideDetails': 'Hide details',
+    'errors.route.notFoundDescription': 'The link may be outdated or the URL might be incorrect.',
+    'errors.route.notFoundTitle': 'Page not found',
+    'errors.route.showDetails': 'Show details',
+    'errors.route.staleFilesAfterUpdate':
+        'It looks like the browser loaded stale files after an update. Reloading the page usually helps.',
+    'errors.route.staleFilesPersistent':
+        'Your browser still seems to use stale files. Try opening the site in a private window or clear cache for this site.',
+    'errors.route.tryReloadOrHome': 'Try reloading the page or returning to the home page.',
+    'errors.route.updateLoadFailed': 'Failed to load application update',
     'filterShortcuts.builtIn': 'Built-in shortcuts',
     'filterShortcuts.create': 'Create shortcut',
     'filterShortcuts.createTitle': 'New shortcut',

@@ -1,7 +1,8 @@
 import type {Dictionary} from '@duckbug/glass-intl';
 
-/** The kit's strings (registered under `glass.`). Seeded from DuckBug's dictionaries. */
+/** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const fr: Dictionary = {
+    'calls.loadError': 'Impossible de charger les appels',
     'common.active': 'Actif',
     'common.back': 'Retour',
     'common.cancel': 'Annuler',
@@ -13,6 +14,7 @@ export const fr: Dictionary = {
     'common.create': 'Créer',
     'common.delete': 'Supprimer',
     'common.error': 'Erreur',
+    'common.goHome': 'Aller à l’accueil',
     'common.help': 'Aide',
     'common.helpFor': 'Aide : {{field}}',
     'common.inactive': 'Inactif',
@@ -20,11 +22,30 @@ export const fr: Dictionary = {
     'common.loading': 'Chargement',
     'common.loadingEllipsis': 'Chargement…',
     'common.refresh': 'Actualiser',
+    'common.reloadPage': 'Recharger la page',
     'common.requiredField': 'Champ obligatoire',
     'common.retry': 'Réessayer',
     'common.save': 'Enregistrer',
     'common.settings': 'Paramètres',
+    'dataFetchError.test.retryText': 'Encore une fois',
+    'errors.app.reloadPage': 'Recharger la page',
+    'errors.app.withMessage': 'Erreur de demande : {{message}}',
+    'errors.dataFetch.generic': 'Impossible de charger les données. Réessaie.',
     'errors.filters.searchPlaceholder': 'Rechercher...',
+    'errors.route.appOccurred': "Erreur d'application",
+    'errors.route.appTitle': "Erreur d'application",
+    'errors.route.detailsWithMessage': 'Détails: {{details}}',
+    'errors.route.hideDetails': 'Masquer les détails',
+    'errors.route.notFoundDescription': "Le lien peut être obsolète ou l'URL peut être incorrecte.",
+    'errors.route.notFoundTitle': 'Page introuvable',
+    'errors.route.showDetails': 'Afficher les détails',
+    'errors.route.staleFilesAfterUpdate':
+        'Il ressemble au navigateur chargé des fichiers statiques après une mise à jour. Recharger la page aide habituellement.',
+    'errors.route.staleFilesPersistent':
+        "Votre navigateur semble toujours utiliser des fichiers statiques. Essayez d'ouvrir le site dans une fenêtre privée ou de effacer le cache pour ce site.",
+    'errors.route.tryReloadOrHome':
+        "Essayez de recharger la page ou de revenir à la page d'accueil.",
+    'errors.route.updateLoadFailed': "Impossible de charger la mise à jour de l'application",
     'filterShortcuts.builtIn': 'Raccourcis intégrés',
     'filterShortcuts.create': 'Créer un raccourci',
     'filterShortcuts.createTitle': 'Nouveau raccourci',
