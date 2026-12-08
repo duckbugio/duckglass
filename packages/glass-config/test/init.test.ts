@@ -48,6 +48,7 @@ describe('glass init', () => {
                 'index.html',
                 'src/manifest.ts',
                 'src-tauri/Cargo.toml',
+                'src-tauri/Cargo.lock',
                 'src-tauri/src/main.rs',
                 'src-tauri/gen/apple/project.yml',
             ]),
@@ -66,6 +67,9 @@ describe('glass init', () => {
         expect(read('src-tauri/Cargo.toml')).toMatch(/\[package\]\nname = "kvitno-books"/);
         expect(read('src-tauri/Cargo.toml')).toContain('name = "kvitno_books_lib"');
         expect(read('src-tauri/src/main.rs')).toContain('kvitno_books_lib::run()');
+        // The lock's root package follows, so Cargo keeps the locked (patched) sources.
+        expect(read('src-tauri/Cargo.lock')).toMatch(/\[\[package\]\]\nname = "kvitno-books"\n/);
+        expect(read('src-tauri/Cargo.lock')).not.toMatch(/name = "glass-app"/);
         expect(existsSync(join(root, 'src-tauri/gen/apple/kvitno-books.xcodeproj'))).toBe(true);
         expect(existsSync(join(root, 'src-tauri/gen/apple/kvitno-books_iOS/Info.plist'))).toBe(
             true,

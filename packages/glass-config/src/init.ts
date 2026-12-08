@@ -73,6 +73,18 @@ const nativeEdits = (from: Names, to: Names): Edit[] => [
                 .replace(/^(\[lib\][^[]*?^name = )"[^"]*"/ms, `$1"${to.lib}"`),
     },
     {
+        // The lock names the root package too: left as it was, Cargo re-resolves every
+        // dependency, and a patched git source is then fetched instead of patched.
+        file: 'src-tauri/Cargo.lock',
+        edit: (text) =>
+            from.slug
+                ? text.replace(
+                      new RegExp(`^(\\[\\[package\\]\\]\\nname = )"${from.slug}"$`, 'm'),
+                      `$1"${to.slug}"`,
+                  )
+                : text,
+    },
+    {
         file: 'src-tauri/src/main.rs',
         edit: (text) => text.replaceAll(`${from.lib}::`, `${to.lib}::`),
     },
