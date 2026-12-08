@@ -30,7 +30,16 @@ export * from '../components/RequiredMark';
 export {ShortcutHint, getAriaKeyShortcut, getShortcutLabel} from '../components/ShortcutHint';
 export {EnabledIndicator, StatusDot} from '../components/StatusDot';
 export {TextAreaWithClear} from '../components/TextAreaWithClear';
-export {SvgIcon, iconComponent, type SvgIconProps} from '../lib/icons';
+export {
+    type GlassIconComponent,
+    type IconSource,
+    SvgIcon,
+    type SvgIconProps,
+    glassIconOf,
+    iconComponent,
+    iconSymbol,
+    isGlassIcon,
+} from '../lib/icons';
 export {isElement, isHTMLElement, isHTMLTag, isNode, isSvg} from '../lib/dom/guards';
 export {copyToClipboard} from '../lib/clipboard';
 export {useDebouncedValue} from '../lib/useDebouncedValue';
@@ -88,8 +97,6 @@ export {ChoiceItem, type ChoiceItemProps} from '../components/ChoiceItem';
 export {EmptyState} from '../components/EmptyState';
 export {EmptyStateIconContext} from '../components/EmptyState/emptyStateIconContext';
 export {useListboxKeyboard} from '../lib/useListboxKeyboard';
-export {HeaderTitleContext} from '../layout/headerTitleContext';
-export {SheetTitleContext} from '../layout/sheetTitleContext';
 export {FeatureState, type FeatureStateTone} from '../components/FeatureState';
 export {DataFetchError, LOAD_TIMEOUT_MS, useLoadTimedOut} from '../components/DataFetchError';
 export {ErrorBoundary} from '../components/ErrorBoundary/ErrorBoundary';

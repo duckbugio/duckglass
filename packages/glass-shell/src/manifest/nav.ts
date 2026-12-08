@@ -20,14 +20,14 @@ export type NavItem = {
 
 /**
  * The visible sections in sidebar order (groups, then sections), with their live badges.
- * Calls each section's `visible` and `badge` hooks; a manifest is static, so the order of
+ * Calls each section's `useVisible` and `useBadge` hooks; a manifest is static, so the order of
  * those calls never changes.
  */
 export function useNavItems(manifest: GlassManifest): NavItem[] {
     const states = manifest.sections.map((section) => ({
         section,
-        visible: section.visible ? section.visible() : true,
-        badge: section.badge ? section.badge() : undefined,
+        visible: section.useVisible ? section.useVisible() : true,
+        badge: section.useBadge ? section.useBadge() : undefined,
     }));
     const items: NavItem[] = [];
     for (const group of manifest.groups) {
@@ -53,7 +53,7 @@ export function useNavItems(manifest: GlassManifest): NavItem[] {
 /** The account entry as a navigation item (the dock closes the first group with it). */
 export function useAccountItem(manifest: GlassManifest): NavItem | null {
     const account = manifest.account;
-    const avatar = account?.avatar();
+    const avatar = account?.useAvatar();
     if (!account || !avatar) return null;
     return {
         id: ACCOUNT_ID,

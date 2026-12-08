@@ -1,6 +1,6 @@
 import {icons} from '@duckbug/glass-icons';
 import {Avatar, type MenuItem, Pressable, SvgIcon} from '@duckbug/glass-ui';
-import {useOverlayLayer} from '@duckbug/glass-ui/native';
+import {useOverlayLayer} from '@duckbug/glass-ui/internal';
 import {DetailSheet} from '@duckbug/glass-ui/page';
 import {
     type FC,
@@ -163,12 +163,13 @@ function AccountIdentity({
     account: NonNullable<ReturnType<typeof useManifest>['account']>;
 }) {
     const navigate = useNavigate();
+    const avatar = account.useAvatar();
     const identity: Identity = {
-        title: account.title(),
-        subtitle: account.subtitle?.(),
-        avatar: account.avatar(),
+        title: avatar.name,
+        subtitle: account.useSubtitle?.(),
+        avatar,
     };
-    const items = account.menu?.() ?? [];
+    const items = account.useMenu?.() ?? [];
     const menu = useAccountMenu(modal);
     const label = identity.subtitle ? `${identity.title}, ${identity.subtitle}` : identity.title;
     const close = () => menu.setMenuOpen(false);

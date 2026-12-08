@@ -2,6 +2,7 @@ import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
 import {t} from '../../intl';
+import {icons} from '@duckbug/glass-icons';
 import {FilterSelect} from '.';
 
 vi.mock('../../platform/isTauriShell', () => ({isTauriShell: () => true}));
@@ -20,7 +21,7 @@ describe('native filter choices', () => {
     it('uses the canonical hidden option callbacks for multiple and single selection', async () => {
         const onUpdate = vi.fn();
         const props = {
-            filterName: 'status' as const,
+            icon: icons.circleCheck,
             placeholder: 'Status',
             options: [
                 {value: 'open', content: 'Open'},
@@ -57,12 +58,12 @@ describe('native filter choices', () => {
 
     it('opens on placeholder rows while options load and stays closed when disabled', () => {
         const {getByRole, rerender} = render(
-            <FilterSelect filterName="status" placeholder="Status" loading />,
+            <FilterSelect icon={icons.circleCheck} placeholder="Status" loading />,
         );
         fireEvent.click(getByRole('button', {name: 'Status'}));
         expect(screen.getAllByText(t('common.loading')).length).toBeGreaterThan(0);
         expect(screen.queryByText(t('filters.noOptions'))).toBeNull();
-        rerender(<FilterSelect filterName="status" placeholder="Status" disabled />);
+        rerender(<FilterSelect icon={icons.circleCheck} placeholder="Status" disabled />);
         expect(getByRole('button', {name: 'Status'})).toBeDisabled();
         expect(configuration().disabled).toBe(true);
     });

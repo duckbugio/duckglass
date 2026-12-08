@@ -1,8 +1,9 @@
 import type {MobileHeaderAction} from '../layout/headerActionContext';
 import {IconButton} from '../core/Button';
 import {DropdownMenu, Icon} from '../core';
-import {Plus} from '../lib/icons';
+import {Plus, glassIconOf} from '../lib/icons';
 
+/** Draws a registered header action; the native control takes the SF Symbol of its icon. */
 export function HeaderActionButton({
     action,
     className,
@@ -10,6 +11,9 @@ export function HeaderActionButton({
     action: MobileHeaderAction;
     className?: string;
 }) {
+    const icon = action.icon ?? Plus;
+    const own = glassIconOf(icon);
+    const glassIcon = own?.symbol ? own : Plus.glassIcon;
     if (action.menuItems) {
         return (
             <DropdownMenu
@@ -17,7 +21,7 @@ export function HeaderActionButton({
                 presentation="actions"
                 nativeTrigger={{
                     label: action.label,
-                    symbol: action.nativeSymbol ?? 'plus',
+                    icon: glassIcon,
                     disabled: action.disabled,
                 }}
                 renderSwitcher={(props) => (
@@ -28,7 +32,7 @@ export function HeaderActionButton({
                         aria-haspopup="menu"
                         disabled={action.disabled}
                     >
-                        <Icon data={action.icon ?? Plus} size={20} />
+                        <Icon data={icon} size={20} />
                     </IconButton>
                 )}
             />
@@ -36,13 +40,13 @@ export function HeaderActionButton({
     }
     return (
         <IconButton
-            native={action.nativeSymbol ?? 'plus'}
+            native={glassIcon}
             className={className}
             aria-label={action.label}
             disabled={action.disabled}
             onClick={action.onClick}
         >
-            <Icon data={action.icon ?? Plus} size={20} />
+            <Icon data={icon} size={20} />
         </IconButton>
     );
 }

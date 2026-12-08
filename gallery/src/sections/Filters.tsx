@@ -1,3 +1,4 @@
+import {icons} from '@duckbug/glass-icons';
 import {Button, Flex, Text} from '@duckbug/glass-ui';
 import {
     CompactFiltersHeader,
@@ -5,7 +6,6 @@ import {
     FILTER_ICONS,
     FilterDateRange,
     type FilterFacet,
-    FilterFacetMenus,
     FilterOptionRow,
     FilterOptionsSkeleton,
     FilterPersonOption,
@@ -106,15 +106,14 @@ function FacetsDemo() {
     });
     return (
         <>
-            <Demo name="Filters, FilterFacetMenus, FilterShortcuts" wide>
+            <Demo name="Filters, FilterShortcuts" wide>
                 <div className="gallery-fill">
                     <Filters
+                        facets={facets}
                         activeCount={activeCount}
                         onClear={reset}
                         leading={<FilterShortcuts config={shortcuts} />}
-                    >
-                        <FilterFacetMenus facets={facets} />
-                    </Filters>
+                    />
                 </div>
             </Demo>
             <Demo name="FilterDateRange">
@@ -141,7 +140,7 @@ function PartsDemo() {
         <>
             <Demo name="FilterSelect">
                 <FilterSelect
-                    filterName="level"
+                    icon={icons.activity}
                     triggerLabel="Level"
                     options={[
                         {value: 'error', content: 'Error'},

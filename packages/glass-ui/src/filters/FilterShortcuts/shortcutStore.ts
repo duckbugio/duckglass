@@ -1,10 +1,7 @@
 import {createContext} from 'react';
-import type {FilterShortcut, Snapshot} from './shortcutConfig';
+import type {FilterShortcut} from './shortcutConfig';
 
 export type SavedShortcut = FilterShortcut & {scope: string};
-
-/** A scope older clients still write to; its shortcuts mean the given fields implicitly. */
-export type LegacyShortcutScope = {scope: string; filters: Snapshot};
 
 /** What the app's store reports about the saved shortcuts of one scope. */
 export type SavedShortcuts = {
@@ -23,7 +20,7 @@ export type SavedShortcuts = {
  * (`JSON.stringify(config.scope)`); the app adds whatever owns them (an account, a team)
  * and keeps them where it likes. The hook is called once per mounted menu, always the same one.
  */
-export type UseSavedShortcuts = (scope: string, legacy?: LegacyShortcutScope) => SavedShortcuts;
+export type UseSavedShortcuts = (scope: string) => SavedShortcuts;
 
 /** Supplies saved shortcuts; without it, `FilterShortcuts` renders nothing. */
 export const FilterShortcutStoreContext = createContext<UseSavedShortcuts | null>(null);

@@ -9,7 +9,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import type {IconData} from '../core';
+import type {IconSource} from '../lib/icons';
 
 /**
  * The left slot of the mobile cap. The default is back or nothing (burger).
@@ -21,8 +21,8 @@ import type {IconData} from '../core';
 export type MobileHeaderLead = {
     label: string;
     onClick: () => void;
-    icon: IconData;
-    nativeSymbol?: string;
+    /** The web icon; the native header button draws its SF Symbol. */
+    icon: IconSource;
     backHref?: string;
 };
 
@@ -54,7 +54,6 @@ export function MobileHeaderLeadProvider({children}: {children: ReactNode}): Rea
                       label: activeLead.label,
                       onClick: activeLead.onClick,
                       icon: activeLead.icon,
-                      nativeSymbol: activeLead.nativeSymbol,
                       backHref: activeLead.backHref,
                   }
                 : null,
@@ -81,7 +80,6 @@ export function useMobileHeaderLead(lead: MobileHeaderLead | null | undefined): 
     const hasLead = Boolean(lead);
     const label = lead?.label;
     const icon = lead?.icon;
-    const nativeSymbol = lead?.nativeSymbol;
     const backHref = lead?.backHref;
 
     useLayoutEffect(() => {
@@ -94,9 +92,8 @@ export function useMobileHeaderLead(lead: MobileHeaderLead | null | undefined): 
             id,
             label,
             icon,
-            nativeSymbol,
             backHref,
             onClick: () => leadRef.current?.onClick(),
         });
-    }, [register, id, hasLead, label, icon, nativeSymbol, backHref]);
+    }, [register, id, hasLead, label, icon, backHref]);
 }

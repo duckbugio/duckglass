@@ -1,8 +1,8 @@
 import {setTint} from '@duckbug/glass-native';
 import {type IntlOptions, createIntl, detectBrowserLanguage, intl} from '@duckbug/glass-intl';
-import {ErrorBoundary, ToasterComponent, ToasterProvider, defaultToaster} from '@duckbug/glass-ui';
 import {applyTheme, useAppearance, useResolvedTheme} from '@duckbug/glass-ui/appearance';
 import {installGlobalHapticsListener} from '@duckbug/glass-ui/haptics';
+import {ErrorBoundary, ToasterComponent, ToasterProvider, defaultToaster} from '@duckbug/glass-ui';
 import {
     installAppleNativeShellBehavior,
     installMacTitlebarBehavior,

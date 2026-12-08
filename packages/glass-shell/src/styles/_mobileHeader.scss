@@ -509,7 +509,7 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         visibility 160ms;
 }
 
-.dg-mobile-header-toolbar > :is([data-workspace-create], :has([data-workspace-create])) {
+.dg-mobile-header-toolbar > :is([data-create], :has([data-create])) {
     order: 1;
 }
 

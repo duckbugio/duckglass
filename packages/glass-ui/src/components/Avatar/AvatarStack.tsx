@@ -1,5 +1,6 @@
 import {type FC} from 'react';
-import {type IconData, Tooltip} from '../../core';
+import {Tooltip} from '../../core';
+import type {IconSource} from '../../lib/icons';
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 import {Avatar, type AvatarKind} from './Avatar';
 
@@ -9,7 +10,7 @@ export type AvatarStackItem = {
     /** Avatar store the picture is kept in; people are the default. */
     kind?: AvatarKind;
     /** Glyph for an entity with no stored picture; skips the lookup entirely. */
-    icon?: IconData;
+    icon?: IconSource;
 };
 
 type Props = {

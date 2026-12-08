@@ -2,7 +2,7 @@ import {icons} from '@duckbug/glass-icons';
 import {lazy} from 'react';
 import type {RouteObject} from 'react-router';
 import {ACCOUNT_ID, type GlassManifest, glassRoute} from '../../src';
-import {INVOICES, SETTINGS_PAGES, isSettingsPage} from './data';
+import {SETTINGS_PAGES, isSettingsPage, useDueCount} from './data';
 import {AccountPage, SettingsDetailPage, SettingsHubPage} from './SettingsPages';
 import {invoiceSheet} from './sheets';
 
@@ -22,7 +22,7 @@ export const manifest: GlassManifest = {
             title: () => 'Invoices',
             path: '/invoices',
             icon: icons.fileText,
-            badge: () => INVOICES.filter((invoice) => invoice.status === 'due').length,
+            useBadge: () => useDueCount(),
         },
         {
             id: 'settings',
@@ -35,11 +35,13 @@ export const manifest: GlassManifest = {
     ],
     home: 'invoices',
     account: {
-        title: () => 'Ada Lovelace',
-        subtitle: () => 'ada@example.com',
-        avatar: () => ({name: 'Ada Lovelace'}),
+        title: () => 'Account',
+        useSubtitle: () => 'ada@example.com',
+        useAvatar: () => ({name: 'Ada Lovelace'}),
         path: '/account',
-        menu: () => [{id: 'signOut', text: 'Sign out', theme: 'danger', action: () => undefined}],
+        useMenu: () => [
+            {id: 'signOut', text: 'Sign out', theme: 'danger', action: () => undefined},
+        ],
     },
 };
 

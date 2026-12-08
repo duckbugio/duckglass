@@ -52,6 +52,10 @@
       "types": "./dist/entries/haptics.d.ts",
       "import": "./dist/haptics.js"
     },
+    "./internal": {
+      "types": "./dist/entries/internal.d.ts",
+      "import": "./dist/internal.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./scss": "./src/styles/_mixins.scss",
     "./package.json": "./package.json"

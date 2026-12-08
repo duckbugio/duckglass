@@ -18,6 +18,7 @@ const ENTRIES = [
     'appearance',
     'platform',
     'haptics',
+    'internal',
 ];
 const externals = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)];
 

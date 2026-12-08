@@ -1,7 +1,10 @@
 import type {ButtonHTMLAttributes, HTMLAttributes, PropsWithChildren, ReactNode} from 'react';
 
+/** The tone of a menu item: `danger` for destructive actions. */
+export type MenuItemTheme = 'normal' | 'danger';
+
 type MenuItemProps = PropsWithChildren<
-    Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {theme?: string}
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {theme?: MenuItemTheme}
 >;
 
 const MenuItem = ({children, theme, ...props}: MenuItemProps) => (

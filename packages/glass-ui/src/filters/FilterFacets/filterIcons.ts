@@ -1,40 +1,13 @@
-import {
-    Calendar,
-    CircleCheck,
-    CodeMerge,
-    CodePullRequest,
-    Eye,
-    FaceRobot,
-    Flag,
-    Globe,
-    HeartPulse,
-    LayoutCells,
-    ListCheck,
-    MapIcon,
-    Person,
-    Persons,
-    PlugConnection,
-    Pulse,
-    TriangleExclamation,
-} from '../../lib/icons';
+import {icons} from '@duckbug/glass-icons';
 
-/** One icon per meaning on every page. The funnel belongs to the filter launcher and reset. */
+/**
+ * One icon per meaning for the facets most lists share. The funnel belongs to the filter
+ * launcher and reset. An app adds its own facets' icons from `@duckbug/glass-icons`.
+ */
 export const FILTER_ICONS = {
-    status: CircleCheck,
-    created: Calendar,
-    author: Person,
-    people: Persons,
-    role: FaceRobot,
-    checks: ListCheck,
-    review: Eye,
-    conflicts: CodeMerge,
-    source: PlugConnection,
-    severity: TriangleExclamation,
-    activity: Pulse,
-    triage: Flag,
-    display: LayoutCells,
-    environment: Globe,
-    health: HeartPulse,
-    roadmap: MapIcon,
-    pullRequest: CodePullRequest,
+    status: icons.circleCheck,
+    created: icons.calendar,
+    author: icons.user,
+    people: icons.users,
+    display: icons.layoutGrid,
 };

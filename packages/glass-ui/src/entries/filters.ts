@@ -1,5 +1,5 @@
 // @duckbug/glass-ui/filters: facets, filter strip, filter sheet, shortcuts.
-export {Filters} from '../filters/Filters';
+export {Filters, type FiltersProps} from '../filters/Filters';
 export {FilterStory} from '../filters/Filters/FilterStory';
 export {FilterMenu} from '../filters/FilterMenu/FilterMenu';
 export {type FilterOption, FilterOptionRow} from '../filters/FilterOptionRow/FilterOptionRow';
@@ -22,7 +22,6 @@ export {
 } from '../filters/FilterShortcuts/shortcutConfig';
 export {
     FilterShortcutStoreContext,
-    type LegacyShortcutScope,
     type SavedShortcut,
     type SavedShortcuts,
     type UseSavedShortcuts,

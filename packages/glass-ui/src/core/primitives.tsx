@@ -1,25 +1,41 @@
+import {type IconSource, iconData} from '../lib/icons';
 import {
     type CSSProperties,
     type ComponentType,
     type ElementType,
     type HTMLAttributes,
-    type PropsWithChildren,
     type ReactNode,
     type SVGProps,
     createElement,
 } from 'react';
-export type Theme = string;
+/** An icon component. Props that take an icon accept `IconSource`: this or a `GlassIcon`. */
 export type IconData = ComponentType<SVGProps<SVGSVGElement>>;
+export type {IconSource};
 
 const joinClassNames = (...classNames: Array<string | false | null | undefined>): string =>
     classNames.filter(Boolean).join(' ');
 
-export const ThemeProvider = ({children}: PropsWithChildren<{theme?: Theme}>) => <>{children}</>;
+/** The type ramp of `Text`. */
+export type TextVariant =
+    | 'body-1'
+    | 'body-2'
+    | 'body-3'
+    | 'caption-1'
+    | 'caption-2'
+    | 'subheader-1'
+    | 'subheader-2'
+    | 'subheader-3'
+    | 'header-1'
+    | 'header-2';
+
+/** The text colours of `Text`; `brand` and `info` are the accent's text tone. */
+export type TextColor =
+    'primary' | 'secondary' | 'hint' | 'complementary' | 'danger' | 'success' | 'brand' | 'info';
 
 export type TextProps = Omit<HTMLAttributes<HTMLElement>, 'color'> & {
     as?: ElementType;
-    variant?: string;
-    color?: string;
+    variant?: TextVariant;
+    color?: TextColor;
     ellipsis?: boolean;
 };
 
@@ -109,27 +125,31 @@ export const Divider = ({className, ...props}: HTMLAttributes<HTMLHRElement>) =>
     <hr {...props} className={joinClassNames('dg-divider', className)} />
 );
 
+/** Draws an icon: a `GlassIcon` or an icon component. */
 export const Icon = ({
-    data: IconComponent,
+    data,
     size = 16,
     className,
     ...props
 }: {
-    data: IconData;
+    data: IconSource;
     size?: number | string;
     className?: string;
     style?: CSSProperties;
-}) => (
-    <IconComponent
-        data-native-icon
-        {...props}
-        className={joinClassNames('dg-icon', className)}
-        width={size}
-        height={size}
-        strokeWidth={1.8}
-        aria-hidden="true"
-    />
-);
+}) => {
+    const IconComponent = iconData(data);
+    return (
+        <IconComponent
+            data-native-icon
+            {...props}
+            className={joinClassNames('dg-icon', className)}
+            width={size}
+            height={size}
+            strokeWidth={1.8}
+            aria-hidden="true"
+        />
+    );
+};
 
 export const Skeleton = ({className, style}: {className?: string; style?: CSSProperties}) => (
     <span className={joinClassNames('dg-skeleton', className)} style={style} aria-hidden="true" />

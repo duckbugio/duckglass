@@ -1,10 +1,10 @@
-import {type IconData} from '@duckbug/glass-ui';
+import {type IconSource} from '@duckbug/glass-ui';
 import {
     useActiveMobileHeaderAction,
     useActiveMobileHeaderLead,
     useActiveMobileHeaderSlot,
     useActiveMobileHeaderTitle,
-} from '@duckbug/glass-ui/page';
+} from '@duckbug/glass-ui/internal';
 import {useEffect} from 'react';
 import {useLocation} from 'react-router';
 import {hasBackUnderlay, useInteractiveMobileBack} from '../gestures/useInteractiveMobileBack';
@@ -18,7 +18,7 @@ type Props = {
     /** A status line under the title, such as an automation's next run. */
     subtitle?: string | null;
     /** An icon leading the status line, such as a clock before a next run. */
-    subtitleIcon?: IconData;
+    subtitleIcon?: IconSource;
     backHref: string | null;
     showBackButton?: boolean;
     onBack: () => void;

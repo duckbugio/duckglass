@@ -7,18 +7,8 @@ import {
     useRef,
     useState,
 } from 'react';
-import {
-    ArrowRotateLeft,
-    ChevronDown,
-    CircleCheck,
-    Cube,
-    FunnelXmark,
-    Globe,
-    Pulse,
-    Rocket,
-    Tag,
-} from '../../lib/icons';
-import {Icon, type IconData, Popup, type Select, TextInput, Tooltip} from '../../core';
+import {ChevronDown, FunnelXmark, type IconSource, iconSymbol} from '../../lib/icons';
+import {Icon, Popup, type Select, TextInput, Tooltip} from '../../core';
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
 import {t} from '../../intl';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
@@ -41,34 +31,15 @@ import {NativePickerSource} from '../../native/NativePickerSource';
 import {useMobileToolbarScope} from '../../layout/toolbarContext';
 import './FilterSelect.scss';
 
-const icons = {
-    status: CircleCheck,
-    regression: ArrowRotateLeft,
-    release: Rocket,
-    environment: Globe,
-    service: Cube,
-    tags: Tag,
-    level: Pulse,
+type Props = ComponentProps<typeof Select> & {
+    /** The facet's icon; the native control draws its SF Symbol. */
+    icon: IconSource;
+} & {
+    triggerLabel?: string;
+    footer?: ReactNode;
+    emptyContent?: ReactNode;
+    onClear?: () => void;
 };
-const nativeSymbols = {
-    status: 'checkmark.circle',
-    regression: 'arrow.uturn.backward',
-    release: 'paperplane',
-    environment: 'globe',
-    service: 'cube',
-    tags: 'tag',
-    level: 'waveform.path.ecg',
-    custom: 'line.3.horizontal.decrease',
-};
-type Props = ComponentProps<typeof Select> &
-    ({filterName: keyof typeof icons; icon?: IconData} | {filterName: 'custom'; icon: IconData}) & {
-        triggerLabel?: string;
-        footer?: ReactNode;
-        emptyContent?: ReactNode;
-        onClear?: () => void;
-    };
-
-const facetIcon = ({icon, filterName}: Props) => icon ?? icons[filterName as keyof typeof icons];
 
 const clearAction = (props: Props) => {
     const {value, hasClear, className, onClear, onUpdate} = props;
@@ -283,12 +254,11 @@ const fieldWidth = ({width}: Props) =>
     width === 'max' ? 'var(--dg-record-filter-field-width, 100%)' : width;
 
 export const FilterSelect = (props: Props) => {
-    const {placeholder, disabled, className, filterName} = props;
+    const {placeholder, disabled, className, icon} = props;
     const anchorRef = useRef<HTMLButtonElement>(null);
     const [open, setOpen] = useState(false);
     const id = useId();
     const {label, active, badge, mobile} = useTriggerState(props);
-    const filterIcon = facetIcon(props);
     const close = () => setOpen(false);
     const asSheet = useFilterSheet();
     const pickerSource = useNativePickerSource(
@@ -301,7 +271,7 @@ export const FilterSelect = (props: Props) => {
         filterRail: true,
         label: label ?? '',
         tooltip: placeholder,
-        symbol: mobile ? '' : nativeSymbols[filterName],
+        symbol: mobile ? '' : iconSymbol(icon, 'line.3.horizontal.decrease'),
         compact: false,
         disclosure: true,
         selected: active,
@@ -336,7 +306,7 @@ export const FilterSelect = (props: Props) => {
                     aria-haspopup="dialog"
                     onClick={() => (open ? close() : setOpen(true))}
                 >
-                    <Icon data={filterIcon} size={16} />
+                    <Icon data={icon} size={16} />
                     <span>{label}</span>
                     {badge ? <b>{badge}</b> : null}
                     <ChevronDown size={14} />

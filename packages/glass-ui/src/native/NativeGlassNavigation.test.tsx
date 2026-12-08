@@ -1,3 +1,4 @@
+import {icons} from '@duckbug/glass-icons';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {
     TestRouter as MemoryRouter,
@@ -31,7 +32,7 @@ import {
     NativeGlassScrollContext,
 } from './NativeGlassScrollContent';
 import {RailLayout} from '../page/index';
-import {Filters} from '../filters/Filters/Filters';
+import {Filters} from '../filters/Filters/FilterBar';
 import {FloatingTooltip} from '../components/FloatingTooltip';
 import {Switch, TextInput} from '../core';
 
@@ -397,7 +398,7 @@ describe('native navigation acknowledgement and ownership', () => {
                     />
                 ) : (
                     <FilterSelect
-                        filterName="status"
+                        icon={icons.circleCheck}
                         placeholder="Actions"
                         options={[{value: 'one', content: 'Choice'}]}
                     />
@@ -1351,7 +1352,7 @@ describe('native navigation acknowledgement and ownership', () => {
     it('routes canonical native toolbar buttons through their original DOM action', async () => {
         const activate = vi.fn();
         const {rerender} = render(
-            <AppButton native="plus" tone="primary" onClick={activate}>
+            <AppButton native icon="plus" tone="primary" onClick={activate}>
                 Create project
             </AppButton>,
         );
@@ -1364,7 +1365,7 @@ describe('native navigation acknowledgement and ownership', () => {
         );
         expect(activate).toHaveBeenCalledOnce();
         rerender(
-            <AppButton native="plus" tone="primary" disabled onClick={activate}>
+            <AppButton native icon="plus" tone="primary" disabled onClick={activate}>
                 Create project
             </AppButton>,
         );

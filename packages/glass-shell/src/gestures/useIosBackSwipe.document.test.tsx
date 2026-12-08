@@ -2,7 +2,7 @@ import {useRef} from 'react';
 import {createPortal} from 'react-dom';
 import {cleanup, fireEvent, render, within} from '@testing-library/react';
 import {afterEach, expect, it, vi} from 'vitest';
-import {useOverlayLayer} from '@duckbug/glass-ui/native';
+import {useOverlayLayer} from '@duckbug/glass-ui/internal';
 import {useIosBackSwipe} from './useIosBackSwipe';
 
 afterEach(() => {

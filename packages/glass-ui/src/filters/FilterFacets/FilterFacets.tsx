@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {IconData} from '../../core';
+import type {IconSource} from '../../lib/icons';
 import {FilterSelect} from '../FilterSelect';
 import {FilterMenu, type FilterOption} from '../FilterMenu/FilterMenu';
 
@@ -7,7 +7,7 @@ import {FilterMenu, type FilterOption} from '../FilterMenu/FilterMenu';
 export type FilterFacet = {
     id: string;
     label: string;
-    icon: IconData;
+    icon: IconSource;
     selectionMode?: 'multiple' | 'single';
     value: string[];
     /** Whether the value differs from the section's default view. */
@@ -62,7 +62,6 @@ export const FilterFacetFields = ({facets}: {facets: FilterFacet[]}) =>
         return (
             <FilterSelect
                 key={facet.id}
-                filterName="custom"
                 icon={facet.icon}
                 placeholder={facet.label}
                 triggerLabel={facet.label}

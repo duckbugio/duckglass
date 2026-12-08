@@ -1,4 +1,7 @@
-import {useActiveMobileHeaderLead, useActiveMobileHeaderPageTitle} from '@duckbug/glass-ui/page';
+import {
+    useActiveMobileHeaderLead,
+    useActiveMobileHeaderPageTitle,
+} from '@duckbug/glass-ui/internal';
 import {useEffect} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import {useScreen} from '../app/context';

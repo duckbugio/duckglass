@@ -300,22 +300,11 @@ const FilterLauncher = ({
         </div>
     ) : null;
 
-/** Measure the natural control width, including translated labels and selection badges. */
-const wantsWideRail = (tablet: boolean, mobile: boolean, inToolbar: boolean) =>
-    inToolbar && !mobile && tablet && isTauriShell();
-
-export const Filters = ({
-    leading,
-    children,
-    overflow,
-    loneOverflow = false,
-    activeCount = 0,
-    hiddenCount,
-    onClear,
-}: {
+export type FilterStripProps = {
     /** Shortcuts and the scope switch: always visible, and part of the native rail. */
     leading?: ReactNode;
-    children: ReactNode;
+    /** Hand-built filter controls, after the facets. */
+    children?: ReactNode;
     overflow?: ReactNode;
     /** The overflow is a single filter. */
     loneOverflow?: boolean;
@@ -323,7 +312,22 @@ export const Filters = ({
     /** Active filters of the launcher while the others stay visible beside it. */
     hiddenCount?: number;
     onClear?: () => void;
-}) => {
+};
+
+/** Measure the natural control width, including translated labels and selection badges. */
+const wantsWideRail = (tablet: boolean, mobile: boolean, inToolbar: boolean) =>
+    inToolbar && !mobile && tablet && isTauriShell();
+
+/** The measured strip inside the filter bar (see `Filters`). */
+export const FilterStrip = ({
+    leading,
+    children,
+    overflow,
+    loneOverflow = false,
+    activeCount = 0,
+    hiddenCount,
+    onClear,
+}: FilterStripProps) => {
     const [open, setOpen] = useState(false);
     const mobile = useMobileToolbarScope();
     const {

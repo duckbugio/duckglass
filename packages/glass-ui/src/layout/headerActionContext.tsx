@@ -10,16 +10,16 @@ import {
     useRef,
     useState,
 } from 'react';
-import type {IconData} from '../core';
 import type {DropdownMenu} from '../core/DropdownMenu';
+import type {IconSource} from '../lib/icons';
 
+/** A page's action in the phone header (public as `HeaderAction`). */
 export type MobileHeaderAction = {
     label: string;
     onClick: () => void;
     disabled?: boolean;
-    icon?: IconData;
-    /** The SF Symbol of the native header button; a plus when absent. */
-    nativeSymbol?: string;
+    /** The button's icon, a plus when absent; the native header button draws its SF Symbol. */
+    icon?: IconSource;
     menuItems?: ComponentProps<typeof DropdownMenu>['items'];
 };
 

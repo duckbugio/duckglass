@@ -34,7 +34,8 @@ export type RailLayoutProps = {
     shortcutKeys?: readonly ShortcutKey[];
     resizing?: boolean;
     className?: string;
-    workspaceClassName?: string;
+    /** A class on the main column (`.dg-rail-layout__main`). */
+    mainClassName?: string;
     /** Paints the scroll plane below the toolbar while preserving its initial content offset. */
     toolbarOverlay?: boolean;
     /** Bottom space reserved inside the workspace, in CSS pixels. Content is flush by default. */
@@ -177,7 +178,7 @@ export const RailLayout: FC<RailLayoutProps> = ({
     onResizingChange,
     resizing = false,
     className,
-    workspaceClassName,
+    mainClassName,
     toolbarOverlay,
     workspaceBottomInset = 0,
     style,
@@ -210,7 +211,7 @@ export const RailLayout: FC<RailLayoutProps> = ({
             style={rootStyle}
         >
             <div
-                className={classes('dg-rail-layout__main', workspaceClassName)}
+                className={classes('dg-rail-layout__main', mainClassName)}
                 data-layout-debug-layer="workspace"
             >
                 {children}

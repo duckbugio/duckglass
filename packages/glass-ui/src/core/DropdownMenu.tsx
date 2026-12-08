@@ -16,6 +16,9 @@ import {
 import {useHoverDisclosure} from '../lib/useHoverDisclosure';
 import {useHoverBoundaryClose} from '../lib/useHoverBoundaryClose';
 import {Menu, Popup} from './overlays';
+import {Icon} from './primitives';
+import {type IconSource, iconSymbol} from '../lib/icons';
+import type {MenuItemTheme} from './menu';
 import {NativePickerSource} from '../native/NativePickerSource';
 import {useNativePickerSource} from '../native/useNativePickerSource';
 import {useNativeGlassControl} from '../native/useNativeGlassControl';
@@ -34,13 +37,15 @@ export type DropdownMenuItem = {
     type?: 'separator';
     action?: () => void;
     text?: ReactNode;
+    /** The item's icon; the native menu draws its SF Symbol. */
+    icon?: IconSource;
+    /** Rich leading content in place of `icon` (the native menu reads it by `nativeIconSelector`). */
     iconStart?: ReactNode;
-    symbol?: string;
     nativeIconSelector?: string;
     disabled?: boolean;
     /** A second line, such as why the action is unavailable. */
     description?: string;
-    theme?: string;
+    theme?: MenuItemTheme;
 };
 
 const DropdownItems = ({
@@ -67,7 +72,7 @@ const DropdownItems = ({
                         onClose();
                     }}
                 >
-                    {item.iconStart}
+                    {item.iconStart ?? (item.icon ? <Icon data={item.icon} size={16} /> : null)}
                     {item.description ? (
                         <span className="dg-menu__text">
                             <span>{item.text}</span>
@@ -84,7 +89,8 @@ const DropdownItems = ({
     </>
 );
 
-type NativeTrigger = {label: string; symbol: string; text?: string; disabled?: boolean};
+/** The native switcher of a menu; it draws the SF Symbol of `icon` (an ellipsis by default). */
+type NativeTrigger = {label: string; icon?: IconSource; text?: string; disabled?: boolean};
 
 const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: NativeTrigger) => {
     const ref = useRef<HTMLSpanElement>(null);
@@ -122,7 +128,7 @@ const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: Nat
     const native = useNativeGlassControl(ref, {
         filterRail: Boolean(trigger) && asSheet,
         label: descriptor.label,
-        symbol: trigger?.symbol ?? (descriptor.text ? '' : 'ellipsis'),
+        symbol: iconSymbol(trigger?.icon, descriptor.text ? '' : 'ellipsis'),
         compact: !descriptor.text,
         disclosure: Boolean(descriptor.text),
         disabled: descriptor.disabled,
@@ -178,7 +184,7 @@ const useNativeMenuSheet = (
                   actions: entries.map((item, index) => ({
                       id: String(index),
                       title: item.text,
-                      symbol: item.symbol,
+                      symbol: iconSymbol(item.icon) || undefined,
                       destructive: item.theme === 'danger',
                       disabled: item.disabled,
                       subtitle: item.description,

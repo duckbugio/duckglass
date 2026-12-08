@@ -4,7 +4,7 @@ import {
     createSurfaceDriver,
     prefersReducedMotion,
     subscribeOverlayDepth,
-} from '@duckbug/glass-ui/native';
+} from '@duckbug/glass-ui/internal';
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 /**

@@ -1,8 +1,12 @@
-import {fireEvent, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
+import {markPaid, resetPaid} from '../examples/billing/data';
 import {renderApp} from './render';
 
-afterEach(() => window.localStorage.clear());
+afterEach(() => {
+    window.localStorage.clear();
+    resetPaid();
+});
 
 const navLinks = (container: HTMLElement) =>
     [...container.querySelectorAll<HTMLAnchorElement>('.dg-shell-nav__item')].map((link) => [
@@ -23,6 +27,15 @@ describe('desktop chrome derived from the manifest', () => {
         expect(within(active as HTMLElement).getByText('8')).toBeInTheDocument();
         expect(screen.getByText('Ada Lovelace', {selector: 'strong'})).toBeInTheDocument();
         await waitFor(() => expect(document.title).toBe('Invoices · Billing'));
+    });
+
+    it('re-renders a section badge from its useBadge hook', async () => {
+        const {container} = renderApp('/invoices');
+        await screen.findByText('#1040 · Ada Lovelace');
+        const active = () => container.querySelector('.dg-shell-nav__item--active') as HTMLElement;
+        expect(within(active()).getByText('8')).toBeInTheDocument();
+        act(() => markPaid('1040'));
+        expect(within(active()).getByText('7')).toBeInTheDocument();
     });
 
     it('opens the home section at /', async () => {

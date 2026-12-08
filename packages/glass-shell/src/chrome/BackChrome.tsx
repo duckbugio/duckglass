@@ -1,4 +1,4 @@
-import type {BackUnderlayScreen} from '@duckbug/glass-ui/page';
+import {type BackUnderlayScreen} from '@duckbug/glass-ui/internal';
 import {type ReactNode, useCallback} from 'react';
 import {MenuButton} from './MenuButton';
 import {MobileNavigation} from './MobileNavigation';

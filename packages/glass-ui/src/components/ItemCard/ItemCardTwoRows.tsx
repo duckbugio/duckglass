@@ -2,10 +2,11 @@ import {useCallback} from 'react';
 import {Card, Flex, Icon, Text as KitText, Tooltip} from '../../core';
 
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
+import type {IconSource} from '../../lib/icons';
 
 import './ItemCardTwoRows.scss';
 
-type IconData = React.ComponentProps<typeof Icon>['data'];
+type IconData = IconSource;
 
 /**
  * Two lines: 1) name, status, buttons (buttons are visible when hovering);

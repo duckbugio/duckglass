@@ -4,13 +4,13 @@ import {
     FilterOptionMark,
     FilterOptionSeparator,
 } from '../FilterSheet/filterOptions';
-import type {IconData} from '../../core';
+import type {IconSource} from '../../lib/icons';
 import './FilterOptionRow.scss';
 
 export type FilterOption = {
     value: string;
     content: ReactNode;
-    icon?: IconData;
+    icon?: IconSource;
     /** Tints the icon; alone it draws a dot. */
     color?: string;
     // Names the group this option opens within a flat list (e.g. the AI

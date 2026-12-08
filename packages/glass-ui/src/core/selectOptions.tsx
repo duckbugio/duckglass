@@ -1,9 +1,9 @@
 import {Children, Fragment, type ReactNode, isValidElement} from 'react';
-import type {IconData} from './primitives';
+import type {IconSource} from '../lib/icons';
 import {type FilterPersonMetadata, FilterPersonOption} from '../filters/FilterPersonOption';
 
 export type SelectOption<T extends string = string> = {
-    icon?: IconData;
+    icon?: IconSource;
     color?: string;
     value: T;
     content?: ReactNode;

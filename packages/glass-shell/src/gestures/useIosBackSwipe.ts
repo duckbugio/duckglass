@@ -4,7 +4,7 @@ import {
     hasPendingOverlay,
     isTopOverlaySurface,
     subscribeOverlayDepth,
-} from '@duckbug/glass-ui/native';
+} from '@duckbug/glass-ui/internal';
 import {useEffect, useRef} from 'react';
 import {type EdgeSwipe, onInput} from '@duckbug/glass-native';
 import {isTauri} from '@tauri-apps/api/core';

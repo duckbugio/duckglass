@@ -1,13 +1,13 @@
 import {
-    HeaderTitleContext,
     type NavigateOptions,
     NavigationProvider,
     createNavigation,
     useNavigation,
 } from '@duckbug/glass-ui';
+import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
 import {
     DetailSheet,
-    MobileHeaderProviders,
+    HeaderTitleContext,
     type OpenSettings,
     SettingsLayerContext,
     SettingsOpenerContext,

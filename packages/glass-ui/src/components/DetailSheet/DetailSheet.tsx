@@ -14,23 +14,7 @@ import './DetailSheet.scss';
  */
 export type DetailSheetSize = 'wide' | 'compact';
 
-/** Shared bottom layer for contextual content on phones and desktop. */
-export function DetailSheet({
-    open,
-    size = 'wide',
-    title,
-    subtitle,
-    onClose,
-    onExited,
-    children,
-    className,
-    scroll = true,
-    nativeBackground,
-    nativeDismissGuard,
-    backButton,
-    onBack,
-    headerActions,
-}: {
+export type DetailSheetProps = {
     open: boolean;
     title: string;
     /** A quiet second line under the title, such as the date of the entity. */
@@ -48,7 +32,25 @@ export function DetailSheet({
     onBack?: () => void;
     headerActions?: ReactNode;
     size?: DetailSheetSize;
-}) {
+};
+
+/** Shared bottom layer for contextual content on phones and desktop. */
+export function DetailSheet({
+    open,
+    size = 'wide',
+    title,
+    subtitle,
+    onClose,
+    onExited,
+    children,
+    className,
+    scroll = true,
+    nativeBackground,
+    nativeDismissGuard,
+    backButton,
+    onBack,
+    headerActions,
+}: DetailSheetProps) {
     return (
         <Drawer
             open={open}

@@ -8,7 +8,7 @@ import {
     useMemo,
     useState,
 } from 'react';
-import type {IconData} from '../core';
+import type {IconSource} from '../lib/icons';
 
 /**
  * The name of the entity a page shows (an open chat thread, say), in place of
@@ -20,7 +20,7 @@ import type {IconData} from '../core';
 export type MobileHeaderPageTitle = {
     label: string;
     subtitle: string | null;
-    subtitleIcon?: IconData;
+    subtitleIcon?: IconSource;
 };
 
 type RegisterPageTitle = (id: string, title: MobileHeaderPageTitle | null) => void;
@@ -69,7 +69,7 @@ const clean = (text: string | null | undefined) => {
 export function useMobileHeaderPageTitle(
     label: string | null | undefined,
     subtitle?: string | null,
-    subtitleIcon?: IconData,
+    subtitleIcon?: IconSource,
 ): void {
     const id = useId();
     const register = useContext(MobileHeaderPageTitleRegisterContext);

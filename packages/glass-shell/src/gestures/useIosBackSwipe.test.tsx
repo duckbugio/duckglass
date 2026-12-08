@@ -1,11 +1,11 @@
 import {Dialog} from '@duckbug/glass-ui';
+import {beginOverlayPresentation} from '@duckbug/glass-ui/internal';
 import {useState} from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it, vi} from 'vitest';
 import type {InputEvent} from '@duckbug/glass-native';
 import {useIosBackSwipe} from './useIosBackSwipe';
-import {beginOverlayPresentation} from '@duckbug/glass-ui/native';
 
 const native = vi.hoisted(() => ({
     listener: undefined as ((event: InputEvent) => void) | undefined,

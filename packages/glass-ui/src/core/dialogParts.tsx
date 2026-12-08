@@ -15,6 +15,7 @@ export const DialogTitleContext = createContext<
 >(undefined);
 import {Button} from './controls';
 import {joinClassNames} from './primitives';
+import {icons} from '@duckbug/glass-icons';
 import {ArrowLeft, ChevronDown, X} from '../lib/icons';
 import {IconButton} from './Button';
 import {DialogSheetContext} from './dialogSheetContext';
@@ -35,9 +36,10 @@ export function DialogLeadingControl({
     onClose: () => void;
 }) {
     const minimize = typeof closeLabel === 'object' && !backButton;
-    let symbol = backButton ? 'chevron.left' : 'xmark';
     let Icon = backButton ? ArrowLeft : X;
-    if (minimize) [symbol, Icon] = ['chevron.down', ChevronDown];
+    if (minimize) Icon = ChevronDown;
+    // The system control draws the matching SF Symbol: chevron.left for Back.
+    const symbol = backButton && !minimize ? icons.chevronLeft : Icon.glassIcon;
     const label = typeof closeLabel === 'object' ? closeLabel.minimize : closeLabel;
     return (
         <IconButton

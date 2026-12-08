@@ -62,7 +62,7 @@ function Basics() {
                 <Icon data={GlobeIcon} size={20} />
                 <AppIcon name="star" />
                 <AppIcon name="sparkles" />
-                <AppIcon name="pull-request" />
+                <AppIcon name="folder" />
                 <AppIcon name="trash" />
                 <DragHandleIcon />
             </Demo>

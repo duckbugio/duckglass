@@ -1,3 +1,4 @@
+import {icons} from '@duckbug/glass-icons';
 import {
     Button,
     ConfirmDeleteModal,
@@ -8,6 +9,7 @@ import {
     DropdownMenu,
     Flex,
     Menu,
+    type MenuItem,
     Popup,
     RowActionsMenu,
     SheetData,
@@ -36,11 +38,11 @@ const MEDIA: MediaViewerItem[] = [
     {key: 'three', name: 'notes.pdf', kind: 'file'},
 ];
 
-const MENU_ITEMS = [
-    {id: 'edit', text: 'Edit', symbol: 'pencil', action: () => undefined},
-    {id: 'share', text: 'Share', symbol: 'square.and.arrow.up', action: () => undefined},
-    {type: 'separator' as const},
-    {id: 'delete', text: 'Delete', symbol: 'trash', theme: 'danger', action: () => undefined},
+const MENU_ITEMS: MenuItem[] = [
+    {id: 'edit', text: 'Edit', icon: icons.pencil, action: () => undefined},
+    {id: 'share', text: 'Share', icon: icons.share, action: () => undefined},
+    {type: 'separator'},
+    {id: 'delete', text: 'Delete', icon: icons.trash2, theme: 'danger', action: () => undefined},
 ];
 
 function Dialogs() {

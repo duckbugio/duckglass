@@ -23,7 +23,7 @@ export const MenuButton = ({
     <NativeGlassHeaderSlotContext value="menu">
         <NativeSemanticArtworkContext value={menuArtwork}>
             <IconButton
-                native="sidebar.left"
+                native={icons.panelLeft}
                 className="dg-mobile-header-glass-control"
                 aria-label={t('openMenu')}
                 aria-expanded={open}

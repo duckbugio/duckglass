@@ -81,21 +81,21 @@ it('keeps Tab and Escape available when a focused link becomes disabled', async 
 it('retains the same native-capable DOM button when loading changes', () => {
     const ref = createRef<HTMLElement>();
     const {rerender} = render(
-        <Button ref={ref} native="plus">
+        <Button ref={ref} native icon="plus">
             Create
         </Button>,
     );
     const button = screen.getByRole('button', {name: 'Create'});
     button.focus();
     rerender(
-        <Button ref={ref} native="plus" loading>
+        <Button ref={ref} native icon="plus" loading>
             Create
         </Button>,
     );
     expect(screen.getByRole('button', {name: 'Create'})).toBe(button);
     expect(ref.current).toBe(button);
     rerender(
-        <Button ref={ref} native="plus">
+        <Button ref={ref} native icon="plus">
             Create
         </Button>,
     );

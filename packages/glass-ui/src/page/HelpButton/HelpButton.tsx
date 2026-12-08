@@ -1,3 +1,4 @@
+import {icons} from '@duckbug/glass-icons';
 import {Fragment, type ReactNode, useId, useState} from 'react';
 import {HeaderToolbarAction} from '../../layout/toolbarContext';
 import {CircleQuestion, QuestionMark} from '../../lib/icons';
@@ -23,7 +24,7 @@ export const HelpButton = ({
     const Action = toolbar && mobileHeader ? HeaderToolbarAction : Fragment;
     const Trigger = toolbar ? IconButton : Button;
     const appearance = toolbar
-        ? ({native: 'questionmark', tone: 'secondary', size: 'md'} as const)
+        ? ({native: icons.questionMark, tone: 'secondary', size: 'md'} as const)
         : ({tone: 'ghost', size: 'sm'} as const);
     return (
         <div className={`dg-help-button${toolbar ? ' dg-help-button--toolbar' : ''}`}>

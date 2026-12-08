@@ -6,24 +6,25 @@ import {
     useSideBarToolbarTarget,
 } from '../layout/toolbarContext';
 
-export function CreateButton({
-    label,
-    className,
-    mobileHeader = true,
-    ...props
-}: Omit<ComponentProps<typeof Button>, 'children'> & {label: string; mobileHeader?: boolean}) {
+export type CreateButtonProps = Omit<ComponentProps<typeof Button>, 'children'> & {
+    label: string;
+    /** Register in the phone header (default) instead of rendering in place. */
+    mobileHeader?: boolean;
+};
+
+export function CreateButton({label, className, mobileHeader = true, ...props}: CreateButtonProps) {
     const toolbar = useMobileToolbarScope();
     const sideBar = useSideBarToolbarTarget();
     const mobile = toolbar || (mobileHeader && sideBar !== null);
     const Control = mobile ? IconButton : Button;
     const control = (
         <Control
-            native="plus"
+            native
             icon="plus"
             tone={mobile ? 'secondary' : 'primary'}
             size={mobile ? 'lg' : 'md'}
             {...props}
-            data-workspace-create
+            data-create
             aria-label={label}
             className={mobile ? 'dg-icon-button' : className}
         >

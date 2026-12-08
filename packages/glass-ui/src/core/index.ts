@@ -12,11 +12,11 @@ export {
     Skeleton,
     Spin,
     Text,
-    ThemeProvider,
     type IconData,
     type LabelProps,
+    type TextColor,
     type TextProps,
-    type Theme,
+    type TextVariant,
 } from './primitives';
 export {
     Button,
@@ -36,6 +36,7 @@ export {
 } from './controls';
 export {Select, type SelectOption} from './select';
 export {Disclosure, Dialog, Drawer, Menu, Popup, Tooltip, type DialogFormProps} from './overlays';
+export type {MenuItemTheme} from './menu';
 export {
     Toaster,
     defaultToaster,

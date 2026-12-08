@@ -6,7 +6,7 @@ import {useNativeGlassNavigate} from '../../native/useNativeGlassNavigate';
 import {IconButton} from '../../core/Button';
 import {useLinkProps, useNavigation} from '../../navigation/NavigationContext';
 import {spaLinkClickHandler} from '../../navigation/spaLinkClickHandler';
-import {ArrowLeft} from '../../lib/icons';
+import {ArrowLeft, BackArrow} from '../../lib/icons';
 import {Icon, Tooltip} from '../../core';
 import {t} from '../../intl';
 import './BackLink.scss';
@@ -21,8 +21,7 @@ const MobileHeaderBack = ({to, label = t('common.back'), onBack}: BackLinkProps)
     const {navigate} = useNavigation();
     useMobileHeaderLead({
         label,
-        icon: ArrowLeft,
-        nativeSymbol: 'chevron.left',
+        icon: BackArrow,
         backHref: to,
         onClick: () => (onBack ? onBack() : navigate(to)),
     });

@@ -7,6 +7,7 @@ import {
     ItemCardTwoRows,
     ItemCardTwoRowsSkeleton,
     Label,
+    type MenuItem,
     MetaInline,
     MetaRow,
     MetaValue,
@@ -70,7 +71,7 @@ const COLUMNS: TableColumnConfig<Row>[] = [
     },
 ];
 
-const ROW_MENU = [
+const ROW_MENU: MenuItem[] = [
     {id: 'open', text: 'Open', action: () => undefined},
     {id: 'delete', text: 'Delete', theme: 'danger', action: () => undefined},
 ];

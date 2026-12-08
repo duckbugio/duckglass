@@ -13,14 +13,12 @@ import {
 } from '../native/nativeSemanticSurface';
 import './PageFrame.scss';
 
-export const Toolbar = ({
-    className,
-    children,
-    wideNativeRail = false,
-    ...props
-}: HTMLAttributes<HTMLDivElement> & {
+export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
+    /** On an iPad in the shell, draw the strip as one wide native rail. */
     wideNativeRail?: boolean;
-}) => {
+};
+
+export const Toolbar = ({className, children, wideNativeRail = false, ...props}: ToolbarProps) => {
     const settingsLayer = useContext(SettingsLayerContext);
     const scrolling = useContext(NativeGlassScrollContext);
     const media = useOptionalLayoutMedia();

@@ -1,5 +1,4 @@
 import {TrashBin} from '../../lib/icons';
-import {Icon} from '../../core';
 import {RowActionsMenu} from '../RowActionsMenu';
 import {t} from '../../intl';
 import './CardDeleteMenu.scss';
@@ -42,8 +41,7 @@ export const CardDeleteMenu = ({
                             text
                         ),
                     theme: 'danger',
-                    symbol: 'trash',
-                    iconStart: <Icon data={TrashBin} size={16} />,
+                    icon: TrashBin,
                     disabled,
                     action: onDelete,
                 },

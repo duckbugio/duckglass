@@ -16,7 +16,7 @@ import {type RefreshList, usePullToRefresh} from '../components/PullToRefresh';
 import {useHeaderExtent} from './useHeaderExtent';
 import './PageFrame.scss';
 
-type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+export type ScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
     children: ReactNode;
     viewportClassName?: string;
     overlayHeader?: HTMLElement | null;

@@ -1,7 +1,7 @@
 import type {HTMLAttributes, ReactNode} from 'react';
 import './PageFrame.scss';
 
-type PageContentProps = HTMLAttributes<HTMLDivElement> & {
+export type PageContentProps = HTMLAttributes<HTMLDivElement> & {
     children: ReactNode;
 };
 

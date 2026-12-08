@@ -1,9 +1,6 @@
-import {
-    DetailSheet,
-    type DetailSheetSize,
-    MobileHeaderProviders,
-    SettingsLayerContext,
-} from '@duckbug/glass-ui/page';
+import {NavigationProvider, createNavigation, useNavigation} from '@duckbug/glass-ui';
+import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
+import {DetailSheet, type DetailSheetSize, SettingsLayerContext} from '@duckbug/glass-ui/page';
 import {
     type ComponentType,
     type LazyExoticComponent,
@@ -19,7 +16,6 @@ import {
     useState,
 } from 'react';
 import {type Location, type NavigateOptions, useLocation, useNavigate} from 'react-router';
-import {NavigationProvider, createNavigation, useNavigation} from '@duckbug/glass-ui';
 import {type SpaLinkProps, buildSearchParamsHref, spaLinkClickHandler} from './links';
 import {
     SHEET_STATE,

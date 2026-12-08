@@ -1,27 +1,22 @@
-import {FileText, SearchIcon} from '../lib/icons';
+import {SearchIcon} from '../lib/icons';
 import type {ReactNode, SVGProps} from 'react';
 
 export type AppIconName =
-    | 'branch'
     | 'check'
     | 'chevron-down'
     | 'chevron-right'
     | 'clock'
     | 'close'
     | 'collapse'
-    | 'cube'
     | 'error'
     | 'file'
     | 'folder'
     | 'grid'
     | 'list'
-    | 'log'
     | 'more'
     | 'people'
     | 'pencil'
     | 'plus'
-    | 'pulse'
-    | 'pull-request'
     | 'search'
     | 'send'
     | 'sidebar'
@@ -31,20 +26,39 @@ export type AppIconName =
     | 'trash'
     | 'drag';
 
+/** The SF Symbol a native control draws for each name. */
+export const APP_ICON_SYMBOLS: Record<AppIconName, string> = {
+    check: 'checkmark',
+    'chevron-down': 'chevron.down',
+    'chevron-right': 'chevron.right',
+    clock: 'clock',
+    close: 'xmark',
+    collapse: 'sidebar.left',
+    error: 'exclamationmark.triangle',
+    file: 'doc',
+    folder: 'folder',
+    grid: 'square.grid.2x2',
+    list: 'list.bullet',
+    more: 'ellipsis',
+    people: 'person.2',
+    pencil: 'pencil',
+    plus: 'plus',
+    search: 'magnifyingglass',
+    send: 'arrow.up',
+    sidebar: 'sidebar.left',
+    sparkles: 'sparkles',
+    star: 'star',
+    'star-filled': 'star.fill',
+    trash: 'trash',
+    drag: 'line.3.horizontal',
+};
+
 type AppIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'name'> & {
     name: AppIconName;
     size?: number;
 };
 
-const paths: Record<Exclude<AppIconName, 'log' | 'search'>, ReactNode> = {
-    branch: (
-        <>
-            <circle cx="6" cy="5" r="2.25" />
-            <circle cx="18" cy="7" r="2.25" />
-            <circle cx="18" cy="18" r="2.25" />
-            <path d="M6 7.25v7.5A3.25 3.25 0 0 0 9.25 18h6.5M8.25 7h7.5" />
-        </>
-    ),
+const paths: Record<Exclude<AppIconName, 'search'>, ReactNode> = {
     check: <path d="m5 12.5 4.25 4.25L19 7" />,
     'chevron-down': <path d="m6.5 9 5.5 5.5L17.5 9" />,
     'chevron-right': <path d="m9 6.5 5.5 5.5L9 17.5" />,
@@ -59,12 +73,6 @@ const paths: Record<Exclude<AppIconName, 'log' | 'search'>, ReactNode> = {
         <>
             <rect x="3" y="4" width="18" height="16" rx="3" />
             <path d="M9 4v16m7-11-3 3 3 3" />
-        </>
-    ),
-    cube: (
-        <>
-            <path d="m12 2.75 8.25 4.5v9.5L12 21.25l-8.25-4.5v-9.5L12 2.75Z" />
-            <path d="m4.1 7.45 7.9 4.3 7.9-4.3M12 11.75v9.5" />
         </>
     ),
     error: (
@@ -107,15 +115,6 @@ const paths: Record<Exclude<AppIconName, 'log' | 'search'>, ReactNode> = {
         </>
     ),
     plus: <path d="M12 5v14M5 12h14" />,
-    pulse: <path d="M2.5 12h4l2.25-5.5 4.15 11 2.6-5.5h6" />,
-    'pull-request': (
-        <>
-            <circle cx="6" cy="5" r="2.25" />
-            <circle cx="6" cy="19" r="2.25" />
-            <circle cx="18" cy="19" r="2.25" />
-            <path d="M6 7.25v9.5M14 5h1a3 3 0 0 1 3 3v8.75M14 2l-3 3 3 3" />
-        </>
-    ),
     send: <path d="M12 19V5m-6 6 6-6 6 6" />,
     sidebar: (
         <>
@@ -155,9 +154,6 @@ const paths: Record<Exclude<AppIconName, 'log' | 'search'>, ReactNode> = {
 
 export const AppIcon = ({name, size = 18, ...props}: AppIconProps) => {
     if (name === 'search') return <SearchIcon {...props} size={size} />;
-    if (name === 'log') {
-        return <FileText {...props} size={size} aria-hidden="true" focusable="false" />;
-    }
 
     const solid = name === 'grid' || name === 'list';
     const filled = name === 'star-filled' || solid;

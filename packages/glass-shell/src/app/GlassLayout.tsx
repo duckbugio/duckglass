@@ -1,6 +1,5 @@
 import {
     AppStartupBoundary,
-    HeaderTitleContext,
     LayoutMediaProvider,
     type Navigation,
     NavigationProvider,
@@ -10,7 +9,8 @@ import {
     useAppStarting,
     useMediaQuery,
 } from '@duckbug/glass-ui';
-import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbug/glass-ui/page';
+import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbug/glass-ui/internal';
+import {HeaderTitleContext} from '@duckbug/glass-ui/page';
 import {type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {
@@ -39,9 +39,9 @@ import {ShellProvider, useManifest, useScreen} from './context';
 /** How the app's own start gates the splash; each function is a hook. */
 export type GlassStartup = {
     /** Hook; the app's own start (settings, first data) is done. Default: ready. */
-    ready?: () => boolean;
+    useReady?: () => boolean;
     /** Hook; first loads the mounted page still waits for. */
-    pending?: () => number;
+    usePending?: () => number;
     /** The splash and route loading indicator; a spinner by default. */
     indicator?: ReactNode;
     /** Called once the splash has gone. */
@@ -147,8 +147,8 @@ function HeaderTitle({isMobile, children}: {isMobile: boolean; children: ReactNo
 }
 
 function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassStartup}) {
-    const useReady = startup.ready ?? ready;
-    const usePending = startup.pending ?? nothingPending;
+    const useReady = startup.useReady ?? ready;
+    const usePending = startup.usePending ?? nothingPending;
     const appReady = useReady();
     const pending = usePending();
     const isMobile = useMediaQuery(getCompactMediaQuery());
@@ -219,8 +219,8 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     useDocumentTitle();
     useMobileScrollbars(screen.layout === 'immersive');
     // Hooks of a static manifest: called in the same order on every render.
-    const useSignedOut = manifest.signedOut?.when ?? signedIn;
-    const useSessionPending = manifest.signedOut?.pending ?? notPending;
+    const useSignedOut = manifest.signedOut?.useSignedOut ?? signedIn;
+    const useSessionPending = manifest.signedOut?.usePending ?? notPending;
     const signedOut = useSignedOut();
     const sessionPending = useSessionPending();
 

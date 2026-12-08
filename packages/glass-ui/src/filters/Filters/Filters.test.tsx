@@ -4,7 +4,7 @@ import {FilterMenu} from '../FilterMenu/FilterMenu';
 import {Persons} from '../../lib/icons';
 import {t} from '../../intl';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {Filters} from './Filters';
+import {Filters} from './FilterBar';
 
 let available = 420;
 let measure: (() => void) | undefined;

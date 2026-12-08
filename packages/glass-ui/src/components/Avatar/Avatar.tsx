@@ -1,6 +1,7 @@
 import {type CSSProperties, type FC, type ReactNode, createContext, useContext} from 'react';
 import {getAvatarStyleByInitials, getInitials} from '../../lib/avatar/getInitials';
-import {Icon, type IconData} from '../../core';
+import {Icon} from '../../core';
+import type {IconSource} from '../../lib/icons';
 
 /** The store a stored picture is looked up in (`users` by default); the app names its own. */
 export type AvatarKind = string;
@@ -24,7 +25,7 @@ export type AvatarProps = {
      * Glyph for an entity that has no stored picture at all — it replaces the
      * initials and, unlike them, stays readable when the name is a sentence.
      */
-    icon?: IconData;
+    icon?: IconSource;
     kind?: AvatarKind;
     size?: number;
     style?: CSSProperties;
@@ -35,7 +36,7 @@ const avatarContent = (
     size: number,
     initials: string,
     src?: string,
-    icon?: IconData,
+    icon?: IconSource,
 ): ReactNode => {
     if (src)
         return (

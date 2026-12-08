@@ -1,15 +1,22 @@
 import {type ButtonHTMLAttributes, type MouseEventHandler, type ReactNode, forwardRef} from 'react';
-import {AppIcon, type AppIconName} from './AppIcon';
+import type {GlassIcon} from '@duckbug/glass-icons';
+import {APP_ICON_SYMBOLS, AppIcon, type AppIconName} from './AppIcon';
+import {SvgIcon, isGlassIcon} from '../lib/icons';
 import {NativeButton} from './NativeButton';
 import './Button.scss';
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLElement>, 'onClick'> & {
-    /** Opt stationary actions into system controls; scrolling contexts retain DOM ownership. */
-    native?: string;
+    /**
+     * Opt a stationary action into a system control (scrolling contexts keep the DOM button).
+     * `true` draws the SF Symbol of `icon`; a `GlassIcon` names the symbol when the web content
+     * is drawn by `children`. A button with no symbol stays on the web.
+     */
+    native?: boolean | GlassIcon;
     /** `success` confirms finished work; `tinted` is the step of a list row, where the raised `secondary` has no contrast. */
     tone?: 'primary' | 'success' | 'secondary' | 'tinted' | 'ghost' | 'danger';
     size?: 'sm' | 'md' | 'lg';
-    icon?: AppIconName;
+    /** A kit icon by name, or any `GlassIcon` (its SF Symbol is the native control's). */
+    icon?: AppIconName | GlassIcon;
     leadingIcon?: ReactNode;
     trailingIcon?: ReactNode;
     loading?: boolean;
@@ -38,8 +45,27 @@ function leadingContent({
     size,
 }: Pick<ButtonProps, 'loading' | 'leadingIcon' | 'icon' | 'size'>) {
     if (loading) return <span className="dg-ui-button__spinner" aria-hidden="true" />;
-    return leadingIcon ?? (icon ? <AppIcon name={icon} size={size === 'sm' ? 16 : 18} /> : null);
+    if (leadingIcon) return leadingIcon;
+    if (!icon) return null;
+    const px = size === 'sm' ? 16 : 18;
+    return isGlassIcon(icon) ? (
+        <SvgIcon icon={icon} size={px} />
+    ) : (
+        <AppIcon name={icon} size={px} />
+    );
 }
+
+/** The SF Symbol of a button's icon. */
+export const buttonIconSymbol = (icon: ButtonProps['icon']): string => {
+    if (!icon) return '';
+    return isGlassIcon(icon) ? icon.symbol : APP_ICON_SYMBOLS[icon];
+};
+
+/** The SF Symbol a `native` button draws: the given icon's, else its `icon`'s; '' stays web. */
+const nativeSymbol = (native: ButtonProps['native'], icon: ButtonProps['icon']) => {
+    if (isGlassIcon(native)) return native.symbol;
+    return native ? buttonIconSymbol(icon) : '';
+};
 function buttonBehavior(props: ButtonProps, unavailable: boolean) {
     const link = props.href !== undefined;
     return {
@@ -142,11 +168,12 @@ const ButtonBase = forwardRef<HTMLElement, BaseProps>(function ButtonPresentatio
     ref,
 ) {
     const label = props['aria-label'] ?? (typeof props.children === 'string' ? props.children : '');
-    if (!native || !label || props.href) return <ButtonDom {...props} ref={ref} />;
+    const symbol = nativeSymbol(native, props.icon);
+    if (!symbol || !label || props.href) return <ButtonDom {...props} ref={ref} />;
     return (
         <NativeButton
             forwardedRef={ref}
-            symbol={native}
+            symbol={symbol}
             label={label}
             iconOnly={props.iconOnly === true}
             loading={props.loading === true}

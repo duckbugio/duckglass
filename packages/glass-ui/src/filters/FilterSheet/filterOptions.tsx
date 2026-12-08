@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {Check, List} from '../../lib/icons';
-import {Icon, type IconData} from '../../core/primitives';
+import {Icon} from '../../core/primitives';
+import type {IconSource} from '../../lib/icons';
 import './filterOptions.scss';
 
 export function groupFilterOptions<T extends {value: string; reset?: boolean}>(
@@ -36,7 +37,7 @@ export function FilterOptionMark() {
     );
 }
 
-type IconOption = {content?: ReactNode; icon?: IconData; color?: string};
+type IconOption = {content?: ReactNode; icon?: IconSource; color?: string};
 
 /** Whether the choices tell themselves apart by a mark: an icon, a colour dot or an avatar. */
 export const optionsHaveMarks = (

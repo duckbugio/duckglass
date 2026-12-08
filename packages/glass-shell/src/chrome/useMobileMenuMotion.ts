@@ -1,7 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {declareMotionProperties, syncNavigationPresentation} from '@duckbug/glass-native';
 import {hapticSelection} from '@duckbug/glass-ui/haptics';
-import {createSurfaceDriver} from '@duckbug/glass-ui/native';
+import {createSurfaceDriver} from '@duckbug/glass-ui/internal';
 
 const OPEN_TRANSFORM = 'translateX(min(360px, 80vw))';
 const menuWidth = () => Math.min(360, innerWidth * 0.8);

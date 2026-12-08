@@ -12,11 +12,19 @@ import {icons} from '@duckbug/glass-icons';
 import {
     Icon,
     IconButton,
-    type IconData,
+    type IconSource,
     Pressable,
     SvgIcon,
+    glassIconOf,
     useLiquidGlassMaterial,
 } from '@duckbug/glass-ui';
+import {
+    type MobileHeaderAction,
+    type MobileHeaderLead,
+    type MobileHeaderTitleAction,
+    MobileToolbarTarget,
+    useMobileNativeHeader,
+} from '@duckbug/glass-ui/internal';
 import {
     NativeGlassHeaderSlotContext,
     NativeSemanticPlacementContext,
@@ -27,14 +35,7 @@ import {
     useNativeSemanticItem,
     useNativeSemanticSurface,
 } from '@duckbug/glass-ui/native';
-import {
-    HeaderActionButton,
-    type MobileHeaderAction,
-    type MobileHeaderLead,
-    type MobileHeaderTitleAction,
-    MobileToolbarTarget,
-    useMobileNativeHeader,
-} from '@duckbug/glass-ui/page';
+import {HeaderActionButton} from '@duckbug/glass-ui/page';
 import {isTauriShell} from '@duckbug/glass-ui/platform';
 import {spaLinkClickHandler} from '../router/links';
 import {t} from '../intl';
@@ -48,7 +49,7 @@ type MobileTopBarProps = {
     pageTitle: string;
     pageSubtitle?: string | null;
     /** An icon leading the status line, such as a clock before a next run. */
-    pageSubtitleIcon?: IconData;
+    pageSubtitleIcon?: IconSource;
     menu?: ReactNode;
     showBackButton: boolean;
     backHref?: string | null;
@@ -95,7 +96,7 @@ const HeaderPageTitle = ({
 }: {
     title: string;
     subtitle: string | null;
-    icon?: IconData;
+    icon?: IconSource;
     onScrollToTop?: () => void;
     titleAction?: MobileHeaderTitleAction | null;
 }) => {
@@ -183,7 +184,7 @@ const MobileLeading = ({
     if (lead)
         return (
             <IconButton
-                native={lead.nativeSymbol ?? 'sidebar.left'}
+                native={glassIconOf(lead.icon) ?? icons.panelLeft}
                 className="dg-mobile-header-glass-control dg-mobile-header-glass-control_leading"
                 onClick={lead.onClick}
                 aria-label={lead.label}
@@ -195,7 +196,7 @@ const MobileLeading = ({
     if (backHref) return <MobileBackLink backHref={backHref} onBack={onBack} />;
     return (
         <IconButton
-            native="chevron.left"
+            native={icons.chevronLeft}
             className="dg-mobile-header-glass-control"
             aria-label={t('back')}
             onClick={onBack}

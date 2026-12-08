@@ -44,11 +44,7 @@ const shortcutKey = (item: ShortcutChoice) =>
     'id' in item ? `saved:${item.id}` : `built-in:${item.name}`;
 
 function useShortcutSelection({config, useSaved, scope}: ShortcutMenuProps) {
-    const {legacy} = config;
-    const shortcuts = useSaved(
-        scope,
-        legacy && {scope: JSON.stringify(legacy.scope), filters: legacy.filters},
-    );
+    const shortcuts = useSaved(scope);
     const [lastApplied, setLastApplied] = useState<string>();
     const matches = [...shortcuts.saved, ...config.builtInShortcuts].filter(({filters}) =>
         config.isCurrent(filters),

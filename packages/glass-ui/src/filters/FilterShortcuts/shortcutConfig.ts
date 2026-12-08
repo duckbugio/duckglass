@@ -8,12 +8,8 @@ type BuiltInShortcut<T extends Snapshot = Snapshot> = {
     filters: T;
 };
 
-/** A scope older clients still write to; its shortcuts mean the given fields implicitly. */
-type LegacyShortcuts = {scope: readonly string[]; filters: Snapshot};
-
 export type FilterShortcutConfig = {
     scope: readonly string[];
-    legacy?: LegacyShortcuts;
     activeCount: number;
     builtInShortcuts: readonly BuiltInShortcut[];
     isCurrent: (filters: Snapshot) => boolean;
@@ -51,7 +47,6 @@ function matchesType(
 
 export function filterShortcuts<T extends Snapshot>({
     scope,
-    legacy,
     current,
     defaults,
     builtInShortcuts = [],
@@ -61,7 +56,6 @@ export function filterShortcuts<T extends Snapshot>({
     nullable = [],
 }: {
     scope: readonly string[];
-    legacy?: LegacyShortcuts;
     current: T;
     /** The first-visit view: Clear returns to it and only differences from it are highlighted. */
     defaults: NoInfer<T>;
@@ -82,7 +76,6 @@ export function filterShortcuts<T extends Snapshot>({
         .map((key) => facetByField[key] ?? key);
     return {
         scope,
-        legacy,
         current,
         builtInShortcuts,
         activeCount: new Set(activeFacets).size,

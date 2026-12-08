@@ -3,7 +3,7 @@ import type {FC, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 import {ChevronRight} from '../../lib/icons';
 import {Icon} from '../../core';
 
-type Props = {
+export type SettingsRowProps = {
     /** @default false */
     active?: boolean;
     /** A choice: whether the row is the selected one. */
@@ -24,7 +24,11 @@ type Props = {
     newTab?: boolean;
 };
 
-const RowContent = ({left, right, chevron}: Pick<Props, 'left' | 'right'> & {chevron: boolean}) => (
+const RowContent = ({
+    left,
+    right,
+    chevron,
+}: Pick<SettingsRowProps, 'left' | 'right'> & {chevron: boolean}) => (
     <>
         <span className="dg-settings-row__main">{left}</span>
         {right ? <span className="dg-settings-row__accessory">{right}</span> : null}
@@ -35,7 +39,7 @@ const RowContent = ({left, right, chevron}: Pick<Props, 'left' | 'right'> & {che
 );
 
 /** Without an action or address the row only shows its value. */
-export const SettingsRow: FC<Props> = ({
+export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
     onClick,
     left,

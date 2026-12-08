@@ -1,3 +1,3 @@
 export {SettingsHub} from './SettingsHub';
-export {SettingsGroup} from './SettingsGroup';
-export {SettingsRow} from './SettingsRow';
+export {SettingsGroup, type SettingsGroupProps} from './SettingsGroup';
+export {SettingsRow, type SettingsRowProps} from './SettingsRow';

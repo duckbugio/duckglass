@@ -115,7 +115,7 @@ const SearchFieldControl = forwardRef<HTMLInputElement, SearchFieldControlProps>
 );
 SearchFieldControl.displayName = 'SearchFieldControl';
 
-type SearchFieldProps = Omit<SearchFieldControlProps, 'searchInHeader'> & {
+export type SearchFieldProps = Omit<SearchFieldControlProps, 'searchInHeader'> & {
     mobilePlacement?: 'header' | 'dock';
     mobileHeader?: boolean;
 };

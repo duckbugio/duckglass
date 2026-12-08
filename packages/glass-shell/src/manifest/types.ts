@@ -1,6 +1,6 @@
 import type {GlassIcon} from '@duckbug/glass-icons';
 import type {NavigationItem} from '@duckbug/glass-native';
-import type {MenuItem} from '@duckbug/glass-ui';
+import {type MenuItem} from '@duckbug/glass-ui';
 import type {ComponentType, ReactNode} from 'react';
 import type {Location} from 'react-router';
 import type {SheetDef} from '../router/sheets';
@@ -42,9 +42,9 @@ export type SectionDef = {
     /** Default: the pathname is `path` or below it. */
     match?: (location: Pick<Location, 'pathname' | 'search'>) => boolean;
     /** Hook; shown in the sidebar, drawer, dock and native tab. */
-    badge?: () => number | undefined;
+    useBadge?: () => number | undefined;
     /** Hook; rights and feature gates. */
-    visible?: () => boolean;
+    useVisible?: () => boolean;
     /** The section's search on a phone; default `dock`. */
     search?: 'dock' | 'header' | 'none';
     /** The section's gear opens this sheet. */
@@ -52,20 +52,25 @@ export type SectionDef = {
 };
 
 export type AccountSlot = {
+    /**
+     * The account's label ("Account"): its screen title and dock label. Not a hook: it is read
+     * while resolving a screen; called at render so the language can change. The person's name
+     * comes from `useAvatar().name`.
+     */
     title: () => string;
     /** Hook; the picture (or the initials of `name`). */
-    avatar: () => {src?: string; name: string};
+    useAvatar: () => {src?: string; name: string};
     /** A quiet second line under the title in the sidebar (an email, a plan). Hook. */
-    subtitle?: () => string | undefined;
+    useSubtitle?: () => string | undefined;
     /** The account's settings hub. */
     path: string;
     /** Hook; the desktop sidebar popup under the account card. */
-    menu?: () => MenuItem[];
+    useMenu?: () => MenuItem[];
 };
 
 export type SignedOut = {
     /** Hook; the visitor is signed out. */
-    when: () => boolean;
+    useSignedOut: () => boolean;
     /** Where a signed-out visitor of a shell route goes; `returnTo` is the full href. */
     redirect: (returnTo: string) => string;
     /**
@@ -73,7 +78,7 @@ export type SignedOut = {
      * returns something truthy the shell keeps the URL and shows the loading fallback, or the
      * node returned (a retry screen); it neither redirects nor mounts the page.
      */
-    pending?: () => ReactNode;
+    usePending?: () => ReactNode;
 };
 
 export type GlassManifest = {

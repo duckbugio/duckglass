@@ -8,7 +8,8 @@ import {
     useState,
 } from 'react';
 import {useHoverDisclosure} from '../../lib/useHoverDisclosure';
-import {Icon, type IconData, Popup} from '../../core';
+import {Icon, Popup} from '../../core';
+import {type IconSource, iconSymbol} from '../../lib/icons';
 import {ChevronDown, Xmark} from '../../lib/icons';
 import './FilterMenu.scss';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
@@ -199,7 +200,7 @@ const FilterMenuTrigger = ({
     native: ReturnType<typeof useNativeGlassControl>;
     open: boolean;
     triggerProps: ReturnType<typeof useHoverDisclosure>['triggerProps'];
-    icon: IconData;
+    icon: IconSource;
     label: string;
     accessibleLabel?: string;
     active: boolean;
@@ -234,7 +235,7 @@ type Props = {
     className?: string;
     /** A query field above the options. */
     search?: ReactNode;
-    icon: IconData;
+    icon: IconSource;
     /** Use the web popup for custom content the native picker cannot represent. */
     nativePicker?: boolean;
     value: string[];
@@ -295,7 +296,7 @@ const useFilterDisclosure = (props: Props & FilterTriggerState) => {
         filterRail: true,
         label: triggerLabel,
         // The web icon replaces this placeholder.
-        symbol: mobile ? '' : 'line.3.horizontal.decrease',
+        symbol: mobile ? '' : iconSymbol(props.icon, 'line.3.horizontal.decrease'),
         compact: false,
         disclosure: true,
         selected: active,

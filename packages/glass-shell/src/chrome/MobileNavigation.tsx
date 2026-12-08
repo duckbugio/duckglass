@@ -2,9 +2,9 @@ import {useLayoutMedia} from '@duckbug/glass-ui';
 import {
     MobileSearchDockTarget,
     MobileToolbarScopeContext,
-    SearchFieldSkeleton,
     useMobileSearchDocked,
-} from '@duckbug/glass-ui/page';
+} from '@duckbug/glass-ui/internal';
+import {SearchFieldSkeleton} from '@duckbug/glass-ui/page';
 import {isIPad, useSideBar} from '@duckbug/glass-ui/platform';
 import {type CSSProperties, useLayoutEffect, useRef, useState} from 'react';
 import {useManifest, useScreen} from '../app/context';

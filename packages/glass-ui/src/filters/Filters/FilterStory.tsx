@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Persons} from '../../lib/icons';
 import {FilterMenu} from '../FilterMenu/FilterMenu';
-import {Filters} from './Filters';
+import {Filters} from './FilterBar';
 
 const LABELS = ['Status', 'Author', 'Review'];
 const EMPTY = LABELS.map(() => [] as string[]);

@@ -36,9 +36,9 @@ function createSession(initial: 'restoring' | 'retry' | 'in' | 'out') {
         manifest: {
             ...billing,
             signedOut: {
-                when: useSignedOut,
+                useSignedOut,
                 redirect: (returnTo: string) => `/sign-in?returnTo=${encodeURIComponent(returnTo)}`,
-                pending: useRestoring,
+                usePending: useRestoring,
             },
         } satisfies GlassManifest,
     };

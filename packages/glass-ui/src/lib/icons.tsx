@@ -38,12 +38,54 @@ export function SvgIcon({
     );
 }
 
-/** A component for one icon, for places that take an icon component. */
-export function iconComponent(icon: GlassIcon): ComponentType<SvgIconProps> {
-    const Component = (props: SvgIconProps) => <SvgIcon icon={icon} {...props} />;
-    Component.displayName = `Icon(${icon.name})`;
+/** An icon component that carries its `GlassIcon`, so a native surface can read the SF Symbol. */
+export type GlassIconComponent = ComponentType<SvgIconProps> & {readonly glassIcon: GlassIcon};
+
+/**
+ * What an `icon` prop of the kit takes: a `GlassIcon` (its SF Symbol is the native control's
+ * symbol) or an icon component (`iconComponent(glassIcon)` keeps the symbol; any other
+ * component draws on the web and leaves the native symbol to the kit's default).
+ */
+export type IconSource = GlassIcon | ComponentType<SVGProps<SVGSVGElement>>;
+
+const components = new WeakMap<GlassIcon, GlassIconComponent>();
+
+/** A component for one icon, for places that take an icon component. One per icon. */
+export function iconComponent(icon: GlassIcon): GlassIconComponent {
+    const cached = components.get(icon);
+    if (cached) return cached;
+    const Component = Object.assign((props: SvgIconProps) => <SvgIcon icon={icon} {...props} />, {
+        displayName: `Icon(${icon.name})`,
+        glassIcon: icon,
+    });
+    components.set(icon, Component);
     return Component;
 }
+
+/** True for a `GlassIcon` value (as opposed to an icon component). */
+export const isGlassIcon = (source: unknown): source is GlassIcon =>
+    typeof source === 'object' &&
+    source !== null &&
+    typeof (source as GlassIcon).body === 'string' &&
+    typeof (source as GlassIcon).symbol === 'string';
+
+/** The component that draws an icon source. */
+export const iconData = (source: IconSource): ComponentType<SVGProps<SVGSVGElement>> =>
+    isGlassIcon(source) ? iconComponent(source) : source;
+
+/** The GlassIcon behind an icon source, when it has one. */
+export const glassIconOf = (source: IconSource | null | undefined): GlassIcon | undefined => {
+    if (!source) return undefined;
+    if (isGlassIcon(source)) return source;
+    return (source as Partial<GlassIconComponent>).glassIcon;
+};
+
+/** The SF Symbol of an icon source; `fallback` when it carries none. */
+export const iconSymbol = (source: IconSource | null | undefined, fallback = ''): string => {
+    const symbol = glassIconOf(source)?.symbol;
+    if (symbol) return symbol;
+    return fallback;
+};
 
 // The kit's internal icon components, named as at their call sites.
 export const ArrowDown = iconComponent(icons.arrowDown);
@@ -100,4 +142,10 @@ export const SearchIcon = ({size = 18, ...props}: SvgIconProps) => (
 );
 export const TriangleExclamation = TriangleAlert;
 export const Xmark = X;
+/** The web Back arrow; native Back is the system chevron. */
+export const BackArrow = iconComponent({
+    ...icons.arrowLeft,
+    name: 'back-arrow',
+    symbol: 'chevron.left',
+});
 export const Magnifier = SearchIcon;
