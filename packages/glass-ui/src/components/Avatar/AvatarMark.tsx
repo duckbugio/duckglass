@@ -9,7 +9,7 @@ import './AvatarMark.scss';
  * How the work of the person in charge stands, as the one rule of the avatar's corner (build
  * 1362): nothing to see (done, canceled, waiting, on track) has no badge; running is a small
  * pulse; a decision or a warning is a yellow ⚠; an error is a red !. `locked`: the feature is
- * not in the plan (D-134): the avatar dims and a lock stands on its corner.
+ * not in the plan: the avatar dims and a lock stands on its corner.
  */
 export type AvatarMarkState = 'quiet' | 'running' | 'attention' | 'error' | 'locked';
 

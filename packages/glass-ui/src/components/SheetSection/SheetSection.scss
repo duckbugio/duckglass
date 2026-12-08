@@ -1,0 +1,374 @@
+@use '../../styles/divider';
+@use '../../styles/variables' as app-vars;
+@use '../../styles/scrollEdge';
+
+.dg-sheet-section {
+    display: grid;
+    gap: var(--dg-space-2);
+    min-width: 0;
+    margin-top: var(--dg-space-6);
+
+    &__progress {
+        padding-inline: var(--dg-space-4);
+    }
+
+    &[data-heading='content'] {
+        gap: var(--dg-space-3);
+    }
+
+    &[data-heading='content'] &__header,
+    &[data-heading='content'] &__progress {
+        padding-inline: 0;
+    }
+
+    &__header {
+        display: flex;
+        min-height: 20px;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--dg-space-3);
+        padding-inline: var(--dg-space-4);
+
+        h3 {
+            display: flex;
+            min-width: 0;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--dg-space-2);
+            margin: 0;
+            color: var(--dg-sheet-muted, var(--dg-ui-muted));
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 18px;
+        }
+
+        // The heading of a page that is read: iOS Title 3, above body text and well apart
+        // from the previous block.
+        [data-heading='content'] > & h3 {
+            color: var(--dg-sheet-text, var(--dg-ui-text));
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 25px;
+        }
+
+        // A quiet action of the whole block; its touch area is larger than the text.
+        .dg-ui-button {
+            min-height: 28px;
+            margin-block: -5px;
+            padding: 0;
+            color: var(--dg-sheet-accent, var(--dg-ui-accent));
+            background: transparent;
+            box-shadow: none;
+        }
+    }
+}
+
+.dg-sheet-section .dg-sheet-group,
+.dg-sheet-group.dg-sheet-group--rows {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0;
+
+    > * {
+        box-sizing: border-box;
+        flex: none;
+        min-height: 48px;
+        align-content: center;
+        padding-block: var(--dg-space-3);
+    }
+
+    > :not(:last-child) {
+        @include divider.edge(bottom);
+    }
+
+    > .dg-sheet-section__row-button.dg-ui-button {
+        justify-content: center;
+        padding: 0;
+        border-radius: 0;
+        color: var(--dg-sheet-accent, var(--dg-ui-accent));
+        background: transparent;
+        box-shadow: none;
+    }
+
+    > .dg-sheet-section__row-button.dg-ui-button--danger {
+        color: var(--dg-text-danger);
+    }
+
+    > .dg-sheet-section__row-button.dg-ui-button:disabled {
+        color: var(--dg-sheet-muted, var(--dg-ui-muted));
+    }
+
+    // The block is the field's frame.
+    :is(.dg-textarea, .dg-field__control) {
+        padding-inline: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    > .dg-textarea,
+    > :has(> .dg-textarea) {
+        padding-block: 0;
+    }
+}
+
+.dg-sheet-fact {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--dg-space-3);
+    padding-inline: 0;
+    border: 0;
+    color: var(--dg-sheet-text, var(--dg-ui-text));
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    line-height: 20px;
+    text-align: start;
+    text-decoration: none;
+
+    &:is(button, a) {
+        cursor: var(--dg-cursor-action, pointer);
+    }
+
+    > .dg-icon,
+    > svg {
+        flex: none;
+        color: var(--dg-sheet-muted, var(--dg-ui-muted));
+    }
+
+    &__label {
+        flex: none;
+        max-width: 45%;
+    }
+
+    &__value {
+        flex: 1;
+        min-width: 0;
+        color: var(--dg-sheet-muted, var(--dg-ui-muted));
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    // A fact that is only its name ("Unpublished changes") takes the whole row; it wraps
+    // between words, never inside one.
+    &__label:has(+ .dg-sheet-fact__value:empty) {
+        flex: 1;
+        max-width: none;
+    }
+
+    &__value:empty {
+        flex: none;
+    }
+}
+
+/* A group of one section: rows on one surface under their heading. */
+
+.dg-sheet-group {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--dg-space-3) var(--dg-space-4);
+    border-radius: var(--dg-radius-md);
+    background: var(
+        --dg-sheet-group-bg,
+        color-mix(in sRGB, var(--dg-text-primary) 4%, transparent)
+    );
+}
+
+.dg-sheet-tabs {
+    flex: none;
+
+    &__list.dg-tabs {
+        display: flex;
+        width: 100%;
+        flex: 0 0 auto;
+        padding: var(--dg-space-3) var(--dg-sheet-inset, var(--dg-space-6));
+        gap: var(--dg-space-2);
+        overflow: auto hidden;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        scrollbar-width: none;
+    }
+
+    &__list.dg-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    &__list .dg-tab {
+        flex-shrink: 0;
+        min-height: 34px;
+        padding: 0 var(--dg-space-3);
+        border: 0;
+        border-radius: var(--dg-radius-pill);
+        color: var(--dg-sheet-text, var(--dg-ui-text));
+        background: var(
+            --dg-sheet-group-bg,
+            color-mix(in sRGB, var(--dg-text-primary) 4%, transparent)
+        );
+        box-shadow: none;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    &__list .dg-tab[aria-selected='true'] {
+        color: var(--dg-sheet-accent, var(--dg-ui-accent));
+        background: color-mix(
+            in sRGB,
+            var(--dg-sheet-accent, var(--dg-ui-accent)) 14%,
+            transparent
+        );
+    }
+
+    &__tab {
+        flex: none;
+    }
+
+    // The system draws the segments in place of the strip.
+    &[data-native-active] {
+        height: 40px;
+        margin: var(--dg-space-2) var(--dg-sheet-inset, var(--dg-space-6)) var(--dg-space-3);
+
+        .dg-sheet-tabs__list {
+            visibility: hidden;
+        }
+    }
+}
+
+@media (max-width: app-vars.$app-layout-phone-max-width) {
+    .dg-sheet-tabs__list .dg-tab__icon {
+        display: none;
+    }
+}
+
+// In a native sheet the content scrolls under the whole header, as a page under its bar: the
+// header and tabs stay on top, and the content fades out across their height by the same
+// eased curve. A mask, not a colour: UIKit's own sheet material lies under the webview.
+
+// The same specificity as the sheet's own edge fades, which this one replaces.
+
+body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet {
+    // The title and the header's buttons stay above the content passing under them.
+    .dg-dialog__header > h2,
+    .dg-dialog__close,
+    .dg-dialog__header-actions {
+        z-index: 3;
+    }
+
+    .dg-dialog__header > h2 {
+        position: relative;
+    }
+
+    // Boxes between the dialog and the content would cut it at the header; it scrolls itself.
+    .dg-dialog :has([data-sheet-under-header]) {
+        overflow: visible;
+    }
+
+    [data-sheet-under-header] {
+        // Hidden behind the close button and the title, as under a page's nearly opaque
+        // bar; then the eased falloff across the header's last stretch and the tabs.
+        --dg-sheet-hidden: max(0px, calc(var(--dg-sheet-overlap, 0px) - 16px));
+        --dg-sheet-fade: max(32px, calc(var(--dg-sheet-top-extent, 0px) - var(--dg-sheet-hidden)));
+
+        $top: linear-gradient(
+            to bottom,
+            transparent var(--dg-sheet-hidden),
+            rgb(0 0 0 / 0.027) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.1),
+            rgb(0 0 0 / 0.053) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.2),
+            rgb(0 0 0 / 0.136) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.3),
+            rgb(0 0 0 / 0.286) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.4),
+            rgb(0 0 0 / 0.483) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.5),
+            rgb(0 0 0 / 0.689) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.6),
+            rgb(0 0 0 / 0.847) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.7),
+            rgb(0 0 0 / 0.941) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.8),
+            rgb(0 0 0 / 0.983) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.9),
+            #000 calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade))
+        );
+        $bottom: scrollEdge.mask(bottom, var(--dg-sheet-footer-height, 22px));
+
+        position: relative;
+        margin-top: calc(var(--dg-sheet-overlap, 0px) * -1);
+
+        > .dg-sheet-tabs {
+            position: absolute;
+            z-index: 2;
+            top: var(--dg-sheet-overlap, 0px);
+            inset-inline: 0;
+        }
+
+        .dg-scroll-area__viewport {
+            padding-top: var(--dg-sheet-top-extent, 0px);
+            scroll-padding-top: var(--dg-sheet-top-extent, 0px);
+        }
+
+        .dg-scroll-area--fade-top {
+            mask-image: $top;
+        }
+
+        .dg-scroll-area--fade-top.dg-scroll-area--fade-bottom {
+            mask-image: $top, $bottom;
+            mask-composite: intersect;
+        }
+    }
+}
+
+// An action row of a group lines its icon up with the group's text: the group's inset is
+// the row's, never a second one inside it. It reads at the size of the group's other rows
+// (`.dg-sheet-fact`): 15px text, a 20px icon, 48px tall.
+
+.dg-sheet-group > .dg-settings-row {
+    min-height: 48px;
+    padding-inline: 0;
+    background: transparent;
+    font-size: 15px;
+    line-height: 20px;
+
+    .dg-settings-row__main {
+        gap: var(--dg-space-3);
+        line-height: 20px;
+
+        .dg-icon {
+            width: 20px;
+            height: 20px;
+        }
+    }
+}
+
+/* A long value stands under its label (SheetFact `stacked`, a long SheetData value). */
+
+.dg-sheet-fact--stacked {
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    > .dg-sheet-fact__label {
+        flex: 1;
+        max-width: none;
+    }
+
+    > .dg-sheet-fact__value {
+        flex: 1 0 100%;
+        order: 2;
+        text-align: start;
+    }
+}
+
+/* Raw data as rows (SheetData): a long value is read as code. */
+
+.dg-sheet-data__row[data-long] {
+    > .dg-sheet-data__value {
+        font-family: var(--dg-font-mono);
+        font-size: 13px;
+        line-height: 18px;
+        text-align: start;
+        white-space: pre-wrap;
+    }
+}
+
+.dg-sheet-data__key {
+    overflow-wrap: anywhere;
+}
+
+.dg-sheet-data__copy {
+    flex: none;
+}

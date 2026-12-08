@@ -1,0 +1,51 @@
+.dg-sheet-footer {
+    flex: none;
+}
+
+.dg-modal--sheet :has(> .dg-sheet-footer) {
+    position: relative;
+
+    > .dg-sheet-footer {
+        position: absolute;
+        z-index: 5;
+        inset: auto 0 0;
+        pointer-events: none;
+
+        button {
+            pointer-events: auto;
+        }
+    }
+
+    // Outranks the bottom inset of every sheet's own scroll area.
+    > .dg-scroll-area.dg-scroll-area.dg-scroll-area.dg-scroll-area .dg-scroll-area__viewport {
+        --dg-scroll-bottom: calc(var(--dg-sheet-footer-height, 0px) + 12px);
+
+        scroll-padding-bottom: var(--dg-scroll-bottom);
+    }
+}
+
+/* Over scrolling content a disabled action pales towards the sheet instead of letting the
+   content through. */
+
+.dg-modal--sheet .dg-sheet-footer {
+    --dg-sheet-footer-page: #f2f2f7;
+
+    .dg-ui-button:is(:disabled, [aria-disabled='true']) {
+        background:
+            linear-gradient(
+                color-mix(in sRGB, var(--dg-sheet-footer-page) 50%, transparent),
+                color-mix(in sRGB, var(--dg-sheet-footer-page) 50%, transparent)
+            ),
+            var(--dg-action-bg, var(--dg-surface-solid));
+        opacity: 1;
+    }
+
+    .dg-ui-button--secondary:is(:disabled, [aria-disabled='true']) {
+        color: var(--dg-text-secondary);
+        background: var(--dg-surface-solid);
+    }
+}
+
+.dg-root_theme_dark .dg-modal--sheet .dg-sheet-footer {
+    --dg-sheet-footer-page: #1c1c1e;
+}

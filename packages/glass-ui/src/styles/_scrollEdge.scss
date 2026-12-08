@@ -35,7 +35,7 @@
 // long enough not to read as a line.
 
 // A header whose title and controls stand on their own glass (the native shells), as a
-// messenger's top edge (D-092): the canvas only tints what scrolls under it, and the eased
+// messenger's top edge: the canvas only tints what scrolls under it, and the eased
 // fade runs over the whole header (status area, title row, filter row), so there is no band
 // and no lower edge. 78% of the canvas with a 12 px blur holds through the status area,
 // then falls by the eased curve from the top of the title row to nothing at the bottom:

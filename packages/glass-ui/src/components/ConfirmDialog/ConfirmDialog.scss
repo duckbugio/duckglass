@@ -1,0 +1,15 @@
+.dg-confirm-dialog--danger .dg-dialog__footer .dg-ui-button--danger {
+    color: #fff;
+    border-color: color-mix(in sRGB, var(--dg-ui-danger) 85%, #fff);
+    background: var(--dg-ui-danger);
+    box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-confirm-dialog--danger .dg-dialog__footer .dg-ui-button--danger:hover:not(:disabled) {
+        color: #fff;
+        border-color: var(--dg-ui-danger);
+        background: color-mix(in sRGB, var(--dg-ui-danger) 88%, #000);
+        box-shadow: none;
+    }
+}

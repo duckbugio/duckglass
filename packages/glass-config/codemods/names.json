@@ -15,6 +15,7 @@
     "WorkspaceActionsMenu": "ActionsMenu",
     "WorkspaceSettingsButton": "SettingsButton",
     "WorkspaceDetailLayer": "DetailSheet",
+    "WorkspaceDetailSize": "DetailSheetSize",
     "WorkspaceList": "List",
     "WorkspaceRecordList": "RecordList",
     "WorkspaceChoiceItem": "ChoiceItem",

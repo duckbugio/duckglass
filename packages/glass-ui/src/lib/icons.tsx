@@ -46,7 +46,9 @@ export function iconComponent(icon: GlassIcon): ComponentType<SvgIconProps> {
 }
 
 // The kit's internal icon components, named as at their call sites.
+export const ArrowDown = iconComponent(icons.arrowDown);
 export const ArrowLeft = iconComponent(icons.arrowLeft);
+export const ArrowUpRightFromSquare = iconComponent(icons.externalLink);
 export const Check = iconComponent(icons.check);
 export const ChevronDown = iconComponent(icons.chevronDown);
 export const ChevronLeft = iconComponent(icons.chevronLeft);
@@ -61,7 +63,9 @@ export const FileText = iconComponent(icons.fileText);
 export const Info = iconComponent(icons.info);
 export const List = iconComponent(icons.list);
 export const Lock = iconComponent(icons.lock);
+export const Minus = iconComponent(icons.minus);
 export const Persons = iconComponent(icons.users);
+export const Plus = iconComponent(icons.plus);
 export const SearchIcon = ({size = 18, ...props}: SvgIconProps) => (
     <SvgIcon icon={icons.search} size={size} {...props} />
 );

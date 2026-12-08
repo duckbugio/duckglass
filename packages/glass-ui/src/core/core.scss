@@ -1632,7 +1632,7 @@ html.dg-native-shell_ios .dg-check__mark {
     box-shadow: var(--dg-drawer-shadow);
 }
 
-// A compact sheet (WorkspaceDetailLayer `size="compact"`, D-135): settings and actions on a
+// A compact sheet (DetailSheet `size="compact"`): settings and actions on a
 // wide window are a centred card of about 700 px over a dimmed backdrop, as a macOS sheet, sized
 // to its content up to the window. Phones render the bottom sheet and never get here.
 
