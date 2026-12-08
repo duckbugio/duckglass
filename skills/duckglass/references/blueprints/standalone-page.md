@@ -19,7 +19,7 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |
-| 1 | Route | `manifest.route({layout: 'standalone'})`, no `section` | No sidebar, header, dock or drawer; the kit's own background, not the shell canvas |
+| 1 | Route | `manifest.route({layout: 'standalone'})`, no `section` | No sidebar, header, dock or drawer; the shell's canvas (the launch screen's colour) |
 | 2 | Frame | `StandalonePage` (`@duckbug/glass-shell`): a centred panel of at most 520 px on the canvas, with `header`, `notice`, `secondary` and `footer` slots | One task. Nothing else on the page |
 | 3 | Brand | The app's mark and name (`Text variant="header-1"`) | The logo is the header; no title bar, no Close button |
 | 4 | Form | `TextInput`, `Button` (one primary), `Alert` for a failure; a consent as `Switch` rows of one group | Fields in the order they are filled |
@@ -30,13 +30,16 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 
 - **Signed out**: `manifest.signedOut.useSignedOut` tells the shell; a visitor of any
   route is sent to `redirect(returnTo)`. After signing in the page navigates to
-  `returnTo` with `useNavigation().navigate(returnTo ?? '/', {replace: true})`.
+  `useReturnTo()` (`@duckbug/glass-shell`: the `returnTo` parameter if it is a path of
+  this app, else `/`) with `useNavigation().navigate(returnTo, {replace: true})`.
   `returnTo` is kept across sign-up and a second factor.
 - **Session restore**: while `signedOut.usePending` is truthy the shell keeps the URL
   and shows the loading fallback; the sign-in page does not flash.
 - **Submit** shows `Button loading`; a failure is an `Alert` above the button; values
   stay.
-- **Actions are links** with `href`, never `onClick` navigation.
+- **The next step of a result state is a link** (`Button href`); a submit is a button
+  whose `onClick` runs the request and then moves with `useNavigation().navigate`. Never
+  react-router's `useNavigate` (lint: `glass/no-router-navigation`).
 - **A page opened by a link by a guest** ends in a centred state; it does not offer
   Close or Back, and does not repeat its title in a header.
 - **No chrome means no chrome**: do not draw a header, a footer bar or a tab strip to
@@ -56,7 +59,7 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 
 | Desktop web, macOS | Phone web, iPhone | iPad | iPhone Duo |
 | --- | --- | --- | --- |
-| A centred column of form width on the kit's background; the macOS titlebar area stays clear | Full width in the gutter; the keyboard does not cover the focused field or the submit; safe areas are the shell's | Form width, centred | Closed: phone. Open: centred, clear of the side status bar |
+| A centred column of form width on the shell's canvas; the macOS titlebar area stays clear | Full width in the gutter; the keyboard does not cover the focused field or the submit; safe areas are the shell's | Form width, centred | Closed: phone. Open: centred, clear of the side status bar |
 
 The page sets no safe-area padding, no `100vh` height and no fixed footer. If the
 column does not centre or clears an inset wrongly, that is a kit question

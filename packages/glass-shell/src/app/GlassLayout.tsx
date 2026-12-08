@@ -227,7 +227,8 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     const screen = useScreen(location);
     useDocumentTitle();
     useMobileScrollbars();
-    useShellCanvas(screen.layout !== 'standalone');
+    // Standalone routes too: sign-in is the first screen after the launch screen.
+    useShellCanvas(true);
     // Hooks of a static manifest: called in the same order on every render.
     const useSignedOut = manifest.signedOut?.useSignedOut ?? signedIn;
     const useSessionPending = manifest.signedOut?.usePending ?? notPending;

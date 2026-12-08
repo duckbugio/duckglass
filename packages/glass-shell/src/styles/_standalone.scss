@@ -10,7 +10,9 @@
     padding: max(32px, env(safe-area-inset-top, 0px), var(--dg-native-macos-content-top-inset, 0px))
         max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px))
         max(24px, env(safe-area-inset-left, 0px));
-    background: var(--dg-canvas);
+    // The shell's canvas, as the launch screen and the splash before it: a signed-out cold
+    // start shows one colour from the launch screen to the page and on into the app.
+    background: var(--dg-shell-canvas);
     color: var(--dg-text-primary);
 
     &__header {
