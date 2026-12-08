@@ -11,7 +11,7 @@ This file only records what is this app's own.
 - Kit reference: the template app's screen for this archetype; captures in
   `references/short-form-dialog/`.
 - This app's reference section: <section id, once the owner has named one>.
-- Known defects of the reference (do not copy): none recorded.
+- Known defects of the reference (do not copy): none recorded. Status per file: `references/README.md`.
 
 ## Anatomy
 

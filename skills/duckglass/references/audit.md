@@ -86,13 +86,19 @@ References in `templates/app/design/references/`, as
 
 | Blueprint | web, web-mobile | iphone | ipad | Duo | macos |
 | --- | --- | --- | --- | --- | --- |
-| list-detail-sheet | `list-web-*`, `list-web-mobile-*` | `list-iphone-*`, `filtered-iphone-light`, `search-iphone-light`, `search-keyboard-iphone-light` | `list-ipad-*` | `list-open-duo-*`, `list-closed-duo-*`, `sheet-{open,half-open,closed}-duo-light` | none |
-| entity-detail-sheet | none | `record-iphone-*`, `discard-guard-iphone-dark`, `swipe-guard-iphone-light` | none | `sheet-*-duo-light` above | none |
-| settings-hub | none | `hub-iphone-*`, `destination-iphone-dark` | none | none | none |
-| settings-form-sheet | none | `settings-layer-iphone-*` | none | none | none |
-| menus | none | `row-menu-iphone-*`, `sheet-menu-iphone-*`, `filter-picker-iphone-light` | none | none | none |
-| chrome-navigation | none | `drawer-iphone-dark` | none | none | none |
-| short-form-dialog, standalone-page, filters | none | none | none | none | none |
+| list-detail-sheet | `list-*`, `loading-*`, `empty-*`, `filtered-zero-*`, `long-*`, `failed-*`, `no-access-*`, `locked-*` | `list-iphone-*`, `filtered-iphone-light`, `search-iphone-light` | `list-ipad-*` | `list-closed-duo-*`, `sheet-{open,half-open,closed}-duo-light` | `list-macos-dark` |
+| entity-detail-sheet | `record-web-*`, `history-web-*` and their `web-mobile` pairs | `record-iphone-*`, `history-iphone-dark`, `discard-guard-iphone-dark`, `swipe-guard-iphone-light` | `record-ipad-light` | `sheet-*-duo-light` above | none |
+| settings-hub | `hub-*`, `destination-web-mobile-*`, `preferences-*` | `hub-iphone-*`, `destination-iphone-*` | none | none | none |
+| settings-form-sheet | `settings-layer-*` | `settings-layer-iphone-*` | none | none | none |
+| short-form-dialog | `new-invoice-*` | `new-invoice-iphone-*` | none | none | none |
+| standalone-page | `login-*` | none | none | none | none |
+| menus | `row-menu-web-*`, `sheet-menu-web-*` | `row-menu-iphone-*`, `sheet-menu-iphone-*`, `filter-picker-iphone-light` | `row-menu-ipad-light` | none | none |
+| chrome-navigation | `drawer-web-mobile-*` | `drawer-iphone-dark` | `rail-ipad-*` | none | none |
+| filters | `facet-menu-web-*`, `filter-sheet-web-mobile-*` | see menus | `facet-menu-ipad-light` | none | none |
+
+Before pairing, read the file's status in `references/README.md`: a `defect` row
+(`list-open-duo-*`, `search-keyboard-iphone-light`, `destination-web-*`) is not a reference, and
+a `to check` row predates the last change of its screen.
 
 `*` is `light` and `dark`. Where the table says none, there is no reference yet: compare
 against the blueprint and say in the report that no reference was available.

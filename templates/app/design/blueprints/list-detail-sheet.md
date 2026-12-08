@@ -11,7 +11,7 @@ This file only records what is this app's own.
 - Kit reference: the template app's screen for this archetype; captures in
   `references/list-detail-sheet/`.
 - This app's reference section: <section id, once the owner has named one>.
-- Known defects of the reference (do not copy): none recorded.
+- Known defects of the reference (do not copy): `list-open-duo-*` (8c: the battery ring over "Create invoice" in the open posture) and `search-keyboard-iphone-light` (S5: drawn with the Dynamic Island). Status per file: `references/README.md`.
 
 ## Anatomy
 

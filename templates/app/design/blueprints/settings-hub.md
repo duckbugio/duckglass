@@ -11,7 +11,7 @@ This file only records what is this app's own.
 - Kit reference: the template app's screen for this archetype; captures in
   `references/settings-hub/`.
 - This app's reference section: <section id, once the owner has named one>.
-- Known defects of the reference (do not copy): none recorded.
+- Known defects of the reference (do not copy): `destination-web-*` (8e-desktop: on the desktop a destination has no Back and no heading). Status per file: `references/README.md`.
 
 ## Anatomy
 
