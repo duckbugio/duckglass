@@ -1,0 +1,65 @@
+import {NativeGlassNavigation} from '@duckbug/glass-ui/native';
+import {useNativeChromeScope} from '@duckbug/glass-ui/page';
+import {useMemo} from 'react';
+import {useLocation} from 'react-router';
+import type {NavItem as NavItemData} from '../manifest/nav';
+import {t} from '../intl';
+import {NavItem} from './NavItem';
+import {scrollMobilePageToTop} from './scrollToTop';
+import {useNativeTabAnimations} from './useNativeTabAnimations';
+
+/** The dock: the system tab bar on iOS, its HTML counterpart elsewhere. Re-tap scrolls to top. */
+export const BottomNavigation = ({
+    items,
+    selectedId,
+    trailingInset = 0,
+    searchExpanded = false,
+}: {
+    items: NavItemData[];
+    selectedId: string | null;
+    trailingInset?: number;
+    searchExpanded?: boolean;
+}) => {
+    const animations = useNativeTabAnimations(items);
+    const nativeScope = useNativeChromeScope();
+    const {pathname} = useLocation();
+    const activeHref = items.find(({id}) => id === selectedId)?.href;
+    const atTabRoot = activeHref?.split('?')[0] === pathname.replace(/\/$/, '');
+    const nativeItems = useMemo(
+        () =>
+            items.map((item) => ({
+                ...item,
+                symbol: item.icon.symbol || 'circle',
+                imageTemplate: !item.avatar,
+                animation: item.avatar ? undefined : animations[item.id],
+            })),
+        [items, animations],
+    );
+    return (
+        <NativeGlassNavigation
+            id={`${nativeScope ?? ''}dg-mobile-tabs`}
+            items={nativeItems}
+            selectedId={selectedId ?? undefined}
+            onReselect={atTabRoot ? scrollMobilePageToTop : undefined}
+            compact
+            trailingInset={trailingInset}
+            hidden={searchExpanded}
+            label={t('menu')}
+            className="dg-bottom-navigation"
+        >
+            <div className="dg-bottom-navigation__scroller">
+                {items.map((item) => (
+                    <NavItem
+                        key={item.id}
+                        item={item}
+                        active={selectedId === item.id}
+                        collapsed
+                        onReselect={atTabRoot ? scrollMobilePageToTop : undefined}
+                        badgeOrder={{enter: 0, exit: 0}}
+                        className={`dg-bottom-navigation__item${selectedId === item.id ? ' dg-bottom-navigation__item_active' : ''}`}
+                    />
+                ))}
+            </div>
+        </NativeGlassNavigation>
+    );
+};

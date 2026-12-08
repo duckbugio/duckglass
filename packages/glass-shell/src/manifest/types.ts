@@ -1,0 +1,92 @@
+import type {GlassIcon} from '@duckbug/glass-icons';
+import type {NavigationItem} from '@duckbug/glass-native';
+import type {MenuItem} from '@duckbug/glass-ui';
+import type {ComponentType, ReactNode} from 'react';
+import type {Location} from 'react-router';
+import type {SheetDef} from '../router/sheets';
+
+/** A group of sections: one run of the sidebar, one dock on a phone. */
+export type NavGroup = {id: string; title?: () => string};
+
+/** What an `IconAnimation.render` component receives. */
+export type IconAnimationProps = {
+    /** The section's icon, for the still frame. */
+    icon: GlassIcon;
+    /** The pointer or keyboard focus is on the item. */
+    active: boolean;
+    /** Grows on every selection, so the animation can replay. */
+    replay: number;
+    size: number;
+};
+
+/**
+ * Optional selection motion of a section icon. `render` draws the icon on the web (sidebar,
+ * drawer, dock); `native` loads the frames of the native tab bar (iOS). Without it the shell
+ * draws the still `GlassIcon` everywhere.
+ */
+export type IconAnimation = {
+    render?: ComponentType<IconAnimationProps>;
+    native?: () => Promise<NavigationItem['animation'] | undefined>;
+};
+
+export type SectionDef = {
+    id: string;
+    group: string;
+    /** Called at render, so the language can change. */
+    title: () => string;
+    /** Root route of the section, a real href. */
+    path: string;
+    /** SVG + SF Symbol: one artwork on every surface. */
+    icon: GlassIcon;
+    iconAnimation?: IconAnimation;
+    /** Default: the pathname is `path` or below it. */
+    match?: (location: Pick<Location, 'pathname' | 'search'>) => boolean;
+    /** Hook; shown in the sidebar, drawer, dock and native tab. */
+    badge?: () => number | undefined;
+    /** Hook; rights and feature gates. */
+    visible?: () => boolean;
+    /** The section's search on a phone; default `dock`. */
+    search?: 'dock' | 'header' | 'none';
+    /** The section's gear opens this sheet. */
+    settings?: SheetDef;
+};
+
+export type AccountSlot = {
+    title: () => string;
+    /** Hook; the picture (or the initials of `name`). */
+    avatar: () => {src?: string; name: string};
+    /** A quiet second line under the title in the sidebar (an email, a plan). Hook. */
+    subtitle?: () => string | undefined;
+    /** The account's settings hub. */
+    path: string;
+    /** Hook; the desktop sidebar popup under the account card. */
+    menu?: () => MenuItem[];
+};
+
+export type SignedOut = {
+    /** Hook; the visitor is signed out. */
+    when: () => boolean;
+    /** Where a signed-out visitor of a shell route goes; `returnTo` is the full href. */
+    redirect: (returnTo: string) => string;
+    /**
+     * Hook; the session is still being decided (a restore in flight, a retry offered). While it
+     * returns something truthy the shell keeps the URL and shows the loading fallback, or the
+     * node returned (a retry screen); it neither redirects nor mounts the page.
+     */
+    pending?: () => ReactNode;
+};
+
+export type GlassManifest = {
+    /** Sidebar header, window and document title. */
+    app: {name: string; mark?: ReactNode};
+    /** Order = sidebar order; one group = one dock on a phone. */
+    groups: NavGroup[];
+    sections: SectionDef[];
+    /** Section id opened at '/'. */
+    home: string;
+    /** Avatar entry closing the first group. */
+    account?: AccountSlot;
+    signedOut?: SignedOut;
+    /** Rare desktop extras above the account. */
+    sidebarFooter?: ComponentType<{collapsed: boolean}>;
+};

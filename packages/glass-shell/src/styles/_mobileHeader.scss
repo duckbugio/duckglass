@@ -1,0 +1,719 @@
+@use '../../../glass-ui/src/styles/variables' as app-vars;
+@use '../../../glass-ui/src/styles/list/controls' as workspace-controls;
+@use '../../../glass-ui/src/styles/scrollEdge';
+
+.dg-mobile-shell {
+    --mobile-header-min-heigth: var(--dg-mobile-header-height, 56px);
+    --dg-mobile-header-left-offset: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-left));
+    --dg-mobile-header-right-offset: max(
+        var(--dg-mobile-screen-padding, 16px),
+        calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+    );
+    --dg-mobile-header-control-size: var(--dg-mobile-control-height, 48px);
+    --dg-mobile-header-top-offset: 0px;
+    --dg-mobile-header-search-gap: 10px;
+    --dg-mobile-title-font-size: clamp(16px, 4.6vw, 18px);
+    --dg-ios-header-control-material: var(--dg-glass-bg);
+    --dg-ios-header-border: var(--dg-glass-border);
+    --dg-ios-header-control-bg:
+        linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.08)),
+        var(--dg-ios-header-control-material);
+    --dg-ios-header-control-bg-hover:
+        linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.1)),
+        color-mix(in sRGB, var(--dg-glass-bg) 84%, var(--dg-accent-50-solid));
+    --dg-ios-header-control-bg-active:
+        linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06)),
+        color-mix(in sRGB, var(--dg-glass-bg) 76%, var(--dg-accent-100-solid));
+    --dg-ios-header-control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), var(--dg-glass-shadow);
+    /* The dock and the search docked beside it share these edges and height. */
+    --dg-mobile-dock-left: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-left));
+    --dg-mobile-dock-right: max(
+        var(--dg-mobile-screen-padding, 16px),
+        calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+    );
+    /* Controls, padding and the 1 px rim on each edge: the search circle
+       matches the dock exactly. */
+    --dg-mobile-dock-height: calc(
+        var(--dg-mobile-dock-control-size, 50px) + 2 * var(--dg-mobile-dock-padding, 6px) + 2px
+    );
+    --dg-mobile-dock-search-gap: 8px;
+}
+
+html.dg-native-shell_ios .dg-mobile-shell {
+    // An upright foldable's tall status area (82pt) leaves no slack to pull the header into.
+    --dg-mobile-header-top-offset: max(
+        clamp(-12px, 52px - env(safe-area-inset-top, 0px), 0px),
+        min(0px, (env(safe-area-inset-top, 0px) - 70px) * 99)
+    );
+}
+
+@media (min-width: 600px) {
+    html.dg-native-shell_ios .dg-mobile-shell {
+        --dg-mobile-screen-padding: 20px;
+    }
+}
+
+/* Closed foldable: UIKit's 20pt page margin, and the bar centred on the camera. */
+
+html.dg-native-shell_ios[data-side-bar] .dg-mobile-shell {
+    --dg-mobile-screen-padding: 20px;
+    --dg-mobile-header-top-offset: 8px;
+}
+
+/* A native tab bar floats its items on a glass platter UIKit sizes. The search
+   docked beside it takes the platter's measured height and bottom edge, so the
+   circle and the bar line up on every device and text size. */
+
+.dg-mobile-shell[data-native-tab-bar='true'] {
+    --dg-mobile-dock-height: var(
+        --dg-native-tab-height,
+        calc(
+            var(--dg-mobile-dock-control-size, 50px) + 2 * var(--dg-mobile-dock-padding, 6px) + 2px
+        )
+    );
+
+    .dg-mobile-search-dock {
+        bottom: var(--dg-native-tab-bottom, var(--dg-mobile-dock-bottom-inset, 8px));
+    }
+}
+
+.dg-mobile-header-appbar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + var(--dg-mobile-header-top-offset, 8px));
+    right: var(--dg-mobile-header-right-offset, 12px);
+    left: var(--dg-mobile-header-left-offset, 12px);
+    z-index: 101;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--dg-space-2);
+    align-items: center;
+    height: var(--mobile-header-min-heigth, 50px);
+    pointer-events: none;
+}
+
+.dg-mobile-header-appbar_with-back,
+.dg-mobile-header-appbar_with-action {
+    grid-template-columns: var(--dg-mobile-header-control-size) minmax(0, 1fr) var(
+            --dg-mobile-header-control-size
+        );
+}
+
+.dg-mobile-header-glass-control {
+    @include workspace-controls.secondary;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--dg-mobile-header-control-size);
+    min-width: var(--dg-mobile-header-control-size);
+    height: var(--dg-mobile-header-control-size);
+    min-height: var(--dg-mobile-header-control-size);
+    padding: 0;
+    appearance: none;
+    text-decoration: none;
+    font: inherit;
+    border-radius: var(--dg-radius-pill);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+@media (hover: hover) {
+    .dg-mobile-header-glass-control:hover {
+        color: var(--dg-text-primary);
+        background: var(--dg-toolbar-control-hover);
+    }
+}
+
+.dg-mobile-header-glass-control:active {
+    transform: scale(0.96);
+}
+
+/* The sheen, rim and glow imitate Liquid Glass. Only where that material is
+   available; elsewhere menu/back would be glossy next to flat page actions. */
+
+.dg-mobile-header-appbar[data-glass-material='true'] .dg-mobile-header-glass-control {
+    color: var(--dg-text-primary);
+    background: var(--dg-ios-header-control-bg);
+    border: 1px solid var(--dg-ios-header-border);
+    box-shadow: var(--dg-ios-header-control-shadow);
+    /* stylelint-disable-next-line property-no-vendor-prefix -- iOS Safari/WKWebView requires vendor prefix */
+    -webkit-backdrop-filter: app-vars.$surface-blur;
+    backdrop-filter: app-vars.$surface-blur;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--dg-ios-header-control-bg-hover);
+        }
+    }
+
+    &:active {
+        background: var(--dg-ios-header-control-bg-active);
+    }
+}
+
+.dg-mobile-header-glass-control {
+    pointer-events: auto;
+    cursor: var(--dg-cursor-action, pointer);
+}
+
+.dg-mobile-header-glass-control:disabled {
+    cursor: default;
+    opacity: 0.48;
+    transform: none;
+}
+
+.dg-mobile-header-glass-control_leading {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.dg-mobile-header-glass-control_trailing {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.dg-mobile-header-title {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: var(--mobile-header-min-heigth, 50px);
+    overflow: hidden;
+    color: var(--dg-text-primary);
+    font-family: var(--dg-text-header-font-family);
+    font-size: var(--dg-mobile-title-font-size);
+    font-weight: var(--dg-text-header-font-weight);
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.dg-mobile-header-appbar_with-back .dg-mobile-header-title,
+.dg-mobile-header-appbar_with-action .dg-mobile-header-title {
+    grid-column: 2;
+}
+
+button.dg-mobile-header-title:not(.dg-mobile-header-title_action) {
+    width: 100%;
+    padding: 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Interactive header-switch "Project >  ⁇ " (Instagram-style). */
+
+.dg-mobile-header-title_action {
+    gap: var(--dg-space-1);
+    max-width: min(70vw, 280px);
+    margin-inline: auto;
+    padding: 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* One line, as in the iOS navigation bar. A name too long for it (a chat
+   thread) starts at the column edge and fades out at the end instead of
+   wrapping or breaking on an ellipsis. */
+
+.dg-mobile-header-title__label {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+
+    &[data-overflow='true'] {
+        mask-image: scrollEdge.mask(right, 28px);
+    }
+}
+
+/* A screen named after one entity (a chat thread) carries a long, specific
+   name: it takes the compact title size, as an inline iOS navigation title. */
+
+/* An entity name with a status line under it, as in the iOS navigation bar:
+   both lines stay single so the bar keeps its height. */
+
+.dg-mobile-header-title_with-subtitle {
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+
+    .dg-mobile-header-title__label {
+        max-width: 100%;
+    }
+}
+
+.dg-mobile-header-title__subtitle {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: var(--dg-space-1);
+    color: var(--dg-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+
+    svg {
+        flex: none;
+    }
+}
+
+.dg-mobile-header-title__subtitle-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-mobile-header-title__chevron {
+    flex: 0 0 auto;
+    margin-top: var(--dg-space-1);
+    color: var(--dg-text-secondary);
+}
+
+.dg-mobile-header-title_action:active {
+    opacity: 0.6;
+}
+
+.dg-bottom-navigation {
+    position: fixed;
+    right: var(--dg-mobile-dock-right);
+    bottom: var(--dg-mobile-dock-bottom-inset, 8px);
+    left: var(--dg-mobile-dock-left);
+    z-index: 900;
+    box-sizing: border-box;
+    // The dock matches the native tab bar height, so its insets stay off the scale.
+    padding: var(--dg-mobile-dock-padding, 6px);
+    overflow: hidden;
+    /* The rim stays, transparent, so both materials keep the height the
+       content reserve counts (two 1 px edges). */
+    border: 1px solid transparent;
+    border-radius: var(--dg-radius-pill);
+    background: var(--dg-toolbar-control-bg);
+    box-shadow: var(--dg-toolbar-control-shadow);
+    backdrop-filter: var(--dg-toolbar-control-backdrop-filter);
+}
+
+/* Same rule as the header controls: the sheen and rim imitate Liquid Glass and
+   only appear where that material is available. */
+
+.dg-bottom-navigation[data-glass-material='true'] {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.08)),
+        var(--dg-glass-bg);
+    border: 1px solid var(--dg-glass-border);
+    box-shadow: none;
+    backdrop-filter: app-vars.$surface-blur;
+}
+
+.dg-bottom-navigation__scroller {
+    display: flex;
+    gap: var(--dg-space-1);
+    width: 100%;
+    min-width: 0;
+}
+
+nav.dg-bottom-navigation .dg-bottom-navigation__item {
+    position: relative;
+    display: inline-flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: var(--dg-mobile-dock-control-size, 50px);
+    // The dock matches the native tab bar height, so its insets stay off the scale.
+    padding: 6px 4px;
+    color: var(--dg-text-secondary);
+    font: inherit;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--dg-radius-pill);
+    cursor: var(--dg-cursor-action, pointer);
+    /* Remove the native gray tapa flash on iOS/Android. */
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+/* hover only for real pointer: on touch gray background from :hover
+ * "Sticks" after tap (no mouseout) and reads as intermediate
+ * state instead of pure active. */
+
+@media (hover: hover) {
+    nav.dg-bottom-navigation .dg-bottom-navigation__item:hover {
+        color: var(--dg-text-primary);
+        background: var(--dg-base-simple-hover);
+    }
+}
+
+nav.dg-bottom-navigation .dg-bottom-navigation__item:active {
+    transform: translateY(1px);
+}
+
+nav.dg-bottom-navigation .dg-bottom-navigation__item_active {
+    color: var(--dg-text-accent);
+    background: var(--dg-navigation-active-hover);
+}
+
+nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item_active {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.04)), var(--dg-nav-bg);
+    box-shadow:
+        inset 0 0 0 1px var(--dg-nav-border),
+        0 6px 16px rgb(13 9 22 / 0.14);
+}
+
+@media (max-width: 390px) {
+    .dg-mobile-shell {
+        --dg-mobile-dock-control-size: var(--dg-mobile-control-height, 48px);
+        --dg-mobile-dock-padding: 5px;
+        --mobile-header-min-heigth: 52px;
+        --dg-mobile-header-left-offset: max(
+            var(--dg-mobile-inline-gutter, var(--dg-mobile-screen-padding-narrow, 12px)),
+            var(--dg-safe-left)
+        );
+        --dg-mobile-header-right-offset: max(
+            var(--dg-mobile-inline-gutter, var(--dg-mobile-screen-padding-narrow, 12px)),
+            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+        );
+        --dg-mobile-header-control-size: var(--dg-mobile-control-compact-height, 44px);
+        --dg-mobile-header-top-offset: 0px;
+        --dg-mobile-dock-left: max(
+            var(--dg-mobile-screen-padding-narrow, 12px),
+            var(--dg-safe-left)
+        );
+        --dg-mobile-dock-right: max(
+            var(--dg-mobile-screen-padding-narrow, 12px),
+            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px))
+        );
+    }
+
+    .dg-bottom-navigation__scroller {
+        gap: 0;
+    }
+
+    nav.dg-bottom-navigation .dg-bottom-navigation__item {
+        padding-inline: var(--dg-space-1);
+    }
+}
+
+.dg-mobile-header-leading {
+    display: flex;
+    grid-column: 1;
+    align-items: center;
+    gap: var(--dg-space-2);
+    pointer-events: auto;
+}
+
+.dg-mobile-header-actions,
+.dg-mobile-header-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-2);
+    min-width: 0;
+}
+
+.dg-mobile-header-actions {
+    --dg-toolbar-control-size: var(--dg-mobile-header-control-size);
+
+    grid-column: 3;
+    justify-self: end;
+    pointer-events: auto;
+}
+
+.dg-mobile-header-actions:has(.dg-mobile-header-toolbar:empty):not(
+        :has(.dg-mobile-header-glass-control)
+    ) {
+    display: none;
+}
+
+.dg-mobile-header-appbar:has(.dg-mobile-header-toolbar:not(:empty)) {
+    --header-toolbar-count: 1;
+    --header-action-count: 0;
+    --header-trailing-count: calc(var(--header-toolbar-count) + var(--header-action-count));
+    --header-side-width: calc(
+        var(--header-trailing-count) * var(--dg-mobile-header-control-size) +
+            (var(--header-trailing-count) - 1) * 6px
+    );
+
+    grid-template-columns: var(--header-side-width) minmax(0, 1fr) var(--header-side-width);
+
+    &:has(.dg-mobile-header-toolbar > :nth-child(2)) {
+        --header-toolbar-count: 2;
+    }
+
+    &:has(.dg-mobile-header-toolbar > .dg-header-action-group > :nth-child(2)) {
+        --header-toolbar-count: 2;
+    }
+
+    &:has(.dg-mobile-header-toolbar > :nth-child(3)) {
+        --header-toolbar-count: 3;
+
+        grid-template-columns: var(--dg-mobile-header-control-size) minmax(0, 1fr) var(
+                --header-side-width
+            );
+    }
+
+    &.dg-mobile-header-appbar_with-action {
+        --header-action-count: 1;
+    }
+
+    .dg-mobile-header-title {
+        grid-column: 2;
+        min-width: 0;
+        width: 100%;
+        font-size: var(--dg-mobile-title-font-size);
+        line-height: 1.15;
+    }
+}
+
+.dg-mobile-header-toolbar .dg-search-field,
+.dg-mobile-header-toolbar .dg-icon-button {
+    --dg-search-size: var(--dg-mobile-header-control-size);
+
+    width: var(--dg-mobile-header-control-size);
+    min-width: var(--dg-mobile-header-control-size);
+    height: var(--dg-mobile-header-control-size);
+    min-height: var(--dg-mobile-header-control-size);
+    margin: 0;
+    border-radius: var(--dg-radius-pill);
+}
+
+.dg-mobile-header-toolbar .dg-search-field {
+    justify-content: center;
+}
+
+.dg-mobile-header-appbar .dg-mobile-header-title {
+    transition:
+        opacity 160ms var(--dg-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+        visibility 160ms;
+}
+
+.dg-mobile-header-toolbar > :is([data-workspace-create], :has([data-workspace-create])) {
+    order: 1;
+}
+
+.dg-bottom-navigation[data-glass-enabled='false'] {
+    background: var(--dg-surface-solid);
+    backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .dg-bottom-navigation {
+        background: var(--dg-surface-solid);
+        backdrop-filter: none;
+    }
+}
+
+.dg-bottom-navigation .dg-shell-nav__label {
+    display: none;
+}
+
+/* The sidebar centres its badge with translateY(-50%). Pinned to the top of a
+   dock tab that lifted it half its height above the item, where the dock's
+   rounded clip cut it off. */
+
+.dg-bottom-navigation .dg-shell-nav__badge {
+    --dg-shell-badge-rest-transform: scale(1);
+    --dg-shell-badge-hidden-transform: scale(0.76);
+
+    top: 3px;
+    right: 4px;
+}
+
+/* On a wide web layout (a tablet, an open foldable in a browser) the dock keeps a phone's
+   tab pitch and stands centred, with the docked search circle beside it, instead of
+   stretching its tabs across the width (D-NAV-04). Both read the same edges, so moving
+   the edges moves the group. The native shells draw the system tab bar. */
+
+@media (min-width: 600px) {
+    html:not(.dg-native-shell_ios) .dg-mobile-nav {
+        --dg-mobile-dock-group: calc(
+            var(--dg-mobile-dock-items, 5) * var(--dg-mobile-dock-tab-pitch, 72px) + 2 *
+                var(--dg-mobile-dock-padding, 6px) + 2px
+        );
+        --dg-mobile-dock-left: max(
+            var(--dg-mobile-screen-padding, 16px),
+            var(--dg-safe-left),
+            calc(50% - var(--dg-mobile-dock-group) / 2)
+        );
+        --dg-mobile-dock-right: max(
+            var(--dg-mobile-screen-padding, 16px),
+            calc(var(--dg-safe-right) + var(--removed-body-scroll-bar-size, 0px)),
+            calc(50% - var(--dg-mobile-dock-group) / 2)
+        );
+    }
+
+    html:not(.dg-native-shell_ios) .dg-mobile-nav--search {
+        --dg-mobile-dock-group: calc(
+            var(--dg-mobile-dock-items, 5) * var(--dg-mobile-dock-tab-pitch, 72px) + 2 *
+                var(--dg-mobile-dock-padding, 6px) + 2px + var(--dg-mobile-dock-height) +
+                var(--dg-mobile-dock-search-gap)
+        );
+    }
+
+    /* Open, the field takes the group's place and is never narrower than a phone's dock. */
+    html:not(.dg-native-shell_ios) .dg-mobile-nav--search:has([data-search-expanded]) {
+        --dg-mobile-dock-group: max(
+            360px,
+            calc(
+                var(--dg-mobile-dock-items, 5) * var(--dg-mobile-dock-tab-pitch, 72px) + 2 *
+                    var(--dg-mobile-dock-padding, 6px) + 2px + var(--dg-mobile-dock-height) +
+                    var(--dg-mobile-dock-search-gap)
+            )
+        );
+    }
+}
+
+/* Search docked beside the tab bar, as the iOS 26 search tab: a circle at the
+   trailing edge in thumb reach. It opens into a field over the dock, above the
+   keyboard; closed, it stays a circle and marks a query that still applies.
+   Screens without a dock keep their search in the header. */
+
+.dg-mobile-nav--search .dg-bottom-navigation {
+    right: calc(
+        var(--dg-mobile-dock-right) + var(--dg-mobile-dock-height) +
+            var(--dg-mobile-dock-search-gap)
+    );
+}
+
+.dg-mobile-search-dock {
+    --dg-mobile-dock-search-height: var(--dg-mobile-dock-height);
+
+    position: fixed;
+    right: var(--dg-mobile-dock-right);
+    bottom: var(--dg-mobile-dock-bottom-inset, 8px);
+    z-index: 900;
+    display: flex;
+    justify-content: flex-end;
+    width: var(--dg-mobile-dock-height);
+    height: var(--dg-mobile-dock-search-height);
+    pointer-events: none;
+
+    &:empty {
+        display: none;
+    }
+
+    > * {
+        pointer-events: auto;
+    }
+
+    .dg-search-field {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    /* Collapsed, the search is a tab of the dock: its glyph has the tabs' size (D-NAV-01). */
+    .dg-search-field:not([data-search-expanded]) .dg-search-field__icon {
+        flex-basis: 24px;
+        width: 24px;
+        height: 24px;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    .dg-search-field--skeleton {
+        position: absolute;
+        inset-inline-end: 0;
+        background: var(--dg-search-bg);
+        animation: none;
+        pointer-events: none;
+
+        .dg-search-field__icon {
+            visibility: visible;
+        }
+    }
+
+    .dg-search-field:not([data-search-expanded]) .dg-search-field__input {
+        width: 0;
+        margin-left: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .dg-search-field:not([data-search-expanded]) .dg-search-field__clear {
+        display: none;
+    }
+
+    [data-search-value]:not([data-search-expanded])::after {
+        position: absolute;
+        top: 13px;
+        right: 13px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dg-accent-solid);
+        content: '';
+        pointer-events: none;
+    }
+}
+
+.dg-mobile-search-dock:has([data-search-expanded]) {
+    --dg-mobile-dock-search-height: min(var(--dg-mobile-dock-height), 48px);
+
+    top: calc(
+        var(--dg-visible-height, 100dvh) - var(--dg-mobile-dock-search-height) - var(
+                --dg-mobile-dock-bottom-inset,
+                8px
+            )
+    );
+    bottom: auto;
+    left: var(--dg-mobile-dock-left);
+    width: auto;
+
+    [data-search-expanded] {
+        flex: 1;
+        width: 100%;
+    }
+
+    .dg-search-field[data-search-expanded] {
+        justify-content: flex-start;
+        padding-inline: var(--dg-space-4);
+    }
+}
+
+.dg-mobile-nav:has(.dg-mobile-search-dock [data-search-expanded]) .dg-bottom-navigation {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-mobile-header-appbar .dg-mobile-header-title {
+        transition: none;
+    }
+}
+
+/* UIKit owns the dock search morph; bridge measurements describe destinations only. */
+
+html.dg-native-shell_ios .dg-mobile-search-dock [data-native-glass-active='true'] {
+    transition: none;
+}
+
+[data-native-semantic-header-active='true'] > .dg-mobile-header-title,
+[data-native-header-paint]
+    > :is(.dg-mobile-header-title, .dg-mobile-header-leading, .dg-mobile-header-actions) {
+    visibility: hidden;
+    transition: none;
+}

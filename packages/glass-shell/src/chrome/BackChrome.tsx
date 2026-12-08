@@ -1,0 +1,40 @@
+import type {BackUnderlayScreen} from '@duckbug/glass-ui/page';
+import {type ReactNode, useCallback} from 'react';
+import {MenuButton} from './MenuButton';
+import {MobileNavigation} from './MobileNavigation';
+import {MobileTopBar} from './MobileTopBar';
+import {ShellNativeGlassScope} from './nativeScope';
+
+const ignore = () => undefined;
+
+/**
+ * The chrome of the previous screen a page's own Back uncovers (a page that draws its own
+ * underlay, as a thread over its list), as the open shell draws it on a root: the menu control,
+ * title, page actions and the dock, in the shell's own metrics. Its native controls keep their
+ * surface IDs, so the destination's header and tab bar take them over in place.
+ */
+export const BackChrome = ({title, children}: {title: string; children: ReactNode}) => (
+    <ShellNativeGlassScope>
+        <div className="dg-mobile-shell dg-back-chrome" data-native-glass-layout-root>
+            <header className="dg-mobile-header">
+                <MobileTopBar
+                    pageTitle={title}
+                    menu={<MenuButton />}
+                    showBackButton={false}
+                    onBack={ignore}
+                />
+            </header>
+            <div className="dg-back-chrome__content">{children}</div>
+            <MobileNavigation />
+        </div>
+    </ShellNativeGlassScope>
+);
+
+/** The chrome a page's Back underlay draws, for `BackUnderlayChromeContext` around route content. */
+export const useBackChrome = () =>
+    useCallback(
+        ({title, children}: BackUnderlayScreen) => (
+            <BackChrome title={title}>{children}</BackChrome>
+        ),
+        [],
+    );

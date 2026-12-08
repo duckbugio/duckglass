@@ -1,0 +1,78 @@
+// The account card that heads the account menu, and the slot above it for the app's footer
+// controls (manifest.sidebarFooter). Ported from DuckBug's ProfileMenuCard and the sidebar
+// utilities row.
+
+.dg-shell-utilities {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: var(--dg-space-2);
+
+    + .dg-shell-profile {
+        margin-top: 0;
+    }
+}
+
+.dg-shell-sidebar:not(.dg-shell-sidebar--collapsed) .dg-shell-utilities[data-compact='true'] {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.dg-shell-account-card {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-3);
+    width: 100%;
+    min-width: 0;
+    min-height: 64px;
+    padding: var(--dg-space-3);
+    border-radius: 14px;
+    color: var(--dg-text-primary);
+    background: var(--dg-toolbar-control-active);
+    text-align: left;
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--dg-toolbar-control-hover);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dg-accent-line);
+        outline-offset: -2px;
+    }
+
+    &__text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        gap: var(--dg-space-1);
+    }
+
+    &__title,
+    &__subtitle {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__title {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    &__subtitle {
+        font-size: 13px;
+        line-height: 16px;
+        color: var(--dg-text-secondary);
+    }
+
+    &__chevron {
+        flex-shrink: 0;
+        color: var(--dg-text-hint);
+    }
+}

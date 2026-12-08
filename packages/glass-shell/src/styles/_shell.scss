@@ -1,0 +1,1614 @@
+@use '../../../glass-ui/src/styles/divider';
+@use '../../../glass-ui/src/styles/variables' as app-vars;
+@use '../../../glass-ui/src/styles/scrollEdge';
+@use '../../../glass-ui/src/styles/glassMaterial' as glass-material;
+
+.dg-app-shell {
+    --dg-page-gutter: 20px;
+    --dg-content-bottom-gap: 16px;
+    --dg-page-max-width: none;
+    --dg-shell-sidebar-expanded-width: 264px;
+    --dg-shell-sidebar-width: var(--dg-shell-sidebar-expanded-width);
+    --dg-web-desktop-content-top-gap: 16px;
+    --dg-shell-workspace-top-gap: var(--dg-web-desktop-content-top-gap);
+    --dg-font-family: 'Inter', -apple-system, 'BlinkMacSystemFont', 'Segoe UI', sans-serif;
+    --dg-shell-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --dg-shell-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --dg-resize-handle-color: rgba(190, 187, 198, 0.52);
+    --dg-resize-handle-active: rgba(142, 134, 153, 0.88);
+    --dg-right-rail-accent-overlay: transparent;
+
+    // The shell owns the side insets once: a foldable keeps its status bar on one side.
+    --dg-safe-left: 0px;
+    --dg-safe-right: 0px;
+
+    box-sizing: border-box;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: var(--dg-shell-sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--dg-text-primary);
+    background:
+        radial-gradient(ellipse 45% 62% at 17% 15%, rgba(190, 155, 235, 0.23), transparent 70%),
+        radial-gradient(ellipse 42% 56% at 71% 64%, rgba(161, 118, 223, 0.17), transparent 72%),
+        radial-gradient(ellipse 26% 38% at 50% 34%, rgba(255, 255, 255, 0.88), transparent 76%),
+        #f7f5fb;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    background-size: 100vw 100dvh;
+    font-family: var(--dg-font-family);
+    transition: grid-template-columns 220ms var(--dg-shell-ease-in-out);
+}
+
+.dg-app-shell::before {
+    content: '';
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: var(--dg-shell-sidebar-width);
+    height: 100dvh;
+    pointer-events: none;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    background-size: var(--dg-shell-sidebar-width) 100dvh;
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+@media (max-width: app-vars.$app-layout-phone-max-width) {
+    .dg-app-shell {
+        --dg-content-bottom-gap: 12px;
+    }
+}
+
+.dg-root_theme_dark .dg-app-shell {
+    color: #f4f1f7;
+    background:
+        radial-gradient(ellipse 31% 48% at 48% 36%, rgba(86, 22, 68, 0.32), transparent 72%),
+        radial-gradient(ellipse 42% 66% at 77% 55%, rgba(52, 34, 112, 0.36), transparent 71%),
+        radial-gradient(ellipse 39% 60% at 15% 82%, rgba(66, 42, 88, 0.18), transparent 74%),
+        radial-gradient(ellipse 28% 44% at 77% 0%, rgba(52, 18, 76, 0.22), transparent 76%) #0d0a12;
+}
+
+:where(.dg-app-shell) :where(button, input, select, textarea) {
+    font: inherit;
+}
+
+.dg-root_theme_light:has(.dg-app-shell)::after,
+.dg-root_theme_dark:has(.dg-app-shell)::after {
+    display: none;
+}
+
+.dg-app-shell:has(.dg-shell-sidebar--collapsed) {
+    --dg-shell-sidebar-width: 71px;
+}
+
+.dg-app-shell__content {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.dg-app-shell__body {
+    display: contents;
+}
+
+.dg-app-shell__route-fallback {
+    width: 100%;
+    height: 100%;
+    min-height: calc(100dvh - var(--dg-native-macos-content-top-inset, 0px));
+    background: transparent;
+}
+
+.dg-app-shell__content--scroll {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+/* Settings workspace owns its viewport-sized frame and its inner content
+ * scroll. The shell must not create a second page-level scroll container. */
+
+.dg-app-shell__content--scroll:has(.dg-page-container_island) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+}
+
+.dg-shell-sidebar {
+    position: relative;
+    z-index: 60;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: var(--dg-shell-sidebar-width);
+    height: 100%;
+    max-height: 100dvh;
+    min-height: 0;
+    padding: var(--dg-space-4) var(--dg-space-3) var(--dg-space-2);
+    overflow: visible;
+    border-right: 1px solid color-mix(in sRGB, var(--dg-text-hint) 18%, transparent);
+    color: #fff;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 38%), rgba(36, 35, 40, 0.92);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.018);
+    backdrop-filter: blur(26px) saturate(115%);
+    transition: width 220ms var(--dg-shell-ease-in-out);
+}
+
+.dg-app-shell--resizing,
+.dg-app-shell.dg-app-shell--resizing * {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.dg-app-shell--resizing,
+.dg-app-shell--resizing .dg-shell-sidebar {
+    transition: none;
+}
+
+.dg-shell-sidebar__resize-handle {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: -6px;
+}
+
+.dg-shell-sidebar__head {
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    gap: var(--dg-space-3);
+}
+
+.dg-shell-sidebar__head :is(img, .dg-shell-brand-mark) {
+    display: none;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.dg-shell-sidebar__brand-toggle {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: var(--dg-radius-sm);
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    color: var(--dg-text-hint);
+    transition:
+        color 140ms var(--dg-shell-ease-out),
+        background-color 140ms var(--dg-shell-ease-out),
+        transform 140ms var(--dg-shell-ease-out);
+}
+
+.dg-shell-sidebar__brand-toggle:active {
+    transform: scale(0.97);
+}
+
+.dg-shell-sidebar__brand-toggle :is(img, .dg-shell-brand-mark) {
+    transition:
+        opacity 140ms var(--dg-shell-ease-out),
+        filter 140ms var(--dg-shell-ease-out),
+        transform 140ms var(--dg-shell-ease-out);
+}
+
+// The icon's own styles set a position, so outrank them.
+
+.dg-shell-sidebar__brand-toggle .dg-shell-sidebar__brand-open-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    filter: blur(2px);
+    transform: translate(-50%, -50%) scale(0.94);
+    transition:
+        opacity 140ms var(--dg-shell-ease-out),
+        filter 140ms var(--dg-shell-ease-out),
+        transform 140ms var(--dg-shell-ease-out);
+}
+
+.dg-shell-sidebar__brand {
+    position: absolute;
+    right: 44px;
+    left: 10px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+        opacity 160ms var(--dg-shell-ease-out),
+        filter 160ms var(--dg-shell-ease-out),
+        transform 180ms var(--dg-shell-ease-out),
+        visibility 0s linear 0s;
+}
+
+.dg-shell-sidebar__head-actions {
+    position: absolute;
+    right: 0;
+    display: flex;
+    margin-left: 0;
+    gap: var(--dg-space-1);
+    transition:
+        opacity 160ms var(--dg-shell-ease-out),
+        transform 180ms var(--dg-shell-ease-out),
+        visibility 0s linear 0s;
+}
+
+.dg-shell-sidebar__head-button {
+    position: relative;
+    display: grid;
+    width: var(--dg-toolbar-control-size, 40px);
+    height: var(--dg-toolbar-control-size, 40px);
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: var(--dg-radius-sm);
+    color: var(--dg-text-hint);
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    transition:
+        color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-shell-sidebar__head-button:active {
+    background: var(--dg-interaction-pressed);
+}
+
+.dg-shell-nav {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dg-navigation-divider) transparent;
+    display: flex;
+    flex-direction: column;
+    // The full navigation must fit a short window, so its rows stay 6px apart.
+    gap: 6px;
+    margin-top: var(--dg-space-5);
+}
+
+// The list has its own place between the header and the footer: it never runs under
+// «Не беспокоить» and the profile, which stand on the sidebar's own surface (build 1360).
+// No fade at rest (build 1363): a short soft fade shows only at the end that has hidden
+// content, while the list scrolls under the header or the footer, as on the phone
+// (`useScrollEdges` marks the ends).
+
+.dg-shell-sidebar .dg-shell-nav {
+    --dg-nav-fade: var(--dg-space-4);
+    --dg-nav-fade-top: 0px;
+    --dg-nav-fade-bottom: 0px;
+
+    flex: 1 1 auto;
+    margin: var(--dg-space-1) calc(var(--dg-space-3) * -1) 0;
+    padding: var(--dg-nav-fade) var(--dg-space-3);
+    scroll-padding-block: var(--dg-nav-fade);
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--dg-nav-fade-top),
+        #000 calc(100% - var(--dg-nav-fade-bottom)),
+        transparent 100%
+    );
+
+    &[data-hidden-top] {
+        --dg-nav-fade-top: var(--dg-nav-fade);
+    }
+
+    &[data-hidden-bottom] {
+        --dg-nav-fade-bottom: var(--dg-nav-fade);
+    }
+}
+
+.dg-shell-sidebar__head,
+.dg-shell-sidebar__footer {
+    z-index: 1;
+}
+
+.dg-shell-sidebar__footer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+.dg-shell-nav__divider {
+    flex-shrink: 0;
+    align-self: stretch;
+    height: 1px;
+    margin: var(--dg-space-1) var(--dg-space-2) 0;
+    background: var(--dg-navigation-divider);
+}
+
+.dg-shell-nav__item {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: var(--dg-space-2);
+    padding: 0 var(--dg-space-2) 0 var(--dg-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--dg-radius-sm);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: none;
+    transition:
+        color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-shell-sidebar__head-button:focus-visible,
+.dg-shell-sidebar__brand-toggle:focus-visible,
+.dg-shell-nav__item:focus-visible,
+.dg-shell-sidebar--collapsed .dg-shell-nav__item:focus-visible {
+    outline: none;
+    color: #fff;
+    background: var(--dg-navigation-hover);
+}
+
+.dg-shell-nav__item--active:focus-visible,
+.dg-shell-sidebar--collapsed .dg-shell-nav__item--active:focus-visible {
+    background: var(--dg-navigation-active-hover);
+}
+
+.dg-shell-nav__item:active {
+    background: var(--dg-interaction-pressed);
+}
+
+.dg-shell-nav__item--active {
+    color: #fff;
+    border-color: transparent;
+    background: var(--dg-navigation-active-hover);
+    box-shadow: none;
+}
+
+.dg-shell-nav__icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+}
+
+.dg-shell-nav__badge {
+    --dg-shell-badge-enter-delay: calc(30ms + var(--dg-shell-badge-enter-order, 0) * 55ms);
+    --dg-shell-badge-exit-delay: calc(var(--dg-shell-badge-exit-order, 0) * 55ms);
+    --dg-shell-badge-rest-transform: translateY(-50%) scale(1);
+    --dg-shell-badge-hidden-transform: translateY(-50%) scale(0.76);
+
+    box-sizing: border-box;
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    min-width: 26px;
+    height: 20px;
+    padding: 0 var(--dg-space-2);
+    place-items: center;
+    border: 0;
+    border-radius: var(--dg-radius-pill);
+    color: #fff;
+    background: var(--dg-counter-bg);
+    box-shadow: none;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 1;
+    visibility: visible;
+    filter: blur(0);
+    transform: var(--dg-shell-badge-rest-transform);
+    transition:
+        opacity 150ms var(--dg-shell-ease-out) var(--dg-shell-badge-enter-delay),
+        filter 150ms var(--dg-shell-ease-out) var(--dg-shell-badge-enter-delay),
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--dg-shell-badge-enter-delay),
+        visibility 0s linear var(--dg-shell-badge-enter-delay);
+}
+
+/* The count tooltip wrapper stays boxless so the badge keeps floating over its link. */
+
+.dg-shell-nav__item > .dg-tooltip-anchor,
+.dg-shell-nav__item > .dg-tooltip-anchor > .dg-floating-tooltip__trigger {
+    display: contents;
+}
+
+.dg-shell-nav__item:has(.dg-shell-nav__badge) .dg-shell-nav__label {
+    right: 46px;
+}
+
+.dg-shell-nav__label {
+    position: absolute;
+    right: 8px;
+    left: 42px;
+    min-width: 0;
+    overflow: hidden;
+    /* Room for descenders: the item's line-height of 1 clipped "g" and "y" at the ellipsis. */
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 1;
+    filter: blur(0);
+    transform: translateX(0);
+    transition:
+        opacity 160ms var(--dg-shell-ease-out),
+        filter 160ms var(--dg-shell-ease-out),
+        transform 180ms var(--dg-shell-ease-out),
+        visibility 0s linear 0s;
+}
+
+.dg-shell-sidebar__tooltip {
+    position: absolute;
+    z-index: 90;
+    top: 50%;
+    /* The trigger is centered inside the 71px rail. Account for that inset so
+       the tooltip keeps a real gap from the sidebar edge, not only the icon. */
+    left: calc(100% + 28px);
+    width: max-content;
+    max-width: min(260px, calc(100vw - 112px));
+    padding: var(--dg-space-2) var(--dg-space-3);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: var(--dg-radius-sm);
+    color: #f8f6fb;
+    background: rgba(25, 23, 28, 0.97);
+    box-shadow:
+        0 14px 34px rgba(8, 6, 11, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    filter: blur(3px);
+    transform: translate(-4px, -50%) scale(0.97);
+    transform-origin: 0 50%;
+    transition:
+        opacity 150ms var(--dg-shell-ease-out),
+        filter 150ms var(--dg-shell-ease-out),
+        transform 150ms var(--dg-shell-ease-out),
+        visibility 0s linear 150ms;
+}
+
+.dg-shell-sidebar__tooltip--head {
+    left: calc(100% + 12px);
+}
+
+[data-native-glass-active='true'] .dg-shell-sidebar__tooltip {
+    display: none;
+}
+
+/* The badge sets visibility: visible for its entrance, which beat the hidden
+   fallback under an active native bar: two counters showed, ours and the
+   system one. */
+
+[data-native-glass-active='true'] .dg-shell-nav__badge,
+.dg-mobile-nav:has(.dg-mobile-search-dock [data-search-expanded]) .dg-shell-nav__badge {
+    visibility: hidden;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .dg-shell-sidebar__tooltip {
+        display: none;
+    }
+}
+
+.dg-shell-profile {
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin-top: auto;
+    padding: var(--dg-space-2) 0 0;
+    color: #e8e5ed;
+}
+
+.dg-shell-profile__identity {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    flex: 1;
+    gap: var(--dg-space-3);
+    color: inherit;
+    padding: var(--dg-space-2) var(--dg-space-3) var(--dg-space-2) var(--dg-space-3);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    font: inherit;
+    text-decoration: none;
+    text-align: left;
+    cursor: var(--dg-cursor-action, pointer);
+    transition:
+        color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-shell-profile__identity:active {
+    background: var(--dg-interaction-pressed);
+    transform: scale(0.98);
+}
+
+.dg-shell-profile__identity:focus-visible {
+    color: #fff;
+    background: var(--dg-navigation-hover);
+}
+
+.dg-shell-profile__avatar {
+    box-sizing: border-box;
+    display: grid;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: #ece7f5;
+    background: linear-gradient(145deg, #71558e, #3b3445);
+    font-size: 11px;
+    font-weight: 700;
+    justify-self: center;
+}
+
+.dg-shell-profile__meta {
+    display: grid;
+    min-width: 0;
+    gap: 1px;
+}
+
+.dg-shell-profile__meta strong,
+.dg-shell-profile__meta span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-shell-profile__meta strong {
+    color: #f2eff5;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.25;
+    transition: color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-shell-profile__meta span {
+    color: var(--dg-text-hint);
+    font-size: 10px;
+    font-weight: 450;
+    line-height: 1.2;
+}
+
+.dg-shell-profile-menu {
+    position: absolute;
+    z-index: 40;
+    left: 0;
+    bottom: calc(100% + 10px);
+    box-sizing: border-box;
+    display: grid;
+    gap: var(--dg-space-1);
+    width: min(280px, calc(100vw - 32px));
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    padding: var(--dg-space-2);
+    border: 1px solid color-mix(in sRGB, var(--dg-text-hint) 12%, transparent);
+    border-radius: var(--dg-radius-md);
+    color: #eeeaf2;
+    background: rgba(37, 34, 42, 0.98);
+    box-shadow: 0 20px 54px rgba(9, 7, 13, 0.38);
+    backdrop-filter: blur(22px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    filter: blur(3px);
+    transform: translateY(4px) scale(0.985);
+    transform-origin: 0 100%;
+    transition:
+        opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+        filter 160ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+        visibility 0s linear 160ms;
+}
+
+.dg-shell-profile-menu--open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+    transition-delay: 0s;
+}
+
+.dg-profile-layer {
+    padding: var(--dg-space-3);
+
+    .dg-detail-sheet & .dg-shell-profile-menu {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--dg-text-primary);
+        box-shadow: none;
+        transform: none;
+    }
+
+    @media (max-width: 768px) {
+        .dg-shell-profile-menu :is(a, button) > span {
+            font-size: inherit;
+        }
+    }
+}
+
+.dg-shell-profile-menu__item {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--dg-space-2);
+    min-height: 42px;
+    padding: 0 var(--dg-space-3);
+    border: 0;
+    border-radius: var(--dg-radius-sm);
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    text-decoration: none;
+    cursor: var(--dg-cursor-action, pointer);
+    transition:
+        color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dg-shell-profile-menu__item:focus-visible {
+    outline: none;
+    background: var(--dg-navigation-hover);
+}
+
+.dg-shell-profile__identity:focus-visible {
+    outline: none;
+}
+
+.dg-shell-profile-menu__item > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-shell-profile-menu__divider {
+    height: 1px;
+    margin: var(--dg-space-1) var(--dg-space-2);
+    background: var(--dg-navigation-divider);
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-profile-menu {
+    left: calc(100% + 10px);
+    bottom: 0;
+}
+
+.dg-root_theme_light .dg-shell-sidebar {
+    border-right-color: color-mix(in sRGB, var(--dg-text-hint) 14%, transparent);
+    color: var(--dg-text-primary);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.7), transparent 42%), rgba(255, 255, 255, 0.9);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.66);
+}
+
+:where(.dg-root_theme_light, .dg-root_theme_dark)
+    .dg-app-shell
+    .dg-shell-sidebar[data-glass-material='true'] {
+    @include glass-material.surface(var(--dg-surface-solid), 72%);
+
+    box-shadow: inset -1px 0 0 color-mix(in sRGB, var(--dg-surface-solid) 60%, transparent);
+}
+
+.dg-root_theme_light .dg-app-shell {
+    --dg-resize-handle-color: rgba(88, 83, 96, 0.42);
+    --dg-resize-handle-active: rgba(66, 61, 73, 0.72);
+}
+
+.dg-root_theme_light .dg-shell-sidebar__head-button,
+.dg-root_theme_light .dg-shell-sidebar__brand-toggle,
+.dg-root_theme_light .dg-shell-nav__item {
+    color: var(--dg-text-primary);
+}
+
+.dg-root_theme_light .dg-shell-sidebar__head-button:active,
+.dg-root_theme_light .dg-shell-nav__item:active {
+    background: var(--dg-interaction-pressed);
+}
+
+.dg-root_theme_light .dg-shell-nav__item--active {
+    color: var(--dg-text-primary);
+    border-color: transparent;
+    background: var(--dg-navigation-active-hover);
+    box-shadow: none;
+}
+
+.dg-root_theme_light .dg-shell-profile {
+    color: var(--dg-text-primary);
+}
+
+.dg-root_theme_light .dg-shell-profile__meta strong {
+    color: var(--dg-text-primary);
+}
+
+.dg-root_theme_light .dg-shell-profile__meta span {
+    color: #88828f;
+}
+
+.dg-root_theme_light .dg-shell-profile__identity:focus-visible {
+    color: var(--dg-text-primary);
+    background: var(--dg-navigation-hover);
+}
+
+.dg-root_theme_light .dg-shell-sidebar__head-button:focus-visible,
+.dg-root_theme_light .dg-shell-sidebar__brand-toggle:focus-visible,
+.dg-root_theme_light .dg-shell-nav__item:focus-visible,
+.dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__item:focus-visible {
+    color: var(--dg-text-primary);
+    background: var(--dg-navigation-hover);
+}
+
+.dg-root_theme_light .dg-shell-nav__item--active:focus-visible,
+.dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__item--active:focus-visible {
+    background: var(--dg-navigation-active-hover);
+}
+
+.dg-root_theme_light .dg-shell-profile__avatar {
+    color: var(--dg-text-hint);
+    background: #e9def6;
+}
+
+.dg-root_theme_light .dg-shell-profile-menu {
+    border-color: rgba(47, 41, 54, 0.1);
+    color: var(--dg-text-primary);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 18px 48px rgba(50, 44, 58, 0.14);
+}
+
+.dg-shell-sidebar--collapsed {
+    width: 71px;
+    padding: var(--dg-space-4) var(--dg-space-3) var(--dg-space-2);
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-sidebar__head {
+    justify-content: center;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-sidebar__head :is(img, .dg-shell-brand-mark) {
+    display: block;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-profile__meta {
+    display: none;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-sidebar__brand,
+.dg-shell-sidebar--collapsed .dg-shell-sidebar__head-actions,
+.dg-shell-sidebar--collapsed .dg-shell-nav__label {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    filter: blur(2px);
+    transform: translateX(-6px);
+    transition-delay: 0s, 0s, 0s, 180ms;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-nav {
+    align-items: flex-start;
+    gap: var(--dg-space-2);
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-nav__divider {
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: 30px;
+    margin-right: 0;
+    margin-left: var(--dg-space-2);
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-nav__item {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-nav__badge {
+    --dg-shell-badge-rest-transform: scale(1);
+    --dg-shell-badge-hidden-transform: scale(0.76);
+
+    top: 0;
+    right: -2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--dg-space-1);
+    border: 2px solid #242328;
+    font-size: 8px;
+    transform: var(--dg-shell-badge-rest-transform);
+}
+
+.dg-shell-sidebar--transitioning .dg-shell-nav__badge {
+    opacity: 0;
+    visibility: hidden;
+    filter: blur(2px);
+    transform: var(--dg-shell-badge-hidden-transform);
+    transition:
+        opacity 150ms var(--dg-shell-ease-out) var(--dg-shell-badge-exit-delay),
+        filter 150ms var(--dg-shell-ease-out) var(--dg-shell-badge-exit-delay),
+        transform 180ms var(--dg-shell-ease-out) var(--dg-shell-badge-exit-delay),
+        visibility 0s linear calc(var(--dg-shell-badge-exit-delay) + 150ms);
+}
+
+.dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__badge {
+    border-color: #f5f3f7;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-nav__item--active {
+    color: #fff;
+    border-color: transparent;
+    background: var(--dg-navigation-active-hover);
+    box-shadow: none;
+}
+
+.dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__item--active {
+    color: var(--dg-text-primary);
+    border-color: transparent;
+    background: var(--dg-navigation-active-hover);
+    box-shadow: none;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-profile {
+    justify-content: flex-start;
+    padding: var(--dg-space-2) 0 0;
+}
+
+.dg-shell-sidebar--collapsed .dg-shell-profile__identity {
+    display: grid;
+    grid-template-columns: 1fr;
+    flex: 0 0 auto;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    place-items: center;
+    gap: 0;
+}
+
+.dg-mobile-header,
+.dg-mobile-nav {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dg-shell-sidebar__brand-toggle:hover,
+    .dg-shell-sidebar__brand-toggle:focus-visible {
+        color: #fff;
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-shell-sidebar__brand-toggle:hover img,
+    .dg-shell-sidebar__brand-toggle:focus-visible img,
+    .dg-shell-sidebar--collapsed:is(:hover, :has(:focus-visible))
+        .dg-shell-sidebar__brand-toggle
+        img {
+        opacity: 0;
+        filter: blur(2px);
+        transform: scale(0.9);
+    }
+
+    .dg-shell-sidebar__brand-toggle:hover .dg-shell-sidebar__brand-open-icon,
+    .dg-shell-sidebar__brand-toggle:focus-visible .dg-shell-sidebar__brand-open-icon,
+    .dg-shell-sidebar--collapsed:is(:hover, :has(:focus-visible))
+        .dg-shell-sidebar__brand-open-icon {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    .dg-shell-sidebar--collapsed:is(:hover, :has(:focus-visible)) .dg-shell-sidebar__brand-toggle {
+        color: #fff;
+    }
+
+    .dg-shell-sidebar--collapsed
+        :is(.dg-shell-sidebar__brand-toggle, .dg-shell-nav__item):is(:hover, :focus-visible)
+        > .dg-shell-sidebar__tooltip,
+    .dg-shell-sidebar--collapsed
+        .dg-shell-profile__identity:is(:hover, :focus-visible)
+        + .dg-shell-sidebar__tooltip {
+        opacity: 1;
+        visibility: visible;
+        filter: blur(0);
+        transform: translate(0, -50%) scale(1);
+        transition-delay: 180ms, 180ms, 180ms, 180ms;
+    }
+
+    .dg-shell-sidebar__head-button:is(:hover, :focus-visible) > .dg-shell-sidebar__tooltip {
+        opacity: 1;
+        visibility: visible;
+        filter: blur(0);
+        transform: translate(0, -50%) scale(1);
+        transition-delay: 180ms, 180ms, 180ms, 180ms;
+    }
+
+    .dg-shell-sidebar__head-button:hover {
+        color: #fff;
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-shell-nav__item:hover,
+    .dg-shell-sidebar--collapsed .dg-shell-nav__item:hover {
+        color: #fff;
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-shell-nav__item--active:hover,
+    .dg-shell-sidebar--collapsed .dg-shell-nav__item--active:hover {
+        background: var(--dg-navigation-active-hover);
+    }
+
+    .dg-shell-profile__identity:hover {
+        color: #fff;
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-shell-profile__identity:hover .dg-shell-profile__meta strong {
+        color: #fff;
+    }
+
+    .dg-shell-profile-menu__item:hover {
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-root_theme_light .dg-shell-sidebar__head-button:hover,
+    .dg-root_theme_light .dg-shell-sidebar__brand-toggle:hover,
+    .dg-root_theme_light .dg-shell-nav__item:hover,
+    .dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__item:hover {
+        color: var(--dg-text-primary);
+        background: var(--dg-navigation-hover);
+    }
+
+    .dg-root_theme_light .dg-shell-sidebar__brand-toggle:hover,
+    .dg-root_theme_light .dg-shell-sidebar__brand-toggle:focus-visible {
+        color: var(--dg-text-primary);
+    }
+
+    .dg-root_theme_light
+        .dg-shell-sidebar--collapsed:is(:hover, :has(:focus-visible))
+        .dg-shell-sidebar__brand-toggle {
+        color: var(--dg-text-primary);
+    }
+
+    .dg-root_theme_light .dg-shell-nav__item--active:hover,
+    .dg-root_theme_light .dg-shell-sidebar--collapsed .dg-shell-nav__item--active:hover {
+        background: var(--dg-navigation-active-hover);
+    }
+
+    .dg-root_theme_light .dg-shell-profile__identity:hover .dg-shell-profile__meta strong {
+        color: var(--dg-text-primary);
+    }
+
+    .dg-root_theme_light .dg-shell-profile__identity:hover {
+        color: var(--dg-text-primary);
+        background: var(--dg-navigation-hover);
+    }
+}
+
+@mixin mobile-chrome-metrics {
+    // The mobile chrome's metrics: the open shell and the previous screen a Back uncovers share them.
+    --dg-mobile-header-bottom-padding: 8px;
+    --dg-mobile-safe-top: env(safe-area-inset-top, 0px);
+    --dg-mobile-safe-bottom: var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px));
+    --dg-mobile-header-inset: calc(
+        var(--dg-mobile-safe-top) + var(--dg-mobile-header-top-offset, 8px) +
+            var(--mobile-header-min-heigth, 56px) + var(--dg-mobile-header-bottom-padding) +
+            var(--dg-mobile-header-slot-height, 0px)
+    );
+    // Match UIKit's floating platter, which extends 13pt into the home-indicator safe area.
+    --dg-mobile-dock-bottom-inset: max(8px, calc(var(--dg-mobile-safe-bottom) - 13px));
+    --dg-mobile-dock-inset: calc(
+        var(--dg-mobile-dock-control-size, 50px) + 2 * var(--dg-mobile-dock-padding, 6px) + 2px +
+            var(--dg-mobile-dock-bottom-inset)
+    );
+    --dg-scroll-dock-inset: var(--dg-mobile-dock-inset);
+}
+
+@media (max-width: app-vars.$app-layout-mobile-max-width) {
+    .dg-app-shell--mobile {
+        @include mobile-chrome-metrics;
+
+        padding-inline: 0;
+
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
+        max-width: 100vw;
+        height: var(--dg-layout-height, 100dvh);
+        overflow: hidden;
+    }
+
+    .dg-app-shell--mobile .dg-app-shell__content {
+        box-sizing: border-box;
+        grid-row: 1;
+        padding-top: var(--dg-mobile-header-inset);
+        padding-inline: var(--dg-safe-left) var(--dg-safe-right);
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .dg-app-shell--mobile .dg-app-shell__content--scroll {
+        --dg-document-scroll-bottom: calc(
+            var(--dg-mobile-dock-inset) + var(--dg-search-keyboard-overlap, 0px)
+        );
+
+        scrollbar-gutter: auto;
+        padding-bottom: var(--dg-document-scroll-bottom);
+        scroll-padding-block: var(--dg-mobile-header-inset) var(--dg-document-scroll-bottom);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
+
+    .dg-app-shell--mobile
+        .dg-app-shell__content--scroll:has(.project-page__container--observability) {
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+
+    // Document pages reserve chrome in their own scroll box, never again in nested panels.
+    .dg-app-shell--mobile .dg-app-shell__content--scroll > * {
+        --dg-scroll-dock-inset: 0px;
+    }
+
+    .dg-mobile-header {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-width: 0;
+        padding: calc(var(--dg-mobile-safe-top) + var(--dg-mobile-header-top-offset))
+            var(--dg-mobile-header-right-offset) var(--dg-mobile-header-bottom-padding)
+            var(--dg-mobile-header-left-offset);
+        background: transparent;
+    }
+
+    .dg-mobile-header .dg-mobile-header-appbar {
+        position: relative;
+        inset: auto;
+        flex-shrink: 0;
+    }
+
+    .dg-mobile-header .dg-native-glass-action {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    .dg-mobile-header__slot {
+        min-width: 0;
+        margin-top: var(--dg-space-3);
+    }
+
+    .dg-mobile-header::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        @include scrollEdge.header;
+        content: '';
+        pointer-events: none;
+    }
+
+    .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
+        inset-block-end: -24px;
+    }
+
+    // A second line under the title (a chat's next run) sits where the fade would start:
+    // the material stays dense past it and falls off below, so text never reads behind it.
+    .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
+        inset-block-end: -40px;
+        @include scrollEdge.header(44px);
+    }
+
+    // On the iOS shell the title and the controls are native glass above this layer, so the
+    // layer is a light tint whose fade runs over the whole header (D-092): the status area,
+    // the title row and, where a section has one, its filter row.
+
+    html.dg-native-shell_ios .dg-mobile-header::before {
+        inset-block-end: -24px;
+        @include scrollEdge.header-glass;
+    }
+
+    html.dg-native-shell_ios .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
+        inset-block-end: -40px;
+        @include scrollEdge.header-glass;
+    }
+
+    html.dg-native-shell_ios
+        .dg-app-shell--mobile:has(.dg-toolbar .dg-filter-bar, .dg-toolbar .dg-filters)
+        .dg-mobile-header::before {
+        inset-block-end: -52px;
+        @include scrollEdge.header-glass;
+    }
+
+    // Beside a foldable's bar the header has no status area: the same tint over its shorter
+    // height.
+
+    html.dg-native-shell_ios[data-side-bar] .dg-app-shell--mobile .dg-mobile-header::before {
+        @include scrollEdge.header-glass;
+    }
+
+    .dg-mobile-nav {
+        position: absolute;
+        z-index: 30;
+        inset: auto 0 0;
+        display: block;
+        height: var(--dg-mobile-dock-inset);
+        min-width: 0;
+        pointer-events: none;
+
+        > nav {
+            pointer-events: auto;
+        }
+    }
+
+    // On the mobile web the floating dock stands over the list: what scrolls under it is
+    // softened by the scroll edge, as under the header (D-092). The iOS dock is system glass
+    // with its own edge.
+    html:not(.dg-native-shell_ios) .dg-mobile-nav::before {
+        position: absolute;
+        z-index: -1;
+        inset: -24px 0 0;
+        content: '';
+        pointer-events: none;
+        @include scrollEdge.bar(top);
+    }
+
+    .dg-app-shell--mobile::before {
+        display: none;
+    }
+
+    .dg-app-shell--mobile:has(.org-chat) .dg-app-shell__content {
+        overflow: hidden;
+    }
+
+    .dg-app-shell--mobile:not(:has(.dg-mobile-nav)) {
+        --dg-mobile-dock-inset: 0px;
+    }
+
+    // A board keeps stationary column headers and independent vertical scrollports.
+    .dg-app-shell--mobile .dg-app-shell__content:has(.kanban-page-view, .kanban-board-skeleton) {
+        padding-block: var(--dg-mobile-header-inset) 0;
+        overflow: hidden;
+    }
+
+    .dg-drawer-backdrop--left:has(.dg-mobile-menu) {
+        // The revealed workspace sits above navigation, below ordinary modal layers.
+        z-index: 1198;
+        --dg-layer-top-inset: var(--dg-window-header-height, 0px);
+        border-radius: 0;
+        padding: 0;
+        background: var(--dg-surface-solid);
+
+        &::before {
+            display: none;
+        }
+
+        .dg-drawer-surface {
+            padding: 0;
+            width: min(360px, 80vw);
+            border: 0;
+            border-radius: 0;
+            transform: none;
+            transition: none;
+        }
+
+        .dg-drawer {
+            padding-bottom: 0;
+        }
+
+        &.dg-drawer-backdrop--open .dg-drawer-surface {
+            transform: translateX(0);
+        }
+    }
+
+    // Reveal the menu behind the workspace, as in LO's back drawer.
+    // useMobileMenuMotion owns the shell transform frame by frame. A stylesheet transition
+    // would run in the compositor and leave native glass controls trailing behind the page.
+    .dg-app-shell--mobile {
+        transform-origin: left center;
+    }
+
+    // Marked on the shell itself from the first frame of the reveal: a `body:has()` rule
+    // restyled the whole document as the menu mounted and stalled those first frames.
+    .dg-app-shell--mobile[data-menu-reveal] {
+        position: relative;
+        z-index: 1199;
+        pointer-events: none;
+        border-radius: 34px;
+        overflow: hidden;
+        // Negative spread keeps the shadow at the leading edge, away from the status area.
+        box-shadow: -10px 0 18px -10px rgb(0 0 0 / 0.14);
+    }
+
+    .dg-root_theme_dark .dg-app-shell--mobile[data-menu-reveal] {
+        box-shadow: -10px 0 18px -10px rgb(0 0 0 / 0.32);
+    }
+
+    .dg-mobile-menu,
+    .dg-mobile-menu__revealed {
+        --dg-menu-bottom: max(
+            8px,
+            calc(var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px)) - 13px)
+        );
+    }
+
+    .dg-mobile-menu {
+        --dg-canvas: var(--dg-surface-solid);
+        --dg-menu-header-height: calc(
+            var(--dg-mobile-header-height, 56px) + max(12px, env(safe-area-inset-top, 0px))
+        );
+        --dg-menu-footer-height: calc(52px + var(--dg-menu-bottom));
+
+        position: relative;
+        display: flex;
+        box-sizing: border-box;
+        height: 100%;
+        min-height: 0;
+        background: var(--dg-canvas);
+        /* The reveal driver writes progress on the drawer layer every frame,
+           and a menu mounting mid-motion takes the pose of that frame before
+           its first paint. Without the variable the menu rests open. */
+        transform: scale(calc(0.97 + 0.03 * var(--dg-menu-progress, 1)));
+        transform-origin: left center;
+        opacity: calc(0.7 + 0.3 * var(--dg-menu-progress, 1));
+
+        > .dg-mobile-menu__content {
+            --dg-scroll-top: calc(var(--dg-menu-header-height) + 8px);
+            --dg-scroll-bottom: calc(var(--dg-menu-footer-height) + 12px);
+            --dg-scroll-dock-inset: 0px;
+            --dg-page-inset: 12px;
+
+            &::before,
+            &::after {
+                content: none;
+            }
+
+            > .dg-scroll-area__viewport {
+                scroll-padding-block: var(--dg-scroll-top) var(--dg-scroll-bottom);
+            }
+        }
+
+        .dg-shell-nav {
+            margin-top: 0;
+            overflow: visible;
+        }
+
+        .dg-shell-nav__item {
+            flex-shrink: 0;
+            min-height: 48px;
+        }
+
+        .dg-shell-nav__divider {
+            flex-shrink: 0;
+        }
+    }
+
+    .dg-mobile-menu .dg-shell-profile {
+        flex: 1;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dg-mobile-menu .dg-shell-profile__identity {
+        grid-template-columns: max-content minmax(0, 1fr);
+        min-height: 52px;
+    }
+
+    .dg-mobile-menu .dg-shell-profile__meta strong {
+        font-size: var(--dg-type-subhead);
+    }
+
+    .dg-mobile-menu .dg-shell-profile__meta span {
+        font-size: var(--dg-type-caption);
+    }
+
+    .dg-mobile-menu .dg-shell-profile-menu {
+        position: static;
+        order: -1;
+        display: none;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        transform: none;
+    }
+
+    .dg-mobile-menu .dg-shell-profile-menu--open {
+        display: grid;
+    }
+
+    .dg-mobile-menu__head,
+    .dg-mobile-menu__footer {
+        position: absolute;
+        z-index: 5;
+        inset-inline: 0;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+
+        &::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            content: '';
+            pointer-events: none;
+        }
+    }
+
+    .dg-mobile-menu__head {
+        top: 0;
+        height: var(--dg-menu-header-height);
+        padding: max(12px, env(safe-area-inset-top, 0px)) 24px 0;
+        font-size: 20px;
+
+        &::before {
+            @include scrollEdge.header;
+        }
+
+        > strong {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .dg-mobile-menu__footer {
+        bottom: 0;
+        height: var(--dg-menu-footer-height);
+        padding: 0 var(--dg-space-3) var(--dg-menu-bottom);
+        gap: var(--dg-space-2);
+
+        &::before {
+            inset-block-start: -20px;
+            @include scrollEdge.bar(top);
+        }
+    }
+
+    // Native controls draw over the workspace that still covers a part of the menu, so they
+    // are masked to what it has already uncovered.
+    .dg-mobile-menu__revealed {
+        position: absolute;
+        z-index: 2;
+        inset: 0 auto 0 0;
+        width: 100%;
+        pointer-events: none;
+    }
+
+    .dg-mobile-menu__compose {
+        position: absolute;
+        bottom: calc(var(--dg-menu-bottom) + 4px);
+        left: calc(min(360px, 80vw) - 56px);
+        border-radius: 50%;
+        pointer-events: auto;
+    }
+
+    // Its place in the row of the profile.
+    .dg-mobile-menu[data-compose] .dg-mobile-menu__footer {
+        padding-inline-end: 64px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-app-shell,
+    .dg-shell-sidebar,
+    .dg-shell-nav__item,
+    .dg-shell-sidebar__brand-toggle,
+    .dg-shell-sidebar__brand-toggle img,
+    .dg-shell-sidebar__brand-open-icon,
+    .dg-shell-sidebar__brand,
+    .dg-shell-sidebar__head-actions,
+    .dg-shell-nav__label,
+    .dg-shell-nav__badge,
+    .dg-shell-sidebar__tooltip,
+    .dg-shell-sidebar__head-button,
+    .dg-shell-profile__identity,
+    .dg-shell-profile__meta strong,
+    .dg-shell-profile-menu,
+    .dg-shell-profile-menu__item,
+    .dg-mobile-nav a,
+    .dg-app-shell--mobile,
+    .dg-mobile-menu {
+        transition-duration: 0.01ms;
+    }
+
+    .dg-shell-sidebar__tooltip {
+        filter: none;
+        transform: translate(0, -50%) scale(1);
+    }
+
+    .dg-shell-sidebar__brand-open-icon {
+        filter: none;
+    }
+
+    .dg-shell-profile__identity:active {
+        transform: none;
+    }
+
+    .dg-shell-profile-menu {
+        filter: none;
+        transform: none;
+        transition-delay: 0s;
+    }
+}
+
+// The native host reports the complete dock occlusion, including its safe area.
+
+.dg-app-shell--mobile[data-native-tab-bar='true'],
+.dg-back-chrome[data-native-tab-bar='true'] {
+    --dg-mobile-dock-inset: var(--dg-native-bottom-inset);
+}
+
+/* The previous screen a Back uncovers draws the shell's chrome in the shell's metrics; it fills
+   the underlay's stage, which positions its fixed header, dock and search. */
+
+.dg-back-chrome {
+    @include mobile-chrome-metrics;
+
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+}
+
+.dg-back-chrome__content {
+    box-sizing: border-box;
+    padding: var(--dg-mobile-header-inset) var(--dg-safe-right) 0 var(--dg-safe-left);
+}
+
+.dg-app-shell--mobile[data-back-underlay-host] {
+    z-index: 1;
+}
+
+.dg-route-back-screen {
+    height: 100%;
+}
+
+// Sidebar and content share one frame below the system titlebar.
+
+html.dg-native-shell_apple .dg-app-shell {
+    box-sizing: border-box;
+    padding-top: var(--dg-window-header-height, 0px);
+    background: var(--dg-surface-solid);
+}
+
+html.dg-native-shell_apple .dg-app-shell::before {
+    display: none;
+}
+
+html.dg-native-shell_apple .dg-app-shell__body {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: inherit;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--dg-calm-canvas, var(--dg-canvas));
+    border-radius: var(--dg-window-content-radius) var(--dg-window-content-radius) 0 0;
+    box-shadow: 0 -1px 0 var(--dg-navigation-divider);
+
+    &::before {
+        content: '';
+        position: absolute;
+        z-index: 0;
+        inset: 0 auto 0 0;
+        width: var(--dg-shell-sidebar-width);
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+html.dg-native-shell_apple .dg-app-shell:not(.dg-app-shell--mobile) .dg-app-shell__body {
+    box-shadow: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 61;
+        inset: 0 0 auto;
+        box-sizing: border-box;
+        height: var(--dg-window-content-radius);
+        border: min(1px, var(--dg-window-content-radius)) solid var(--dg-border);
+        border-bottom-width: 0;
+        border-top-width: min(1px, var(--dg-window-content-radius));
+        border-radius: inherit;
+        background: var(--dg-surface-solid);
+        mask:
+            linear-gradient(#fff 0 0) padding-box,
+            linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+}
+
+html.dg-native-shell_apple .dg-app-shell .dg-shell-sidebar {
+    border-right: 0;
+    box-shadow: 1px 0 0 var(--dg-navigation-divider);
+}
+
+.dg-shell-nav-tooltip,
+.dg-shell-nav-tooltip > .dg-floating-tooltip__trigger {
+    display: contents;
+}
+
+html.dg-native-shell_apple:not(.dg-atmosphere) {
+    .dg-app-shell__content {
+        background: var(--dg-calm-canvas);
+    }
+}
+
+// Phones use the desktop workspace canvas; only macOS has a separate titlebar surface.
+
+html.dg-native-shell_ios .dg-app-shell--mobile {
+    --dg-mobile-inline-gutter: var(--dg-mobile-screen-padding, 16px);
+
+    background: var(--dg-calm-canvas, var(--dg-canvas));
+}
+
+html:has(.dg-app-shell--mobile) {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+}
+
+// Bounded project frames scroll their list/sidebar internally on desktop.
+// A document scrollbar would reserve an extra gutter outside the header fade.
+
+@media (min-width: 769px) {
+    .dg-app-shell__content--scroll:has(
+        .project-page__container--observability,
+        .project-page__container--settings
+    ) {
+        scrollbar-gutter: auto;
+        overflow: hidden;
+    }
+}

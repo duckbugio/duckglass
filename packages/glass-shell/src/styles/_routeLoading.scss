@@ -1,0 +1,16 @@
+.dg-route-loading {
+    height: 100%;
+    min-height: 100%;
+}
+
+.dg-route-loading.dg-loading-state--viewport {
+    min-height: 100dvh;
+}
+
+.dg-route-loading.dg-route-loading--inside-shell {
+    min-height: 100%;
+}
+
+.dg-session-restore.dg-empty-state--fill {
+    min-height: 100dvh;
+}

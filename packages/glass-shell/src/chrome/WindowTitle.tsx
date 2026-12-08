@@ -1,0 +1,27 @@
+import {WindowTitlebar} from '@duckbug/glass-ui/page';
+import {useLayoutEffect, useState} from 'react';
+import {createPortal} from 'react-dom';
+import {useManifest, useScreen} from '../app/context';
+
+/** The macOS window titlebar: one drag region and the app · section · page title. */
+export const WindowTitle = () => {
+    const {app} = useManifest();
+    const screen = useScreen();
+    const [titlebar, setTitlebar] = useState<HTMLElement | null>(null);
+    useLayoutEffect(() => setTitlebar(document.querySelector('.dg-window-titlebar')), []);
+    const section = screen.section?.title();
+    const parts = [app.name, section, screen.title === section ? undefined : screen.title];
+    return (
+        <>
+            <WindowTitlebar />
+            {titlebar
+                ? createPortal(
+                      <span className="dg-window-titlebar__title" aria-hidden="true">
+                          {parts.filter(Boolean).join(' · ')}
+                      </span>,
+                      titlebar,
+                  )
+                : null}
+        </>
+    );
+};

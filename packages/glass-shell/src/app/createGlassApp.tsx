@@ -1,0 +1,133 @@
+import {setTint} from '@duckbug/glass-native';
+import {type IntlOptions, createIntl, detectBrowserLanguage, intl} from '@duckbug/glass-intl';
+import {ErrorBoundary, ToasterComponent, ToasterProvider, defaultToaster} from '@duckbug/glass-ui';
+import {applyTheme, useAppearance, useResolvedTheme} from '@duckbug/glass-ui/appearance';
+import {installGlobalHapticsListener} from '@duckbug/glass-ui/haptics';
+import {
+    installAppleNativeShellBehavior,
+    installMacTitlebarBehavior,
+    syncMacWindowAppearance,
+} from '@duckbug/glass-ui/platform';
+import {type ComponentType, type ReactNode, StrictMode, useLayoutEffect} from 'react';
+import {createRoot} from 'react-dom/client';
+import {RouterProvider, createBrowserRouter} from 'react-router';
+import {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './GlassLayout';
+
+export type GlassTheme = {
+    /** The brand colour (`--dg-accent`): the kit derives its ramp, and native controls take it. */
+    accent?: string;
+    /** The accent on dark surfaces, when the brand colour is too dark there. */
+    accentDark?: string;
+};
+
+export type GlassIntlOptions = IntlOptions<string> & {
+    /** The language to start in; default: the browser's, among `languages`. */
+    language?: string;
+};
+
+export type GlassAppOptions = Omit<GlassRootConfig, 'startup'> & {
+    theme?: GlassTheme;
+    /** The app's languages; without it the shell speaks English with the kit's strings. */
+    intl?: GlassIntlOptions;
+    /** The app's data layer and other providers, around the router. */
+    providers?: ComponentType<{children: ReactNode}>;
+    startup?: GlassStartup;
+    /** Router base path. */
+    basename?: string;
+};
+
+export type GlassApp = {
+    router: ReturnType<typeof createBrowserRouter>;
+    /** Renders the app into `target` (default `#root`) once its language is loaded. */
+    mount(target?: string | Element): Promise<void>;
+};
+
+const PassThrough = ({children}: {children: ReactNode}) => children;
+
+/** The accent goes to the kit's tokens before first paint and to the native controls. */
+export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
+    if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
+    if (theme?.accentDark) root.style.setProperty('--dg-accent-dark', theme.accentDark);
+    setTint(theme?.accent);
+}
+
+/** The resolved theme on `<html>` and on the macOS window. */
+function ThemeSync() {
+    const theme = useResolvedTheme();
+    const {theme: preference} = useAppearance();
+    useLayoutEffect(() => {
+        applyTheme(theme);
+        // The window keeps its last appearance when the shell refuses.
+        syncMacWindowAppearance(theme, preference).catch(() => undefined);
+    }, [theme, preference]);
+    return null;
+}
+
+let installed = false;
+
+/** Process-wide behaviour of the Apple shells, installed once. */
+function installPlatform() {
+    if (installed) return;
+    installed = true;
+    installAppleNativeShellBehavior();
+    installMacTitlebarBehavior();
+    installGlobalHapticsListener();
+}
+
+async function prepareLanguage(options: GlassIntlOptions | undefined) {
+    if (!options) return;
+    const {language, ...rest} = options;
+    createIntl(rest);
+    const fallback = rest.fallback ?? rest.languages[0];
+    const chosen =
+        language && rest.languages.includes(language)
+            ? language
+            : detectBrowserLanguage(rest.languages, fallback);
+    try {
+        await intl.prepare(chosen);
+        intl.setLanguage(chosen);
+    } catch {
+        // A dictionary that fails to load leaves the app in its fallback language.
+        await intl.prepare(fallback);
+        intl.setLanguage(fallback);
+    }
+}
+
+/**
+ * Builds an app from its manifest and routes: the router, the providers (theme, intl, toaster,
+ * navigation, header and toolbar contexts, native-glass scope), the startup boundary and the
+ * chrome of every device. The app has no layout of its own.
+ */
+export function createGlassApp({
+    theme,
+    intl: intlOptions,
+    providers: Providers = PassThrough,
+    basename,
+    ...config
+}: GlassAppOptions): GlassApp {
+    applyAccent(theme);
+    installPlatform();
+    const router = createBrowserRouter(createGlassRoutes(config), {basename});
+    const language = prepareLanguage(intlOptions);
+    return {
+        router,
+        async mount(target = '#root') {
+            const container = typeof target === 'string' ? document.querySelector(target) : target;
+            if (!container) throw new Error(`createGlassApp: no element matches ${String(target)}`);
+            await language;
+            createRoot(container).render(
+                <StrictMode>
+                    <ThemeSync />
+                    <ToasterProvider toaster={defaultToaster}>
+                        <ErrorBoundary>
+                            <Providers>
+                                <RouterProvider router={router} />
+                            </Providers>
+                        </ErrorBoundary>
+                        <ToasterComponent />
+                    </ToasterProvider>
+                </StrictMode>,
+            );
+        },
+    };
+}

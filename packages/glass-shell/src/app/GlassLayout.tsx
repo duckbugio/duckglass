@@ -1,0 +1,288 @@
+import {
+    AppStartupBoundary,
+    HeaderTitleContext,
+    LayoutMediaProvider,
+    type Navigation,
+    NavigationProvider,
+    RouteErrorPage,
+    createNavigation,
+    getCompactMediaQuery,
+    useAppStarting,
+    useMediaQuery,
+} from '@duckbug/glass-ui';
+import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbug/glass-ui/page';
+import {type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useState} from 'react';
+import {createPortal} from 'react-dom';
+import {
+    Navigate,
+    Outlet,
+    type RouteObject,
+    useLocation,
+    useNavigate,
+    useRouteError,
+    useRoutes,
+} from 'react-router';
+import {AppShell} from '../chrome/AppShell';
+import {useBackChrome} from '../chrome/BackChrome';
+import {EmptyStateProvider} from '../chrome/EmptyStateProvider';
+import {DockSearchFallback} from '../chrome/MobileNavigation';
+import {RouteLoadingFallback} from '../chrome/RouteLoadingFallback';
+import {ShellNativeGlassScope} from '../chrome/nativeScope';
+import {useRouteContentHost} from '../chrome/useRouteContentHost';
+import {findSection} from '../manifest/screen';
+import type {GlassManifest} from '../manifest/types';
+import {BackRouteContext} from '../router/backRoute';
+import {SettingsRoutes} from '../router/settingsLayer';
+import {SheetHost} from '../router/sheets';
+import {ShellProvider, useManifest, useScreen} from './context';
+
+/** How the app's own start gates the splash; each function is a hook. */
+export type GlassStartup = {
+    /** Hook; the app's own start (settings, first data) is done. Default: ready. */
+    ready?: () => boolean;
+    /** Hook; first loads the mounted page still waits for. */
+    pending?: () => number;
+    /** The splash and route loading indicator; a spinner by default. */
+    indicator?: ReactNode;
+    /** Called once the splash has gone. */
+    onReady?: () => void;
+};
+
+export type GlassRootConfig = {
+    manifest: GlassManifest;
+    routes: RouteObject[];
+    startup?: GlassStartup;
+    /** Opens an href outside the app (a modified click): the browser from a desktop shell. */
+    open?: Navigation['open'];
+};
+
+const ready = () => true;
+const nothingPending = () => 0;
+
+/** The kit's navigation is the router's. */
+function RouterNavigation({open, children}: {open?: Navigation['open']; children: ReactNode}) {
+    const navigate = useNavigate();
+    const navigation = useMemo(
+        () =>
+            createNavigation((href, options) => {
+                navigate(href, options);
+            }, open),
+        [navigate, open],
+    );
+    return <NavigationProvider value={navigation}>{children}</NavigationProvider>;
+}
+
+function BackRoutePage({routes}: {routes: RouteObject[]}) {
+    return useRoutes(routes);
+}
+
+/** The Back underlay renders the parent route with the app's own route table. */
+function BackRoutes({
+    routes,
+    indicator,
+    children,
+}: {
+    routes: RouteObject[];
+    indicator?: ReactNode;
+    children: ReactNode;
+}) {
+    const value = useMemo(
+        () => ({
+            routes,
+            renderRoute: () => (
+                <Suspense fallback={<RouteLoadingFallback insideShell indicator={indicator} />}>
+                    <BackRoutePage routes={routes} />
+                </Suspense>
+            ),
+        }),
+        [routes, indicator],
+    );
+    return <BackRouteContext value={value}>{children}</BackRouteContext>;
+}
+
+/** `Section · App`, or the app's name on its own. */
+function useDocumentTitle() {
+    const manifest = useManifest();
+    const screen = useScreen();
+    useEffect(() => {
+        const {name} = manifest.app;
+        document.title = screen.title && screen.title !== name ? `${screen.title} · ${name}` : name;
+    }, [manifest, screen.title]);
+}
+
+/** Phone scroll bars stay hidden, except on an immersive screen (a thread) that scrolls itself. */
+function useMobileScrollbars(immersive: boolean) {
+    useEffect(() => {
+        const className = 'dg-mobile-scrollbar-hidden';
+        const roots = [document.documentElement, document.body];
+        roots.forEach((root) => root.classList.toggle(className, !immersive));
+        return () => roots.forEach((root) => root.classList.remove(className));
+    }, [immersive]);
+}
+
+const signedIn = () => false;
+const notPending = (): ReactNode => null;
+
+const StartupRouteFallback = ({indicator}: {indicator?: ReactNode}) => {
+    const starting = useAppStarting();
+    return (
+        <>
+            <DockSearchFallback />
+            {starting ? null : <RouteLoadingFallback insideShell indicator={indicator} />}
+        </>
+    );
+};
+
+const RouteCommitted = ({onReady}: {onReady: (ready: boolean) => void}) => {
+    useLayoutEffect(() => onReady(true), [onReady]);
+    return null;
+};
+
+/** On a phone the header shows the page title: a section heading repeating it is dropped. */
+function HeaderTitle({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
+    const screen = useScreen();
+    return (
+        <HeaderTitleContext value={isMobile ? screen.title : null}>{children}</HeaderTitleContext>
+    );
+}
+
+function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassStartup}) {
+    const useReady = startup.ready ?? ready;
+    const usePending = startup.pending ?? nothingPending;
+    const appReady = useReady();
+    const pending = usePending();
+    const isMobile = useMediaQuery(getCompactMediaQuery());
+    const content = useRouteContentHost();
+    const backChrome = useBackChrome();
+    const screen = useScreen();
+    const [routeReady, setRouteReady] = useState(false);
+    return (
+        <AppStartupBoundary
+            ready={appReady && routeReady}
+            pending={pending}
+            indicator={startup.indicator}
+            onReady={startup.onReady}
+        >
+            <LayoutMediaProvider isMobileLayout={isMobile}>
+                <EmptyStateProvider>
+                    <MobileHeaderProviders>
+                        <AppShell isMobile={isMobile}>{content.slot}</AppShell>
+                        {/* Route content renders through a portal, outside the shell's tree:
+                            it keeps one tree while the chrome swaps between devices. */}
+                        {createPortal(
+                            <BackUnderlayChromeContext value={isMobile ? backChrome : null}>
+                                <HeaderTitle isMobile={isMobile}>
+                                    <Suspense
+                                        fallback={
+                                            <StartupRouteFallback indicator={startup.indicator} />
+                                        }
+                                    >
+                                        <SettingsRoutes
+                                            routes={routes}
+                                            fallback={
+                                                <RouteLoadingFallback
+                                                    insideShell
+                                                    indicator={startup.indicator}
+                                                />
+                                            }
+                                        />
+                                        <RouteCommitted onReady={setRouteReady} />
+                                    </Suspense>
+                                    <SheetHost
+                                        sheets={screen.sheets}
+                                        fallback={
+                                            <RouteLoadingFallback
+                                                insideShell
+                                                indicator={startup.indicator}
+                                            />
+                                        }
+                                    />
+                                </HeaderTitle>
+                            </BackUnderlayChromeContext>,
+                            content.host,
+                        )}
+                    </MobileHeaderProviders>
+                </EmptyStateProvider>
+            </LayoutMediaProvider>
+        </AppStartupBoundary>
+    );
+}
+
+/**
+ * The root route's element: the session gate, `/` to the home section, standalone routes
+ * without chrome, and the shell around every other route.
+ */
+function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassStartup}) {
+    const manifest = useManifest();
+    const location = useLocation();
+    const screen = useScreen(location);
+    useDocumentTitle();
+    useMobileScrollbars(screen.layout === 'immersive');
+    // Hooks of a static manifest: called in the same order on every render.
+    const useSignedOut = manifest.signedOut?.when ?? signedIn;
+    const useSessionPending = manifest.signedOut?.pending ?? notPending;
+    const signedOut = useSignedOut();
+    const sessionPending = useSessionPending();
+
+    if (screen.layout === 'standalone') return <Outlet />;
+    if (sessionPending)
+        return sessionPending === true ? (
+            <RouteLoadingFallback indicator={startup?.indicator} />
+        ) : (
+            <>{sessionPending}</>
+        );
+    if (signedOut && manifest.signedOut) {
+        const returnTo = `${location.pathname}${location.search}${location.hash}`;
+        return <Navigate to={manifest.signedOut.redirect(returnTo)} replace />;
+    }
+    if (location.pathname === '/') {
+        const home = findSection(manifest, manifest.home);
+        if (home && home.path !== '/') return <Navigate to={home.path} replace />;
+    }
+    return <Shell routes={routes} startup={startup} />;
+}
+
+/** The root route's error page; "Go home" leads to the home section. */
+function GlassRouteError() {
+    const error = useRouteError();
+    const manifest = useManifest();
+    return (
+        <RouteErrorPage
+            error={error}
+            homeHref={findSection(manifest, manifest.home)?.path ?? '/'}
+        />
+    );
+}
+
+function GlassRoot({config, children}: {config: GlassRootConfig; children: ReactNode}) {
+    return (
+        <ShellProvider manifest={config.manifest} routes={config.routes}>
+            <RouterNavigation open={config.open}>
+                <BackRoutes routes={config.routes} indicator={config.startup?.indicator}>
+                    <ShellNativeGlassScope>{children}</ShellNativeGlassScope>
+                </BackRoutes>
+            </RouterNavigation>
+        </ShellProvider>
+    );
+}
+
+/**
+ * The route table `createGlassApp` hands to the router: one root route around the app's routes,
+ * with the shell as its element. Exposed for tests and for apps that build their own router.
+ */
+export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => [
+    {
+        element: (
+            <GlassRoot config={config}>
+                <GlassLayout routes={config.routes} startup={config.startup} />
+            </GlassRoot>
+        ),
+        errorElement: (
+            <GlassRoot config={config}>
+                <GlassRouteError />
+            </GlassRoot>
+        ),
+        // `/` matches the shell, which opens the home section there.
+        children: [...config.routes, {index: true, element: null}],
+    },
+];

@@ -1,0 +1,63 @@
+import {useActiveMobileHeaderLead, useActiveMobileHeaderPageTitle} from '@duckbug/glass-ui/page';
+import {useEffect} from 'react';
+import {useLocation, useNavigate} from 'react-router';
+import {useScreen} from '../app/context';
+import {MobileHeader} from './MobileHeader';
+import {MobileMenu} from './MobileMenu';
+import {MobileNavigation} from './MobileNavigation';
+import {RouteBackUnderlay} from './RouteBackUnderlay';
+import {useMobileMenuMotion} from './useMobileMenuMotion';
+
+/** The header title: the entity a page names (`useHeaderTitle`), else its route's title. */
+function useMobileHeaderTitle(routeTitle: string) {
+    const entity = useActiveMobileHeaderPageTitle();
+    return entity
+        ? {title: entity.label, subtitle: entity.subtitle, subtitleIcon: entity.subtitleIcon}
+        : {title: routeTitle, subtitle: null};
+}
+
+/**
+ * The phone's chrome of one screen: navigation bar, dock, drawer and the Back underlay. A
+ * `passive` copy draws the previous screen under a Back swipe: no drawer, no gestures.
+ */
+export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
+    const screen = useScreen();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const menuGesture = useMobileMenuMotion();
+    useEffect(() => {
+        if (!passive) menuGesture.finish(false);
+        // A navigation closes the drawer.
+    }, [location.key, passive]);
+    const header = useMobileHeaderTitle(screen.title);
+    const lead = useActiveMobileHeaderLead();
+    const immersive = screen.layout === 'immersive';
+    const backHref = screen.backHref;
+    const target = lead ? lead.backHref : backHref;
+    return (
+        <>
+            <MobileHeader
+                {...header}
+                backHref={backHref}
+                showBackButton={!screen.root}
+                onBack={() => {
+                    if (backHref) navigate(backHref);
+                }}
+                passive={passive}
+                onOpenMenu={() => menuGesture.finish(true)}
+                menuOpen={menuGesture.open}
+                onMenuProgress={menuGesture.progress}
+                onMenuFinish={menuGesture.finish}
+            />
+            {!immersive && <MobileNavigation />}
+            {!passive && (
+                <MobileMenu
+                    open={menuGesture.present}
+                    modal={menuGesture.modal}
+                    onClose={() => menuGesture.finish(false)}
+                />
+            )}
+            {!passive && !immersive && target && <RouteBackUnderlay href={target} />}
+        </>
+    );
+};
