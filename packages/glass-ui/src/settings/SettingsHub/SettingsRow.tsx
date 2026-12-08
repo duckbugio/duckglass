@@ -1,12 +1,15 @@
 import type {FC, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 
-import {ChevronRight, type IconSource} from '../../lib/icons';
+import {Check, ChevronRight, type IconSource} from '../../lib/icons';
 import {Icon} from '../../core';
 
 export type SettingsRowProps = {
     /** @default false */
     active?: boolean;
-    /** A choice: whether the row is the selected one. */
+    /**
+     * A choice among rows (appearance, a language): whether this row is the chosen one. A choice
+     * row shows the system checkmark when chosen and never a chevron.
+     */
     pressed?: boolean;
     onClick?: (event: ReactMouseEvent) => void;
     /** The row's leading icon (a `GlassIcon`): what a hub row opens, what an action row does. */
@@ -44,6 +47,26 @@ const RowContent = ({
     </>
 );
 
+const rowClassName = (active: boolean, destructive: boolean) =>
+    `dg-settings-row${active ? ' dg-settings-row_active' : ''}${destructive ? ' dg-settings-row_destructive' : ''}`;
+
+/** The trailing side: a choice row shows the system checkmark on the chosen one, no chevron. */
+const accessoryOf = ({
+    right,
+    pressed,
+    chevron,
+}: {
+    right: ReactNode;
+    pressed: boolean | undefined;
+    chevron: boolean;
+}): {right: ReactNode; chevron: boolean} => {
+    if (pressed === undefined) return {right, chevron};
+    const mark = pressed ? (
+        <Icon data={Check} size={20} className="dg-settings-row__check" />
+    ) : null;
+    return {right: mark, chevron: false};
+};
+
 /** Without an action or address the row only shows its value. */
 export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
@@ -59,13 +82,12 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     pressed,
 }) => {
     const interactive = Boolean(href ?? onClick);
-    const className = `dg-settings-row${active ? ' dg-settings-row_active' : ''}${destructive ? ' dg-settings-row_destructive' : ''}`;
+    const className = rowClassName(active, destructive);
     const content = (
         <RowContent
             icon={icon}
             left={left}
-            right={right}
-            chevron={showChevron && !disabled && interactive}
+            {...accessoryOf({right, pressed, chevron: showChevron && !disabled && interactive})}
         />
     );
 

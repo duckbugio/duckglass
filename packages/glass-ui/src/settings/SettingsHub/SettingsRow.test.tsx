@@ -18,6 +18,20 @@ describe('SettingsRow', () => {
         );
     });
 
+    it('marks the chosen row of a choice with a checkmark, never a chevron', () => {
+        const {container} = render(
+            <>
+                <SettingsRow left="Light" pressed onClick={() => undefined} />
+                <SettingsRow left="Dark" pressed={false} onClick={() => undefined} />
+            </>,
+        );
+        const [light, dark] = container.querySelectorAll('button');
+        expect(light).toHaveAttribute('aria-pressed', 'true');
+        expect(light.querySelector('.dg-settings-row__check')).not.toBeNull();
+        expect(dark.querySelector('.dg-settings-row__check')).toBeNull();
+        expect(container.querySelector('.dg-settings-row__chevron')).toBeNull();
+    });
+
     it('draws no icon box without an icon', () => {
         const {container} = render(<SettingsRow left="Language" />);
         expect(container.querySelector('.dg-icon')).toBeNull();

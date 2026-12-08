@@ -162,6 +162,11 @@
         font: inherit;
     }
 
+    &__check {
+        flex-shrink: 0;
+        color: var(--dg-text-accent);
+    }
+
     &__chevron {
         flex-shrink: 0;
         color: var(--dg-text-hint);
