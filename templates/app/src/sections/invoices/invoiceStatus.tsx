@@ -1,6 +1,6 @@
 import {icons} from '@duckbug/glass-icons';
 import {t} from '@duckbug/glass-intl';
-import {Icon, Text, type TextColor, Tooltip} from '@duckbug/glass-ui';
+import {Flex, Icon, Text, type TextColor, Tooltip} from '@duckbug/glass-ui';
 import type {GlassIcon} from '@duckbug/glass-icons';
 import type {InvoiceStatus} from './data';
 
@@ -22,5 +22,20 @@ export function InvoiceStatusMark({status}: {status: InvoiceStatus}) {
                 <Icon data={icon} size={18} />
             </Text>
         </Tooltip>
+    );
+}
+
+/** The sheet's lead: the mark and the status in words, in its tone. */
+export function InvoiceStatusLead({status}: {status: InvoiceStatus}) {
+    const {icon, tone} = INVOICE_STATUS[status];
+    return (
+        <Flex alignItems="center" gap={2}>
+            <Text color={tone}>
+                <Icon data={icon} size={18} />
+            </Text>
+            <Text variant="subheader-2" color={tone}>
+                {t(`status.${status}`)}
+            </Text>
+        </Flex>
     );
 }

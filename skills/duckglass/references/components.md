@@ -68,7 +68,7 @@ app that seems to need it has found a kit gap: ask.
 
 | Need | Use | Do not use |
 | --- | --- | --- |
-| A list of records | `RecordList items renderItem onOpen` with `RecordItem title trailing` (root); loading `RecordListSkeleton` | Own table or row grid |
+| A list of records | `RecordList items renderItem rowLink activeId footer` with `RecordItem title trailing` (root); loading `RecordListSkeleton`; next page `InfiniteListFooter` as `footer` | Own table or row grid; a row that opens a sheet without a link |
 | A table with columns, selection, bulk actions | `TableSelection` (`variant="records"`), `CardTable`, `useTableSelection` (root); loading `RecordTableSkeleton` | A hand-made table |
 | A list of cards (settings items, integrations) | `ItemCardTwoRows` with `leading`, `corner`, `MetaRow`/`MetaInline`/`MetaValue`, `EnabledIndicator` (root); loading `ItemCardTwoRowsSkeleton` | A `Label` "On/Off", a card with its own frame |
 | Grouped rows (settings, facts, action rows, short lists) | `SettingsGroup title hint` → `SettingsRow left right href destructive` (settings) | A `dl`, a local `__group` block |

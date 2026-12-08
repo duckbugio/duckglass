@@ -6,6 +6,7 @@ const invoice = (status: Invoice['status']): Invoice => ({
     id: '1042',
     customer: 'Ada Lovelace',
     amount: 120,
+    currency: 'USD',
     status,
     issuedAt: 0,
     note: '',
@@ -17,17 +18,26 @@ const run = {
     markPaid: noop,
     remind: noop,
     download: noop,
+    refresh: noop,
     remove: noop,
 };
 const ids = (items: ReturnType<typeof invoiceItems>) =>
     items.map((item) => (item.type === 'separator' ? '|' : item.id));
 
 describe('invoiceItems', () => {
-    it('gives the row and the sheet the same items, the row adding only Open', () => {
+    it('gives the row and the sheet the same items after the first group', () => {
         const row = ids(invoiceItems(invoice('due'), 'row', run));
         const sheet = ids(invoiceItems(invoice('due'), 'sheet', run));
-        expect(row.slice(2)).toEqual(sheet);
-        expect(row[0]).toBe('open');
+        expect(row.slice(2)).toEqual(sheet.slice(2));
+    });
+
+    it('opens from the row and refreshes from the sheet, last in the first group', () => {
+        const row = ids(invoiceItems(invoice('due'), 'row', run));
+        const sheet = ids(invoiceItems(invoice('due'), 'sheet', run));
+        expect(row.slice(0, 3)).toEqual(['open', 'copyLink', '|']);
+        expect(sheet.slice(0, 3)).toEqual(['copyLink', 'refresh', '|']);
+        expect(row).not.toContain('refresh');
+        expect(sheet).not.toContain('open');
     });
 
     it('keeps the destructive item last, after a separator, and the only danger', () => {
@@ -50,9 +60,20 @@ describe('invoiceItems', () => {
     });
 
     it('gives every item its own icon', () => {
-        const icons = invoiceItems(invoice('due'), 'row', run)
-            .filter((item) => item.type !== 'separator')
-            .map((item) => item.icon);
-        expect(new Set(icons).size).toBe(icons.length);
+        for (const place of ['row', 'sheet'] as const) {
+            const icons = invoiceItems(invoice('due'), place, run)
+                .filter((item) => item.type !== 'separator')
+                .map((item) => item.icon);
+            expect(new Set(icons).size).toBe(icons.length);
+        }
+    });
+
+    it('runs the item it names', () => {
+        const ran: string[] = [];
+        const spy = {...run, refresh: () => ran.push('refresh')};
+        invoiceItems(invoice('due'), 'sheet', spy)
+            .find((item) => item.id === 'refresh')
+            ?.action?.();
+        expect(ran).toEqual(['refresh']);
     });
 });

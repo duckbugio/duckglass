@@ -18,11 +18,11 @@ export default function InvoiceSettingsPage() {
         return (
             <SettingsHub>
                 <SettingsGroup>
-                    {INVOICE_SETTINGS.map((id) => (
+                    {Object.entries(INVOICE_SETTINGS).map(([id, title]) => (
                         <SettingsRow
                             key={id}
                             {...link(`/invoices/settings/${id}`)}
-                            left={t(`invoiceSettings.${id}`)}
+                            left={t(title)}
                         />
                     ))}
                 </SettingsGroup>
@@ -34,11 +34,13 @@ export default function InvoiceSettingsPage() {
                 {page === 'reminders' ? (
                     <SettingsRow
                         left={t('invoiceSettings.remind')}
+                        showChevron={false}
                         right={<Switch checked={reminders} onUpdate={setReminders} />}
                     />
                 ) : (
                     <SettingsRow
                         left={t('invoiceSettings.nextNumber')}
+                        showChevron={false}
                         right={<Text color="secondary">1064</Text>}
                     />
                 )}

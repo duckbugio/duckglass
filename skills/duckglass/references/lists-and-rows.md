@@ -22,7 +22,7 @@ record or a tint passed in makes it another component: load the record instead.
 
 | Shape | Component (`@duckbug/glass-ui`) |
 | --- | --- |
-| Records with a status that people open one at a time | `RecordList items renderItem onOpen` with `RecordItem title trailing` and the meta line as children |
+| Records with a status that people open one at a time | `RecordList items renderItem rowLink activeId footer` with `RecordItem title trailing` and the meta line as children: `rowLink={(item) => sheet.link(item.id)}` makes each row a real link, `activeId={sheet.id}` marks the open one, `footer={<InfiniteListFooter …/>}` loads the next page. `onOpen` only for a row that opens no address |
 | Columns, selection, bulk actions | `TableSelection` / `CardTable` with `useTableSelection` |
 | Cards of settings-like items (integrations, keys, rules) | `ItemCardTwoRows` |
 | A short group of rows (a hub, facts, actions, fewer than a screen) | `SettingsGroup` + `SettingsRow` |

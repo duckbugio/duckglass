@@ -1,6 +1,7 @@
 /**
  * The state the mock data starts in, for building and capturing every state of a screen:
- * `?scenario=loading|empty|filtered|error|no-access|locked|long`, kept for the tab's session
+ * `?scenario=loading|empty|filtered|error|no-access|locked|long|save-error`, kept for the tab's
+ * session (`save-error`: the first call of each change fails, so every failure path shows)
  * (`?scenario=` or `?scenario=normal` goes back to the normal data). A native build has no
  * address bar: `VITE_SCENARIO=empty npm run ios:sim` bakes one in.
  */
@@ -13,6 +14,7 @@ export const SCENARIOS = [
     'no-access',
     'locked',
     'long',
+    'save-error',
 ] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 

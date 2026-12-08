@@ -34,7 +34,7 @@
       "exclude": [],
       "excludeSections": [],
       "fixture": "src/mock/scenario.ts",
-      "notes": "States by ?scenario=loading|empty|filtered|error|no-access|locked|long (VITE_SCENARIO on a device); mock data in src/mock/api.ts. Row InvoiceRow, items builder useInvoiceActions (invoiceItems), facets useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
+      "notes": "States by ?scenario=loading|empty|filtered|error|no-access|locked|long|save-error (VITE_SCENARIO on a device); mock data in src/mock/api.ts (two pages of rows). Row InvoiceRow, items builder useInvoiceActions (invoiceItems, InvoiceActionsProvider), facets in the URL useInvoiceFacets, sheet sheets.ts + InvoiceSheet (useSheetGuard), its History sheet HistorySheet, dialog NewInvoiceDialog, settings layer InvoiceSettingsPage.",
       "knownDefects": [],
       "crud": {
         "entity": "invoice",
@@ -44,7 +44,7 @@
           {"id": "markPaid", "how": "row or sheet menu", "production": "safe"},
           {"id": "delete", "how": "row or sheet menu, confirmed", "production": "safe"}
         ],
-        "failures": "?scenario=error (the first load fails, Retry succeeds)"
+        "failures": "?scenario=error (the first load fails, Retry succeeds); ?scenario=save-error (the first call of every change fails: create, save, mark paid, pay all, delete, remind, PDF; the retry succeeds)"
       }
     },
     {

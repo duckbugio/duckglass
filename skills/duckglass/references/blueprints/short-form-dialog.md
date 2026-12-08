@@ -12,7 +12,7 @@ Blocks: `../feedback.md`, `../copy.md`.
 - "New invoice" of the template: `templates/app/src/sections/invoices/NewInvoiceDialog.tsx`,
   opened by `CreateButton` in `InvoicesPage.tsx`; the new draft opens in its sheet. The
   template has no "Rename" in 0.1.
-- No captures of it yet in `templates/app/design/references/`.
+- Captures in `templates/app/design/references/short-form-dialog/`.
 
 ## Anatomy
 
@@ -26,7 +26,7 @@ All from `@duckbug/glass-ui`.
 | 4 | Footer | `Dialog.Footer`: `Dialog.CancelButton`, then one primary `Button` | Primary last on desktop; stacked full-width in a sheet |
 
 ```tsx
-<Dialog.Form title={t('invoices.create')} open={open} onOpenChange={onOpenChange}>
+<Dialog.Form title={t('invoices.newTitle')} open={open} onOpenChange={close}>
     <Select label={t('invoice.customer')} value={[customer]}
         options={CUSTOMERS.map((name) => ({value: name, content: name}))}
         onUpdate={([next]) => next && setCustomer(next)} />
@@ -35,7 +35,7 @@ All from `@duckbug/glass-ui`.
         onKeyDown={(event) => event.key === 'Enter' && submit()} />
     {error ? <Alert theme="danger" message={error} /> : null}
     <Dialog.Footer
-        textButtonCancel={t('common.cancel')} onClickButtonCancel={() => onOpenChange(false)}
+        textButtonCancel={t('common.cancel')} onClickButtonCancel={() => close(false)}
         textButtonApply={t('invoices.createAction')} propsButtonApply={{disabled: !valid}}
         onClickButtonApply={submit} loading={pending}
     />
@@ -49,9 +49,10 @@ longer form is `Dialog open onClose` with `Dialog.Header caption subtitle action
 
 `Dialog.Form` renders no `<form>`: Enter submits only through the last field's
 `onKeyDown`, as above. `Alert` themes are `info` (default), `success`, `warning` and
-`danger`. The template's `NewInvoiceDialog.tsx` is this snippet without the `Alert` and
-`loading` lines: its mock request cannot fail, so it closes at once and opens the new
-draft in its sheet. A dialog whose request can fail keeps both.
+`danger`. The template's `NewInvoiceDialog.tsx` is this snippet with its state: `close`
+refuses dismissal while the request runs, a failure sets `error`, success closes the
+dialog and opens the new draft in its sheet (`?scenario=save-error` fails the first
+create).
 
 ## Behaviour
 

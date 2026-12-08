@@ -34,14 +34,20 @@ and native context menu, the "…" in its sheet header, and the "…" of any oth
 the entity opens into (a full-screen editor, a live view).
 
 ```ts
-export function useInvoiceActionItems(invoice: Invoice, options?: {refresh?: () => void; only?: string[]}): MenuItem[]
+// templates/app/src/sections/invoices/useInvoiceActions.tsx
+export function invoiceItems(invoice: Invoice, place: 'row' | 'sheet', run: InvoiceRun): MenuItem[]
+export function useInvoiceActions(invoice: Invoice, place: 'row' | 'sheet'): MenuItem[]
+export function InvoiceActionsProvider({children}): JSX.Element // one delete dialog
 ```
 
 - An item appears by the kind of entity and the viewer's rights, never by where the
-  menu is shown. Allowed differences: an action that names the place ("Open" on a row),
-  Refresh (only the sheet has it, through the `refresh` option), and a list narrowed by
-  ids (`only`) for a screen where only some make sense. Narrowing drops items; it never
-  reorders or renames.
+  menu is shown. Allowed differences: an action that names the place ("Open" on a row)
+  and Refresh (only the sheet has it, last in its first group). The builder is a pure
+  function of the record, the place and what each item runs; the hook supplies `run`.
+- **What the items share lives once, above them**: the delete confirmation is one
+  `ConfirmDeleteModal` in `InvoiceActionsProvider`, which wraps the page once and the
+  sheet once; a row never mounts its own dialog. A row of the sheet that repeats an
+  item (the footer's Mark paid) runs `useInvoiceRun(invoice).markPaid`.
 - **Unavailable is disabled, not hidden.** An action that exists for the entity is
   always in its menus. When it cannot run now, the item is `disabled` and `description`
   says why. One function decides this for every place. An item is absent only when the

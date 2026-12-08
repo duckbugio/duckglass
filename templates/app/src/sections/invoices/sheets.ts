@@ -13,3 +13,11 @@ export const invoiceSheet = defineSheet({
     load: () => import('./InvoiceSheet'),
     title: (id) => t('invoice.title', {id}),
 });
+
+/** An invoice's history, a sheet over its sheet: `/invoices?invoice=1042&history=1042`. */
+export const historySheet = defineSheet({
+    param: 'history',
+    size: 'compact',
+    load: () => import('./HistorySheet'),
+    title: () => t('history.title'),
+});

@@ -3,10 +3,12 @@ import {countText, t} from '@duckbug/glass-intl';
 import {useSheet} from '@duckbug/glass-shell';
 import {
     Button,
+    ConfirmDeleteModal,
     DataFetchError,
     EmptyState,
     FeatureState,
     Icon,
+    InfiniteListFooter,
     RecordList,
     RecordListSkeleton,
     useLoadTimedOut,
@@ -24,13 +26,44 @@ import {
     useHeaderTitle,
 } from '@duckbug/glass-ui/page';
 import {useState} from 'react';
-import {type Invoice, type InvoiceList, markPaid, reloadInvoices, useInvoiceList} from './data';
+import {
+    type Invoice,
+    type InvoiceList,
+    loadMoreInvoices,
+    markAllPaid,
+    reloadInvoices,
+    useInvoiceList,
+    useInvoiceSummary,
+} from './data';
 import {InvoiceRow} from './InvoiceRow';
 import {invoiceSheet} from './sheets';
 import {NewInvoiceDialog} from './NewInvoiceDialog';
+import {InvoiceActionsProvider} from './useInvoiceActions';
 import {useInvoiceFacets} from './useInvoiceFacets';
 
 type Facets = ReturnType<typeof useInvoiceFacets>;
+
+/** The rows: each a link to its record, the open one marked, the next page on scroll. */
+function InvoiceRows({list}: {list: InvoiceList}) {
+    const sheet = useSheet(invoiceSheet);
+    return (
+        <RecordList<Invoice>
+            items={list.invoices}
+            renderItem={(invoice) => <InvoiceRow invoice={invoice} />}
+            rowLink={(invoice) => sheet.link(invoice.id)}
+            activeId={sheet.id}
+            footer={
+                <InfiniteListFooter
+                    count={list.invoices.length}
+                    hasMore={list.hasMore}
+                    fetching={list.loadingMore}
+                    loadMoreError={list.moreFailed}
+                    loadMore={loadMoreInvoices}
+                />
+            }
+        />
+    );
+}
 
 /**
  * The list region in each of its states: loading, failed, no access, locked feature, empty
@@ -45,7 +78,6 @@ function InvoiceListRegion({
     facets: Facets;
     onCreate: () => void;
 }) {
-    const sheet = useSheet(invoiceSheet);
     const timedOut = useLoadTimedOut(list.status === 'loading');
     if (list.status === 'loading' && !timedOut) return <RecordListSkeleton leading />;
     if (list.status === 'loading' || list.status === 'failed')
@@ -56,6 +88,7 @@ function InvoiceListRegion({
                 onRetry={() => reloadInvoices()}
             />
         );
+    // No icon passed: the empty state draws the section's icon from the manifest (its context).
     if (list.status === 'no-access')
         return (
             <EmptyState fill title={t('invoices.noAccess')} description={t('invoices.askOwner')} />
@@ -73,6 +106,14 @@ function InvoiceListRegion({
                 }
             />
         );
+    if (!list.invoices.length && facets.active)
+        return (
+            <EmptyState
+                fill
+                title={t('invoices.noMatch')}
+                actions={<Button onClick={facets.clear}>{t('invoices.resetFilters')}</Button>}
+            />
+        );
     if (!list.invoices.length)
         return (
             <EmptyState
@@ -86,74 +127,76 @@ function InvoiceListRegion({
                 }
             />
         );
-    const shown = list.invoices.filter(facets.matches);
-    if (!shown.length)
-        return (
-            <EmptyState
-                fill
-                title={t('invoices.noMatch')}
-                actions={<Button onClick={facets.clear}>{t('invoices.resetFilters')}</Button>}
-            />
-        );
-    return (
-        <RecordList<Invoice>
-            items={shown}
-            renderItem={(invoice) => <InvoiceRow invoice={invoice} />}
-            onOpen={(invoice) => sheet.open(invoice.id)}
+    return <InvoiceRows list={list} />;
+}
+
+/** "Mark all paid" of the page menu: many records change at once, so it asks first. */
+function usePayAll(list: InvoiceList) {
+    const [open, setOpen] = useState(false);
+    const due = list.invoices.filter(({status}) => status === 'due' || status === 'overdue');
+    const item = {
+        id: 'payAll',
+        text: t('invoices.payAll'),
+        icon: icons.listChecks,
+        disabled: !due.length,
+        description: due.length ? undefined : t('invoices.nothingDue'),
+        action: () => setOpen(true),
+    };
+    const dialog = (
+        <ConfirmDeleteModal
+            open={open}
+            onOpenChange={setOpen}
+            confirmTone="primary"
+            title={countText('invoices.payAllTitle', due.length)}
+            message={t('invoices.payAllMessage')}
+            confirmText={t('invoices.payAll')}
+            cancelText={t('common.cancel')}
+            onConfirm={() => markAllPaid(due)}
         />
     );
+    return {item, dialog};
 }
 
 /**
  * A list section: facets, search, the page's menu, the settings gear and the create button in
- * the toolbar; entity rows that open their record in a query-addressed sheet; the header names
- * the page with a live subtitle. The shell places each control per device.
+ * the toolbar; entity rows that link to their record in a query-addressed sheet; the header
+ * names the page with a live subtitle. The shell places each control per device.
  */
 export default function InvoicesPage() {
-    const list = useInvoiceList();
     const facets = useInvoiceFacets();
+    const list = useInvoiceList(facets.query);
+    const summary = useInvoiceSummary();
+    const payAll = usePayAll(list);
     const [creating, setCreating] = useState(false);
-    const due = list.invoices.filter(
-        (invoice) => invoice.status === 'due' || invoice.status === 'overdue',
-    );
-    const subtitle = due.length ? countText('invoices.due', due.length) : t('invoices.allPaid');
-    useHeaderTitle(t('invoices.title'), list.status === 'ready' ? subtitle : undefined);
+    const subtitle = summary.due ? countText('invoices.due', summary.due) : t('invoices.allPaid');
+    useHeaderTitle(t('invoices.title'), summary.status === 'ready' ? subtitle : undefined);
     return (
-        <Page>
-            <Toolbar>
-                <Filters facets={facets.facets} onClear={facets.clear} />
-                <SearchField
-                    value={facets.query}
-                    onValueChange={facets.setQuery}
-                    placeholder={t('invoices.search')}
-                    onClear={() => facets.setQuery('')}
-                />
-                <ActionsMenu
-                    label={t('invoices.actions')}
-                    items={[
-                        {
-                            id: 'payAll',
-                            text: t('invoices.payAll'),
-                            icon: icons.listChecks,
-                            disabled: !due.length,
-                            description: due.length ? undefined : t('invoices.nothingDue'),
-                            action: () => due.forEach((invoice) => markPaid(invoice)),
-                        },
-                    ]}
-                />
-                <SettingsButton label={t('invoices.settings')} href="/invoices/settings" />
-                <CreateButton label={t('invoices.create')} onClick={() => setCreating(true)} />
-            </Toolbar>
-            <ScrollArea onRefresh={reloadInvoices}>
-                <PageContent>
-                    <InvoiceListRegion
-                        list={list}
-                        facets={facets}
-                        onCreate={() => setCreating(true)}
+        <InvoiceActionsProvider>
+            <Page>
+                <Toolbar>
+                    <Filters facets={facets.facets} onClear={facets.clear} />
+                    <SearchField
+                        value={facets.query.search}
+                        onValueChange={facets.setSearch}
+                        placeholder={t('invoices.search')}
+                        onClear={() => facets.setSearch('')}
                     />
-                </PageContent>
-            </ScrollArea>
-            <NewInvoiceDialog open={creating} onOpenChange={setCreating} />
-        </Page>
+                    <ActionsMenu label={t('invoices.actions')} items={[payAll.item]} />
+                    <SettingsButton label={t('invoices.settings')} href="/invoices/settings" />
+                    <CreateButton label={t('invoices.create')} onClick={() => setCreating(true)} />
+                </Toolbar>
+                <ScrollArea onRefresh={reloadInvoices}>
+                    <PageContent>
+                        <InvoiceListRegion
+                            list={list}
+                            facets={facets}
+                            onCreate={() => setCreating(true)}
+                        />
+                    </PageContent>
+                </ScrollArea>
+                <NewInvoiceDialog open={creating} onOpenChange={setCreating} />
+                {payAll.dialog}
+            </Page>
+        </InvoiceActionsProvider>
     );
 }
