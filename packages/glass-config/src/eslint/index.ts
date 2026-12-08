@@ -257,7 +257,11 @@ const commonjs: Config[] = [
 
 const scripts: Config[] = [
     {
-        files: ['**/scripts/**/*.{js,mjs,cjs,ts,mts}', '**/*.config.{js,mjs,cjs,ts,mts}'],
+        files: [
+            '**/scripts/**/*.{js,mjs,cjs,ts,mts}',
+            '**/codemods/**/*.{js,mjs,cjs}',
+            '**/*.config.{js,mjs,cjs,ts,mts}',
+        ],
         languageOptions: {globals: {...globals.node}},
         rules: {'no-console': OFF},
     },
@@ -276,7 +280,9 @@ const guards = (level: GuardLevel): Config => ({
     plugins: {glass: glass},
     rules: {
         'glass/no-raw-controls': level,
-        'glass/no-dom-instanceof': level,
+        // The kit handles nodes of native sheet documents, where instanceof of this window's
+        // classes is false: the guard applies to the kit as well.
+        'glass/no-dom-instanceof': ERROR,
         'glass/no-platform-checks': level,
         'glass/no-navigation-handlers': level,
         'glass/no-chrome-styles': level,
@@ -301,11 +307,45 @@ export const base = baseConfigs as Linter.Config[];
 /** For apps: `base` plus every app guard (no raw controls, platform checks, chrome styles, ...). */
 export const app = [...baseConfigs, guards(ERROR)] as Linter.Config[];
 
+/** Libraries a UI kit must not import: it is router-, data- and state-agnostic. */
+export const KIT_RESTRICTED_IMPORTS = [
+    'react-router',
+    'react-router-dom',
+    'react-router/*',
+    'react-router-dom/*',
+    '@tanstack/react-query',
+    '@tanstack/react-query/*',
+    'effector',
+    'effector-*',
+    'effector/*',
+    'lottie-web',
+    'lottie-web/*',
+    'bem-cn-lite',
+];
+
+const kitImports: Config = {
+    rules: {
+        'no-restricted-imports': [
+            ERROR,
+            {
+                patterns: [
+                    {
+                        group: KIT_RESTRICTED_IMPORTS,
+                        message:
+                            'The kit imports no router, data or state library: take plain props or use NavigationContext.',
+                    },
+                ],
+            },
+        ],
+    },
+};
+
 /**
- * For the kit and libraries that implement chrome: `base` plus the foreign-kit ban; the guards
- * against raw controls, DOM `instanceof`, platform checks, history and touch handlers and chrome
- * styles are off, since the kit is where those live.
+ * For the kit and libraries that implement chrome: `base` plus the foreign-kit ban, the DOM
+ * `instanceof` guard and a ban on router, data and state libraries; the guards against raw
+ * controls, platform checks, history and touch handlers and chrome styles are off, since the kit
+ * is where those live.
  */
-export const kit = [...baseConfigs, guards(OFF)] as Linter.Config[];
+export const kit = [...baseConfigs, guards(OFF), kitImports] as Linter.Config[];
 
 export default app;

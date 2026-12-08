@@ -1,0 +1,108 @@
+import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+import {describe, expect, it} from 'vitest';
+
+// @ts-expect-error: the codemod is plain JavaScript without declarations.
+import {loadMaps, rewrite} from '../codemods/apply.mjs';
+
+type Maps = ReturnType<typeof loadMaps>;
+const all = {tokens: true, classes: true, names: true, modules: true};
+const run = (text: string, extension: string, kit = false) =>
+    (rewrite as (t: string, e: string, m: Maps, w: typeof all) => string)(
+        text,
+        extension,
+        (loadMaps as (o: {kit: boolean}) => Maps)({kit}),
+        all,
+    );
+
+describe('migration codemod', () => {
+    it('renames tokens by the section 6 table and drops collapsed aliases', () => {
+        const scss = [
+            '.db-root {',
+            '    --db-text: #111;',
+            '    --g-color-text-primary: var(--db-text);',
+            '    color: var(--g-color-text-brand);',
+            '    padding: var(--db-space-2) var(--workspace-page-inset);',
+            '    border-color: var(--g-color-line-brand);',
+            '    background: var(--g-color-private-brand-550-solid);',
+            '    cursor: var(--app-action-cursor);',
+            '    min-height: var(--app-mobile-control-min-hit);',
+            '    inset: var(--app-safe-top) var(--workspace-safe-left);',
+            '}',
+            '',
+        ].join('\n');
+        expect(run(scss, '.scss')).toBe(
+            [
+                '.dg-root {',
+                '    --dg-text-primary: #111;',
+                '    color: var(--dg-text-accent);',
+                '    padding: var(--dg-space-2) var(--dg-page-inset);',
+                '    border-color: var(--dg-accent-line);',
+                '    background: var(--dg-accent-550-solid);',
+                '    cursor: var(--dg-cursor-action);',
+                '    min-height: var(--dg-min-hit);',
+                '    inset: var(--dg-safe-top) var(--dg-safe-left);',
+                '}',
+                '',
+            ].join('\n'),
+        );
+    });
+
+    it('renames classes in selectors and string literals, not in other code', () => {
+        expect(run('.workspace-detail-layer__body:not(.sheet-group) {}\n', '.scss')).toBe(
+            '.dg-detail-sheet__body:not(.dg-sheet-group) {}\n',
+        );
+        expect(
+            run(
+                "const c = cn('db-field', `workspace-page ${x}`, 'g-root'); const db = 1;\n",
+                '.tsx',
+            ),
+        ).toBe("const c = cn('dg-field', `dg-page ${x}`, 'dg-root'); const db = 1;\n");
+    });
+
+    it('keeps the --ui-* family outside the kit and renames it inside', () => {
+        expect(run('color: var(--ui-text);', '.scss')).toBe('color: var(--ui-text);');
+        expect(run('color: var(--ui-text);', '.scss', true)).toBe('color: var(--dg-ui-text);');
+    });
+
+    it('renames public names and module specifiers', () => {
+        const source = [
+            "import {WorkspacePage, type WorkspacePageProps} from '@/shared/ui/WorkspaceFrame';",
+            "import {WorkspacePageHeader} from '@/shared/ui/WorkspacePageHeader/WorkspaceBackLink';",
+            "import {Button} from './WorkspaceList';",
+            'export const x = <WorkspacePage /> as WorkspacePageProps & WorkspaceListItem;',
+            '',
+        ].join('\n');
+        expect(run(source, '.tsx')).toBe(
+            [
+                "import {Page, type PageProps} from '@duckbug/glass-ui/page';",
+                "import {PageHeader} from '@duckbug/glass-ui/page';",
+                "import {Button} from './WorkspaceList';",
+                'export const x = <Page /> as PageProps & ListItem;',
+                '',
+            ].join('\n'),
+        );
+    });
+
+    it('reports merged names and rewrites files in place', () => {
+        const dir = mkdtempSync(path.join(tmpdir(), 'glass-codemod-'));
+        const file = path.join(dir, 'a.scss');
+        writeFileSync(
+            file,
+            '.x { color: var(--db-canvas); background: var(--workspace-canvas); }\n',
+        );
+        const script = path.join(
+            path.dirname(fileURLToPath(import.meta.url)),
+            '../codemods/apply.mjs',
+        );
+        const out = execFileSync(process.execPath, [script, '--report', dir], {encoding: 'utf8'});
+        expect(out).toContain('--db-canvas, --workspace-canvas\t-> --dg-canvas\t(merged)');
+        expect(readFileSync(file, 'utf8')).toBe(
+            '.x { color: var(--dg-canvas); background: var(--dg-canvas); }\n',
+        );
+    });
+});

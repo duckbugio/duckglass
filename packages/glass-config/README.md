@@ -21,7 +21,7 @@ export default [{ignores: ['dist/**']}, ...app];
 | --- | --- |
 | `base` | JS and TypeScript rules (type-aware through the project service), React hooks, import rules (`import/…` from eslint-plugin-import-x), JSDoc, Prettier, no `eslint-disable` |
 | `app` | `base` plus every `glass/*` guard |
-| `kit` | `base` plus `glass/no-foreign-ui`; the other guards are off, since the kit implements what they forbid |
+| `kit` | `base` plus `glass/no-foreign-ui`, `glass/no-dom-instanceof` and a ban on router, data and state libraries (`react-router*`, `@tanstack/react-query`, `effector*`, `lottie-web`, `bem-cn-lite`); the other guards are off, since the kit implements what they forbid |
 
 Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 
@@ -68,7 +68,8 @@ SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glas
 ```
 
 `base.json` (strict, unused checks, bundler resolution, ES2022), `app.json` (DOM, React JSX,
-no emit), `library.json` (NodeNext, declarations and source maps).
+no emit), `library.json` (NodeNext, declarations and source maps), `kit.json` (bundler
+resolution, React JSX, declarations only: a kit bundles its JavaScript and CSS with Vite).
 
 ## Browserslist
 
@@ -84,3 +85,17 @@ Vite preset will). Browserslist only `extends` packages named `browserslist-conf
 
 `@duckbug/glass-config/vite` exports `glass()`, the preset for Dynamic Type text scaling and the
 pre-paint theme script. Not implemented yet: it throws until the template app lands.
+
+## Codemods
+
+`codemods/apply.mjs` (bin `glass-codemod`) moves code from DuckBug's names to duckglass ones:
+custom properties and classes (`codemods/tokens.json`, the table of section 6 of the
+architecture), public component names and import specifiers (`codemods/names.json`).
+
+```sh
+npx glass-codemod [--tokens] [--classes] [--names] [--modules] [--dry] [--report] src
+```
+
+With no map flag every map applies. `--report` lists each rename and marks names that two old
+names collapse into (an alias declaration `--x: var(--x)` left by such a merge is removed).
+`--kit` adds the rules used to extract the kit itself (DuckBug keeps its `--ui-*` family).

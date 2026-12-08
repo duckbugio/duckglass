@@ -41,6 +41,10 @@
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/app.json": "./tsconfig/app.json",
     "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/kit.json": "./tsconfig/kit.json",
+    "./codemods/apply.mjs": "./codemods/apply.mjs",
+    "./codemods/tokens.json": "./codemods/tokens.json",
+    "./codemods/names.json": "./codemods/names.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -48,6 +52,7 @@
     "src",
     "browserslist",
     "tsconfig",
+    "codemods",
     "README.md",
     "LICENSE"
   ],
@@ -103,5 +108,8 @@
     "type": "git",
     "url": "https://github.com/duckbugio/duckglass.git",
     "directory": "packages/glass-config"
+  },
+  "bin": {
+    "glass-codemod": "./codemods/apply.mjs"
   }
 }

@@ -40,11 +40,19 @@ describe('eslint presets', () => {
         );
     });
 
-    it('leave the guards to the kit, except the foreign-kit ban', async () => {
+    it('leave the guards to the kit, except the foreign-kit and DOM instanceof bans', async () => {
         const rules = await lint(kit, 'Page.tsx');
         expect(rules.filter((rule) => rule?.startsWith('glass/'))).toEqual([]);
         expect(rules).toContain('@typescript-eslint/prefer-nullish-coalescing');
-        expect(kit.at(-1)?.rules?.['glass/no-foreign-ui']).toBe('error');
+        const guards = kit.find((config) => config.plugins?.glass);
+        expect(guards?.rules?.['glass/no-foreign-ui']).toBe('error');
+        expect(guards?.rules?.['glass/no-dom-instanceof']).toBe('error');
         expect(base.some((config) => config.plugins?.glass)).toBe(false);
+    });
+
+    it('forbid routers, data and state libraries in the kit', async () => {
+        const rules = await lint(kit, 'kit-imports.ts');
+        expect(rules.filter((rule) => rule === 'no-restricted-imports')).toHaveLength(5);
+        expect(await lint(app, 'kit-imports.ts')).not.toContain('no-restricted-imports');
     });
 });
