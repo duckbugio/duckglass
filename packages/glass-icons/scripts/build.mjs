@@ -97,6 +97,12 @@ const credit = (source) =>
         ? `Lucide "${source.slice(7)}" (ISC, see NOTICE)`
         : 'duckglass drawing (MIT)';
 
+// The shared root attributes as object-literal lines (xmlns is implied).
+const ROOT_ATTRS = [...SVG_ROOT.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)]
+    .filter(([, name]) => name !== 'xmlns')
+    .map(([, name, value]) => `        ${/-/.test(name) ? `'${name}'` : name}: '${value}',\n`)
+    .join('');
+
 function generate() {
     const {entries} = collectIcons();
     rmSync(generated, {recursive: true, force: true});
@@ -107,7 +113,7 @@ function generate() {
             path.join(generated, 'icons', `${name}.ts`),
             `${header}import type {GlassIcon} from '../../types.js';\n\n` +
                 `/** icons/${file}.svg: ${credit(source)}. SF Symbol: ${symbol || 'none'}. */\n` +
-                `const icon: GlassIcon<'${name}'> = {\n    name: '${name}',\n    svg: '${svg}',\n    symbol: '${symbol}',\n};\n\nexport default icon;\n`,
+                `const icon: GlassIcon<'${name}'> = {\n    name: '${name}',\n    svg: '${svg}',\n    attrs: {\n${ROOT_ATTRS}    },\n    body: '${svg.slice(SVG_ROOT.length, -'</svg>'.length)}',\n    symbol: '${symbol}',\n};\n\nexport default icon;\n`,
         );
     }
     const names = entries.map(({name}) => name).sort();

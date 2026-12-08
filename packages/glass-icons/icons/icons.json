@@ -46,7 +46,7 @@
   },
   "drawings": {
     "activity": {
-      "symbol": "waveform.path",
+      "symbol": "waveform.path.ecg",
       "source": "lucide:activity"
     },
     "arrow-down": {
@@ -142,7 +142,7 @@
       "source": "lucide:globe"
     },
     "heart-pulse": {
-      "symbol": "waveform.path.ecg",
+      "symbol": "bolt.heart",
       "source": "lucide:heart-pulse"
     },
     "house": {

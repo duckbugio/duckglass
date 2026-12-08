@@ -1,3 +1,4 @@
+import {splitSvg} from './split.js';
 import type {GlassIcon} from './types.js';
 
 const SVG = /^<svg\b[^>]*\bviewBox="0 0 24 24"[^>]*>[\s\S]*<\/svg>$/;
@@ -22,5 +23,12 @@ export function defineIcon<Name extends string>(icon: {
     if (UNSAFE.test(svg)) throw new Error(`defineIcon(${icon.name}): svg must not contain scripts`);
     if (!SYMBOL.test(icon.symbol))
         throw new Error(`defineIcon(${icon.name}): "${icon.symbol}" is not an SF Symbol name`);
-    return Object.freeze({name: icon.name, svg, symbol: icon.symbol});
+    const {attrs, body} = splitSvg(svg);
+    return Object.freeze({
+        name: icon.name,
+        svg,
+        attrs: Object.freeze(attrs),
+        body,
+        symbol: icon.symbol,
+    });
 }

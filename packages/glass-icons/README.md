@@ -22,8 +22,10 @@ export const invoice = defineIcon({
 });
 ```
 
-- `GlassIcon = {name, svg, symbol}`: `svg` is a complete `<svg viewBox="0 0 24 24">` drawn
-  with `currentColor`; `symbol` is an SF Symbol name or `''`.
+- `GlassIcon = {name, svg, attrs, body, symbol}`: `svg` is a complete `<svg viewBox="0 0 24 24">`
+  drawn with `currentColor`; `attrs` and `body` are its root attributes and inner shapes, so a
+  renderer can build the `<svg>` element itself; `symbol` is an SF Symbol name or `''`.
+  `splitSvg(svg)` splits any artwork the same way.
 - Shared meanings: `create`, `search`, `filter`, `filterClear`, `settings`, `more`, `close`,
   `back`, `refresh`, `edit`, `delete`, `copy`, `share`, `open`. Other icons are named by drawing
   (`chevronDown`, `circleCheck`, `triangleAlert`, `users`…); `iconNames` lists them all.

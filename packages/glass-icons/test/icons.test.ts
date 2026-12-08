@@ -116,7 +116,13 @@ describe('defineIcon', () => {
 
     it('returns a frozen icon', () => {
         const icon = defineIcon({name: 'invoice', svg: `  ${svg}\n`, symbol: 'doc.text'});
-        expect(icon).toEqual({name: 'invoice', svg, symbol: 'doc.text'});
+        expect(icon).toEqual({
+            name: 'invoice',
+            svg,
+            attrs: expect.objectContaining({viewBox: '0 0 24 24', stroke: 'currentColor'}),
+            body: '<path d="M4 4h16"/>',
+            symbol: 'doc.text',
+        });
         expect(Object.isFrozen(icon)).toBe(true);
         expect(defineIcon({name: 'mark', svg, symbol: ''}).symbol).toBe('');
     });
@@ -135,5 +141,18 @@ describe('defineIcon', () => {
             }),
         ).toThrow('scripts');
         expect(() => defineIcon({name: 'a', svg, symbol: 'Gear Shape'})).toThrow('SF Symbol');
+    });
+});
+
+describe('root attributes and body', () => {
+    it('rebuild the same drawing as an element', () => {
+        for (const icon of Object.values(icons)) {
+            const attrs = Object.entries(icon.attrs)
+                .map(([name, value]) => ` ${name}="${value}"`)
+                .join('');
+            expect(`<svg xmlns="http://www.w3.org/2000/svg"${attrs}>${icon.body}</svg>`).toBe(
+                icon.svg,
+            );
+        }
     });
 });
