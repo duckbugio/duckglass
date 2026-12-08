@@ -109,3 +109,13 @@ it('bleeds a phone list to the frame once, not again inside PageContent', () => 
     expect(bleeds.length).toBeGreaterThan(0);
     for (const head of bleeds) expect(head).toMatch(/:not\(\.dg-page-content \*\)/);
 });
+
+it("fades a sheet's scroll area into the sheet, not the page canvas", () => {
+    const {css} = compileString(`@use 'src/page/PageFrame';`, {loadPaths: [root], importers});
+    expect(css).toMatch(
+        /\.dg-modal__surface\)\s*\.dg-scroll-area\s*\{\s*--dg-scroll-edge-color:\s*var\(--dg-surface-solid\)/,
+    );
+    expect(css).toMatch(
+        /\.dg-scroll-area::after\s*\{[^}]*background:\s*var\(--dg-scroll-edge-color, var\(--dg-canvas\)\)/,
+    );
+});

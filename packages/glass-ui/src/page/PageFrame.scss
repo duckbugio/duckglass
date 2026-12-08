@@ -411,15 +411,22 @@ html[data-side-bar='left'] .dg-side-bar-toolbar {
     transition: opacity 140ms ease-out;
 }
 
+// A scroll area fades into what it stands on: the page's canvas, or a web sheet's own surface
+// (a native presentation keeps its own material).
+
+body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scroll-area {
+    --dg-scroll-edge-color: var(--dg-surface-solid);
+}
+
 .dg-scroll-area::before {
     top: 0;
-    background: var(--dg-canvas);
+    background: var(--dg-scroll-edge-color, var(--dg-canvas));
     mask-image: scrollEdge.mask(bottom);
 }
 
 .dg-scroll-area::after {
     bottom: 0;
-    background: var(--dg-canvas);
+    background: var(--dg-scroll-edge-color, var(--dg-canvas));
     mask-image: scrollEdge.mask(top);
 }
 
