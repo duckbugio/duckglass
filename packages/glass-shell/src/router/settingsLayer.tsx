@@ -41,8 +41,15 @@ type Place = Pick<Location, 'pathname' | 'search' | 'hash' | 'state'>;
 /**
  * The page a settings layer covers, and the layer's title. `replaceOnClose`: the layer was
  * opened by a cold link over its route's `parent`, so closing replaces it with that page.
+ * `root`: the href the layer opened on; a layer route below it is a nested step with its own
+ * title and a Back to `root`.
  */
-export type SettingsEntry = {background: Place; label: string; replaceOnClose?: boolean};
+export type SettingsEntry = {
+    background: Place;
+    label: string;
+    replaceOnClose?: boolean;
+    root?: string;
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
@@ -141,6 +148,25 @@ function SettingsNavigation({
     );
 }
 
+/**
+ * A layer route below the one the layer opened on is a nested step: its own title (the route's
+ * `title`), and Back to the layer's first page in the header's leading place. Null on the
+ * layer's first page.
+ */
+function useNestedStep(
+    manifest: GlassManifest,
+    routes: RouteObject[],
+    shown: {entry: SettingsEntry; location: Location} | null,
+): string | null {
+    return useMemo(() => {
+        if (!shown?.entry.root) return null;
+        const root = parsePath(shown.entry.root);
+        const {pathname, search} = shown.location;
+        if (root.pathname === pathname && (root.search ?? '') === search) return null;
+        return resolveScreen(manifest, routes, shown.location).title || null;
+    }, [manifest, routes, shown]);
+}
+
 function LayerRoutes({routes, location}: {routes: RouteObject[]; location: Location}) {
     return useRoutes(routes, location);
 }
@@ -164,6 +190,7 @@ function useLayerEntry(manifest: GlassManifest, routes: RouteObject[], location:
             background: {pathname, search, hash, state: null},
             label: screen.title,
             replaceOnClose: true,
+            root: hrefOf(location),
         } satisfies SettingsEntry;
     }, [layer, stamped, remembered, manifest, routes, location]);
     const entry = stamped ?? (layer ? (remembered ?? cold) : null);
@@ -217,7 +244,7 @@ export function SettingsRoutes({
                 replace: entry ? true : options?.replace,
                 state: withSettingsEntry(
                     options?.state,
-                    entry ?? {background: place(location), label},
+                    entry ?? {background: place(location), label, root: href},
                 ),
             });
         },
@@ -230,18 +257,25 @@ export function SettingsRoutes({
         else navigate(-1);
     }, [entry, navigate]);
     const primary = useRoutes(routes, entry ? entry.background : location);
+    const step = useNestedStep(manifest, routes, shown);
+    const back = useCallback(() => {
+        if (!entry?.root) return;
+        navigate(entry.root, {replace: true, state: withSettingsEntry(null, entry)});
+    }, [entry, navigate]);
     return (
         <SettingsOpenerContext value={open}>
             {primary}
             {shown ? (
                 <SettingsNavigation entry={shown.entry} isLayer={isLayer}>
                     <MobileHeaderProviders>
-                        <SettingsLayerContext value={{label: shown.entry.label}}>
-                            <HeaderTitleContext value={shown.entry.label}>
+                        <SettingsLayerContext value={{label: step ?? shown.entry.label}}>
+                            <HeaderTitleContext value={step ?? shown.entry.label}>
                                 <DetailSheet
                                     open={Boolean(entry)}
                                     size="compact"
-                                    title={shown.entry.label}
+                                    title={step ?? shown.entry.label}
+                                    backButton={step !== null}
+                                    onBack={step !== null ? back : undefined}
                                     onClose={close}
                                     onExited={() => setLeaving(null)}
                                 >

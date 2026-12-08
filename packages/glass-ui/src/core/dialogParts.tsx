@@ -25,12 +25,15 @@ import {t} from '../intl';
 export function DialogLeadingControl({
     sheet,
     backButton,
+    step,
     closeLabel,
     disabled,
     onClose,
 }: {
     sheet: boolean;
     backButton?: boolean;
+    /** A Back beside the close control (a nested step), not instead of it. */
+    step?: boolean;
     closeLabel?: string | {minimize: string};
     disabled?: boolean;
     onClose: () => void;
@@ -43,7 +46,7 @@ export function DialogLeadingControl({
     const label = typeof closeLabel === 'object' ? closeLabel.minimize : closeLabel;
     return (
         <IconButton
-            className="dg-dialog__close"
+            className={backButton && step ? 'dg-dialog__back' : 'dg-dialog__close'}
             native={sheet ? symbol : undefined}
             aria-label={label ?? t(backButton ? 'common.back' : 'common.close')}
             disabled={disabled}
@@ -126,11 +129,33 @@ export const DialogBody = ({
     </div>
 );
 
+/**
+ * The controls of a dialog's header line. A nested step (`backButton` with `onBack`) has Back
+ * leading and close trailing, as a pushed page in an iOS sheet; `backButton` alone turns the one
+ * control into Back (a flow that returns to its previous step instead of closing).
+ */
+export const DialogControls = ({
+    sheet,
+    backButton,
+    onBack,
+    onClose,
+    ...rest
+}: Omit<ComponentProps<typeof DialogLeadingControl>, 'step'> & {onBack?: () => void}) =>
+    backButton && onBack ? (
+        <>
+            <DialogLeadingControl {...rest} sheet={sheet} backButton step onClose={onBack} />
+            <DialogLeadingControl {...rest} sheet={sheet} onClose={onClose} />
+        </>
+    ) : (
+        <DialogLeadingControl {...rest} sheet={sheet} backButton={backButton} onClose={onClose} />
+    );
+
 export const ContextualDialogContent = ({
     title,
     subtitle,
     actions,
     onClose,
+    onBack,
     backButton,
     children,
 }: PropsWithChildren<{
@@ -138,10 +163,13 @@ export const ContextualDialogContent = ({
     subtitle?: ReactNode;
     actions?: ReactNode;
     onClose?: () => void;
+    onBack?: () => void;
     backButton?: boolean;
 }>) => (
     <>
-        {onClose && <DialogLeadingControl sheet backButton={backButton} onClose={onClose} />}
+        {onClose && (
+            <DialogControls sheet backButton={backButton} onBack={onBack} onClose={onClose} />
+        )}
         {title && <DialogHeader caption={title} subtitle={subtitle} actions={actions} />}
         {/* The header's hairline shows only while content is scrolled under it (build 1363). */}
         <DialogBody className="dg-contextual-body" onScrollCapture={markScrolledUnderHeader}>

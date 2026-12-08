@@ -1551,6 +1551,7 @@ html.dg-native-shell_ios .dg-check__mark {
 // control is no longer bare beside a filled "…". Capsules with a label keep the same fill.
 
 .dg-dialog__close,
+.dg-dialog__back,
 .dg-dialog__header-actions :is(.dg-ui-icon-button, .dg-ui-button) {
     @include list-controls.secondary;
 
@@ -1558,6 +1559,7 @@ html.dg-native-shell_ios .dg-check__mark {
 }
 
 .dg-dialog__close,
+.dg-dialog__back,
 .dg-dialog__header-actions .dg-ui-icon-button {
     width: 36px;
     height: 36px;
@@ -1576,6 +1578,14 @@ html.dg-native-shell_ios .dg-check__mark {
     // Centred on the header's 36 px line, which starts at the dialog's padding.
     top: var(--dg-dialog-padding);
     right: clamp(16px, 3vw, 28px);
+}
+
+// A nested step: Back leads the header line, the close control stays trailing.
+.dg-dialog__back {
+    position: absolute;
+    z-index: 1;
+    top: var(--dg-dialog-padding);
+    left: clamp(16px, 3vw, 28px);
 }
 
 .dg-drawer-backdrop {
@@ -1703,6 +1713,16 @@ html.dg-native-shell_ios .dg-check__mark {
     > .dg-dialog__close {
         top: 7px;
         right: 12px;
+    }
+
+    > .dg-dialog__back {
+        top: 7px;
+        left: 12px;
+    }
+
+    // The title clears Back as it clears the close control.
+    &:has(> .dg-dialog__back) > .dg-dialog__header:not(:has(.dg-dialog__header-actions)) {
+        padding-inline: 56px;
     }
 
     // The step's own controls stand left of the close button, never under it.

@@ -20,7 +20,7 @@ import {
     DialogExit,
     DialogFooter,
     DialogHeader,
-    DialogLeadingControl,
+    DialogControls,
     useDialogExit,
 } from './dialogParts';
 import {DialogSheetContext} from './dialogSheetContext';
@@ -125,12 +125,13 @@ const DialogBase = ({
             title={title}
         >
             <section ref={dialogRef} className="dg-dialog" data-size={size}>
-                <DialogLeadingControl
+                <DialogControls
                     sheet={sheet}
                     backButton={backButton}
                     closeLabel={closeLabel}
                     disabled={modalProps.disableVisuallyHiddenDismiss}
-                    onClose={onBack ?? onClose}
+                    onBack={onBack}
+                    onClose={onClose}
                 />
                 <DialogSheetContext value={sheet}>{children}</DialogSheetContext>
                 {onExited && <DialogExit onExited={onExited} />}
@@ -247,7 +248,8 @@ const DrawerBase = ({
                     <ContextualDialogContent
                         {...{title, backButton, subtitle: header.subtitle}}
                         actions={header.headerActions}
-                        onClose={onBack ?? (() => onOpenChange(false))}
+                        onBack={onBack}
+                        onClose={() => onOpenChange(false)}
                     >
                         {children}
                     </ContextualDialogContent>

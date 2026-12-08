@@ -1,4 +1,4 @@
-import {fireEvent, screen, waitFor} from '@testing-library/react';
+import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {useNavigation} from '@duckbug/glass-ui';
 import {SettingsButton} from '@duckbug/glass-ui/page';
 import {afterEach, expect, it} from 'vitest';
@@ -173,4 +173,26 @@ it('opens the example invoice settings as a layer over the list', async () => {
     expect(router.state.historyAction).toBe('REPLACE');
     expect(await screen.findByText('Remind customers of due invoices')).toBeInTheDocument();
     expect(screen.getByText('#1040 · Ada Lovelace')).toBeInTheDocument();
+});
+
+it('gives a nested step of the layer its own title and a Back within the layer', async () => {
+    const {router} = renderApp('/invoices', {routes});
+    fireEvent.click(await screen.findByLabelText('Invoice settings'));
+    fireEvent.click(await screen.findByText('Reminders'));
+    await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/invoices/settings/reminders'),
+    );
+    const dialog = await screen.findByRole('dialog', {hidden: true});
+    await waitFor(() => expect(within(dialog).getByText('Reminders')).toBeInTheDocument());
+    expect(within(dialog).queryByText('Invoice settings')).toBeNull();
+    expect(within(dialog).getByRole('button', {name: 'Close', hidden: true})).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', {name: 'Back', hidden: true}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/invoices/settings'));
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(readSettingsEntry(router.state.location)?.background.pathname).toBe('/invoices');
+    await waitFor(() => expect(within(dialog).getByText('Invoice settings')).toBeInTheDocument());
+    expect(within(dialog).queryByRole('button', {name: 'Back', hidden: true})).toBeNull();
+    // One Back of the browser still leaves the settings.
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
 });
