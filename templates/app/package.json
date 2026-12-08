@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "lint": "tsc -p tsconfig.json && eslint . && stylelint index.html",
+    "lint": "tsc -p tsconfig.json && eslint . && stylelint \"src/**/*.{css,scss}\" index.html --allow-empty-input",
     "test": "vitest run",
     "tauri": "tauri",
     "doctor": "glass doctor",
@@ -40,5 +40,6 @@
   },
   "browserslist": [
     "baseline widely available on 2025-01-01 with downstream"
-  ]
+  ],
+  "prettier": "@duckbug/glass-config/prettier"
 }

@@ -119,8 +119,8 @@ loading, empty and failed states; filters on iPad.
 
 | Check | Command |
 | --- | --- |
-| Lint (ESLint with the `app` guards) | `npm run lint`: `tsc -p tsconfig.json && eslint . && stylelint index.html` |
-| Styles | `stylelint "src/**/*.scss" index.html` |
+| Lint (ESLint with the `app` guards) | `npm run lint`: `tsc -p tsconfig.json && eslint . && stylelint "src/**/*.{css,scss}" index.html --allow-empty-input` |
+| Styles | part of `npm run lint`: every `src/**/*.{css,scss}` and `index.html` |
 | Types | `tsc --noEmit` |
 | Unit tests, locale parity | `npm test` (`vitest run`) |
 | Project health | `npx glass doctor` |

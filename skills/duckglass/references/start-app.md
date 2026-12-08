@@ -191,7 +191,7 @@ export default {extends: ['@duckbug/glass-config/stylelint']};
 ```
 
 `tsconfig.json` extends `@duckbug/glass-config/tsconfig/app.json`; `package.json` sets
-`"prettier": "@duckbug/glass-config/prettier"`. Stylelint runs over `src/**/*.scss` and
+`"prettier": "@duckbug/glass-config/prettier"` (without it a copy outside the monorepo formats with Prettier defaults and fails lint on every file). Stylelint runs over `src/**/*.{css,scss}` and
 `index.html`. A locale parity test calls `checkParity` from `@duckbug/glass-intl/testing`.
 
 `react-hooks/exhaustive-deps` is an error in the `app` preset and cannot be waived: an
@@ -199,7 +199,7 @@ effect that must not re-run on a value reads it through `useEffectEvent`.
 
 | Task | Runs |
 | --- | --- |
-| `npm run lint` | `tsc -p tsconfig.json && eslint . && stylelint index.html` |
+| `npm run lint` | `tsc -p tsconfig.json && eslint . && stylelint "src/**/*.{css,scss}" index.html --allow-empty-input` |
 | `npm test` | `vitest run` (locale parity, the items builder) |
 | `npm run dev` | web, `http://localhost:5173` |
 | `npm run macos` | `tauri dev`: the macOS window on the dev server |
