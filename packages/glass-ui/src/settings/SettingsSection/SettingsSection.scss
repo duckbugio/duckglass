@@ -1,0 +1,40 @@
+.dg-settings-section,
+.dg-settings-section__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--dg-space-4);
+}
+
+// Where the app's header already names the section (a phone, a settings sheet), its own
+// heading is dropped and the description is the page's lead line: it stands on the inset of
+// the group labels under it, with no rule between them (settings-hub, D-SET-06).
+
+.dg-settings-section__header:not(:has(h2)) {
+    .dg-section-header {
+        padding-inline: var(--dg-space-4);
+    }
+
+    + .dg-divider {
+        display: none;
+    }
+
+    &:empty {
+        display: none;
+    }
+}
+
+.dg-settings-form {
+    width: 100%;
+}
+
+.dg-settings-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--dg-space-4);
+
+    @media (max-width: 768px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

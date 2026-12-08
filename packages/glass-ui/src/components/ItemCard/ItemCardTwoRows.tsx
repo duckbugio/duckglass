@@ -21,7 +21,7 @@ type ItemCardTwoRowsProps = {
     badge?: React.ReactNode;
     /**
      * The row's key figure in the top right corner, plain secondary text beside the actions
-     * (a role, a time, a count). Not a badge: rows carry no status pills (D-065).
+     * (a role, a time, a count). Not a badge: rows carry no status pills.
      */
     corner?: React.ReactNode;
     actions: React.ReactNode;

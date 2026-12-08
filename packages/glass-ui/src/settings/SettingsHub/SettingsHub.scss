@@ -1,0 +1,282 @@
+@use '../../styles/variables' as app-vars;
+
+/* On the mobile hub - for the entire width of the viewport (otherwise the fields `.wrapper` + `.dg-page-container` remain). */
+
+.dg-settings-hub {
+    /* padding-left + icon + gap between icon and text (see `.dg-settings-row__main .dg-icon`) */
+    --settings-mobile-hub-row-inset: calc(16px + 22px + 14px);
+
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+
+    padding-top: 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+
+    background: transparent;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-6);
+
+    @media (max-width: app-vars.$app-layout-mobile-max-width) {
+        --settings-mobile-hub-width: calc(
+            100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+        );
+
+        align-self: stretch;
+        width: var(--settings-mobile-hub-width);
+        max-width: none;
+        margin-inline: calc(50% - var(--settings-mobile-hub-width) / 2);
+        padding-left: max(
+            var(--dg-mobile-screen-padding, 16px),
+            var(--dg-safe-left, env(safe-area-inset-left, 0px))
+        );
+        padding-right: max(
+            var(--dg-mobile-screen-padding, 16px),
+            var(--dg-safe-right, env(safe-area-inset-right, 0px))
+        );
+
+        @supports (width: 100svw) {
+            --settings-mobile-hub-width: calc(
+                100svw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+            );
+        }
+    }
+
+    @media (max-width: app-vars.$app-layout-phone-max-width) {
+        padding-left: max(
+            var(--dg-mobile-screen-padding-narrow, 12px),
+            var(--dg-safe-left, env(safe-area-inset-left, 0px))
+        );
+        padding-right: max(
+            var(--dg-mobile-screen-padding-narrow, 12px),
+            var(--dg-safe-right, env(safe-area-inset-right, 0px))
+        );
+    }
+}
+
+.dg-settings-group {
+    min-width: 0;
+
+    &__header {
+        padding: 0 var(--dg-space-4) var(--dg-space-3);
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 18px;
+        letter-spacing: 0.02em;
+        color: var(--dg-text-secondary);
+        text-transform: uppercase;
+    }
+
+    &__card {
+        position: relative;
+        background: var(--dg-base-float, var(--dg-base-background));
+        border-radius: var(--dg-radius-sm);
+        overflow: hidden;
+        box-shadow: 0 0 0 0.5px var(--dg-line-generic);
+    }
+}
+
+// Inside a dialog or a sheet every group of choices has one surface, the SwitchGroup's
+// grey; only the settings canvas (`dg-settings-groups`, the hub) keeps its cards on
+// the canvas, where its SwitchGroups take the same card.
+
+:is(.dg-dialog, .dg-drawer)
+    .dg-settings-group:not(:is(.dg-settings-groups, .dg-settings-hub) *)
+    > .dg-settings-group__card {
+    border-radius: 14px;
+    background: color-mix(in sRGB, var(--dg-text-primary) 5%, transparent);
+    box-shadow: none;
+}
+
+.dg-settings-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-3);
+    width: 100%;
+    min-height: 52px;
+    padding: var(--dg-space-3) var(--dg-space-4);
+    margin: 0;
+    border: none;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 17px;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    color: var(--dg-text-primary);
+    background: transparent;
+    cursor: var(--dg-cursor-action, pointer);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+
+    @media (max-width: app-vars.$app-layout-phone-max-width) {
+        min-height: 52px;
+        padding-block: var(--dg-space-3);
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: var(--dg-cursor-disabled, not-allowed);
+    }
+
+    &:not(:disabled):active {
+        background: color-mix(in sRGB, var(--dg-base-generic-medium) 18%, transparent);
+    }
+
+    &_active:not(:disabled) {
+        background: var(--dg-base-selection);
+    }
+
+    &_active:not(:disabled):active {
+        background: var(--dg-base-selection-hover);
+    }
+
+    &_destructive {
+        color: var(--dg-text-danger);
+    }
+
+    &__main {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--dg-space-4);
+        flex: 1;
+        min-width: 0;
+        line-height: 1.3;
+
+        .dg-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+        }
+    }
+
+    // A value on the right reads at the row's size, quieter than its name.
+    &__accessory {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: var(--dg-space-2);
+        color: var(--dg-text-secondary);
+        font: inherit;
+    }
+
+    &__chevron {
+        flex-shrink: 0;
+        color: var(--dg-text-hint);
+        opacity: 0.85;
+    }
+}
+
+:is(.dg-settings-group__card, .dg-switch-group__rows) > * + .dg-settings-row::before {
+    content: '';
+    position: absolute;
+    left: var(--settings-mobile-hub-row-inset, 44px);
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--dg-divider);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.dg-settings-identity {
+    display: flex;
+    min-width: 0;
+    padding: var(--dg-space-4);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--dg-space-2);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    > strong {
+        font-size: 20px;
+        line-height: 1.25;
+    }
+    > span:not([data-ui-avatar]) {
+        color: var(--dg-text-secondary);
+        font-size: 14px;
+    }
+
+    // The subtitle's own line, so the name does not move when it arrives.
+    &__subtitle-skeleton {
+        width: 64px;
+        height: 14px;
+        margin-block: 2px;
+    }
+}
+
+// A settings page of grouped rows: names above the groups, hints below them.
+
+.dg-settings-groups {
+    display: grid;
+    // A long name in a group never widens the column past the page.
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    gap: var(--dg-space-6);
+
+    .dg-switch-group__rows {
+        background: var(--dg-base-float, var(--dg-base-background));
+
+        // An action row among the switches reads at their size, as on a sheet.
+        > :is(.dg-switch, .dg-settings-row) {
+            font-size: 17px;
+        }
+    }
+
+    .dg-settings-row {
+        &__main {
+            gap: var(--dg-space-3);
+        }
+
+        &__value {
+            display: grid;
+            gap: var(--dg-space-1);
+            min-width: 0;
+            overflow-wrap: anywhere;
+
+            small {
+                color: var(--dg-text-secondary);
+                font-size: 13px;
+                line-height: 18px;
+            }
+        }
+    }
+
+    // Groups inside a section of a settings page: the section owns the width and the title.
+    &--inline {
+        max-width: none;
+        margin-inline: 0;
+    }
+}
+
+.dg-settings-group__hint {
+    margin: var(--dg-space-2) var(--dg-space-4) 0;
+    color: var(--dg-text-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+// Rows stand apart from the text around them in a dialog.
+
+.dg-dialog__body > .dg-settings-group {
+    margin-block: var(--dg-space-3) var(--dg-space-6);
+}
+
+// A dialog's own surface is light, so its rows take the material of its switch groups.
+
+[data-settings-form] .dg-settings-group__card,
+.dg-dialog__body > .dg-settings-group .dg-settings-group__card {
+    border-radius: 14px;
+    background: color-mix(in sRGB, var(--dg-text-primary) 5%, transparent);
+    box-shadow: none;
+
+    .dg-settings-row {
+        background: transparent;
+    }
+}

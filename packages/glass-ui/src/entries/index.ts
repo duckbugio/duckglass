@@ -87,3 +87,5 @@ export {SideMenuButton} from '../components/SideMenuButton';
 export {ChoiceItem, type ChoiceItemProps} from '../components/ChoiceItem';
 export {EmptyState} from '../components/EmptyState';
 export {useListboxKeyboard} from '../lib/useListboxKeyboard';
+export {HeaderTitleContext} from '../layout/headerTitleContext';
+export {SheetTitleContext} from '../layout/sheetTitleContext';

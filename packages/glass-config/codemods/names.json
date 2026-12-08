@@ -160,6 +160,8 @@
     "@/shared/model/appearanceModel": "@duckbug/glass-ui/appearance",
     "@/shared/model/themeModel": "@duckbug/glass-ui/appearance",
     "@/shared/ui/NativePresentation": "@duckbug/glass-ui/native",
-    "@/shared/ui/nativePresentationRegions": "@duckbug/glass-ui/native"
+    "@/shared/ui/nativePresentationRegions": "@duckbug/glass-ui/native",
+    "@/shared/lib/settingsMenuPresentation": "@duckbug/glass-ui/settings",
+    "@/shared/lib/settingsNavigation": "@duckbug/glass-ui/settings"
   }
 }
