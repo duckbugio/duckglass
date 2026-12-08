@@ -7,6 +7,25 @@
     overflow-wrap: anywhere;
 }
 
+.dg-record--leading {
+    grid-template-columns: var(--dg-record-leading-size, 20px) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--dg-space-3);
+}
+
+.dg-record__leading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 20px;
+}
+
+.dg-record__main {
+    display: grid;
+    gap: var(--dg-space-1);
+    min-width: 0;
+}
+
 .dg-record__heading {
     display: flex;
     align-items: center;
