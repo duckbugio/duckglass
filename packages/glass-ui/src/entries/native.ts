@@ -34,3 +34,19 @@ export {
     nativePresentationRegions,
     observePresentationRegions,
 } from '../native/nativePresentationRegions';
+// Shell-internal pieces: `glass-shell` drives the Back swipe and the menu reveal with the kit's
+// overlay stack and surface motion, so both share one stack and one frame clock with the kit.
+export {
+    beginOverlayPresentation,
+    hasModalOverlay,
+    hasPendingOverlay,
+    isTopOverlaySurface,
+    subscribeOverlayDepth,
+    useOverlayLayer,
+} from '../core/useOverlayLayer';
+export {
+    type SurfaceDriver,
+    createSurfaceDriver,
+    createVelocityTracker,
+    prefersReducedMotion,
+} from '../lib/motion/surfaceMotion';

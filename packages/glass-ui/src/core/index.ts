@@ -38,6 +38,7 @@ export {Select, type SelectOption} from './select';
 export {Disclosure, Dialog, Drawer, Menu, Popup, Tooltip, type DialogFormProps} from './overlays';
 export {
     Toaster,
+    defaultToaster,
     ToasterComponent,
     ToasterProvider,
     useToaster,
@@ -54,4 +55,8 @@ export {
     type TableRowDescriptor,
 } from './data';
 
-export {DropdownMenu} from './DropdownMenu';
+export {
+    DropdownMenu,
+    type DropdownMenuItem as MenuItem,
+    type PrepareDropdownMenuGesture,
+} from './DropdownMenu';

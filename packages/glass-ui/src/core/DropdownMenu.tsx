@@ -27,7 +27,8 @@ import {useNativeSheetSupport} from '../lib/useNativeSheetSupport';
 import {FilterSheet, useFilterSheet} from '../filters/FilterSheet/FilterSheet';
 import {prepareNativeRowMenu, readMenuActionArtwork} from './nativeDropdownMenu';
 
-type DropdownMenuItem = {
+/** An item of `DropdownMenu` (public as `MenuItem`). */
+export type DropdownMenuItem = {
     /** Keep an action's identity when items are added, removed, or reordered. */
     id?: string;
     type?: 'separator';

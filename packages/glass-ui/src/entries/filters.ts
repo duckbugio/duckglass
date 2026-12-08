@@ -27,3 +27,4 @@ export {
     type SavedShortcuts,
     type UseSavedShortcuts,
 } from '../filters/FilterShortcuts/shortcutStore';
+export {FilterOptionSeparator} from '../filters/FilterSheet/filterOptions';

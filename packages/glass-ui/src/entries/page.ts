@@ -36,7 +36,9 @@ export {
     MobileToolbarTarget,
     SideBarToolbarTarget,
     useMobileSearchDocked,
+    useMobileNativeHeader,
     useMobileToolbarScope,
+    useSideBarToolbarTarget,
 } from '../layout/toolbarContext';
 // Shell-internal pieces: the shell (`glass-shell`) draws the header, the Back underlay and the
 // window titlebar from these.
