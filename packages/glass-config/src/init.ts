@@ -20,104 +20,102 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 type Edit = {file: string; edit: (text: string) => string};
 
-/** Every place of the template the name and the bundle id live in, as `glass init` rewrites them. */
-function edits(root: string, from: {name: string; id: string; slug: string}, to: InitOptions) {
-    const slug = slugOf(to.name);
-    const lib = `${slug.replace(/-/g, '_')}_lib`;
-    const fromLib = `${from.slug.replace(/-/g, '_')}_lib`;
-    const json =
-        (change: (value: Record<string, unknown>) => void) =>
-        (text: string): string => {
-            const value = JSON.parse(text) as Record<string, unknown>;
-            change(value);
-            return `${JSON.stringify(value, null, 2)}\n`;
-        };
-    const quoted = (text: string, value: string, next: string) =>
-        text.replace(new RegExp(`(['"])${escape(value)}\\1`, 'g'), `$1${next}$1`);
-    const list: Edit[] = [
-        {
-            file: 'package.json',
-            edit: json((pkg) => {
-                pkg.name = slug;
-            }),
-        },
-        {
-            file: 'src-tauri/tauri.conf.json',
-            edit: json((conf) => {
-                conf.productName = to.name;
-                conf.mainBinaryName = to.name;
-                conf.identifier = to.id;
-                const windows = (conf.app as {windows?: Array<Record<string, unknown>>}).windows;
-                for (const window of windows ?? []) window.title = to.name;
-            }),
-        },
-        {
-            file: 'index.html',
-            edit: (text) =>
-                text
-                    .replace(/<title>[^<]*<\/title>/, `<title>${to.name}</title>`)
-                    .replace(
-                        new RegExp(`(<noscript>[^<]*)${escape(from.name)}`),
-                        `$1${to.name}`,
-                    ),
-        },
-        {
-            file: 'src/manifest.ts',
-            edit: (text) =>
-                text.replace(
-                    new RegExp(`(app:\\s*\\{[^}]*name:\\s*)(['"])${escape(from.name)}\\2`),
-                    `$1$2${to.name}$2`,
-                ),
-        },
-        {
-            file: 'design/screen.config.json',
-            edit: json((config) => {
-                config.name = to.name;
-            }),
-        },
-        {
-            file: 'src-tauri/Cargo.toml',
-            edit: (text) =>
-                text
-                    .replace(/^(\[package\][^[]*?^name = )"[^"]*"/ms, `$1"${slug}"`)
-                    .replace(/^(\[lib\][^[]*?^name = )"[^"]*"/ms, `$1"${lib}"`),
-        },
-        {file: 'src-tauri/src/main.rs', edit: (text) => text.replaceAll(`${fromLib}::`, `${lib}::`)},
-        {
-            file: 'src-tauri/gen/apple/project.yml',
-            edit: (text) =>
-                text
-                    .replace(/^name: .*$/m, `name: ${slug}`)
-                    .replace(/(bundleIdPrefix: ).*$/m, `$1${to.id}`)
-                    .replace(/(PRODUCT_BUNDLE_IDENTIFIER: ).*$/gm, `$1${to.id}`)
-                    .replace(/(PRODUCT_NAME: ).*$/gm, `$1${JSON.stringify(to.name)}`)
-                    .replaceAll(from.slug, slug),
-        },
-    ];
-    // The Xcode project: its folder, target and scheme are named after the crate.
-    const apple = join(root, 'src-tauri/gen/apple');
-    for (const file of [
+/** A JSON file with some keys set (the rest kept, in order). */
+const jsonWith =
+    (patch: (value: Record<string, unknown>) => Record<string, unknown>) =>
+    (text: string): string => {
+        const value = JSON.parse(text) as Record<string, unknown>;
+        return `${JSON.stringify({...value, ...patch(value)}, null, 2)}\n`;
+    };
+
+type Names = {name: string; id: string; slug: string; lib: string};
+
+/** The web side: package, Tauri config, `index.html`, the manifest, the duckscreen config. */
+const webEdits = (from: Names, to: Names): Edit[] => [
+    {file: 'package.json', edit: jsonWith(() => ({name: to.slug}))},
+    {
+        file: 'src-tauri/tauri.conf.json',
+        edit: jsonWith((conf) => {
+            const app = conf.app as {windows?: Array<Record<string, unknown>>};
+            return {
+                productName: to.name,
+                mainBinaryName: to.name,
+                identifier: to.id,
+                app: {...app, windows: app.windows?.map((window) => ({...window, title: to.name}))},
+            };
+        }),
+    },
+    {
+        file: 'index.html',
+        edit: (text) =>
+            text
+                .replace(/<title>[^<]*<\/title>/, `<title>${to.name}</title>`)
+                .replace(new RegExp(`(<noscript>[^<]*)${escape(from.name)}`), `$1${to.name}`),
+    },
+    {
+        file: 'src/manifest.ts',
+        edit: (text) =>
+            text.replace(
+                new RegExp(`(app:\\s*\\{[^}]*name:\\s*)(['"])${escape(from.name)}\\2`),
+                `$1$2${to.name}$2`,
+            ),
+    },
+    {file: 'design/screen.config.json', edit: jsonWith(() => ({name: to.name}))},
+];
+
+/** The native side: the crate, and the Xcode project named after it. */
+const nativeEdits = (from: Names, to: Names): Edit[] => [
+    {
+        file: 'src-tauri/Cargo.toml',
+        edit: (text) =>
+            text
+                .replace(/^(\[package\][^[]*?^name = )"[^"]*"/ms, `$1"${to.slug}"`)
+                .replace(/^(\[lib\][^[]*?^name = )"[^"]*"/ms, `$1"${to.lib}"`),
+    },
+    {
+        file: 'src-tauri/src/main.rs',
+        edit: (text) => text.replaceAll(`${from.lib}::`, `${to.lib}::`),
+    },
+    {
+        file: 'src-tauri/gen/apple/project.yml',
+        edit: (text) =>
+            text
+                .replace(/^name: .*$/m, `name: ${to.slug}`)
+                .replace(/(bundleIdPrefix: ).*$/m, `$1${to.id}`)
+                .replace(/(PRODUCT_BUNDLE_IDENTIFIER: ).*$/gm, `$1${to.id}`)
+                .replace(/(PRODUCT_NAME: ).*$/gm, `$1${JSON.stringify(to.name)}`)
+                .replaceAll(from.slug, to.slug),
+    },
+    ...[
         `${from.slug}.xcodeproj/project.pbxproj`,
         `${from.slug}.xcodeproj/xcshareddata/xcschemes/${from.slug}_iOS.xcscheme`,
         'Podfile',
-    ])
-        list.push({
-            file: join('src-tauri/gen/apple', file),
-            edit: (text) =>
-                text
-                    .replace(/(PRODUCT_BUNDLE_IDENTIFIER = )[^;]*;/g, `$1${to.id};`)
-                    .replace(/(PRODUCT_NAME = )[^;]*;/g, `$1${JSON.stringify(to.name)};`)
-                    .replaceAll(from.slug, slug),
-        });
-    for (const file of existsSync(join(root, 'src/locales'))
-        ? readdirSync(join(root, 'src/locales'))
-        : [])
-        list.push({
+    ].map((file) => ({
+        file: join('src-tauri/gen/apple', file),
+        edit: (text: string) =>
+            text
+                .replace(/(PRODUCT_BUNDLE_IDENTIFIER = )[^;]*;/g, `$1${to.id};`)
+                .replace(/(PRODUCT_NAME = )[^;]*;/g, `$1${JSON.stringify(to.name)};`)
+                .replaceAll(from.slug, to.slug),
+    })),
+];
+
+/** Every place of the template the name and the bundle id live in, as `glass init` rewrites them. */
+function edits(root: string, from: Names, to: Names): Edit[] {
+    const locales = join(root, 'src/locales');
+    return [
+        ...webEdits(from, to),
+        ...nativeEdits(from, to),
+        // A language file that names the app (the template's do not; an app's might).
+        ...(existsSync(locales) ? readdirSync(locales) : []).map((file) => ({
             file: join('src/locales', file),
-            edit: (text) => quoted(text, from.name, to.name),
-        });
-    return {list, apple, slug};
+            edit: (text: string) =>
+                text.replace(new RegExp(`(['"])${escape(from.name)}\\1`, 'g'), `$1${to.name}$1`),
+        })),
+    ];
 }
+
+const libOf = (slug: string) => `${slug.replace(/-/g, '_')}_lib`;
 
 /** Renames every file and folder under `dir` whose name contains `from` (deepest first). */
 function renameTree(dir: string, from: string, to: string): string[] {
@@ -149,14 +147,16 @@ export function init(root: string, to: InitOptions): string[] {
         identifier: string;
     };
     const cargo = readFileSync(join(root, 'src-tauri/Cargo.toml'), 'utf8');
+    const fromSlug = /^\[package\][^[]*?^name = "([^"]+)"/ms.exec(cargo)?.[1] ?? '';
     const from = {
         name: conf.productName,
         id: conf.identifier,
-        slug: /^\[package\][^[]*?^name = "([^"]+)"/ms.exec(cargo)?.[1] ?? '',
+        slug: fromSlug,
+        lib: libOf(fromSlug),
     };
-    const {list, apple, slug} = edits(root, from, to);
+    const slug = slugOf(to.name);
     const changed: string[] = [];
-    for (const {file, edit} of list) {
+    for (const {file, edit} of edits(root, from, {...to, slug, lib: libOf(slug)})) {
         const path = join(root, file);
         if (!existsSync(path)) continue;
         const text = readFileSync(path, 'utf8');
@@ -167,6 +167,10 @@ export function init(root: string, to: InitOptions): string[] {
         }
     }
     if (from.slug && from.slug !== slug)
-        changed.push(...renameTree(apple, from.slug, slug).map((path) => path.slice(root.length + 1)));
+        changed.push(
+            ...renameTree(join(root, 'src-tauri/gen/apple'), from.slug, slug).map((path) =>
+                path.slice(root.length + 1),
+            ),
+        );
     return changed;
 }

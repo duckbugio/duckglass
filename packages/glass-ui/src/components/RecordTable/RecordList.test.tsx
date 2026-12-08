@@ -29,6 +29,7 @@ describe('RecordItem', () => {
 });
 
 describe('RecordList', () => {
+    let opened: string[] = [];
     const items = [
         {id: '1', title: 'Ada'},
         {id: '2', title: 'Grace'},
@@ -42,7 +43,6 @@ describe('RecordList', () => {
             }
         },
     });
-    let opened: string[] = [];
 
     it('makes each row a real link named by the row, and marks the open record', () => {
         opened = [];

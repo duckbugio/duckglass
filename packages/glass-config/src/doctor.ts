@@ -240,7 +240,10 @@ function checkIndexHtml(root: string): DoctorCheck {
 }
 
 /** Every check of `glass doctor` for the app at `root`. */
-export function doctor(root: string, {theme: themeFile}: {theme?: string} = {}): DoctorCheck[] {
+export function doctor(
+    root: string,
+    {theme: themeFile}: {theme?: string; monorepo?: boolean} = {},
+): DoctorCheck[] {
     const lock = read(join(root, 'src-tauri/Cargo.lock'));
     const theme = readTheme(root, themeFile);
     return [
