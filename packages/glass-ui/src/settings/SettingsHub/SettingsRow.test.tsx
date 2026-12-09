@@ -76,7 +76,7 @@ describe('SettingsRow with a long value', () => {
     });
 
     it('names a control on the right by the row label', async () => {
-        const {DatePicker} = await import('../../date-picker');
+        const {DatePicker} = await import('../../date-picker/index');
         render(<SettingsRow left="Due date" right={<DatePicker placeholder="Pick" />} />);
         const input = document.querySelector('input[type="date"]');
         const labelId = input?.getAttribute('aria-labelledby');
