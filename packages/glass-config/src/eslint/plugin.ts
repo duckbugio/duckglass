@@ -10,6 +10,7 @@ import {noNavigationHandlers} from './rules/no-navigation-handlers.js';
 import {noPlatformChecks} from './rules/no-platform-checks.js';
 import {noRawControls} from './rules/no-raw-controls.js';
 import {noRouterNavigation} from './rules/no-router-navigation.js';
+import {menuItemsBuilder} from './rules/menu-items-builder.js';
 import {noKitClassname} from './rules/no-kit-classname.js';
 import {toolbarChildren} from './rules/toolbar-children.js';
 
@@ -31,6 +32,7 @@ export const plugin = {
         'no-literal-strings': noLiteralStrings,
         'toolbar-children': toolbarChildren,
         'no-kit-classname': noKitClassname,
+        'menu-items-builder': menuItemsBuilder,
     },
 };
 

@@ -448,3 +448,37 @@ tester.run('no-kit-classname', rules['no-kit-classname'], {
         },
     ],
 });
+
+tester.run('menu-items-builder', rules['menu-items-builder'], {
+    valid: [
+        {
+            code: 'const a = <RowActionsMenu items={items} label="x" />;',
+            filename: 'src/debts/DebtRow.tsx',
+        },
+        {
+            code: 'const a = <ActionsMenu items={[payAll.item]} label="x" />;',
+            filename: 'src/debts/DebtsPage.tsx',
+        },
+        {
+            code: 'const a = <ActionsMenu items={[{text: \'Export\'}]} label="x" />;',
+            filename: 'src/debts/DebtsPage.tsx',
+        },
+    ],
+    invalid: [
+        {
+            code: 'const a = <RowActionsMenu items={[{text: \'Delete\'}]} label="x" />;',
+            filename: 'src/debts/DebtsPage.tsx',
+            errors: [{messageId: 'inline'}],
+        },
+        {
+            code: 'const a = <ActionsMenu items={[{text: \'Share\'}, ...rest]} label="x" />;',
+            filename: 'src/debts/DebtSheet.tsx',
+            errors: [{messageId: 'inline'}],
+        },
+        {
+            code: "const a = <DropdownMenu items={[{text: 'Share'}]} />;",
+            filename: 'src/sheets/debt.tsx',
+            errors: [{messageId: 'inline'}],
+        },
+    ],
+});

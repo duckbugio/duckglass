@@ -242,6 +242,16 @@ describe('glass doctor', () => {
         expect(todos?.message).toContain('src/data/rates.ts');
     });
 
+    it("fails on a row without the entity's menu", () => {
+        write('src/debts/DebtRow.tsx', 'export const DebtRow = () => <RecordItem title="x" />;\n');
+        expect(failing()).toEqual(['row-menus']);
+        write(
+            'src/debts/DebtRow.tsx',
+            'export const DebtRow = () => <RecordItem title="x" trailing={<RowActionsMenu items={items} />} />;\n',
+        );
+        expect(failing()).toEqual([]);
+    });
+
     it("fails on a reference capture copied from the template's", () => {
         const template = readFileSync(
             new URL(

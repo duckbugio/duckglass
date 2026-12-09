@@ -323,6 +323,7 @@ const guards = (level: GuardLevel): Config => ({
         'glass/no-literal-strings': level,
         'glass/toolbar-children': level,
         'glass/no-kit-classname': level,
+        'glass/menu-items-builder': level,
         // Neither apps nor the kit import another UI or icon kit.
         'glass/no-foreign-ui': ERROR,
     },

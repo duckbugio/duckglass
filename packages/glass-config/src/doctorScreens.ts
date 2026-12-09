@@ -106,3 +106,22 @@ export function checkReferences(root: string, monorepo: boolean): DoctorCheck {
         'design/references holds the app’s own captures',
     );
 }
+
+/**
+ * Every row of an entity carries the entity's "…": a file that renders a `RecordItem` also
+ * renders a `RowActionsMenu` (from the entity's items builder).
+ */
+export function checkRowMenus(root: string): DoctorCheck {
+    const bare = walk(join(root, 'src'))
+        .filter((file) => /\.tsx$/.test(file) && !/\.test\.tsx$/.test(file))
+        .map((file) => `src/${file}`)
+        .filter((file) => {
+            const text = read(join(root, file)) ?? '';
+            return /<RecordItem\b/.test(text) && !/<RowActionsMenu\b/.test(text);
+        });
+    return check(
+        'row-menus',
+        bare.map((file) => `${file} renders a row without the entity's RowActionsMenu`),
+        'every row has its menu',
+    );
+}

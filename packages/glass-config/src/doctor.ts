@@ -1,4 +1,4 @@
-import {checkKitTodos, checkLocalKit, checkReferences} from './doctorScreens.js';
+import {checkKitTodos, checkLocalKit, checkReferences, checkRowMenus} from './doctorScreens.js';
 import {existsSync, readdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {
@@ -321,6 +321,7 @@ export function doctor(
         checkLocalKit(root),
         checkKitTodos(root),
         checkReferences(root, monorepo),
+        checkRowMenus(root),
         checkSkill(root, installed(root, '@duckbug/glass-shell')?.version, monorepo),
     ];
 }

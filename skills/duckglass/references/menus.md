@@ -126,6 +126,7 @@ destructive item last and `danger`. Never work around it in a page (`native.md`)
 - Two items with one icon; an item without an icon beside items that have one.
 - A hand-made popover list; `role="menu"` in app code (lint: `glass/no-raw-controls`).
 - A screen of the entity without its "…".
+- `items={[{…}]}` at a row or in a sheet: the items come from the builder.
 
 ## Acceptance
 
@@ -137,3 +138,10 @@ destructive item last and `danger`. Never work around it in a page (`native.md`)
 4. Each temporarily unavailable action is present, disabled, with its reason.
 5. On the iPhone simulator: the native menu compared by eye with the web menu
    (grouping, destructive style, artwork). List each gap in the report.
+6. A capture pair per entity in `design/references`: `<entity>-row-menu-<device>.png` and
+   `<entity>-sheet-menu-<device>.png`, web 1280 and iPhone at least, opened on the same record.
+   The pair is the proof of 1.
+
+Checks: lint `glass/menu-items-builder` refuses items written in place at a row or in a sheet;
+`glass doctor` (`row-menus`) fails on a file that renders a `RecordItem` without a
+`RowActionsMenu`.
