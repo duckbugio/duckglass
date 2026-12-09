@@ -198,6 +198,7 @@ before saying "done".
 | `wry` | `Cargo.lock` does not resolve `wry` to the patched source |
 | `window` | not an overlay titlebar with a hidden title and first-mouse clicks |
 | `ios-scenes`, `ios-orientations`, `ios-scene-manifest` | `UIRequiresFullScreen` is set, iPad lacks an orientation, or the app is not on the scene lifecycle |
+| `ios-info-plist` | the generated `Info.plist` is older than `project.yml` (no scene manifest): the build runs the legacy lifecycle, and the open iPhone Duo gets a top status bar instead of its vertical bar (fix: `xcodegen generate` in `src-tauri/gen/apple`) |
 | `accent-color`, `launch-background`, `launch-screen` | the `AccentColor` or `LaunchBackground` colour set differs from the theme, or the launch screen does not paint `LaunchBackground` (fix: `npm run native`) |
 | `index-html` | it carries kit classes or classes of another UI kit |
 
@@ -215,6 +216,7 @@ otherwise. A check that does not apply prints `-`. On the template:
 ✓ ios-scenes: no UIRequiresFullScreen
 ✓ ios-orientations: iPad allows every orientation
 ✓ ios-scene-manifest: the app uses the scene lifecycle
+✓ ios-info-plist: Info.plist carries the scene manifest
 ✓ accent-color: AccentColor.colorset matches the theme
 ✓ launch-background: LaunchBackground.colorset matches the theme
 ✓ launch-screen: the launch screen paints LaunchBackground

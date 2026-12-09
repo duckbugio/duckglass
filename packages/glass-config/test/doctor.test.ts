@@ -45,6 +45,8 @@ const PROJECT = `targets:
           - UIInterfaceOrientationLandscapeRight
 `;
 
+const PLIST = '<plist><dict><key>UIApplicationSceneManifest</key><dict></dict></dict></plist>';
+
 const PACKAGES = [
     'glass-ui',
     'glass-shell',
@@ -128,7 +130,7 @@ function healthyApp() {
         }),
     );
     write('src-tauri/gen/apple/project.yml', PROJECT);
-    write('src-tauri/gen/apple/app_iOS/Info.plist', '<plist><dict></dict></plist>');
+    write('src-tauri/gen/apple/app_iOS/Info.plist', PLIST);
     write('src-tauri/gen/apple/LaunchScreen.storyboard', '<color name="LaunchBackground"/>');
     syncNative(root, theme);
 }
@@ -271,12 +273,20 @@ describe('glass doctor', () => {
     });
 
     it('fails on a full-screen-only iOS app and a missing iPad orientation', () => {
-        write('src-tauri/gen/apple/app_iOS/Info.plist', '<key>UIRequiresFullScreen</key>\n<true/>');
+        write(
+            'src-tauri/gen/apple/app_iOS/Info.plist',
+            PLIST.replace('<dict>', '<dict><key>UIRequiresFullScreen</key>\n<true/>'),
+        );
         write(
             'src-tauri/gen/apple/project.yml',
             PROJECT.replace(/ +- UIInterfaceOrientationLandscapeLeft\n/, ''),
         );
         expect(failing()).toEqual(['ios-scenes', 'ios-orientations']);
+    });
+
+    it('fails on an Info.plist generated before the scene manifest', () => {
+        write('src-tauri/gen/apple/app_iOS/Info.plist', '<plist><dict></dict></plist>');
+        expect(failing()).toEqual(['ios-info-plist']);
     });
 
     it('fails on an AccentColor that is missing or behind the theme', () => {

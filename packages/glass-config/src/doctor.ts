@@ -277,6 +277,14 @@ function checkIos(root: string, theme: ReturnType<typeof readTheme>): DoctorChec
             'the app uses the scene lifecycle',
             'add UIApplicationSceneManifest (iPadOS 27 requires the scene lifecycle)',
         ),
+        // The build reads the generated Info.plist, not project.yml: a plist older than the spec
+        // runs the legacy lifecycle, where the iPhone Duo's open screen gets no vertical bar.
+        check(
+            'ios-info-plist',
+            plists.every((plist) => !plist || /<key>UIApplicationSceneManifest<\/key>/.test(plist)),
+            'Info.plist carries the scene manifest',
+            'Info.plist is older than project.yml (no UIApplicationSceneManifest): run xcodegen generate in src-tauri/gen/apple',
+        ),
         ...checkColorSets(root, theme),
         check(
             'launch-screen',
