@@ -42,6 +42,7 @@ export {
 } from '../lib/icons';
 export {isElement, isHTMLElement, isHTMLTag, isNode, isSvg} from '../lib/dom/guards';
 export {copyToClipboard} from '../lib/clipboard';
+export {share, type ShareOptions, type ShareResult} from '../lib/share';
 export {useDebouncedValue} from '../lib/useDebouncedValue';
 export {useMediaQuery} from '../lib/useMediaQuery';
 export {

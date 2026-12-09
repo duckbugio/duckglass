@@ -85,6 +85,7 @@ app that seems to need it has found a kit gap: ask.
 | Person | `Avatar`, `AvatarStack`; with a state on its corner `AvatarMark` (root) | `img` with a radius; a state icon beside an avatar |
 | Text | `Text` (`variant`, `color`) (root); rich text `Markdown`, code `CodeBlock` (markdown) | Regex Markdown parsing; read text in `<pre>` |
 | Copy a value | `CopyTextButton`, `CopyInput` (root) | An own clipboard button |
+| Share a link (a menu item "Share", a public page) | `share({url, title, anchor})` (root): the system share sheet in the native shells, Web Share in a browser that has it, the clipboard elsewhere; resolves `'shared' \| 'copied' \| 'cancelled'` (toast "Link copied" on `copied`) | `navigator.share` or a platform check in app code |
 | Images and files full screen | `MediaViewer` (media) | A `Dialog` holding an `<img>` |
 | Icon | `Icon` / an `icon` prop with a `GlassIcon` (icons) | Inline `<svg>` for a meaning, another icon package |
 
