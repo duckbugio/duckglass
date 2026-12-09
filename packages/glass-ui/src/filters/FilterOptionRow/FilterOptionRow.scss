@@ -1,4 +1,5 @@
 .dg-filter-menu-option {
+    position: relative;
     display: flex;
     min-height: 36px;
     align-items: center;
@@ -24,10 +25,17 @@
     opacity: 0.58;
 }
 
+// The choice's input lies invisible over the whole row: a pointer lands on it wherever it taps.
+
 .dg-filter-menu-option input {
     position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
-    pointer-events: none;
+    cursor: inherit;
 }
 
 .dg-filter-menu-option__content {

@@ -79,6 +79,7 @@ export const Switch = ({
         <input
             {...props}
             type="checkbox"
+            role="switch"
             onChange={(event) => {
                 onChange?.(event);
                 onUpdate?.(event.currentTarget.checked);
