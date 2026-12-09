@@ -408,13 +408,11 @@ Each finding with its commit, or why it is still open. Captures and their status
 - **S4.** Resolved: 352cc07 (no grey band in dark), b0d66e2 (a short sheet's glass covers
   the footer and dock), the dark "Mark paid" gradient is green (`record-iphone-dark`,
   `sheet-menu-iphone-dark`), 0488222 (a sheet's scroll area fades under its header). The two
-  guard captures were not retaken: the simulator's display stalled under host load while
-  typing; they stay `to check`.
+  guard captures were retaken on d3a22b2 (`ready`).
 - **S5.** Resolved: 83543c9 (chips clear of the fade, a crowded title leads), 6abcefd and
   71aaafe (the mark, never a letter), 9780f64 (one 24-hour clock), fe2f21a (sentence case),
   6927b27 (one clearance), e0bfa5d, ffb8999, b4849ba (due in the warning hue; the badge is
-  the accent everywhere). Open: `search-keyboard-iphone-light` not retaken, marked `defect
-  (S5)`.
+  the accent everywhere). `search-keyboard-iphone-light` retaken on 80a49a6 (`ready`).
 - **S6.** Resolved: e21b216 (`InvoiceActionsProvider` owns one delete dialog).
 - **S7.** Resolved: e21b216 (rollback and a danger toast, success toasts, Mark all paid
   confirms, `?scenario=save-error`).
@@ -437,7 +435,8 @@ Each finding with its commit, or why it is still open. Captures and their status
 - `inventory.overlays`: left; harmless, as the review says.
 - Avatar fill: deferred. The palette is shared with DuckBug's avatars; with badges now the
   accent the red badge clash is gone.
-- Filter picker checkmarks on iPhone: the owner's call, not changed.
+- Filter picker checkmarks on iPhone: the owner chose the platform's checkmark on the chosen
+  rows: 0315978 (native picker), 80a49a6 (`FilterSheet`).
 
 ### Rulings
 
@@ -455,13 +454,14 @@ Each finding with its commit, or why it is still open. Captures and their status
       the light theme, record sheet, settings, sign-in.
    b. Done except split view at one third: row tap, row "…", sheet close, filter rail and
       sidebar toggle respond (slowly, under host load).
-   c. Open. UIKit gives a 2 pt status bar and a top safe area without the ring in the open
-      posture, so it needs a device profile; `list-open-duo-*` are `defect (8c)`.
+   c. Done: d3a22b2. The app ran UIKit's legacy lifecycle: the tracked `Info.plist` had no
+      scene manifest, so the open posture kept a horizontal status bar. With the manifest the
+      header's controls sit in the trailing vertical bar, clear of the ring; `glass doctor`
+      checks the plist (`ios-info-plist`).
    d. Not reproduced: with the app forced dark on a light system the clock is white once the
       fold settles; it is dark only in a mid-fold frame. Stays a nit.
-   e. Done for phone and native sheets: dde57a1, 9955e7f. On the desktop (web 1280, macOS) a
-      settings destination has no Back and no heading: `defect (8e-desktop)`, needs a
-      heading design for the desktop shell.
+   e. Done for phone and native sheets: dde57a1, 9955e7f. The desktop: 685e96f, a child screen of the
+      shell gets Back to its parent and its title; seen on web 1280, not on macOS.
    f. Done: 75010db.
    g. Done: 462947c; the built app at 390 shows rows after the mock's delay with no spinner
       (`design/environment.md`).

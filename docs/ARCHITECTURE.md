@@ -762,19 +762,27 @@ above:
 
 Still open:
 
-- **Duo open (8c).** The battery ring sits over "Create invoice". UIKit reports a 2 pt
-  status bar and a top safe area that does not include the ring, so the fix needs a device
-  profile for the open posture; the two `list-open-duo-*` captures are `defect`.
-- **Desktop settings destination (8e-desktop).** On web 1280 and macOS a settings
-  destination has no Back and no heading; it needs a heading design for the desktop shell.
-- **macOS.** No native sidebar material (the sidebar is HTML); the light theme, the record
-  sheet, settings, sign-in and a pointer drag of the titlebar were not seen.
+- **macOS.** No native sidebar material (the sidebar is HTML). The dark list is recaptured
+  from the current build; the light theme, the record sheet, settings (and the desktop
+  heading on a destination), "New invoice", sign-in and a pointer drag of the titlebar were
+  not seen: each needs a click in the app, and computer-use access to it was not granted.
 - **Not reproduced.** The Duo's dark clock (8d) is white in a settled frame with the app
   forced dark on a light system; it is black only mid-fold. A sheet that seemed to ignore
   input was the simulator's display stalling under host load: the app had already
   closed it.
-- **iPad split view** at one third and the Duo record sheet across the folds were not
-  driven again after the fixes.
+- **iPad split view** at one third was not driven again after the fixes. The iPhone cold
+  sign-in is not captured.
+
+Closed in the follow-up pass: the open Duo's ring over "Create invoice" (8c) was UIKit's
+legacy lifecycle: the tracked `Info.plist` predated the scene manifest in `project.yml`, so
+the status bar stayed horizontal (d3a22b2; `glass doctor` now checks the plist). A desktop
+settings destination has Back and its title (685e96f). Filter pickers mark the chosen rows
+with a checkmark, natively and in `FilterSheet` (0315978, 80a49a6). A folded search marks a
+query that still applies (270bcc5, 44df2bd).
+
+Found and open: on iPhone, the expanded search's close button empties the native field but
+the page keeps the query (the list stays filtered and the circle loses its mark). A
+`searchBarCancelButtonClicked:` report did not reach it; the close path is still to trace.
 
 ## 5. Replacing Gravity
 

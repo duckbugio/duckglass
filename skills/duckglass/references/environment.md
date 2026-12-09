@@ -10,7 +10,7 @@ true on each platform.
 | Platform | Start | What you are looking at |
 | --- | --- | --- |
 | Web | `npm run dev`: `http://localhost:5173` | The HTML presentation: desktop at 1280, phone layout under 768 |
-| macOS | `npm run macos` (`tauri dev` on port 5173); `npm run macos:build` for a debug bundle at `src-tauri/target/debug/bundle/macos/Billing.app` | The AppKit shell: one titlebar, glass sidebar and toolbar controls |
+| macOS | `npm run macos` (`tauri dev` on port 5173); `npm run macos:build` for a debug bundle at `src-tauri/target/debug/bundle/macos/Billing.app` | The AppKit shell: one titlebar, glass toolbar controls; the sidebar is HTML |
 | iPhone simulator | `npm run ios:sim` (simulator "iPhone 17") | UIKit bar, tab bar, page sheets |
 | iPad simulator | `npm run ios:sim -- --device "iPad Pro 13-inch (M5)"` | Sidebar, filter rail, form-width sheets |
 | iPhone Duo simulator | `npm run ios:sim -- --device "iPhone Duo"` | The foldable: closed, half open, open |
@@ -58,6 +58,10 @@ Check these three before looking at your screen:
 On macOS: one titlebar with the traffic lights over the sidebar, glass toolbar
 controls, the sidebar resizes and collapses.
 
+On iOS: `npx glass doctor` reports `ios-info-plist` when the tracked `Info.plist` has no
+scene manifest. Such a build runs UIKit's legacy lifecycle, and on the open iPhone Duo
+the status bar stays horizontal over the header instead of the vertical bar beside it.
+
 If any fails, the launch is wrong (or `npx glass doctor` has a finding). Fix that; do
 not touch the page.
 
@@ -68,7 +72,7 @@ not touch the page.
 | Web | 1280×800 and 390×844, light and dark. With duckscreen: `capture.mjs --url <url> --out <dir>` |
 | iPhone, iPad simulator | `xcrun simctl io <udid> screenshot <file>`; UDIDs from `xcrun simctl list devices booted` |
 | iPhone Duo | Two displays: capture the lit one with the iOS Simulator tool's `screenshot`, which follows it. Move the hinge with the tool's `set_posture`: `closed`, `half_open` (`angle`, default 130) or `open`; `posture` reads back the state, angle and lit screen. Closed is 466×678 points, open 951×669. Do not use `xcrun simctl io <udid> screenshot --display=2`: it hangs |
-| macOS | Not yet verified: the template's macOS content has not been captured (no Screen Recording grant). The intended capture: the window id from `swift -e 'import CoreGraphics; let l = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []; for w in l where (w["kCGWindowOwnerName"] as? String) == "Billing" { print(w["kCGWindowNumber"]!) }'`, then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission |
+| macOS | The window id from `swift -e 'import CoreGraphics; let l = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []; for w in l where (w["kCGWindowOwnerName"] as? String) == "Billing" { print(w["kCGWindowNumber"]!) }'`, then `screencapture -x -o -l<window id> <file>`; the terminal needs Screen Recording permission. It captures a window in the background, launched with `open -g`. Reaching a screen past the first takes a click in the app (computer-use access to Billing) |
 
 - Viewports: 1280 and 390 always; 320, 480, 768 and 769 when the layout class changes
   there.
@@ -102,7 +106,7 @@ captures the same way. Captured so far:
 | menus | `row-menu-iphone-{light,dark}`, `sheet-menu-iphone-{light,dark}`, `filter-picker-iphone-light` |
 | chrome-navigation | `drawer-iphone-dark` |
 
-Not captured yet: anything on macOS; short-form-dialog; standalone-page; the list's
+Not captured yet: macOS beyond the dark list; short-form-dialog; standalone-page; the list's
 loading, empty and failed states; filters on iPad.
 
 ## Data for looking
