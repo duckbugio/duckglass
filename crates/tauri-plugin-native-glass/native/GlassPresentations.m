@@ -371,6 +371,10 @@ static void NGConfigureSheetDetents(NGPresentation *presentation, BOOL animated)
 #endif
     [self.presentations removeObjectForKey:identifier];
 #if !TARGET_OS_OSX
+    // A field still editing when its sheet leaves takes the keyboard (or, with a hardware
+    // keyboard, its 68pt shortcut bar) away without a final notification. WebKit keeps the last
+    // reported frame and every page below keeps a visual viewport cut short by it.
+    [presentation.host endEditing:YES];
     if (@available(iOS 17.0, *)) if (presentation.traitRegistration) [presentation.sourceWebview unregisterForTraitChanges:presentation.traitRegistration];
     presentation.traitRegistration = nil;
 #endif
