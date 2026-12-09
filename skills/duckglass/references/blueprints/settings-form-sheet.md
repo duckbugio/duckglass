@@ -28,7 +28,7 @@ Blocks: `../sheets.md`, `../feedback.md`, `../states.md`, `../icons.md`.
 | 5 | Editor groups | **Every field is a row of a group**, label leading and control trailing: `SwitchGroup title hint` (or `SettingsGroup`) with `TextInput`, `Select`, `Switch`, a `TextArea` without a frame of its own. A long pick list is a `Select filterSheet` | Related rows in one group. Everything is visible: no "Advanced" disclosure |
 | 6 | Read-only values | `CopyInput`, `SheetFact` | An address to copy, a last run |
 | 7 | Problems | `Alert` by tone inside the form | |
-| 8 | Footer | `Dialog.Footer`: Cancel, then Save | The end of the form. A destructive action is in the header menu, not in the footer |
+| 8 | Footer | `Dialog.Footer`: Cancel, then Save | The end of the form, also for a form inside a `SettingsHub` page (the template's `ProfilePage`): no `Button` row of the app's own under the last group. A destructive action is in the header menu, not in the footer |
 
 Row layout is the kit's: the label keeps its natural width up to 60% of the row and
 wraps only between words; the value takes the rest and a long value ends with an

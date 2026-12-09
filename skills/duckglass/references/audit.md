@@ -10,7 +10,7 @@ the content of its four passes for a duckglass app; its tools do the searching.
 | --- | --- | --- |
 | Guards | the app's lint task (ESLint `app` preset, stylelint) | Pass with no waiver. `eslint-disable` is banned; a `duckscreen-allow` comment needs a reason |
 | Types and tests | `tsc --noEmit`, unit tests, the locale parity test | Pass |
-| Project | `npx glass doctor` | Pass: one version of packages and crate, capability, patched `wry`, project settings, clean `index.html` |
+| Project | `npx glass doctor` | Pass: one version of packages and crate, capability, patched `wry`, project settings, clean `index.html`, no local UI folder, no `TODO(duckglass)` in a route's page, no template capture in `design/references`, a menu on every row |
 | Scan | `design/scan.json` rules over the section | Every hit fixed or explained |
 
 A guard that fails is fixed in the code. A guard that seems wrong is a question to
@@ -80,6 +80,13 @@ duckglass, not a local override of the preset.
     A change inside page content may limit itself to web 1280, web 390 and the iPhone
     simulator; anything touching navigation, a header, a toolbar or a sheet takes all.
 22. The three signs of a native launch were confirmed first (`environment.md`).
+23. The device matrix for a whole app (an audit or a migration): iPhone, iPad, iPhone Duo
+    open and closed, macOS, web 1280 and web 390, light and dark for the list, plus a
+    record sheet, a form, filters, settings or profile and sign-in on web, iPhone and iPad
+    (`migrating.md`). Each missing cell is named in the report and in
+    `design/references/README.md`, with who captures it.
+24. `design/references` of an app holds that app's captures. A file byte-identical to a
+    template capture claims a check that was never made; `glass doctor` fails on it.
 
 References in `templates/app/design/references/`, as
 `<blueprint>/<screen>-<device>-<theme>.png`:

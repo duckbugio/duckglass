@@ -30,6 +30,12 @@ is something to look for and delete; none is something to keep "until later".
 
 Do it in this order. Each step leaves the app running.
 
+0. **Inventory the old app** in `design/parity.md` before any code: one row per screen,
+   sheet, dialog and menu, and under each the facts it shows, the actions it offers (with
+   their confirmations), its filters, views or tabs, its states (empty, loading, error,
+   locked) and its entry points (deep links, push, share). Each row gets a status:
+   `carried`, `changed (why)` or `dropped (owner said)`. The migration is done when no row
+   is open; the parity list is the reviewer's checklist.
 1. **Start beside, not inside.** Create the template app (`start-app.md`) in a new
    folder or branch. Do not add kit packages to the old build "to try them".
 2. **Carry over what is the product's**: the data layer (API client, stores, auth),
@@ -69,6 +75,14 @@ Do it in this order. Each step leaves the app running.
   have such links.
 - **One version.** While migrating, the packages come from the registry at one
   version. Not from a linked checkout, not from a tarball built locally.
+- **A kit defect is fixed in the kit.** Mark the place with `TODO(duckglass): <defect>`
+  and report it; never ship the screen while it looks broken (tabs under the filter strip,
+  a clipped row). `doctor` fails on a `TODO(duckglass)` in a route's page file. A local
+  workaround that looks right is still a defect: it is listed in the report.
+- **No local kit.** Pieces used by more than one screen live next to their entity
+  (`src/debts/DebtRow.tsx`), never in `src/ui` or `src/components` (`doctor` `local-kit`).
+- **Captures are the app's.** `design/references` starts empty in a migrated app: delete
+  the template's captures and capture the app's own screens (`doctor` `references`).
 
 ## Mapping the old to the new
 
@@ -88,10 +102,30 @@ Do it in this order. Each step leaves the app running.
 | CSS variables of the app's palette | `theme.accent`; tokens |
 | A platform check | Nothing; or `useLayoutMedia` / `useTabletLayout` for the app's own content |
 
+## Device matrix
+
+Every migrated section is captured on each of these before it is called done, light and
+dark, next to the template's reference of the same blueprint (`audit.md` 6):
+
+| Device | The list | A record sheet | A form sheet or dialog | Filters | Settings / profile | Sign-in |
+| --- | --- | --- | --- | --- | --- | --- |
+| Web 1280 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Web 390 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| iPhone | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| iPad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| iPhone Duo closed, open | ✓ | | | | | |
+| macOS | ✓ | ✓ | | | | |
+
+A cell that could not be captured (no Mac with the signing set up, no simulator) is listed
+in `design/references/README.md` as "to capture", with who captures it.
+
 ## Done when
 
 - No file outside `node_modules` duplicates kit code.
 - The lint of the `app` preset and `npx glass doctor` pass with no waiver.
-- Every screen was paired with a template reference on each device (`audit.md`).
+- Every row of `design/parity.md` is carried, changed with a reason, or dropped by the
+  owner.
+- Every screen was paired with a template reference on each device of the matrix above.
+- No `TODO(duckglass)` marks a screen that looks broken.
 - The old interface's files and dependencies are gone from the repository, not just
   unused.

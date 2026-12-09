@@ -29,8 +29,10 @@ waived: `eslint-disable` is banned.
 
 1. **Only the kit.** Every element is a component, token or mixin of `@duckbug/glass-*`,
    imported from a package entry, never a deep path. No local button, field, tab strip,
-   dialog, header, colour, radius or fade; no other UI or icon package. A need with no
-   component: stop and ask. Guards: `glass/no-raw-controls`, `glass/no-foreign-ui`.
+   dialog, header, colour, radius or fade; no other UI or icon package. No `src/ui`,
+   `src/components` or `src/shared/ui` folder of local pieces: a composition used twice
+   lives next to its entity. A need with no component: stop and ask. Guards:
+   `glass/no-raw-controls`, `glass/no-foreign-ui`; `doctor` `local-kit`.
 2. **The app has no chrome.** No header, tab bar, sidebar, Back button, drawer, swipe or
    `popstate` handler in app code. Never `position: fixed`, `env(safe-area-inset-*)`,
    `100vw`/`100dvh` arithmetic, a bottom padding "for the tab bar" or a header offset
@@ -41,7 +43,9 @@ waived: `eslint-disable` is banned.
    (or fix it in duckglass), then check every caller. Never a page margin, offset,
    `:has()` patch, override of a `dg-*` class or `--dg-*` token, or a copied component.
    No `className` or `style` on a kit component, no CSS module class that only pads one.
-   Guards: `glass/no-kit-classes`, `glass/no-kit-classname`, stylelint
+   A `TODO(duckglass)` marks a reported kit defect; it never ships a visibly broken
+   screen: fix the kit first, or leave the screen out (`doctor` `kit-todos` fails on one
+   in a route's page). Guards: `glass/no-kit-classes`, `glass/no-kit-classname`, stylelint
    `glass/no-kit-selectors`, `glass/no-kit-tokens`, `glass/no-spacing-only-classes`.
 4. **Never copy kit code.** Packages are installed at one version from the registry, the
    crate by its git tag. No vendored bundle, copied plugin, SDK or stylesheet, no
@@ -69,7 +73,8 @@ waived: `eslint-disable` is banned.
    `glass/no-literal-strings`.
 10. **Look before "done".** Lint and `doctor` pass; every state reached; both themes;
     every device the change touches captured next to the template's reference screen.
-    Say what was not checked.
+    `design/references` holds the app's own captures only, never a copy of the
+    template's (`doctor` `references`). Say what was not checked.
 
 Shell rules that compile but break at run time:
 
@@ -114,7 +119,7 @@ gives the same steps against a duckglass checkout.
    section has no list to search.
 3. Routes with `manifest.route({section, sheets})`; a nested route adds `parent` and
    `title`.
-4. The page: `Page` → `Toolbar` (`Filters`, `SearchField`, `ActionsMenu`,
+4. The page: `Page` → `Toolbar` (`PageTabs`, `Filters`, `SearchField`, `ActionsMenu`,
    `SettingsButton`, `CreateButton`) → `ScrollArea` → `PageContent`;
    `useHeaderTitle(title, subtitle?)`.
 5. Next to the entity: its row component, its icon and tone map, its items builder.
@@ -180,4 +185,6 @@ restated there.
 
 What changed, by file. Checks run and their result (lint, stylelint, tests, parity,
 `doctor`). Per device and theme: what was looked at next to which reference. States
-reached. What was not checked and why. Kit defects found and reported. Questions.
+reached. What was not checked and why. Kit defects found and reported, each
+`TODO(duckglass)` left in the code with the screen it touches and how that screen looks
+now (a screen that looks broken is not shipped). Questions.

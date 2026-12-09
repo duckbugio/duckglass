@@ -109,7 +109,13 @@ tauri-plugin-native-glass = { path = "<checkout>/crates/tauri-plugin-native-glas
 ```
 
 Cargo then resolves both to the checkout without fetching the tag, and `glass doctor`
-needs `--monorepo` to accept local crates. After the release: delete `.cargo/`, set the
+needs `--monorepo` to accept local crates.
+
+The tarballs and the paths are for one machine. Never commit a `package-lock.json` that
+points at them, nor a `.cargo/config.toml` with a local path, to a branch CI installs:
+`npm ci` checks the tarballs' integrity, and a rebuilt pack changes it. CI installs either
+the registry versions (`"@duckbug/glass-ui": "0.1.0"`) with the crate's git tag, or, before
+the release, a pinned duckglass commit it checks out and packs itself. After the release: delete `.cargo/`, set the
 five `@duckbug/glass-*` versions back to `0.1.0`, remove `overrides`, `npm install`, and
 `npx glass doctor` without the flag.
 
@@ -203,6 +209,10 @@ before saying "done".
 | `ios-info-plist` | the generated `Info.plist` is older than `project.yml` (no scene manifest): the build runs the legacy lifecycle, and the open iPhone Duo gets a top status bar instead of its vertical bar (fix: `xcodegen generate` in `src-tauri/gen/apple`) |
 | `accent-color`, `launch-background`, `launch-screen` | the `AccentColor` or `LaunchBackground` colour set differs from the theme, or the launch screen does not paint `LaunchBackground` (fix: `npm run native`) |
 | `index-html` | it carries kit classes or classes of another UI kit |
+| `local-kit` | `src/ui`, `src/components`, `src/shared/ui` or `src/common/ui` exists |
+| `kit-todos` | a route's page file carries a `TODO(duckglass)` (the others are listed) |
+| `references` | a file in `design/references` is byte-identical to a template capture |
+| `row-menus` | a file renders a `RecordItem` without a `RowActionsMenu` |
 
 `npx glass doctor [--root <dir>] [--theme <file>]` (`npm run doctor` in the template);
 `--theme` defaults to `src/theme.json`. Exit code 0 when every check passes, 1
