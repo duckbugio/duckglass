@@ -10,6 +10,10 @@
     --dg-content-inset: 8px;
     --dg-toolbar-block-size: 40px;
     --dg-toolbar-content-gap: 16px;
+    --dg-page-tabs-height: 36px;
+    --dg-page-tabs-gap: 8px;
+    // The height a phone's row of page views adds above the filter strip (none without one).
+    --dg-page-tabs-row: 0px;
     --dg-rail-toggle-edge-gap: 8px;
     --dg-toolbar-inline-end: var(--dg-page-inset);
     --dg-rail-toggle-inline-end: var(--dg-page-inset);
@@ -36,6 +40,10 @@
     min-height: 0;
     isolation: isolate;
     overflow: clip;
+}
+
+.dg-rail-layout:has(.dg-toolbar-stack[data-tabs-layout='row']) {
+    --dg-page-tabs-row: calc(var(--dg-page-tabs-height) + var(--dg-page-tabs-gap));
 }
 
 .dg-rail-layout__main {
@@ -437,7 +445,9 @@ body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scr
 
 @media (min-width: app-vars.$app-layout-mobile-max-width + 1) {
     .dg-rail-layout--toolbar-overlay {
-        --dg-overlay-toolbar-height: var(--dg-toolbar-block-size);
+        --dg-overlay-toolbar-height: calc(
+            var(--dg-toolbar-block-size) + var(--dg-page-tabs-row, 0px)
+        );
         --dg-overlay-toolbar-fade-lift: 0px;
         --dg-toolbar-inline-end: var(--dg-page-inset);
     }
@@ -559,7 +569,9 @@ body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scr
         .dg-app-shell__content:not(.dg-app-shell__content--scroll):not(:has([data-page-own-chrome]))
         .dg-rail-layout {
         --dg-shell-page-top-gap: calc(var(--dg-mobile-header-inset) + 4px);
-        --dg-overlay-toolbar-height: var(--dg-toolbar-block-size);
+        --dg-overlay-toolbar-height: calc(
+            var(--dg-toolbar-block-size) + var(--dg-page-tabs-row, 0px)
+        );
     }
 
     .dg-app-shell--mobile
@@ -603,7 +615,8 @@ body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scr
     .dg-app-shell--mobile
         .dg-rail-layout:not(:has(.dg-toolbar :is(button, input, select, summary, [role='button'])))
         .dg-scroll-area__viewport {
-        --dg-overlay-toolbar-height: 0px;
+        // A page with views but no filter strip reserves the views' row alone.
+        --dg-overlay-toolbar-height: var(--dg-page-tabs-row, 0px);
         --dg-toolbar-content-gap: 10px;
     }
 }
@@ -746,7 +759,8 @@ body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scr
     }
 }
 
-.dg-rail-layout:not(.dg-rail-layout--toolbar-overlay) > .dg-rail-layout__main:has(> .dg-toolbar) {
+.dg-rail-layout:not(.dg-rail-layout--toolbar-overlay)
+    > .dg-rail-layout__main:has(> :is(.dg-toolbar, .dg-toolbar-stack)) {
     gap: var(--dg-toolbar-content-gap, var(--dg-space-4));
 }
 

@@ -1,0 +1,82 @@
+// The views of a page (`PageTabs`), drawn by the toolbar: leading it on desktop and iPad, a row of
+// their own above the filter strip on a phone. The row's height is reserved by the page frame
+// (`--dg-page-tabs-row`), so the first row of the list starts under both.
+
+.dg-toolbar-stack {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--dg-toolbar-control-gap, 8px);
+    width: 100%;
+    min-width: 0;
+
+    > .dg-page-tabs {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 60%;
+    }
+
+    > .dg-toolbar {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.dg-page-tabs {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+}
+
+.dg-page-tabs__list.dg-tabs {
+    min-height: var(--dg-toolbar-block-size, 40px);
+    padding: 3px;
+    align-items: stretch;
+}
+
+.dg-page-tabs__tab {
+    display: flex;
+    flex: none;
+}
+
+.dg-page-tabs__list .dg-tab {
+    min-height: 0;
+}
+
+// A phone: the views take the whole width, each an equal segment, and never scroll with the
+// filter strip under them.
+
+.dg-toolbar-stack[data-tabs-layout='row'] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--dg-page-tabs-gap);
+
+    > .dg-page-tabs {
+        max-width: none;
+        height: var(--dg-page-tabs-height);
+    }
+}
+
+.dg-page-tabs[data-layout='row'] {
+    .dg-page-tabs__list.dg-tabs {
+        display: flex;
+        width: 100%;
+        min-height: 0;
+        height: var(--dg-page-tabs-height);
+    }
+
+    .dg-page-tabs__tab {
+        flex: 1 0 auto;
+
+        > .dg-tab {
+            box-sizing: border-box;
+            width: 100%;
+        }
+    }
+}
+
+// The system draws the segments in place of the strip.
+
+.dg-page-tabs[data-native-active] .dg-page-tabs__list {
+    visibility: hidden;
+}

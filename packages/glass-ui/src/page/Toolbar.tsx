@@ -1,4 +1,15 @@
-import {type HTMLAttributes, useContext, useId, useRef, useState} from 'react';
+import {
+    Children,
+    type HTMLAttributes,
+    type ReactElement,
+    type ReactNode,
+    type RefObject,
+    isValidElement,
+    useContext,
+    useId,
+    useRef,
+    useState,
+} from 'react';
 import {MobileToolbarScopeContext} from '../layout/toolbarContext';
 import {SettingsLayerContext} from '../layout/settingsLayerContext';
 import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
@@ -11,6 +22,7 @@ import {
     createNativeSemanticSurface,
     useNativeSemanticSurface,
 } from '../native/nativeSemanticSurface';
+import {PageTabs, type PageTabsProps, PageTabsView} from './PageTabs';
 import './PageFrame.scss';
 
 export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -18,8 +30,71 @@ export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
     wideNativeRail?: boolean;
 };
 
+/** The toolbar's `PageTabs`, taken out of the rail; the rest stays in order. */
+function splitTabs(children: ReactNode) {
+    let tabs: ReactElement<PageTabsProps> | undefined;
+    const rest: ReactNode[] = [];
+    Children.forEach(children, (child) => {
+        if (!tabs && isValidElement<PageTabsProps>(child) && child.type === PageTabs) tabs = child;
+        else rest.push(child);
+    });
+    return {tabs: tabs?.props, rest: tabs ? rest : children};
+}
+
+type RailProps = HTMLAttributes<HTMLDivElement> & {
+    anchor: RefObject<HTMLDivElement | null>;
+    surface: ReturnType<typeof createNativeSemanticSurface>;
+    inlineRail: boolean;
+    settingsLayer: boolean;
+    scrolling: boolean;
+    active: boolean;
+    /** The rail stands under a row of page views: the stack around both is the positioned toolbar. */
+    stacked: boolean;
+};
+
+/** The strip of filters and actions: the native filter rail's anchor on a phone and an iPad. */
+function ToolbarRail({
+    anchor,
+    surface,
+    inlineRail,
+    settingsLayer,
+    scrolling,
+    active,
+    stacked,
+    className,
+    children,
+    ...props
+}: RailProps) {
+    const native = inlineRail && !settingsLayer;
+    return (
+        <div
+            ref={anchor}
+            data-layout-debug-layer={stacked ? undefined : 'toolbar'}
+            data-native-semantic-surface={native ? 'filterRail' : undefined}
+            data-native-semantic-rail-active={active ? true : undefined}
+            className={['dg-toolbar', stacked ? undefined : 'dg-rail-layout__toolbar', className]
+                .filter(Boolean)
+                .join(' ')}
+            {...props}
+        >
+            <MobileToolbarScopeContext.Provider value={!settingsLayer}>
+                <NativeGlassScrollContext value={scrolling || native}>
+                    <NativeSemanticSurfaceContext value={surface}>
+                        {children}
+                    </NativeSemanticSurfaceContext>
+                </NativeGlassScrollContext>
+            </MobileToolbarScopeContext.Provider>
+        </div>
+    );
+}
+
+/**
+ * The page's toolbar: `PageTabs` first when the page has views, then `Filters`, `SearchField`,
+ * `ActionsMenu`, `SettingsButton`, `HelpButton`, `CreateButton`. The shell places each per
+ * device; the views never share the filter strip (on a phone they are a row above it).
+ */
 export const Toolbar = ({className, children, wideNativeRail = false, ...props}: ToolbarProps) => {
-    const settingsLayer = useContext(SettingsLayerContext);
+    const settingsLayer = Boolean(useContext(SettingsLayerContext));
     const scrolling = useContext(NativeGlassScrollContext);
     const media = useOptionalLayoutMedia();
     const narrow = useMediaQuery(getCompactMediaQuery());
@@ -28,31 +103,28 @@ export const Toolbar = ({className, children, wideNativeRail = false, ...props}:
     const id = useId();
     const anchor = useRef<HTMLDivElement>(null);
     const [surface] = useState(() => createNativeSemanticSurface('filterRail'));
-    const active = useNativeSemanticSurface(
-        anchor,
-        surface,
-        id,
-        undefined,
-        inlineRail && !settingsLayer && !scrolling,
-    );
+    const native = inlineRail && !settingsLayer && !scrolling;
+    const active = useNativeSemanticSurface(anchor, surface, id, undefined, native);
+    const {tabs, rest} = splitTabs(children);
+    const rail = {anchor, surface, inlineRail, settingsLayer, scrolling, active, className};
+    if (!tabs)
+        return (
+            <ToolbarRail {...rail} {...props} stacked={false}>
+                {rest}
+            </ToolbarRail>
+        );
+    const layout = mobile ? 'row' : 'inline';
     return (
         <div
-            ref={anchor}
             data-layout-debug-layer="toolbar"
-            data-native-semantic-surface={inlineRail && !settingsLayer ? 'filterRail' : undefined}
-            data-native-semantic-rail-active={active ? true : undefined}
-            className={['dg-toolbar', 'dg-rail-layout__toolbar', className]
-                .filter(Boolean)
-                .join(' ')}
+            className="dg-toolbar-stack dg-rail-layout__toolbar"
+            data-tabs-layout={layout}
             {...props}
         >
-            <MobileToolbarScopeContext.Provider value={!settingsLayer}>
-                <NativeGlassScrollContext value={scrolling || (inlineRail && !settingsLayer)}>
-                    <NativeSemanticSurfaceContext value={surface}>
-                        {children}
-                    </NativeSemanticSurfaceContext>
-                </NativeGlassScrollContext>
-            </MobileToolbarScopeContext.Provider>
+            <PageTabsView {...tabs} layout={layout} native={native} />
+            <ToolbarRail {...rail} stacked>
+                {rest}
+            </ToolbarRail>
         </div>
     );
 };

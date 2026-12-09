@@ -1204,7 +1204,9 @@ html.dg-shell-canvas {
     // the title, and the chips at rest are never dimmed as if disabled. (The page is isolated,
     // so the strip cannot be lifted above the header's layer instead.) iOS paints its own.
     html:not(.dg-native-shell_ios)
-        .dg-app-shell--mobile:has(.dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters))
+        .dg-app-shell--mobile:has(
+            .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters, .dg-page-tabs)
+        )
         .dg-mobile-header::before {
         inset-block-end: 0;
         @include scrollEdge.header(12px);
@@ -1213,14 +1215,14 @@ html.dg-shell-canvas {
     html:not(.dg-native-shell_ios)
         .dg-app-shell--mobile
         .dg-rail-layout__main:has(
-            > .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters)
+            > .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters, .dg-page-tabs)
         )::before {
         position: absolute;
         z-index: 5;
         inset: 0 0 auto;
         height: calc(
             var(--dg-shell-page-top-gap, 16px) + var(--dg-toolbar-block-size, 32px) +
-                var(--dg-toolbar-content-gap, 16px)
+                var(--dg-page-tabs-row, 0px) + var(--dg-toolbar-content-gap, 16px)
         );
         @include scrollEdge.header(28px);
         content: '';
@@ -1245,6 +1247,14 @@ html.dg-shell-canvas {
         .dg-app-shell--mobile:has(.dg-toolbar .dg-filter-bar, .dg-toolbar .dg-filters)
         .dg-mobile-header::before {
         inset-block-end: -52px;
+        @include scrollEdge.header-glass;
+    }
+
+    // Page views above the strip: the tint runs past their row too (36pt and its 8pt gap).
+    html.dg-native-shell_ios
+        .dg-app-shell--mobile:has(.dg-toolbar-stack[data-tabs-layout='row'])
+        .dg-mobile-header::before {
+        inset-block-end: -96px;
         @include scrollEdge.header-glass;
     }
 
