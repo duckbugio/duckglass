@@ -49,3 +49,39 @@ describe('SettingsGroup', () => {
         expect(header).not.toMatch(/text-transform/);
     });
 });
+
+describe('SettingsRow with a long value', () => {
+    it('gives the name up to 60% and ellipsizes a text value in the rest', () => {
+        const {container} = render(
+            <SettingsRow left="Terminal" right="1234567890-very-long-terminal-identifier" />,
+        );
+        const value = container.querySelector(
+            '.dg-settings-row__accessory > .dg-settings-row__text',
+        );
+        expect(value).toHaveTextContent('1234567890-very-long-terminal-identifier');
+        const {css} = compileString(`@use 'src/settings/SettingsHub/SettingsHub';`, {
+            loadPaths: [process.cwd()],
+        });
+        const rule = (selector: string) =>
+            new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^{}]*)`).exec(
+                css,
+            )?.[1] ?? '';
+        expect(
+            rule('.dg-settings-row:has(> .dg-settings-row__accessory) > .dg-settings-row__main'),
+        ).toMatch(/max-width:\s*60%/);
+        expect(rule('.dg-settings-row > .dg-settings-row__accessory')).toMatch(/min-width:\s*0/);
+        expect(css).toMatch(
+            /\.dg-settings-row__text,\s*\.dg-settings-row > \.dg-settings-row__accessory > \.dg-text\s*\{[^}]*text-overflow:\s*ellipsis/,
+        );
+    });
+
+    it('names a control on the right by the row label', async () => {
+        const {DatePicker} = await import('../../date-picker');
+        render(<SettingsRow left="Due date" right={<DatePicker placeholder="Pick" />} />);
+        const input = document.querySelector('input[type="date"]');
+        const labelId = input?.getAttribute('aria-labelledby');
+        expect(labelId).toBeTruthy();
+        expect(document.getElementById(labelId ?? '')).toHaveTextContent('Due date');
+        expect(input).not.toHaveAttribute('aria-label');
+    });
+});

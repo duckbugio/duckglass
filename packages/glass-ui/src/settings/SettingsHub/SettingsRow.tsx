@@ -1,7 +1,8 @@
-import type {FC, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
+import {type FC, type MouseEvent as ReactMouseEvent, type ReactNode, useId} from 'react';
 
 import {Check, ChevronRight, type IconSource} from '../../lib/icons';
 import {Icon} from '../../core';
+import {FieldLabelContext} from '../../core/fieldLabel';
 
 export type SettingsRowProps = {
     /** @default false */
@@ -29,18 +30,32 @@ export type SettingsRowProps = {
     newTab?: boolean;
 };
 
+/** A value given as text ellipsizes in the room the label leaves it; a control keeps its size. */
+const accessoryContent = (right: ReactNode) =>
+    typeof right === 'string' || typeof right === 'number' ? (
+        <span className="dg-settings-row__text">{right}</span>
+    ) : (
+        right
+    );
+
 const RowContent = ({
     icon,
     left,
     right,
     chevron,
-}: Pick<SettingsRowProps, 'icon' | 'left' | 'right'> & {chevron: boolean}) => (
+    labelId,
+}: Pick<SettingsRowProps, 'icon' | 'left' | 'right'> & {chevron: boolean; labelId?: string}) => (
     <>
         <span className="dg-settings-row__main">
             {icon ? <Icon data={icon} size={22} /> : null}
-            {left}
+            {labelId ? <span id={labelId}>{left}</span> : left}
         </span>
-        {right ? <span className="dg-settings-row__accessory">{right}</span> : null}
+        {right ? (
+            <span className="dg-settings-row__accessory">
+                {/* A control on the right is named by the row's label, with no prop from the app. */}
+                <FieldLabelContext value={labelId}>{accessoryContent(right)}</FieldLabelContext>
+            </span>
+        ) : null}
         {chevron ? (
             <Icon data={ChevronRight} size={22} className="dg-settings-row__chevron" />
         ) : null}
@@ -83,10 +98,12 @@ export const SettingsRow: FC<SettingsRowProps> = ({
 }) => {
     const interactive = Boolean(href ?? onClick);
     const className = rowClassName(active, destructive);
+    const labelId = useId();
     const content = (
         <RowContent
             icon={icon}
             left={left}
+            labelId={interactive ? undefined : labelId}
             {...accessoryOf({right, pressed, chevron: showChevron && !disabled && interactive})}
         />
     );

@@ -116,7 +116,7 @@ app that seems to need it has found a kit gap: ask.
 | On/off, consent | `Switch` as a row of a `SwitchGroup title hint` | A loose switch with text; `Checkbox` for a setting |
 | Several of many in a table or list | `Checkbox` | `Switch` for row selection |
 | Number on a scale | `Slider`, `DiscreteSlider`, `RangeSlider` | Own range input |
-| Date | `DatePicker` (date); in filters `FilterDateRange` (filters) | Native date input |
+| Date | `DatePicker` (date); in filters `FilterDateRange` (filters) | Native date input. Named by `aria-label` or `aria-labelledby`; inside a `SettingsRow` the row label names it with no prop |
 | Required mark | `RequiredMark` | An asterisk in the label text |
 | A message in a form | `Alert` (tone by meaning) | A coloured paragraph |
 | Steps | `Stepper` | Numbered headings |
