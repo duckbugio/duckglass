@@ -309,7 +309,11 @@ a popover on macOS. WebKit's own `<input type="date">` and its picker follow the
 language whatever the page's `lang` says. `value` is a `YYYY-MM-DD` day (null opens on today);
 `locale` is BCP 47 and sets the month names and the first weekday. It resolves when the popover
 closes with `{type: 'picked', value}`, `{type: 'cleared'}` (the optional `clearTitle` button) or
-`{type: 'cancelled'}` when the day did not change.
+`{type: 'cancelled'}` when the day did not change. On iOS today and the month chevron take the
+app accent from `setTint` (light and dark), or the plugin's default accent without one; iOS 27
+fills the chosen day with the label colour (black, white in dark) whatever the tint, and the glass
+popover draws Clear and the arrows in it too. AppKit has no tint for `NSDatePicker`: on macOS the
+calendar keeps the system accent, which an app sets with `NSAccentColorName` in its bundle.
 
 ### System sheets
 

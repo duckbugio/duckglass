@@ -808,7 +808,16 @@ Closed while migrating kvitno (2026-12-09):
   iPhone 17 (en-RU device, template in Russian): "1 дек. 2026 г.", a Monday-first
   "Декабрь 2026 г." calendar, "Очистить", and a picked day back in the field. macOS is
   covered by `tests/AppleInputs.m` (locale, first weekday, one answer), not by a click
-  in the app.
+  in the app. The chosen day stays black (white in dark): on iOS 27 the inline
+  `UIDatePicker` fills it with the label colour whatever the tint, and `UICalendarView`
+  does the same; in the glass popover Clear and the arrows take the label colour too.
+  Seen on the iPhone 17 with the window tint green all the way up the popover's views
+  (logged), with an explicit tint on the picker, with `UICalendarView`, and with an
+  opaque popover (Clear and the arrows turn green, the chosen day stays black). The
+  picker sets the `setTint` accent itself (today, the month chevron; the plugin's default
+  without `setTint`, never the system blue). No public API colours the chosen day.
+  AppKit has no tint for `NSDatePicker`: on macOS the calendar keeps the system accent
+  (an app's `NSAccentColorName`).
 - **No Back and heading on a desktop list below a section root (8e-desktop).** 685e96f
   headed settings destinations only; a list page (contacts opened from the account) hid
   the shell's heading under its toolbar and drew neither. The shell now hands every

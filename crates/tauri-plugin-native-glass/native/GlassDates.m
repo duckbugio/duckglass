@@ -87,6 +87,11 @@ static char NGDatePopoverKey;
 @implementation NGDatePopoverController
 - (void)viewDidLoad {
     [super viewDidLoad];
+    // The app accent (setTint, light and dark) for today and the month chevron, or the plugin's
+    // default accent when the app set none, never the system blue. iOS 27 fills the chosen day
+    // with the label colour whatever the tint (UICalendarView too), and the glass popover draws
+    // Clear and the arrows in it as well; there is no API for either.
+    self.view.tintColor = NGWindowTint() ?: NGBrandColor();
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[self.picker]];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.alignment = UIStackViewAlignmentFill;
