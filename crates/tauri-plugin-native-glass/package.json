@@ -1,24 +1,47 @@
 {
   "name": "@duckbugio/glass-native",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Guest SDK of tauri-plugin-native-glass: native Liquid Glass controls and presentations over Tauri webviews on macOS and iOS",
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": {"types": "./guest-js/index.d.ts", "import": "./guest-js/api.js"},
-    "./react": {"types": "./guest-js/react.d.ts", "import": "./guest-js/react.js"},
+    ".": {
+      "types": "./guest-js/index.d.ts",
+      "import": "./guest-js/api.js"
+    },
+    "./react": {
+      "types": "./guest-js/react.d.ts",
+      "import": "./guest-js/react.js"
+    },
     "./scroll-edge.scss": "./styles/_scroll-edge.scss"
   },
-  "files": ["guest-js", "styles", "README.md", "LICENSE", "NOTICE.md"],
+  "files": [
+    "guest-js",
+    "styles",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
   "scripts": {
     "test": "vitest run"
   },
-  "peerDependencies": {"@tauri-apps/api": "^2.0.0", "react": "^18.0.0 || ^19.0.0"},
-  "peerDependenciesMeta": {"react": {"optional": true}},
+  "peerDependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@tauri-apps/api": "~2.12.5",
     "jsdom": "31.0.1",
     "vitest": "5.1.2"
   },
-  "repository": {"type": "git", "url": "https://github.com/duckbugio/duckglass.git", "directory": "crates/tauri-plugin-native-glass"}
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duckbugio/duckglass.git",
+    "directory": "crates/tauri-plugin-native-glass"
+  }
 }
