@@ -1,10 +1,14 @@
 import {existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
 
-/** What `glass init` names: the product and its bundle id. */
-export type InitOptions = {name: string; id: string};
+/**
+ * What `glass init` names: the product and its bundle id. `slug` names the package, the crate
+ * and the Xcode project; it is derived from `name` when that has Latin letters.
+ */
+export type InitOptions = {name: string; id: string; slug?: string};
 
 const BUNDLE_ID = /^[A-Za-z][\w-]*(\.[A-Za-z][\w-]*)+$/;
+const SLUG = /^[a-z][a-z0-9-]*$/;
 
 /** `My App` → `my-app`: the package, the crate and the Xcode project. */
 export const slugOf = (name: string) =>
@@ -14,7 +18,25 @@ export const slugOf = (name: string) =>
         .trim()
         .toLowerCase()
         .replace(/[\s_]+/g, '-')
-        .replace(/-+/g, '-');
+        .replace(/-+/g, '-')
+        .replace(/^[-\d]+|-+$/g, '');
+
+/** The slug `glass init` uses: `--slug` as given (checked), else the one derived from the name. */
+export function slugFor(to: InitOptions): string {
+    if (to.slug !== undefined) {
+        if (!SLUG.test(to.slug))
+            throw new Error(
+                `--slug must be lower-case Latin letters, digits and dashes, starting with a letter, not "${to.slug}"`,
+            );
+        return to.slug;
+    }
+    const slug = slugOf(to.name);
+    if (!slug)
+        throw new Error(
+            `the name "${to.name}" has no Latin letters for the package and crate names: pass --slug (for example --slug my-app)`,
+        );
+    return slug;
+}
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -70,6 +92,10 @@ const nativeEdits = (from: Names, to: Names): Edit[] => [
         edit: (text) =>
             text
                 .replace(/^(\[package\][^[]*?^name = )"[^"]*"/ms, `$1"${to.slug}"`)
+                .replace(
+                    /^(\[package\][^[]*?^description = )"[^"]*"/ms,
+                    `$1${JSON.stringify(to.name)}`,
+                )
                 .replace(/^(\[lib\][^[]*?^name = )"[^"]*"/ms, `$1"${to.lib}"`),
     },
     {
@@ -146,12 +172,13 @@ function renameTree(dir: string, from: string, to: string): string[] {
 }
 
 /**
- * `glass init --name <Name> --id <bundle.id>`: makes the template the app's own. Rewrites the
+ * `glass init --name <Name> --id <bundle.id> [--slug <slug>]`: makes the template the app's own. Rewrites the
  * product name, the bundle id, the package and crate names and the Xcode project in every
  * place they live; returns the files it changed.
  */
 export function init(root: string, to: InitOptions): string[] {
-    if (!to.name.trim() || !slugOf(to.name)) throw new Error('--name is required');
+    if (!to.name.trim()) throw new Error('--name is required');
+    const slug = slugFor(to);
     if (!BUNDLE_ID.test(to.id))
         throw new Error(`--id must be a reverse-DNS bundle id (com.example.app), not "${to.id}"`);
     const conf = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8')) as {
@@ -166,7 +193,6 @@ export function init(root: string, to: InitOptions): string[] {
         slug: fromSlug,
         lib: libOf(fromSlug),
     };
-    const slug = slugOf(to.name);
     const changed: string[] = [];
     for (const {file, edit} of edits(root, from, {...to, slug, lib: libOf(slug)})) {
         const path = join(root, file);

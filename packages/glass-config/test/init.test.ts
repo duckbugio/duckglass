@@ -96,5 +96,53 @@ describe('glass init', () => {
     it('makes a slug of any name', () => {
         expect(slugOf('My  App_2')).toBe('my-app-2');
         expect(slugOf('Café Ödeme')).toBe('cafe-odeme');
+        expect(slugOf('Квитно!')).toBe('');
+    });
+
+    it('asks for --slug when the name has no Latin letters', () => {
+        expect(() => init(root, {name: 'Квитно', id: 'com.example.kvitno'})).toThrow(
+            /no Latin letters.*--slug/,
+        );
+        const lines: string[] = [];
+        const code = run(
+            ['init', '--root', root, '--name', 'Квитно', '--id', 'com.example.kvitno'],
+            (line) => lines.push(line),
+        );
+        expect(code).toBe(1);
+        expect(lines.join('\n')).toMatch(/--slug/);
+    });
+
+    it('takes a Cyrillic name with --slug and names the crate after the product', () => {
+        const lines: string[] = [];
+        const code = run(
+            [
+                'init',
+                '--root',
+                root,
+                '--name',
+                'Квитно',
+                '--id',
+                'com.example.kvitno',
+                '--slug',
+                'kvitno',
+            ],
+            (line) => lines.push(line),
+        );
+        expect(code).toBe(0);
+        expect(JSON.parse(read('package.json')).name).toBe('kvitno');
+        expect(JSON.parse(read('src-tauri/tauri.conf.json')).productName).toBe('Квитно');
+        expect(read('src-tauri/Cargo.toml')).toMatch(/\[package\]\nname = "kvitno"/);
+        expect(read('src-tauri/Cargo.toml')).toContain('description = "Квитно"');
+        expect(read('src-tauri/Cargo.toml')).not.toContain('starter app');
+        expect(existsSync(join(root, 'src-tauri/gen/apple/kvitno.xcodeproj'))).toBe(true);
+    });
+
+    it('refuses a slug that is not lower-case Latin', () => {
+        expect(() =>
+            init(root, {name: 'Квитно', id: 'com.example.kvitno', slug: 'Квитно'}),
+        ).toThrow(/--slug must be/);
+        expect(() => init(root, {name: 'App', id: 'com.example.app', slug: '1app'})).toThrow(
+            /--slug must be/,
+        );
     });
 });

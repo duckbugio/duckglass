@@ -6,7 +6,7 @@ import {readTheme, syncNative} from './native.js';
 const USAGE = `glass <command> [--root <dir>] [--theme <file>] [--monorepo]
 
   init     make the template yours: glass init --name "My App" --id com.example.myapp
-           rewrites the product name, bundle id, package and crate names and the Xcode project
+           [--slug my-app] (required when the name has no Latin letters); rewrites the product name, bundle id, package and crate names and the Xcode project
   doctor   check the app: packages and versions, plugin, capabilities and crates, the
            windows and the iOS project, index.html, entry, Vite, lint, copies, the skill
            (--monorepo: the template inside duckglass, path crates allowed)
@@ -36,12 +36,13 @@ function runDoctor({root, option, flag}: Options, log: Log): number {
 function runInit({root, option}: Options, log: Log): number {
     const name = option('name');
     const id = option('id');
+    const slug = option('slug');
     if (!name || !id) {
-        log('glass init --name <Name> --id <bundle.id>');
+        log('glass init --name <Name> --id <bundle.id> [--slug <slug>]');
         return 1;
     }
     try {
-        const changed = init(root, {name, id});
+        const changed = init(root, {name, id, slug});
         log(changed.map((file) => `wrote ${file}`).join('\n'));
         log(`\n${name} (${id}). Next: npm install, npx glass native, npx glass doctor`);
         return 0;

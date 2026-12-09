@@ -89,8 +89,9 @@ Shell rules that compile but break at run time:
 
 1. `npx degit duckbugio/duckglass/templates/app#v0.1.0 my-app`. Never a blank Tauri
    project and never files copied from another product.
-2. `npm install`, then `npx glass init --name "My App" --id com.example.myapp`: it renames
-   every place the name and bundle id live. Set `theme.accent` in `src/theme.json`, then
+2. `npm install`, then `npx glass init --name "My App" --id com.example.myapp` (add
+   `--slug my-app` when the name has no Latin letters): it renames every place the name
+   and bundle id live. Set `theme.accent` in `src/theme.json`, then
    `npx glass native`.
 3. Install this skill into the app, at the packages' version:
    `npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass`.

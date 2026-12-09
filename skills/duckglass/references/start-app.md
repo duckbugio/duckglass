@@ -63,13 +63,15 @@ createGlassApp({
 ## Make it yours
 
 `npx glass init --name "My App" --id com.example.myapp` renames the app in every place
-its name and bundle id live, and prints each file it wrote:
+its name and bundle id live, and prints each file it wrote. The package, crate and Xcode
+project take a slug of the name (`my-app`); a name with no Latin letters ("Квитно") needs
+`--slug kvitno` (lower-case Latin letters, digits and dashes, starting with a letter):
 
 | `glass init` rewrites | Where |
 | --- | --- |
 | Product name | `manifest.app.name` (the one source the screens read, `useManifest().app.name`); `productName`, `mainBinaryName` and the window `title` in `src-tauri/tauri.conf.json`; `<title>` and `<noscript>` in `index.html`; `name` in `design/screen.config.json`; `PRODUCT_NAME` of the iOS project |
 | Bundle id | `identifier` in `tauri.conf.json`; `bundleIdPrefix` and `PRODUCT_BUNDLE_IDENTIFIER` in `src-tauri/gen/apple/project.yml` and the Xcode project |
-| Package and crate | `name` in `package.json`; `[package] name` and `[lib] name` in `src-tauri/Cargo.toml` and the call in `src/main.rs`; the Xcode project, its folders and scheme (named after the crate; `scripts/ios-sim.mjs` reads the name from `project.yml`) |
+| Package and crate | `name` in `package.json`; `[package] name`, `description` and `[lib] name` in `src-tauri/Cargo.toml` and the call in `src/main.rs`; the Xcode project, its folders and scheme (named after the crate; `scripts/ios-sim.mjs` reads the name from `project.yml`) |
 
 The rest is yours to set:
 
