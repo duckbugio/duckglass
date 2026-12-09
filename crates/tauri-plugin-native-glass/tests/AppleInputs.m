@@ -285,6 +285,9 @@ int main(void) { @autoreleasepool {
     NSCAssert(![singlePicker.model[@"items"][5][@"selected"] boolValue], @"Switch can be turned off");
     [singlePicker choose:1];
     NSCAssert(singlePicker.closing, @"A single choice closes a single-choice picker");
+    NSCAssert(NGPickerRowChecked(@"single", YES) && NGPickerRowChecked(@"multiple", YES), @"A chosen row of either choice takes the UIKit checkmark");
+    NSCAssert(!NGPickerRowChecked(@"multiple", NO) && !NGPickerRowChecked(@"single", NO), @"An unchosen row has no mark, not an empty box");
+    NSCAssert(!NGPickerRowChecked(@"toggle", YES) && !NGPickerRowChecked(@"action", YES), @"Switches and actions never take the checkmark");
     NGPicker *actionPicker = [NGPicker new];
     NSMutableDictionary *actionModel = [model mutableCopy]; actionModel[@"dismissOnAction"] = @YES;
     [actionPicker apply:actionModel]; [actionPicker choose:4];

@@ -569,6 +569,12 @@ static NSString *NGSelectionMode(NSDictionary *item, NSDictionary *picker) {
     NSString *mode = NGString(item[@"selectionMode"]);
     return mode.length ? mode : ([picker[@"multiple"] boolValue] ? @"multiple" : @"single");
 }
+// UIKit marks the chosen rows of a list with the checkmark accessory, one row of a single choice
+// or several of a multiple one; an unchosen row has no mark (no empty box, which is AppKit's and
+// the web's checkbox). Toggles and actions never take it.
+static BOOL NGPickerRowChecked(NSString *mode, BOOL selected) {
+    return selected && ([mode isEqualToString:@"single"] || [mode isEqualToString:@"multiple"]);
+}
 
 @interface NGPicker : NGController
 #if TARGET_OS_OSX
@@ -931,13 +937,8 @@ static NSString *NGSelectionMode(NSDictionary *item, NSDictionary *picker) {
     NSString *mode = NGSelectionMode(item, self.model);
     BOOL selected = ![mode isEqualToString:@"action"] && [item[@"selected"] boolValue];
     cell.accessoryView = nil;
-    cell.accessoryType = selected && [mode isEqualToString:@"single"] ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
-    if (!header && [mode isEqualToString:@"multiple"]) {
-        UIImage *symbol = [UIImage systemImageNamed:selected ? @"checkmark.square.fill" : @"square"];
-        UIImageView *mark = [[UIImageView alloc] initWithImage:symbol];
-        mark.tintColor = [item[@"disabled"] boolValue] || !selected ? UIColor.secondaryLabelColor : cell.tintColor;
-        cell.accessoryView = mark;
-    } else if (!header && [mode isEqualToString:@"toggle"]) {
+    cell.accessoryType = !header && NGPickerRowChecked(mode, selected) ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    if (!header && [mode isEqualToString:@"toggle"]) {
         UISwitch *toggle = [UISwitch new];
         [toggle setOn:selected animated:NO];
         toggle.enabled = ![item[@"disabled"] boolValue];
