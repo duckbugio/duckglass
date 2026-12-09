@@ -1,4 +1,12 @@
-import {existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync} from 'node:fs';
+import {
+    existsSync,
+    readFileSync,
+    readdirSync,
+    renameSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
 
 /**
@@ -171,10 +179,64 @@ function renameTree(dir: string, from: string, to: string): string[] {
     return renamed;
 }
 
+const CAPTURE = /\.(?:png|jpe?g|webp)$/i;
+
+/** The kit version the app installs, for links to the template of that tag. */
+function kitVersion(root: string): string | undefined {
+    const app = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+        dependencies?: Record<string, string>;
+    };
+    return /^\D*(\d+\.\d+\.\d+[\w.-]*)$/.exec(app.dependencies?.['@duckbug/glass-ui'] ?? '')?.[1];
+}
+
+const referencesReadme = (
+    name: string,
+    version: string | undefined,
+) => `# Reference screenshots of ${name}
+
+This folder holds ${name}'s own captures: each is a screen of this app, taken on the device,
+theme and state its name says (\`<screen>-<device>-<theme>.png\`). A screen is done when its
+capture stands next to the kit's reference of the same blueprint, device, theme and state:
+https://github.com/duckbugio/duckglass/tree/${version ? `v${version}` : 'main'}/templates/app/design/references
+
+Never copy a kit reference here: \`glass doctor\` fails on a file identical to one.
+
+## Not captured yet
+
+| Screen | Device | Theme | Who captures it |
+| --- | --- | --- | --- |
+`;
+
+/**
+ * The template's captures are the kit's references, not the app's: init removes them from
+ * `design/references` and leaves a README that links to them at the installed tag.
+ */
+function clearReferences(root: string, name: string): string[] {
+    const folder = join(root, 'design/references');
+    if (!existsSync(folder)) return [];
+    const removed: string[] = [];
+    const sweep = (dir: string) => {
+        for (const entry of readdirSync(dir)) {
+            const path = join(dir, entry);
+            if (statSync(path).isDirectory()) {
+                sweep(path);
+                if (readdirSync(path).length === 0) rmSync(path, {recursive: true});
+            } else if (CAPTURE.test(entry)) {
+                rmSync(path);
+                removed.push(path.slice(root.length + 1));
+            }
+        }
+    };
+    sweep(folder);
+    writeFileSync(join(folder, 'README.md'), referencesReadme(name, kitVersion(root)));
+    return [...removed, 'design/references/README.md'];
+}
+
 /**
  * `glass init --name <Name> --id <bundle.id> [--slug <slug>]`: makes the template the app's own. Rewrites the
  * product name, the bundle id, the package and crate names and the Xcode project in every
- * place they live; returns the files it changed.
+ * place they live, and clears the template's captures from `design/references`; returns the files
+ * it changed.
  */
 export function init(root: string, to: InitOptions): string[] {
     if (!to.name.trim()) throw new Error('--name is required');
@@ -210,5 +272,6 @@ export function init(root: string, to: InitOptions): string[] {
                 path.slice(root.length + 1),
             ),
         );
+    if (from.name !== to.name || from.id !== to.id) changed.push(...clearReferences(root, to.name));
     return changed;
 }

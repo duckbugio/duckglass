@@ -250,6 +250,16 @@ describe('glass doctor', () => {
             'export const DebtRow = () => <RecordItem title="x" trailing={<RowActionsMenu items={items} />} />;\n',
         );
         expect(failing()).toEqual([]);
+        write(
+            'src/debts/HistorySheet.tsx',
+            'export const History = () => <RecordList items={events} renderItem={() => <RecordItem title="x" />} />;\n',
+        );
+        expect(failing()).toEqual([]);
+        write(
+            'src/debts/DebtsPage.tsx',
+            'export const Debts = () => <RecordList rowLink={link} items={debts} renderItem={() => <RecordItem title="x" />} />;\n',
+        );
+        expect(failing()).toEqual(['row-menus']);
     });
 
     it("fails on a reference capture copied from the template's", () => {

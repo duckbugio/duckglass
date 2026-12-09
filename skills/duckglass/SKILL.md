@@ -16,8 +16,10 @@ The one model to copy is the template app (`templates/app`, started with
 (props, nesting), never styles.
 
 **Paths** in this skill are the template's. In an app made from it, drop the
-`templates/app/` prefix (`templates/app/src/routes.tsx` is `src/routes.tsx`,
-`templates/app/design/references/` is `design/references/`). If the app has removed the
+`templates/app/` prefix (`templates/app/src/routes.tsx` is `src/routes.tsx`). The
+reference captures are the exception: they stay in the kit
+(`templates/app/design/references/` at the tag), and `glass init` clears them from the
+app, whose `design/references/` holds its own captures. If the app has removed the
 sample sections, or only installed the skill, read them at
 `https://github.com/duckbugio/duckglass/tree/v0.1.0/templates/app`.
 

@@ -29,5 +29,6 @@ npm test
 npx glass doctor
 ```
 
-Then look at the screen on every device the change touches, next to its reference in
-`design/references/`, and say what was not checked.
+Then look at the screen on every device the change touches, next to the kit's reference
+(`templates/app/design/references/` in duckglass at the installed tag; `design/references/`
+holds this app's own captures), and say what was not checked.

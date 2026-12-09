@@ -22,7 +22,7 @@ archetype.
 | Documents in a tree, read beside it | Browser with a reader | `other-archetypes.md` | None: generic rules only (`SplitPane`) |
 
 Paths are the template's, under `templates/app`; in an app made from it drop the
-`templates/app/` prefix (`src/...`, `design/references/...`). If the app has removed the
+`templates/app/` prefix (`src/...`); the captures stay in the kit. If the app has removed the
 sample section, or only installs the skill, read the files at
 `https://github.com/duckbugio/duckglass/tree/v0.1.0/templates/app`. Captures are in
 `templates/app/design/references/<blueprint>/`, named `<screen>-<device>-<theme>.png`;

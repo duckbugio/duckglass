@@ -49,8 +49,9 @@ a request there gets one question first, and its answer becomes a blueprint of t
 app in `blueprints/`.
 
 The captures of these references are listed in `references/README.md` (files in
-`design/references/`). They stay when the app deletes the template's sample sections:
-they are the kit's reference screens, not this app's.
+`design/references/`). They are the kit's reference screens, not an app's: `glass init`
+removes them from an app made from the template and leaves a README that links them at
+the installed tag; the app's folder then holds its own captures.
 
 ## Policy
 

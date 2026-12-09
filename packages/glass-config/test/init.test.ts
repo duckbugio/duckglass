@@ -6,6 +6,7 @@ import {
     readdirSync,
     rmSync,
     statSync,
+    writeFileSync,
 } from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, relative} from 'node:path';
@@ -85,6 +86,17 @@ describe('glass init', () => {
             if (!file.startsWith('src/sections') && !file.startsWith('src/locales'))
                 expect(text, file).not.toMatch(/\bBilling\b/);
         }
+    });
+
+    it("clears the template's captures and links the kit's references at the installed tag", () => {
+        writeFileSync(join(root, 'design/references/list-detail-sheet/list-web-light.png'), 'png');
+        init(root, {name: 'Kvitno Books', id: 'com.example.kvitno'});
+        expect(existsSync(join(root, 'design/references/list-detail-sheet'))).toBe(false);
+        const readme = read('design/references/README.md');
+        expect(readme).toContain("Kvitno Books's own captures");
+        expect(readme).toMatch(
+            /duckglass\/tree\/v\d+\.\d+\.\d+\/templates\/app\/design\/references/,
+        );
     });
 
     it('refuses a bundle id that is not reverse DNS', () => {

@@ -90,7 +90,8 @@ not touch the page.
   and fold with a sheet open.
 - Put a capture next to its reference at the same device, theme and state (duckscreen
   `pair.mjs --target <png> --reference <png> --out <png>`). The references are the
-  template's own screens in `design/references/`.
+  template's own screens in duckglass's `templates/app/design/references/` (at the tag the
+  app installs); the app's `design/references/` holds the app's captures.
 
 The references are named `<blueprint>/<screen>-<device>-<theme>.png`, devices `web`
 (1280), `web-mobile` (390), `macos`, `iphone`, `ipad`, `open-duo`, `half-open-duo`,

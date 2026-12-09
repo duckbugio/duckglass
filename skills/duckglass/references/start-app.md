@@ -32,7 +32,7 @@ from one `vX.Y.Z`.
 | `src/locales.test.ts` | locale parity |
 | `scripts/ios-sim.mjs` | build, install and launch on one simulator |
 | `src-tauri/` | `tauri.conf.json`, `Cargo.toml`, `capabilities/{default,macos-window,mobile}.json`, the iOS project in `gen/apple` |
-| `design/` | the duckscreen project config, complete (`screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`), with the reference captures in `references/`. Keep `design/references/` when you delete the sample sections: they are the kit's reference screens |
+| `design/` | the duckscreen project config, complete (`screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`), with the template's reference captures in `references/`. `glass init` removes those and leaves a README that links them at the tag: the app's `design/references/` holds its own captures (`doctor` fails on a copied one) |
 | `AGENTS.md`, `CLAUDE.md` | points agents at this skill and `design/`, the non-negotiable rules and the three gates; `CLAUDE.md` imports it |
 | `vite.config.ts` | `glass({theme})` from `@duckbug/glass-config/vite` |
 | `eslint.config.js`, `stylelint.config.mjs`, `tsconfig.json` | the `app` presets of `@duckbug/glass-config` |
@@ -65,7 +65,9 @@ createGlassApp({
 `npx glass init --name "My App" --id com.example.myapp` renames the app in every place
 its name and bundle id live, and prints each file it wrote. The package, crate and Xcode
 project take a slug of the name (`my-app`); a name with no Latin letters ("Квитно") needs
-`--slug kvitno` (lower-case Latin letters, digits and dashes, starting with a letter):
+`--slug kvitno` (lower-case Latin letters, digits and dashes, starting with a letter). It
+also deletes the template's captures from `design/references/` (they are the kit's
+references, read at the tag) and writes that folder's README for the app's own:
 
 | `glass init` rewrites | Where |
 | --- | --- |
@@ -212,7 +214,7 @@ before saying "done".
 | `local-kit` | `src/ui`, `src/components`, `src/shared/ui` or `src/common/ui` exists |
 | `kit-todos` | a route's page file carries a `TODO(duckglass)` (the others are listed) |
 | `references` | a file in `design/references` is byte-identical to a template capture |
-| `row-menus` | a file renders a `RecordItem` without a `RowActionsMenu` |
+| `row-menus` | a row file (`*Row.tsx`) or a list whose rows open a record renders a `RecordItem` without a `RowActionsMenu` |
 
 `npx glass doctor [--root <dir>] [--theme <file>]` (`npm run doctor` in the template);
 `--theme` defaults to `src/theme.json`. Exit code 0 when every check passes, 1
