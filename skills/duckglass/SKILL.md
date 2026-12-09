@@ -40,7 +40,9 @@ waived: `eslint-disable` is banned.
 3. **Fix the owner.** A kit component that looks wrong is a duckglass defect: report it
    (or fix it in duckglass), then check every caller. Never a page margin, offset,
    `:has()` patch, override of a `dg-*` class or `--dg-*` token, or a copied component.
-   Guards: `glass/no-kit-classes`, stylelint `glass/no-kit-selectors`, `glass/no-kit-tokens`.
+   No `className` or `style` on a kit component, no CSS module class that only pads one.
+   Guards: `glass/no-kit-classes`, `glass/no-kit-classname`, stylelint
+   `glass/no-kit-selectors`, `glass/no-kit-tokens`, `glass/no-spacing-only-classes`.
 4. **Never copy kit code.** Packages are installed at one version from the registry, the
    crate by its git tag. No vendored bundle, copied plugin, SDK or stylesheet, no
    bundler alias into another checkout. The app never imports `@duckbug/glass-native`,

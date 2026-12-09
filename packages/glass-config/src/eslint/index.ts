@@ -321,6 +321,8 @@ const guards = (level: GuardLevel): Config => ({
         'glass/no-router-navigation': level,
         'glass/no-inline-style': level,
         'glass/no-literal-strings': level,
+        'glass/toolbar-children': level,
+        'glass/no-kit-classname': level,
         // Neither apps nor the kit import another UI or icon kit.
         'glass/no-foreign-ui': ERROR,
     },

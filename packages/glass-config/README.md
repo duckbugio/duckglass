@@ -40,6 +40,8 @@ Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 | `no-dom-building` | `innerHTML`/`outerHTML` assignments, `insertAdjacentHTML`, `document.createElement`, `document.write`, `dangerouslySetInnerHTML` |
 | `no-chrome-imports` | `@duckbug/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow`, `@duckbug/glass-ui/platform`: the kit and the shell own them; option `allow` |
 | `no-kit-classes` | class strings and selectors with `g-*` (Gravity UI), `dg-*` (the kit) or `db-*` (DuckBug's former kit) classes |
+| `no-kit-classname` | `className` or `style` on a component imported from `@duckbug/glass-*` (`<Card className>`, `<Flex style>`): space it with its props or wrap it in an element of the app |
+| `toolbar-children` | anything in the kit's `Toolbar` but `PageTabs`, `Filters`, `SearchField`, `ActionsMenu`, `SettingsButton`, `HelpButton`, `CreateButton` (inside conditions, fragments and `HeaderActionGroup` too) |
 
 ## Prettier
 
@@ -69,6 +71,7 @@ SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glas
 | `glass/no-kit-tokens` | `--g-*` and `--db-*` tokens; reads of `--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`; declarations of `--dg-*` other than `--dg-accent` and `--dg-accent-dark` | on | off |
 | `glass/no-raw-radius` | `border-radius` (and its corners) other than `var(--dg-radius-*)`, `0` or `50%` | on | off |
 | `glass/no-chrome-offsets` | `z-index` above 1; in a `position: sticky`, `absolute` or `fixed` rule, `top`, `bottom`, `inset*`, `padding-block*`, `margin-block*` (and top/bottom) read from a custom property the stylesheet declares itself | on | off |
+| `glass/no-spacing-only-classes` | in a `*.module.css`/`*.module.scss`, a rule whose own declarations pad or offset (`padding*`, `margin*`) with no layout of its own (`display`, grid, flex, gap, a size, `position`, a background, a border, `overflow`) | on | off |
 | `glass/hover-in-hover-media` | `:hover` outside `@media (hover: hover)` | on | on |
 | `glass/font-size-units` | font sizes, in `font-size` and the `font` shorthand, other than `px` or `--dg-type-*` tokens | on | on |
 

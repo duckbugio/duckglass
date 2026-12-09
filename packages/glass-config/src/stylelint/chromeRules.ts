@@ -75,3 +75,29 @@ export const noChromeOffsets = defineRule(
         });
     },
 );
+
+const SPACING = /^(?:padding|margin)(?:-.*)?$/i;
+/** A declaration that makes the class a box of the app's own, not a nudge of a kit component. */
+const OWN_LAYOUT =
+    /^(?:display|grid(?:-.*)?|flex(?:-.*)?|gap|row-gap|column-gap|(?:min-|max-)?(?:width|height|inline-size|block-size)|position|background(?:-.*)?|border(?:-.*)?|overflow(?:-.*)?|aspect-ratio)$/i;
+
+/**
+ * In a CSS module, a class that only pads or offsets is spacing put on a kit component from
+ * outside (`<Card className={styles.card}>`): the kit spaces its components through props. A
+ * class with a layout of its own (a grid, a flex row, a sized or drawn box) may pad itself.
+ */
+export const noSpacingOnly = defineRule(
+    'no-spacing-only-classes',
+    (word) =>
+        `"${word}" only pads or offsets: space kit components with their props (padding, gap), or give the box a layout of its own`,
+    (root, fail) => {
+        const file = root.source?.input.file ?? '';
+        if (!/\.module\.s?css$/i.test(file)) return;
+        root.walkRules((rule) => {
+            const own = (rule.nodes ?? []).filter((node) => node.type === 'decl');
+            if (!own.some((decl) => SPACING.test(decl.prop))) return;
+            if (own.some((decl) => OWN_LAYOUT.test(decl.prop))) return;
+            fail(rule, rule.selector, rule.selector);
+        });
+    },
+);

@@ -17,6 +17,7 @@ const app: Config = {
         'glass/no-kit-tokens': true,
         'glass/no-raw-radius': true,
         'glass/no-chrome-offsets': true,
+        'glass/no-spacing-only-classes': true,
     },
 };
 

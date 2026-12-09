@@ -392,3 +392,59 @@ tester.run('no-literal-strings', rules['no-literal-strings'], {
         {code: "const items = [{id: 'open', text: 'Open'}];", errors: [{messageId: 'text'}]},
     ],
 });
+
+const KIT_IMPORT =
+    "import {Toolbar, PageTabs, Filters, SearchField, ActionsMenu, HeaderActionGroup, Button, Text} from '@duckbug/glass-ui/page';\n";
+
+tester.run('toolbar-children', rules['toolbar-children'], {
+    valid: [
+        `${KIT_IMPORT}const a = <Toolbar><PageTabs value="a" items={[]} aria-label="Views" /><Filters /><SearchField />{busy ? null : <ActionsMenu label="x" items={[]} />}</Toolbar>;`,
+        `${KIT_IMPORT}const a = <Toolbar>{ready && <><SearchField /></>}<HeaderActionGroup><ActionsMenu label="x" items={[]} /></HeaderActionGroup></Toolbar>;`,
+        // Another Toolbar than the kit's is not checked.
+        "import {Toolbar} from './Toolbar';\nconst a = <Toolbar><div /></Toolbar>;",
+    ],
+    invalid: [
+        {
+            code: `${KIT_IMPORT}const a = <Toolbar><Button>Add</Button></Toolbar>;`,
+            errors: [{messageId: 'child'}],
+        },
+        {
+            code: `${KIT_IMPORT}const a = <Toolbar><div className="tabs" /></Toolbar>;`,
+            errors: [{messageId: 'child'}],
+        },
+        {
+            code: `${KIT_IMPORT}const a = <Toolbar>{open ? <Text>Hi</Text> : null}</Toolbar>;`,
+            errors: [{messageId: 'child'}],
+        },
+        {
+            code: `${KIT_IMPORT}const a = <Toolbar><HeaderActionGroup><Tabs /></HeaderActionGroup></Toolbar>;`,
+            errors: [{messageId: 'child'}],
+        },
+    ],
+});
+
+tester.run('no-kit-classname', rules['no-kit-classname'], {
+    valid: [
+        'import {Card} from \'@duckbug/glass-ui\';\nconst a = <Card padding="none"><div className="mine" /></Card>;',
+        'import {Card} from \'./Card\';\nconst a = <Card className="x" />;',
+        'import type {CardProps} from \'@duckbug/glass-ui\';\nconst a = <CardProps className="x" />;',
+    ],
+    invalid: [
+        {
+            code: 'import {Card} from \'@duckbug/glass-ui\';\nconst a = <Card className="pad" />;',
+            errors: [{messageId: 'prop'}],
+        },
+        {
+            code: "import {Flex} from '@duckbug/glass-ui';\nconst a = <Flex style={{marginTop: 8}} />;",
+            errors: [{messageId: 'prop'}],
+        },
+        {
+            code: 'import {Dialog} from \'@duckbug/glass-ui\';\nconst a = <Dialog.Footer className="x" />;',
+            errors: [{messageId: 'prop'}],
+        },
+        {
+            code: 'import * as Kit from \'@duckbug/glass-ui\';\nconst a = <Kit.Card className="x" />;',
+            errors: [{messageId: 'prop'}],
+        },
+    ],
+});

@@ -5,7 +5,7 @@ import prettier from '../src/prettier.js';
 import app from '../src/stylelint/app.js';
 import kit from '../src/stylelint/kit.js';
 
-async function warnings(config: typeof app, code: string) {
+async function warnings(config: typeof app, code: string, codeFilename = 'fixture.scss') {
     // No Prettier config file next to the fixture: pass the package's settings directly.
     const withPrettier = {
         ...config,
@@ -14,7 +14,7 @@ async function warnings(config: typeof app, code: string) {
     const {results} = await stylelint.lint({
         code,
         config: withPrettier,
-        codeFilename: 'fixture.scss',
+        codeFilename,
     });
     return results[0].warnings.map(({rule, text}) => ({rule, text}));
 }
@@ -209,5 +209,24 @@ describe('stylelint guards', () => {
         ]);
         const kitTokens = '.bar {\n    position: sticky;\n    top: var(--dg-space-2);\n}\n';
         expect(await rulesOf(app, kitTokens)).toEqual([]);
+    });
+
+    it('refuse a CSS module class that only pads or offsets', async () => {
+        const nudge = `.card {
+    margin-top: var(--dg-space-2);
+    padding: var(--dg-space-4);
+}
+`;
+        const rules = async (code: string, file: string) =>
+            (await warnings(app, code, file)).map(({rule}) => rule);
+        expect(await rules(nudge, 'Debts.module.css')).toEqual(['glass/no-spacing-only-classes']);
+        expect(await rules(nudge, 'debts.scss')).toEqual([]);
+        const box = `.row {
+    display: grid;
+    padding: var(--dg-space-2);
+    grid-template-columns: 1fr auto;
+}
+`;
+        expect(await rules(box, 'Debts.module.css')).toEqual([]);
     });
 });

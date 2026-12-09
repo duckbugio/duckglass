@@ -10,6 +10,8 @@ import {noNavigationHandlers} from './rules/no-navigation-handlers.js';
 import {noPlatformChecks} from './rules/no-platform-checks.js';
 import {noRawControls} from './rules/no-raw-controls.js';
 import {noRouterNavigation} from './rules/no-router-navigation.js';
+import {noKitClassname} from './rules/no-kit-classname.js';
+import {toolbarChildren} from './rules/toolbar-children.js';
 
 /** The kit's app-guard rules, registered as the `glass` plugin. */
 export const plugin = {
@@ -27,6 +29,8 @@ export const plugin = {
         'no-router-navigation': noRouterNavigation,
         'no-inline-style': noInlineStyle,
         'no-literal-strings': noLiteralStrings,
+        'toolbar-children': toolbarChildren,
+        'no-kit-classname': noKitClassname,
     },
 };
 
