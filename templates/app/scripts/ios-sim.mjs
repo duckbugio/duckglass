@@ -43,7 +43,13 @@ if (!target) {
     process.exit(1);
 }
 if (target.state !== 'Booted') run('xcrun', ['simctl', 'boot', target.udid]);
-run('open', ['-a', 'Simulator']);
+// The window is for the person watching; a Mac without Simulator.app (a headless or newer Xcode
+// install) still builds, installs and launches.
+try {
+    execFileSync('open', ['-a', 'Simulator'], {stdio: 'ignore'});
+} catch {
+    console.warn('Simulator.app did not open; the app still runs on the booted simulator.');
+}
 
 if (build)
     run('npx', [
