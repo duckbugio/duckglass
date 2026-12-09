@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import {type ReactNode, useId} from 'react';
 import {Flex, Skeleton, type TableColumnConfig} from '../../core';
 import type {LinkProps} from '../../navigation/NavigationContext';
 import {RecordTableSkeleton} from './RecordTableSkeleton';
@@ -12,6 +12,8 @@ export function RecordList<T extends {id: string}>({
     onOpen,
     canOpen,
     footer,
+    title,
+    aside,
 }: {
     items: T[];
     renderItem: (item: T) => ReactNode;
@@ -28,9 +30,17 @@ export function RecordList<T extends {id: string}>({
     canOpen?: (item: T) => boolean;
     /** Below the rows: `InfiniteListFooter` for a list that loads by page. */
     footer?: ReactNode;
+    /**
+     * The name of a group of rows on a page ("Anna Smith", "December"): one list per group, each
+     * with its title, at section-name size. A list alone on a page has none (the header names it).
+     */
+    title?: ReactNode;
+    /** Beside the title, trailing: the group's one figure (its total, its count). */
+    aside?: ReactNode;
 }) {
+    const titleId = useId();
     const columns: TableColumnConfig<T>[] = [{id: 'title', template: renderItem}];
-    return (
+    const list = (
         <TableSelection
             variant="records"
             compact
@@ -50,6 +60,18 @@ export function RecordList<T extends {id: string}>({
             }}
             onRowClick={onOpen && canOpen ? (item) => canOpen(item) && onOpen(item) : onOpen}
         />
+    );
+    if (title === undefined || title === null) return list;
+    return (
+        <section className="dg-record-group" aria-labelledby={titleId}>
+            <div className="dg-record-group__header">
+                <h2 id={titleId} className="dg-record-group__title">
+                    {title}
+                </h2>
+                {aside ? <span className="dg-record-group__aside">{aside}</span> : null}
+            </div>
+            {list}
+        </section>
     );
 }
 

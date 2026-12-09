@@ -466,3 +466,50 @@
 .dg-record-table .dg-table__empty {
     padding: 0;
 }
+
+// A titled group of rows on a page: the name at section-name size, the group's figure trailing,
+// both on the rows' inset. Groups follow each other a section apart.
+
+.dg-record-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-2);
+    min-width: 0;
+
+    + .dg-record-group {
+        margin-top: var(--dg-space-4);
+    }
+
+    > .dg-record-table.dg-card {
+        margin-bottom: 0;
+    }
+}
+
+.dg-record-group__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--dg-space-3);
+    min-width: 0;
+    padding-inline: var(--dg-space-4);
+}
+
+.dg-record-group__title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--dg-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-record-group__aside {
+    flex-shrink: 0;
+    color: var(--dg-text-secondary);
+    font-size: 15px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+}

@@ -84,3 +84,32 @@ describe('RecordList', () => {
         expect(screen.getAllByRole('link')).toHaveLength(1);
     });
 });
+
+describe('RecordList with a title', () => {
+    const rows = [{id: '1'}, {id: '2'}];
+
+    it('names its group with a heading and its figure trailing', () => {
+        render(
+            <RecordList
+                items={rows}
+                title="Anna Smith"
+                aside="12 000 ₽"
+                renderItem={(item) => <RecordItem title={item.id}>meta</RecordItem>}
+            />,
+        );
+        const group = screen.getByRole('region', {name: 'Anna Smith'});
+        expect(group).toHaveClass('dg-record-group');
+        expect(screen.getByRole('heading', {level: 2, name: 'Anna Smith'})).toHaveClass(
+            'dg-record-group__title',
+        );
+        expect(screen.getByText('12 000 ₽')).toHaveClass('dg-record-group__aside');
+        expect(group.querySelector('.dg-record-table')).not.toBeNull();
+    });
+
+    it('draws no group without a title', () => {
+        const {container} = render(
+            <RecordList items={rows} renderItem={(item) => <span>{item.id}</span>} />,
+        );
+        expect(container.querySelector('.dg-record-group')).toBeNull();
+    });
+});
