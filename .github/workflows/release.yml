@@ -1,0 +1,61 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes the six @duckbugio packages at X.Y.Z (lockstep versions).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the packages to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: The tag matches every package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for dir in $PACKAGES; do
+            version=$(node -p "require('./$dir/package.json').version")
+            if [ "$version" != "$tag" ]; then
+              echo "::error::$dir is $version, the tag is $tag"
+              exit 1
+            fi
+          done
+        env:
+          PACKAGES: >-
+            packages/glass-config packages/glass-icons packages/glass-intl
+            crates/tauri-plugin-native-glass packages/glass-ui packages/glass-shell
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      # In dependency order; a version already on npm is skipped, so a failed run can be rerun.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PACKAGES: >-
+            packages/glass-config packages/glass-icons packages/glass-intl
+            crates/tauri-plugin-native-glass packages/glass-ui packages/glass-shell
+        run: |
+          for dir in $PACKAGES; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            (cd "$dir" && npm publish --provenance --access public)
+          done
