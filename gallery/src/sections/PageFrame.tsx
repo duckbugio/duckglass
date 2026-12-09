@@ -7,6 +7,7 @@ import {
     HelpButton,
     Page,
     PageContent,
+    PageTabs,
     RAIL_WIDTH_DEFAULT,
     RailLayout,
     ResizeHandle,
@@ -32,10 +33,16 @@ const ACTIONS = [
 
 const ITEMS = Array.from({length: 18}, (_, index) => `Item ${index + 1}`);
 
+const VIEWS = [
+    {id: 'open', title: 'Open', href: '#page-open'},
+    {id: 'closed', title: 'Closed', href: '#page-closed'},
+];
+
 function PageToolbar() {
     const [query, setQuery] = useState('');
     return (
         <Toolbar>
+            <PageTabs value="open" items={VIEWS} aria-label="Views" />
             <SearchField
                 value={query}
                 onValueChange={setQuery}
@@ -57,7 +64,7 @@ function PageToolbar() {
 function PageDemo() {
     return (
         <Demo
-            name="Page, Toolbar, SearchField, HeaderActionGroup, HelpButton, ActionsMenu, SettingsButton, CreateButton, ScrollArea, PageContent"
+            name="Page, Toolbar, PageTabs, SearchField, HeaderActionGroup, HelpButton, ActionsMenu, SettingsButton, CreateButton, ScrollArea, PageContent"
             wide
         >
             <div className="gallery-frame gallery-fill">

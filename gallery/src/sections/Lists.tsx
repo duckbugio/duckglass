@@ -19,6 +19,7 @@ import {
     RowActionsMenu,
     SideMenuButton,
     StatusCards,
+    SummaryCard,
     Table,
     type TableColumnConfig,
     TableSelection,
@@ -256,6 +257,7 @@ function Loading() {
                     />
                 </div>
             </Demo>
+            <Summaries />
             <Demo name="SideMenuButton">
                 <Flex direction="column" gap={2} className="gallery-fill">
                     {['inbox', 'archive', 'trash'].map((id) => (
@@ -281,5 +283,43 @@ export function Lists() {
             <Records />
             <Loading />
         </Section>
+    );
+}
+
+/** A summary above a grouped list: the shape of a ledger page. */
+function Summaries() {
+    return (
+        <>
+            <Demo name="SummaryCard" wide>
+                <div className="gallery-fill">
+                    <SummaryCard
+                        title="Left to receive in December"
+                        value="12 400 ₽"
+                        progress={{value: 62, label: 'Received share', tone: 'warning'}}
+                        lines={[
+                            {id: 'paid', text: 'Received 20 300 ₽ · left 12 400 ₽'},
+                            {id: 'late', text: 'Overdue 3 000 ₽', tone: 'danger'},
+                        ]}
+                    />
+                </div>
+            </Demo>
+            <Demo name="RecordList title aside" wide>
+                <div className="gallery-fill">
+                    {['Ada Lovelace', 'Grace Hopper'].map((owner) => (
+                        <RecordList
+                            key={owner}
+                            title={owner}
+                            aside="$1,240"
+                            items={ROWS.filter((row) => row.owner === owner)}
+                            renderItem={(row) => (
+                                <RecordItem title={row.name} trailing="$620">
+                                    <Text color="secondary">{row.updated}</Text>
+                                </RecordItem>
+                            )}
+                        />
+                    ))}
+                </div>
+            </Demo>
+        </>
     );
 }
