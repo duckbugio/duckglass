@@ -21,11 +21,13 @@ import {
 import {invoiceSheet} from './sheets';
 
 const InvoicesPage = lazy(() => import('./InvoicesPage'));
+const ContactsPage = lazy(() => import('./ContactsPage'));
 
 /**
  * The typical app the starter copies: a list section whose records open in a query-addressed
  * sheet and whose settings open as a layer over it, a settings hub with a nested route that has
- * Back, an account, a sidebar footer, and a standalone sign-in page for signed-out visitors.
+ * Back, an account with a list below it, a sidebar footer, and a standalone sign-in page for
+ * signed-out visitors.
  */
 export const manifest = defineManifest({
     app: {name: 'Billing'},
@@ -94,5 +96,15 @@ export const routes: GlassRouteObject[] = [
         }),
     },
     {path: 'account', element: <AccountPage />, handle: manifest.route({section: ACCOUNT_ID})},
+    {
+        // A list below the account: Back returns to it on every device.
+        path: 'account/contacts',
+        element: <ContactsPage />,
+        handle: manifest.route({
+            section: ACCOUNT_ID,
+            title: () => 'Contacts',
+            parent: () => '/account',
+        }),
+    },
     {path: 'login', element: <LoginPage />, handle: manifest.route({layout: 'standalone'})},
 ];

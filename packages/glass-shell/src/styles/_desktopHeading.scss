@@ -24,12 +24,36 @@
     white-space: nowrap;
 }
 
-// A page in a rail layout (a list with its toolbar) or a fixed page draws its own toolbar and
-// owns the frame; its Back is the page's `BackLink`.
+// A page whose toolbar starts with Back and the title (`.dg-toolbar__lead`) needs no heading.
 
-.dg-app-shell__content:has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
-    > .dg-desktop-heading {
+.dg-app-shell__content:has(.dg-toolbar__lead) > .dg-desktop-heading {
     display: none;
+}
+
+// A framed page with no lead of its own (a rail layout without a toolbar, an island, a board):
+// the heading takes a row at the page's inset and the frame fills the rest of the height.
+
+.dg-app-shell__content:has(> .dg-desktop-heading):has(
+        .dg-rail-layout,
+        .dg-page-container_island,
+        [data-dg-fixed-content]
+    ) {
+    display: flex;
+    flex-direction: column;
+
+    > .dg-desktop-heading {
+        flex: none;
+        max-width: none;
+        margin-inline: 0;
+        padding-inline: var(--dg-page-gutter, 20px);
+    }
+
+    :is(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content]):not(
+        :is(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content]) *
+    ) {
+        flex: 1 1 0;
+        min-height: 0;
+    }
 }
 
 // The page under the heading starts one row below it, not a second top gap.

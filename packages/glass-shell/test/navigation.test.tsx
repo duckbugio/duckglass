@@ -1,5 +1,8 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
+import {BackLink, Page, Toolbar} from '@duckbugio/glass-ui/page';
 import {afterEach, describe, expect, it} from 'vitest';
+import {ACCOUNT_ID} from '../src';
+import {manifest as billing, routes as billingRoutes} from './fixtures/billing/app';
 import {markPaid, resetData} from './fixtures/billing/data';
 import {renderApp} from './render';
 
@@ -67,6 +70,74 @@ describe('desktop chrome derived from the manifest', () => {
         expect(container.querySelector('.dg-desktop-heading')).toBeNull();
     });
 
+    it('leads the toolbar of a list below a section root with Back and its title', async () => {
+        const {container, router} = renderApp('/account/contacts');
+        const heading = await screen.findByRole('heading', {level: 1, name: 'Contacts'});
+        const lead = heading.closest('.dg-toolbar__lead') as HTMLElement;
+        expect(lead.closest('.dg-rail-layout__toolbar')).not.toBeNull();
+        // The toolbar draws it, so the shell adds no second heading above the list.
+        expect(screen.getAllByRole('heading', {level: 1})).toHaveLength(1);
+        expect(lead.nextElementSibling).toHaveTextContent('New contact');
+        const back = within(lead).getByLabelText('Back');
+        expect(back).toHaveAttribute('href', '/account');
+        fireEvent.click(back);
+        await waitFor(() => expect(router.state.location.pathname).toBe('/account'));
+        expect(container.querySelector('.dg-toolbar__lead, .dg-desktop-heading')).toBeNull();
+    });
+
+    it("lets the page's own Back in its toolbar replace the lead's", async () => {
+        const routes = [
+            ...billingRoutes,
+            {
+                path: 'account/archive',
+                element: (
+                    <Page>
+                        <Toolbar>
+                            <BackLink to="/settings" label="All settings" />
+                        </Toolbar>
+                    </Page>
+                ),
+                handle: billing.route({
+                    section: ACCOUNT_ID,
+                    title: () => 'Archive',
+                    parent: () => '/account',
+                }),
+            },
+        ];
+        renderApp('/account/archive', {routes});
+        const heading = await screen.findByRole('heading', {level: 1, name: 'Archive'});
+        const toolbar = heading.closest('.dg-rail-layout__toolbar') as HTMLElement;
+        const links = within(toolbar).getAllByRole('link');
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveAttribute('href', '/settings');
+        expect(links[0]).toHaveAccessibleName('All settings');
+    });
+
+    it('heads a framed page without a toolbar from the shell', async () => {
+        const routes = [
+            ...billingRoutes,
+            {
+                path: 'account/board',
+                element: (
+                    <Page>
+                        <p>Board</p>
+                    </Page>
+                ),
+                handle: billing.route({
+                    section: ACCOUNT_ID,
+                    title: () => 'Board',
+                    parent: () => '/account',
+                }),
+            },
+        ];
+        const {container} = renderApp('/account/board', {routes});
+        const heading = await screen.findByRole('heading', {level: 1, name: 'Board'});
+        expect(heading.closest('.dg-desktop-heading')?.parentElement).toHaveClass(
+            'dg-app-shell__content',
+        );
+        expect(container.querySelector('.dg-toolbar__lead')).toBeNull();
+    });
+
     it('draws no heading over a list or under a settings layer', async () => {
         const {container} = renderApp('/invoices/settings');
         await screen.findByText('#1040 · Ada Lovelace');
@@ -94,6 +165,14 @@ describe('phone chrome derived from the manifest', () => {
         const header = container.querySelector('.dg-mobile-header') as HTMLElement;
         expect(within(header).getByText('Invoices')).toBeInTheDocument();
         expect(within(header).queryByLabelText('Back')).toBeNull();
+    });
+
+    it('shows a list below a section root with Back in the header, not in its toolbar', async () => {
+        const {container} = renderApp('/account/contacts', {phone: true});
+        const header = container.querySelector('.dg-mobile-header') as HTMLElement;
+        expect(await within(header).findByText('Contacts')).toBeInTheDocument();
+        expect(await within(header).findByLabelText('Back')).toHaveAttribute('href', '/account');
+        expect(container.querySelector('.dg-toolbar__lead, .dg-desktop-heading')).toBeNull();
     });
 
     it('shows Back to the parent route on a child screen and keeps the section active', async () => {

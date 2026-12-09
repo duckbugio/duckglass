@@ -25,6 +25,7 @@ import {
 import {AppShell} from '../chrome/AppShell';
 import {useBackChrome} from '../chrome/BackChrome';
 import {EmptyStateProvider} from '../chrome/EmptyStateProvider';
+import {PageLeadProvider} from '../chrome/DesktopHeading';
 import {DockSearchFallback} from '../chrome/MobileNavigation';
 import {RouteLoadingFallback} from '../chrome/RouteLoadingFallback';
 import {ShellNativeGlassScope} from '../chrome/nativeScope';
@@ -177,25 +178,27 @@ function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassSt
                             {createPortal(
                                 <BackUnderlayChromeContext value={isMobile ? backChrome : null}>
                                     <HeaderTitle isMobile={isMobile}>
-                                        <Suspense
-                                            fallback={
-                                                <StartupRouteFallback
-                                                    indicator={startup.indicator}
-                                                />
-                                            }
-                                        >
-                                            <SettingsRoutes
-                                                manifest={manifest}
-                                                routes={routes}
+                                        <PageLeadProvider isMobile={isMobile}>
+                                            <Suspense
                                                 fallback={
-                                                    <RouteLoadingFallback
-                                                        insideShell
+                                                    <StartupRouteFallback
                                                         indicator={startup.indicator}
                                                     />
                                                 }
-                                            />
-                                            <RouteCommitted onReady={setRouteReady} />
-                                        </Suspense>
+                                            >
+                                                <SettingsRoutes
+                                                    manifest={manifest}
+                                                    routes={routes}
+                                                    fallback={
+                                                        <RouteLoadingFallback
+                                                            insideShell
+                                                            indicator={startup.indicator}
+                                                        />
+                                                    }
+                                                />
+                                                <RouteCommitted onReady={setRouteReady} />
+                                            </Suspense>
+                                        </PageLeadProvider>
                                         <SheetHost
                                             sheets={screen.sheets}
                                             fallback={
