@@ -36,7 +36,7 @@
     .dg-field__control,
     .dg-select__control,
     .dg-select__custom-control,
-    .dg-date-picker input {
+    .dg-date-picker__field {
         box-sizing: border-box;
         height: var(--dg-field-height);
         border-radius: var(--dg-toolbar-control-radius, 12px);
@@ -47,7 +47,7 @@
     .dg-field__control input,
     .dg-select__native,
     .dg-select__custom-control,
-    .dg-date-picker input {
+    .dg-date-picker__field {
         font-size: 13px;
         font-weight: 400;
         color: var(--dg-text-primary);

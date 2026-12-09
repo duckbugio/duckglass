@@ -2386,34 +2386,73 @@ html.dg-native-shell_ios .dg-check__mark {
 }
 
 .dg-date-picker {
+    position: relative;
     display: inline-flex;
     min-width: 0;
 }
 
-.dg-date-picker input {
+// The field shows the day in the app's language. In a browser the browser's own date input lies
+// over it, invisible, and takes the clicks; in the native shells the field is a button.
+
+.dg-date-picker__field {
+    display: flex;
     width: 100%;
+    min-width: 0;
     height: var(--dg-field-height);
+    margin: 0;
     padding: 0 var(--dg-space-3);
     box-sizing: border-box;
+    align-items: center;
     border: 1px solid var(--dg-line);
     border-radius: var(--dg-radius-sm);
     outline: none;
     color: var(--dg-text-primary);
     background: var(--dg-date-bg);
     font: 14px/1 var(--dg-font-sans);
+    text-align: start;
+    cursor: pointer;
 }
 
-.dg-date-picker input:disabled {
+.dg-date-picker__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-date-picker__text[data-empty] {
+    color: var(--dg-text-hint);
+}
+
+.dg-date-picker__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.dg-date-picker:has(.dg-date-picker__input:disabled) .dg-date-picker__field,
+.dg-date-picker__field:disabled {
     color: var(--dg-text-hint);
     cursor: var(--dg-cursor-disabled, not-allowed);
     opacity: 0.55;
 }
 
-.dg-date-picker[data-size='l'] input {
+.dg-date-picker__input:disabled {
+    cursor: var(--dg-cursor-disabled, not-allowed);
+}
+
+.dg-date-picker[data-size='l'] .dg-date-picker__field {
     height: var(--dg-control-h-l);
 }
 
-.dg-date-picker input:focus-visible {
+.dg-date-picker:has(.dg-date-picker__input:focus-visible) .dg-date-picker__field,
+.dg-date-picker__field:focus-visible {
     border-color: var(--dg-line-strong);
     box-shadow: var(--dg-shadow-focus);
 }
