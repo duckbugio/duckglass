@@ -31,6 +31,15 @@ npm run lint && npm test
 `ios:sim` builds `dist` into the app (no dev server). `npx tauri ios dev` is the live-reload
 alternative on one device.
 
+In CI, install the skill at the kit's version before `glass doctor`: `.claude/skills` is
+installed per checkout, and a repository that does not commit it fails the `skill` check.
+
+```sh
+version=$(node -p "require('./package.json').dependencies['@duckbugio/glass-ui']")
+npx --yes degit "duckbugio/duckglass/skills/duckglass#v$version" .claude/skills/duckglass
+npx glass doctor
+```
+
 ## Layout
 
 | Path | Holds |

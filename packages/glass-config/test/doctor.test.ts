@@ -302,6 +302,14 @@ describe('glass doctor', () => {
         expect(skill.message).toContain('0.0.9');
     });
 
+    it('says how to install a missing skill, in CI too', () => {
+        rmSync(join(root, '.claude/skills/duckglass'), {recursive: true, force: true});
+        const [skill] = doctor(root).filter((item) => item.id === 'skill');
+        expect(skill.ok).toBe(false);
+        expect(skill.message).toContain('degit duckbugio/duckglass/skills/duckglass#v0.1.0');
+        expect(skill.message).toContain('CI');
+    });
+
     it('fails on a transparent window', () => {
         const conf = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
         conf.app.windows[0].transparent = true;

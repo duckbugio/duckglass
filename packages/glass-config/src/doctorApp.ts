@@ -216,7 +216,8 @@ export function checkSkill(
         problems.push('AGENTS.md must name the duckglass skill');
     if (!skill)
         problems.push(
-            `install the skill: npx degit duckbugio/duckglass/skills/duckglass#v${version ?? '<version>'} .claude/skills/duckglass`,
+            `install the skill: npx --yes degit duckbugio/duckglass/skills/duckglass#v${version ?? '<version>'} .claude/skills/duckglass` +
+                ' (a checkout where .claude/skills is not committed, such as CI, runs this before glass doctor)',
         );
     else if (version && versionOf(skill) !== version)
         problems.push(

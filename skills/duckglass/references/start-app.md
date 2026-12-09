@@ -217,6 +217,7 @@ before saying "done".
 | `index-html` | it carries kit classes or classes of another UI kit |
 | `local-kit` | `src/ui`, `src/components`, `src/shared/ui` or `src/common/ui` exists |
 | `kit-todos` | a route's page file carries a `TODO(duckglass)` (the others are listed) |
+| `skill` | `AGENTS.md` does not name the duckglass skill, or `.claude/skills/duckglass` is missing (in CI install it first, see "In CI") or of another version than the packages |
 | `references` | a file in `design/references` is byte-identical to a template capture |
 | `row-menus` | never fails: lists each row file (`*Row.tsx`) or list whose rows open a record that renders a `RecordItem` without a `RowActionsMenu` (an entity's row needs one; a read-only record may not) |
 
@@ -249,6 +250,17 @@ git source.
 
 `npx glass native [--root <dir>] [--theme <file>]` writes the theme into the native
 projects and prints `wrote <file>` per file, or `Up to date`.
+
+### In CI
+
+In CI, install the skill at the kit's version before `glass doctor`: `.claude/skills` is
+installed per checkout, and a repository that does not commit it fails the `skill` check.
+
+```sh
+version=$(node -p "require('./package.json').dependencies['@duckbugio/glass-ui']")
+npx --yes degit "duckbugio/duckglass/skills/duckglass#v$version" .claude/skills/duckglass
+npx glass doctor
+```
 
 ## Lint and tests
 
