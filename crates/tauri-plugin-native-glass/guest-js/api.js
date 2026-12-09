@@ -264,6 +264,37 @@ export const share = ({url, title, anchor}, ownerDocument = document) => {
     }).then((result) => (result === 'shared' ? 'shared' : 'cancelled'));
 };
 
+/**
+ * Shows the system date picker for a date field in the app's locale (WebKit's own picker follows
+ * the device's language), anchored under the field. Resolves with `{type: 'picked', value}` (a
+ * `YYYY-MM-DD` day), `{type: 'cleared'}` or `{type: 'cancelled'}`; rejects where
+ * `getCapabilities().datePicker` is not true.
+ *
+ * @param {import('./index').DatePickRequest} request
+ * @returns {Promise<import('./index').DatePickResult>}
+ */
+export const pickDate = ({value, locale, label, clearTitle, anchor}, ownerDocument = document) => {
+    const presentationId = presentationIdFor(ownerDocument);
+    return invoke('plugin:native-glass|pick_date', {
+        date: {
+            ...(presentationId ? {presentationId} : {}),
+            value: value ?? null,
+            locale,
+            label: label ?? null,
+            clearTitle: clearTitle ?? null,
+            anchor: anchor
+                ? {x: anchor.x, y: anchor.y, width: anchor.width, height: anchor.height}
+                : null,
+            viewport: viewportOf(ownerDocument.defaultView),
+        },
+    }).then((result) => {
+        if (result === 'cleared') return {type: 'cleared'};
+        if (typeof result === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(result))
+            return {type: 'picked', value: result};
+        return {type: 'cancelled'};
+    });
+};
+
 let nextMenuGesture = 0;
 export const prepareMenuGesture = (sheet, onChoice, ownerDocument = document, previewSource) => {
     const gestureId = ++nextMenuGesture;

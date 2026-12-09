@@ -11,6 +11,7 @@ fn main() {
         "open_picker",
         "present_sheet",
         "share",
+        "pick_date",
         "cancel_menu_gesture",
         "prepare_presentation",
         "show_presentation",
@@ -25,6 +26,7 @@ fn main() {
     println!("cargo:rerun-if-changed=native/GlassTabAnimation.m");
     println!("cargo:rerun-if-changed=native/GlassSheets.m");
     println!("cargo:rerun-if-changed=native/GlassShare.m");
+    println!("cargo:rerun-if-changed=native/GlassDates.m");
     println!("cargo:rerun-if-changed=native/GlassPresentations.m");
     let platform = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if platform == "macos" || platform == "ios" {

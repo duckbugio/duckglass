@@ -61,6 +61,12 @@ extern "C" {
         context: *mut c_void,
         done: Action,
     );
+    fn native_glass_pick_date(
+        view: *mut c_void,
+        request: *const c_char,
+        context: *mut c_void,
+        done: Action,
+    );
     fn native_glass_move(view: *mut c_void, request: *const c_char);
     pub(crate) fn native_glass_reset(view: *mut c_void);
     #[cfg(target_os = "ios")]
@@ -232,12 +238,13 @@ pub(crate) async fn present_sheet<R: Runtime>(
         .ok_or_else(|| "Native sheet ended without an answer".to_owned())?
 }
 
-type ShareAnswer = tauri::async_runtime::Sender<Result<String, String>>;
+type ResultAnswer = tauri::async_runtime::Sender<Result<String, String>>;
 
-/// Native calls this exactly once per share sheet and hands back the context it was given.
-unsafe extern "C" fn share_done(context: *mut c_void, payload: *const c_char) {
+/// Native calls this exactly once per share sheet or date picker with `{result}` or `{error}`,
+/// and hands back the context it was given. A missing result is a cancel.
+unsafe extern "C" fn result_done(context: *mut c_void, payload: *const c_char) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let send = Box::from_raw(context as *mut ShareAnswer);
+        let send = Box::from_raw(context as *mut ResultAnswer);
         let result =
             serde_json::from_slice::<serde_json::Value>(CStr::from_ptr(payload).to_bytes())
                 .map_err(|e| e.to_string())
@@ -261,12 +268,31 @@ pub(crate) async fn share<R: Runtime>(
     let request = CString::new(value.to_string()).map_err(|e| e.to_string())?;
     let (send, mut receive) = tauri::async_runtime::channel(1);
     view.with_webview(move |native| {
-        let context = Box::into_raw(Box::new(send as ShareAnswer)) as *mut c_void;
-        unsafe { native_glass_share(native.inner(), request.as_ptr(), context, share_done) };
+        let context = Box::into_raw(Box::new(send as ResultAnswer)) as *mut c_void;
+        unsafe { native_glass_share(native.inner(), request.as_ptr(), context, result_done) };
     })
     .map_err(|e| e.to_string())?;
     receive
         .recv()
         .await
         .ok_or_else(|| "Native share sheet ended without an answer".to_owned())?
+}
+
+/// Presents the system date picker in the app's locale and waits until it closes: the chosen
+/// `YYYY-MM-DD`, `cleared` or `cancelled`.
+pub(crate) async fn pick_date<R: Runtime>(
+    view: Webview<R>,
+    value: serde_json::Value,
+) -> Result<String, String> {
+    let request = CString::new(value.to_string()).map_err(|e| e.to_string())?;
+    let (send, mut receive) = tauri::async_runtime::channel(1);
+    view.with_webview(move |native| {
+        let context = Box::into_raw(Box::new(send as ResultAnswer)) as *mut c_void;
+        unsafe { native_glass_pick_date(native.inner(), request.as_ptr(), context, result_done) };
+    })
+    .map_err(|e| e.to_string())?;
+    receive
+        .recv()
+        .await
+        .ok_or_else(|| "Native date picker ended without an answer".to_owned())?
 }

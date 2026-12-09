@@ -415,6 +415,58 @@ impl Share {
     }
 }
 
+/// A date field's value for the system date picker, in the app's locale.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DatePick {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub presentation_id: Option<String>,
+    /// The field's day, `YYYY-MM-DD`; none opens on today.
+    pub value: Option<String>,
+    /// The app's BCP 47 locale (`ru`, `en-GB`): month names, order and the first weekday.
+    pub locale: String,
+    /// The field's name for VoiceOver.
+    pub label: Option<String>,
+    /// The title of a button that empties the field; none draws no button.
+    pub clear_title: Option<String>,
+    /// The field's viewport rectangle in CSS pixels.
+    pub anchor: Option<Rect>,
+    pub viewport: Rect,
+}
+fn is_day(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() == 10
+        && bytes[4] == b'-'
+        && bytes[7] == b'-'
+        && bytes
+            .iter()
+            .enumerate()
+            .all(|(index, byte)| index == 4 || index == 7 || byte.is_ascii_digit())
+}
+impl DatePick {
+    fn validate(&self) -> Result<(), String> {
+        validate_presentation_id(self.presentation_id.as_deref())?;
+        let short =
+            |text: &Option<String>| text.as_deref().is_none_or(|t| t.chars().count() <= 200);
+        if !self.value.as_deref().is_none_or(is_day)
+            || self.locale.is_empty()
+            || self.locale.len() > 64
+            || !self
+                .locale
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+            || !short(&self.label)
+            || !short(&self.clear_title)
+            || !self.viewport.valid()
+            || self.viewport.width <= 0.0
+            || !self.anchor.as_ref().is_none_or(Rect::valid)
+        {
+            return Err("Invalid date request".into());
+        }
+        Ok(())
+    }
+}
+
 impl Rect {
     fn valid(&self) -> bool {
         [self.x, self.y, self.width, self.height]
@@ -710,6 +762,27 @@ async fn share<R: Runtime>(webview: Webview<R>, share: Share) -> Result<String, 
     {
         let _ = webview;
         Err("Native sharing is supported only on macOS and iOS".into())
+    }
+}
+
+/// Shows the system date picker (an inline UIDatePicker in a popover on iOS, a calendar
+/// NSDatePicker in a popover on macOS) in the app's locale and resolves with the chosen
+/// `YYYY-MM-DD`, `cleared` or `cancelled`.
+#[tauri::command]
+async fn pick_date<R: Runtime>(webview: Webview<R>, date: DatePick) -> Result<String, String> {
+    date.validate()?;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        apple::pick_date(
+            webview,
+            serde_json::to_value(date).map_err(|e| e.to_string())?,
+        )
+        .await
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        let _ = webview;
+        Err("The native date picker is supported only on macOS and iOS".into())
     }
 }
 
@@ -1111,6 +1184,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             open_picker,
             present_sheet,
             share,
+            pick_date,
             cancel_menu_gesture,
             prepare_presentation,
             show_presentation,
@@ -1170,10 +1244,53 @@ mod tests {
         }
     }
 
+    fn date_request(value: Option<&str>, locale: &str) -> DatePick {
+        DatePick {
+            presentation_id: None,
+            value: value.map(str::to_owned),
+            locale: locale.to_owned(),
+            label: Some("Due date".to_owned()),
+            clear_title: Some("Clear".to_owned()),
+            anchor: Some(Rect {
+                x: 10.0,
+                y: 20.0,
+                width: 200.0,
+                height: 40.0,
+            }),
+            viewport: Rect {
+                x: 0.0,
+                y: 0.0,
+                width: 390.0,
+                height: 844.0,
+            },
+        }
+    }
+
+    #[test]
+    fn picks_a_day_in_a_locale() {
+        assert!(date_request(Some("2026-12-01"), "ru").validate().is_ok());
+        assert!(date_request(None, "en-GB").validate().is_ok());
+        assert!(date_request(Some("2026-12-1"), "ru").validate().is_err());
+        assert!(date_request(Some("2026-12-01T00:00"), "ru")
+            .validate()
+            .is_err());
+        assert!(date_request(Some("01.12.2026"), "ru").validate().is_err());
+        assert!(date_request(None, "").validate().is_err());
+        assert!(date_request(None, "ru'); alert(1").validate().is_err());
+        let mut long_label = date_request(None, "ru");
+        long_label.label = Some("x".repeat(201));
+        assert!(long_label.validate().is_err());
+        let mut no_viewport = date_request(None, "ru");
+        no_viewport.viewport.width = 0.0;
+        assert!(no_viewport.validate().is_err());
+    }
+
     #[test]
     fn shares_only_web_links() {
         assert!(share_request("https://kvitno.ru/i/3").validate().is_ok());
-        assert!(share_request("http://localhost:5173/i/3").validate().is_ok());
+        assert!(share_request("http://localhost:5173/i/3")
+            .validate()
+            .is_ok());
         assert!(share_request("javascript:alert(1)").validate().is_err());
         assert!(share_request("file:///etc/passwd").validate().is_err());
         assert!(share_request("https://kvitno.ru/a b").validate().is_err());

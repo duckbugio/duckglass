@@ -8,6 +8,7 @@ import {
     prepareMenuGesture,
     presentSheet,
     setNavigation,
+    pickDate,
     share,
     whenNativeIdle,
 } from '../guest-js/api.js';
@@ -974,4 +975,35 @@ it('offers a link to the system share sheet, anchored to its control', async () 
     expect(bridge.invoke).toHaveBeenLastCalledWith('plugin:native-glass|share', {
         share: expect.objectContaining({title: null, anchor: null}),
     });
+});
+
+it('asks the system date picker for a day in the app locale, anchored to its field', async () => {
+    bridge.invoke
+        .mockResolvedValueOnce('2026-12-03')
+        .mockResolvedValueOnce('cleared')
+        .mockResolvedValueOnce('cancelled');
+    await expect(
+        pickDate({
+            value: '2026-12-01',
+            locale: 'ru',
+            label: 'Срок',
+            clearTitle: 'Очистить',
+            anchor: new DOMRect(10, 20, 200, 40),
+        }),
+    ).resolves.toEqual({type: 'picked', value: '2026-12-03'});
+    expect(bridge.invoke).toHaveBeenLastCalledWith('plugin:native-glass|pick_date', {
+        date: expect.objectContaining({
+            value: '2026-12-01',
+            locale: 'ru',
+            label: 'Срок',
+            clearTitle: 'Очистить',
+            anchor: {x: 10, y: 20, width: 200, height: 40},
+            viewport: expect.objectContaining({width: window.innerWidth}),
+        }),
+    });
+    await expect(pickDate({locale: 'en-GB'})).resolves.toEqual({type: 'cleared'});
+    expect(bridge.invoke).toHaveBeenLastCalledWith('plugin:native-glass|pick_date', {
+        date: expect.objectContaining({value: null, label: null, clearTitle: null, anchor: null}),
+    });
+    await expect(pickDate({locale: 'ru'})).resolves.toEqual({type: 'cancelled'});
 });

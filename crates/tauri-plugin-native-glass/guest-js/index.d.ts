@@ -191,6 +191,8 @@ export interface Capabilities {
     sheets?: boolean;
     /** The bridge presents the system share sheet (`share`). */
     share?: boolean;
+    /** The bridge presents the system date picker in a given locale (`pickDate`). */
+    datePicker?: boolean;
     /** The bridge can host a same-origin live document above native controls. */
     presentations?: boolean;
     nativeSheets?: boolean;
@@ -304,6 +306,26 @@ export function share(
     request: ShareRequest,
     ownerDocument?: Document,
 ): Promise<'shared' | 'cancelled'>;
+/** A date field for the system date picker. */
+export type DatePickRequest = {
+    /** The field's day, `YYYY-MM-DD`; null opens on today. */
+    value?: string | null;
+    /** The app's BCP 47 locale (`ru`, `en-GB`): month names, order and the first weekday. */
+    locale: string;
+    /** The field's name for VoiceOver. */
+    label?: string;
+    /** The title of a button that empties the field; without it, no such button. */
+    clearTitle?: string;
+    /** The field, in viewport CSS pixels: the popover's anchor. */
+    anchor?: {x: number; y: number; width: number; height: number};
+};
+export type DatePickResult =
+    {type: 'picked'; value: string} | {type: 'cleared'} | {type: 'cancelled'};
+/** Shows the system date picker in the app's locale; resolves when it closes. */
+export function pickDate(
+    request: DatePickRequest,
+    ownerDocument?: Document,
+): Promise<DatePickResult>;
 /** Resolves with the chosen action's ID, or null when cancelled. */
 export function presentSheet(sheet: Sheet, ownerDocument?: Document): Promise<string | null>;
 /** Arms UIKit's long press for a visible source rectangle and returns a cancellation function. */

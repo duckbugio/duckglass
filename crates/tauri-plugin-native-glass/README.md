@@ -105,7 +105,7 @@ Reduce Motion. This is independent of `compact`, which hides visual tab labels
 while preserving their accessibility labels.
 
 Low-level APIs are `getCapabilities`, `setNavigation`, `moveNavigation`, `removeNavigation`,
-`focusElement`, `focusNavigationItem`, `openPicker`, `presentSheet`, `prepareMenuGesture`,
+`focusElement`, `focusNavigationItem`, `openPicker`, `presentSheet`, `pickDate`, `prepareMenuGesture`,
 `onInput`, `onAction`,
 `onHover`, and `onLayout`.
 All commands and events belong to the calling webview. Native keyboard focus
@@ -299,6 +299,17 @@ are unmasked siblings and retain their system glass. No ancestor of a native con
 Live presentations need the narrowly patched Wry from this repository for inherited
 custom-protocol requests from plain WKWebView children; see `crates/wry/PATCH.md`.
 The plugin does not replace Wry's asset transport or add private WebKit transparency setters.
+
+### Date picker
+
+`pickDate({value, locale, label?, clearTitle?, anchor?})` shows the system calendar for a date
+field in the app's locale, where `getCapabilities().datePicker` is true: an inline
+`UIDatePicker` in a popover on iOS (a popover on the phone too) and a calendar `NSDatePicker` in
+a popover on macOS. WebKit's own `<input type="date">` and its picker follow the device's
+language whatever the page's `lang` says. `value` is a `YYYY-MM-DD` day (null opens on today);
+`locale` is BCP 47 and sets the month names and the first weekday. It resolves when the popover
+closes with `{type: 'picked', value}`, `{type: 'cleared'}` (the optional `clearTitle` button) or
+`{type: 'cancelled'}` when the day did not change.
 
 ### System sheets
 

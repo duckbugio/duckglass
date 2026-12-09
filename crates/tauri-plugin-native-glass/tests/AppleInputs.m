@@ -178,6 +178,34 @@ static void checkSearchCancel(void) {
     NSCAssert(changes.count == 0, @"Cancelling an empty search reports nothing");
 }
 
+static void captureDate(void *context, const char *json) {
+    NSMutableArray *answers = (__bridge NSMutableArray *)context;
+    [answers addObject:[NSJSONSerialization JSONObjectWithData:[[NSString stringWithUTF8String:json] dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil]];
+}
+
+/** The date picker takes the app's locale, not the Mac's, and answers once with the chosen day. */
+static void checkDatePicker(void) {
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(100, 100, 600, 500) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    WKWebView *webview = [[WKWebView alloc] initWithFrame:window.contentView.bounds];
+    [window.contentView addSubview:webview]; [window orderFront:nil];
+    NSMutableArray *answers = [NSMutableArray new];
+    const char *request = "{\"value\":\"2026-12-01\",\"locale\":\"ru\",\"label\":\"Срок\",\"clearTitle\":\"Очистить\",\"anchor\":{\"x\":20,\"y\":20,\"width\":200,\"height\":40},\"viewport\":{\"x\":0,\"y\":0,\"width\":600,\"height\":500}}";
+    native_glass_pick_date((__bridge void *)webview, request, (__bridge void *)answers, captureDate);
+    NSPopover *popover = objc_getAssociatedObject(webview, &NGDatePopoverKey);
+    NGDatePopoverController *controller = (NGDatePopoverController *)popover.contentViewController;
+    NSCAssert(popover.shown && controller.picker, @"The date picker opens in a popover");
+    NSCAssert([controller.picker.locale.languageCode isEqual:@"ru"] && controller.picker.calendar.firstWeekday == 2, @"The picker writes Russian and starts the week on Monday");
+    NSCAssert([NGDayFromDate(controller.picker.dateValue, controller.state.calendar) isEqual:@"2026-12-01"], @"The picker opens on the field's day");
+    controller.picker.dateValue = NGDateFromDay(@"2026-12-15", controller.state.calendar);
+    [controller picked:controller.picker];
+    NSCAssert(answers.count == 0, @"Choosing a day keeps the popover open");
+    [controller popoverDidClose:[NSNotification notificationWithName:NSPopoverDidCloseNotification object:popover]];
+    [controller popoverDidClose:[NSNotification notificationWithName:NSPopoverDidCloseNotification object:popover]];
+    NSCAssert(answers.count == 1 && [answers[0][@"result"] isEqual:@"2026-12-15"], @"Closing answers once with the chosen day");
+    [popover close];
+    [window close];
+}
+
 int main(void) { @autoreleasepool {
     [NSApplication sharedApplication];
     checkVerticalResize();
@@ -188,6 +216,7 @@ int main(void) { @autoreleasepool {
     checkFilterPillTint();
     checkSearchOwnerHandoff();
     checkSearchCancel();
+    checkDatePicker();
     for (NSNumber *count in @[@0, @1, @12, @123]) {
         NSAttributedString *title = NGButtonTitle(@"Status", [NSFont systemFontOfSize:14], YES, YES, count.unsignedIntegerValue, NO, NO, nil);
         __block NSUInteger attachments = 0;
@@ -410,5 +439,5 @@ int main(void) { @autoreleasepool {
     [hoverSurface dispose]; [hoverSurface hover:@"picker" entered:YES];
     NSCAssert(hoverEvents.count == 2, @"Hidden and disposed surfaces cannot emit hover events");
     [menuWindow close];
-    printf("NATIVE INPUT CHECKS PASS: focus, caret, stale revisions, radio, checkbox, action, disabled, query retention\n");
+    printf("NATIVE INPUT CHECKS PASS: focus, caret, stale revisions, radio, checkbox, action, disabled, query retention, date picker locale\n");
 } return 0; }
