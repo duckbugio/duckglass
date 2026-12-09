@@ -724,12 +724,12 @@ describe('native navigation acknowledgement and ownership', () => {
         );
         const surfaceId = field.parentElement?.dataset.nativeGlassSurface;
         if (!surfaceId) throw new Error('Expected native search surface');
-        const send = (payload: Record<string, unknown>) =>
-            act(() => bridge.input?.({payload: {surfaceId, itemId: 'search', ...payload}}));
-        send({type: 'searchFocusChange', focused: true});
+        const target = {surfaceId, itemId: 'search'};
+        const send = (payload: InputEvent) => act(() => bridge.input?.({payload}));
+        send({...target, type: 'searchFocusChange', focused: true});
         // The plugin's cancel: an empty query at a newer revision, then the field folds.
-        send({type: 'searchChange', value: '', revision: 1});
-        send({type: 'searchFocusChange', focused: false});
+        send({...target, type: 'searchChange', value: '', revision: 1});
+        send({...target, type: 'searchFocusChange', focused: false});
         expect(clear).toHaveBeenCalledOnce();
         expect(field).toHaveValue('');
         expect(field.parentElement).not.toHaveAttribute('data-search-value');
