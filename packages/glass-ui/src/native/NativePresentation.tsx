@@ -16,7 +16,7 @@ import {
     acquirePresentation,
     getCapabilities,
     whenNativeIdle,
-} from '@duckbug/glass-native';
+} from '@duckbugio/glass-native';
 import {NativeGlassScopeContext} from './NativeGlassScrollContent';
 import {beginOverlayPresentation} from '../core/useOverlayLayer';
 import {followSheetSideBar} from '../platform/sideBar';

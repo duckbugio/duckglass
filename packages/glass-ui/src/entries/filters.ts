@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/filters: facets, filter strip, filter sheet, shortcuts.
+// @duckbugio/glass-ui/filters: facets, filter strip, filter sheet, shortcuts.
 export {Filters, type FiltersProps} from '../filters/Filters';
 export {FilterStory} from '../filters/Filters/FilterStory';
 export {FilterMenu} from '../filters/FilterMenu/FilterMenu';

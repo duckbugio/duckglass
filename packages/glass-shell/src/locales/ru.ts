@@ -1,4 +1,4 @@
-import type {Dictionary} from '@duckbug/glass-intl';
+import type {Dictionary} from '@duckbugio/glass-intl';
 
 export const ru: Dictionary = {
     account: 'Аккаунт',

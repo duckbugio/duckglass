@@ -21,16 +21,16 @@ Everything that is left is listed here. Counts are uses in the scratch run.
 | What | Where | Edit |
 | --- | --- | --- |
 | `ThemeProvider` (113 in 32 files, mostly tests) | `app/App.tsx`, test wrappers | delete the wrapper; the theme class is set by `glass-ui/appearance` |
-| `Theme` from the root entry | `app/App.tsx` | `import type {Theme} from '@duckbug/glass-ui/appearance'` |
+| `Theme` from the root entry | `app/App.tsx` | `import type {Theme} from '@duckbugio/glass-ui/appearance'` |
 | appearance effector stores (`$themePreference`, `themePreferenceChanged`, `$lavenderMode`, `lavenderModeChanged`, `$liquidGlass`, `liquidGlassChanged`, `THEMES`; 34 in 9 files) | `app/model/themeModel.ts`, `AccountPage`, `LiquidGlassPreference`, `WorkspaceAppShell` | `/appearance` exports functions, not stores: `getAppearance`/`useAppearance`/`subscribeAppearance`, `setTheme`, `setLiquidGlass`/`useLiquidGlass`. The stored value `'auto'` is now `'system'`, and the keys are `dg.appearance.*`. Lavender mode is DuckBug's own palette, so its store stays in the app. |
 | default imports `TableSelection` (10), `Table` (4), `CodeBlock` (4) | tables, `ErrorDetail`, `TracePage`, `JsonToTable` | named imports |
-| chrome that `glass-shell` owns: `MobileToolbarProvider`/`Target`, `useActiveMobileHeader*`, `MobileHeaderProviders`, `SideBarToolbarTarget`, `MobileSearchDock*`, `useMobileNativeHeader`, `MobileHeaderTitleAction`, `MobileHeaderPageTitle`, `BackUnderlayScreen`, overlay-stack reads in `useIosBackSwipe`, `useInteractiveMobileBack` (39 + 3) | `widgets/Layout/*`, `ChatBackUnderlay`, `WorkspaceSettingsSheet`, their tests | replaced by the shell manifest in step 7. Until then they import from `@duckbug/glass-ui/internal`; `useInteractiveMobileBack` lives in `glass-shell`. |
+| chrome that `glass-shell` owns: `MobileToolbarProvider`/`Target`, `useActiveMobileHeader*`, `MobileHeaderProviders`, `SideBarToolbarTarget`, `MobileSearchDock*`, `useMobileNativeHeader`, `MobileHeaderTitleAction`, `MobileHeaderPageTitle`, `BackUnderlayScreen`, overlay-stack reads in `useIosBackSwipe`, `useInteractiveMobileBack` (39 + 3) | `widgets/Layout/*`, `ChatBackUnderlay`, `WorkspaceSettingsSheet`, their tests | replaced by the shell manifest in step 7. Until then they import from `@duckbugio/glass-ui/internal`; `useInteractiveMobileBack` lives in `glass-shell`. |
 | providers no longer exported (`MobileHeaderTitleProvider`, `MobileHeaderPageTitleProvider`, `HeaderLeadProvider`, `FilterShortcutScopeContext`) | 3 tests, `widgets/Layout/Layout.tsx` | tests render inside `MobileHeaderProviders` (`/internal`); the shortcut scope is the `useSavedShortcuts(scope)` argument |
 | kit internals used by product code: `createNativeSearchRevision`, `dismissNativeOutsideOverlays`, `blocksNativeControl`, `HOVER_BOUNDARY_CLOSE_DELAY_MS`, a mock of `useNativeSheetSupport` | `ObservabilityTextInput`, 3 tests | `ObservabilityTextInput` moves to `SearchField` (`/page`); the tests stop reaching into the kit |
 | `workspaceProjectObservabilityScope` | `ProjectTabs`, `AppMobileTopBar` | product scope: move the function into DuckBug unchanged, calling `nativeGlassScope` from `/page` |
-| `AGENT_DEFAULT_AVATAR` from the `@/shared/ui/Avatar` index | `CallSession`, `useNativeAssistants` | import from `@/shared/ui/Avatar/agentDefaultAvatar` (kept); its test imports `Avatar` from `@duckbug/glass-ui` |
-| relative imports into moved files: `./isTauriShell` (3), `./shouldHandleSpaLinkNavigation` | `shared/lib/useBrowserLink`, `shared/lib/router/spaLinkClickHandler` | `@duckbug/glass-ui/platform` and `@duckbug/glass-ui` |
-| `./shared/ui/DuckUi/DuckUi.scss` | `main.tsx` | `import '@duckbug/glass-ui/styles.css'` then `@duckbug/glass-config/codemods/duckbug-theme.scss` (the original palette and fluid headings) |
+| `AGENT_DEFAULT_AVATAR` from the `@/shared/ui/Avatar` index | `CallSession`, `useNativeAssistants` | import from `@/shared/ui/Avatar/agentDefaultAvatar` (kept); its test imports `Avatar` from `@duckbugio/glass-ui` |
+| relative imports into moved files: `./isTauriShell` (3), `./shouldHandleSpaLinkNavigation` | `shared/lib/useBrowserLink`, `shared/lib/router/spaLinkClickHandler` | `@duckbugio/glass-ui/platform` and `@duckbugio/glass-ui` |
+| `./shared/ui/DuckUi/DuckUi.scss` | `main.tsx` | `import '@duckbugio/glass-ui/styles.css'` then `@duckbugio/glass-config/codemods/duckbug-theme.scss` (the original palette and fluid headings) |
 
 ## Props and values
 
@@ -40,7 +40,7 @@ Everything that is left is listed here. Counts are uses in the scratch run.
 | `nativeSymbol` on header actions, `ActionsMenu`, `SettingsButton` (8) | drop it; pass `icon` as a glass-icons `GlassIcon` (its `symbol` is used) |
 | `symbol:` on menu items | drop it; `icon: icons.x` carries the symbol. A menu array of literals may need a `MenuItem[]` annotation. |
 | `filterName` on `FilterSelect` (23 in 10 files) | `icon={icons.x}` |
-| `FILTER_ICONS.<product key>` (`triage`, `source`, `severity`, `activity`, `review`, `checks`, `conflicts`, …) | `icons.x` from `@duckbug/glass-icons`; the kit keeps `status`, `created`, `author`, `people`, `display` |
+| `FILTER_ICONS.<product key>` (`triage`, `source`, `severity`, `activity`, `review`, `checks`, `conflicts`, …) | `icons.x` from `@duckbugio/glass-icons`; the kit keeps `status`, `created`, `author`, `people`, `display` |
 | `AppIcon` names `branch`, `cube`, `log`, `pulse`, `pull-request` (2) | `<Icon data={icons.x}/>` |
 | `Text color="positive"` / `"warning"` (24 in 19 files), `variant="code-1"` (2) | `color="success"`; warning has no text colour (text never takes a fill colour), so use `secondary` or a `StatusDot`; `code-1` becomes a `<code>` in `body-2` |
 | `.workspace-filter-bar` wrapper divs around `Filters` (32 in 12 files) | `<Filters facets={…}>`: the kit draws `dg-filter-bar` and derives `activeCount`. `KanbanFilterBar`'s ref becomes the `ref` prop. |

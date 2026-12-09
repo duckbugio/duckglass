@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {Fragment, type ReactNode, useId, useState} from 'react';
 import {HeaderToolbarAction} from '../../layout/toolbarContext';
 import {CircleQuestion, QuestionMark} from '../../lib/icons';

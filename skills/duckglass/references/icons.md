@@ -4,12 +4,12 @@ One meaning, one icon, on every surface, web and native.
 
 ## Where icons come from
 
-Only `@duckbug/glass-icons` and the app's own icons declared with `defineIcon`. Never
+Only `@duckbugio/glass-icons` and the app's own icons declared with `defineIcon`. Never
 another icon package (lint: `glass/no-foreign-ui`), never an inline `<svg>` for a
 meaning, never an emoji as an icon.
 
 ```ts
-import {icons, defineIcon} from '@duckbug/glass-icons';
+import {icons, defineIcon} from '@duckbugio/glass-icons';
 
 icons.create;                       // a GlassIcon: {name, svg, attrs, body, symbol}
 ```
@@ -33,7 +33,7 @@ Symbol name** and never passes a symbol prop.
 
 Other icons are named by their drawing (`icons.fileText`, `icons.users`,
 `icons.circleCheck`, `icons.triangleAlert`); `iconNames` lists them all. Filter
-meanings are `FILTER_ICONS` from `@duckbug/glass-ui/filters`.
+meanings are `FILTER_ICONS` from `@duckbugio/glass-ui/filters`.
 
 ## One source per kind of thing
 

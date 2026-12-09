@@ -1,5 +1,5 @@
-import {formatCompactCount} from '@duckbug/glass-intl/number';
-import {Avatar, Tooltip, shouldHandleSpaLinkNavigation} from '@duckbug/glass-ui';
+import {formatCompactCount} from '@duckbugio/glass-intl/number';
+import {Avatar, Tooltip, shouldHandleSpaLinkNavigation} from '@duckbugio/glass-ui';
 import {type CSSProperties, type FC, type ReactNode, useReducer, useState} from 'react';
 import {Link} from 'react-router';
 import type {NavItem as NavItemData} from '../manifest/nav';

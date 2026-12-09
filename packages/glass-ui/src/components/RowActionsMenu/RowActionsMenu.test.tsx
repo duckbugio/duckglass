@@ -5,7 +5,7 @@ import {RowActionsMenu} from '.';
 const native = vi.hoisted(() => ({prepare: vi.fn(() => vi.fn())}));
 vi.mock('../../lib/useMediaQuery', () => ({useMediaQuery: () => true}));
 vi.mock('../../lib/useNativeSheetSupport', () => ({useNativeSheetSupport: () => true}));
-vi.mock('@duckbug/glass-native', async (original) => ({
+vi.mock('@duckbugio/glass-native', async (original) => ({
     ...(await original<object>()),
     prepareMenuGesture: native.prepare,
 }));

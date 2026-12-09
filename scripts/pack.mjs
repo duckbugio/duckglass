@@ -11,12 +11,12 @@ import {relative, resolve} from 'node:path';
 import process from 'node:process';
 
 const PACKAGES = {
-    '@duckbug/glass-config': 'packages/glass-config',
-    '@duckbug/glass-icons': 'packages/glass-icons',
-    '@duckbug/glass-intl': 'packages/glass-intl',
-    '@duckbug/glass-native': 'crates/tauri-plugin-native-glass',
-    '@duckbug/glass-ui': 'packages/glass-ui',
-    '@duckbug/glass-shell': 'packages/glass-shell',
+    '@duckbugio/glass-config': 'packages/glass-config',
+    '@duckbugio/glass-icons': 'packages/glass-icons',
+    '@duckbugio/glass-intl': 'packages/glass-intl',
+    '@duckbugio/glass-native': 'crates/tauri-plugin-native-glass',
+    '@duckbugio/glass-ui': 'packages/glass-ui',
+    '@duckbugio/glass-shell': 'packages/glass-shell',
 };
 
 const out = resolve(process.argv[2] ?? 'packs');
@@ -53,8 +53,8 @@ if (appIndex > 0) {
     const set = (key, value) =>
         execFileSync('npm', ['pkg', 'set', `${key}=${value}`], {cwd: app, stdio: 'inherit'});
     for (const name of Object.keys(PACKAGES)) {
-        if (name === '@duckbug/glass-native') continue;
-        const field = name === '@duckbug/glass-config' ? 'devDependencies' : 'dependencies';
+        if (name === '@duckbugio/glass-native') continue;
+        const field = name === '@duckbugio/glass-config' ? 'devDependencies' : 'dependencies';
         set(`${field}.${name}`, spec(name, app));
     }
     for (const name of Object.keys(PACKAGES)) set(`overrides.${name}`, spec(name, app));

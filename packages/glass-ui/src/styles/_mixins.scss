@@ -1,5 +1,5 @@
-// @duckbug/glass-ui/scss: the kit's Sass helpers for an app's own styles.
-//   @use '@duckbug/glass-ui/scss' as dg;
+// @duckbugio/glass-ui/scss: the kit's Sass helpers for an app's own styles.
+//   @use '@duckbugio/glass-ui/scss' as dg;
 //   .panel { mask-image: dg.scroll-edge-mask(bottom, 24px); @include dg.divider-edge(bottom); }
 
 @forward 'scrollEdge' as scroll-edge-*;

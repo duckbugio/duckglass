@@ -34,15 +34,15 @@ from one `vX.Y.Z`.
 | `src-tauri/` | `tauri.conf.json`, `Cargo.toml`, `capabilities/{default,macos-window,mobile}.json`, the iOS project in `gen/apple` |
 | `design/` | the duckscreen project config, complete (`screen.config.json`, `sections.json`, `scan.json`, `environment.md`, `decisions.md`, `anti-patterns.md`, `vocabulary.md`, `components.md`, `blueprints/`), with the template's reference captures in `references/`. `glass init` removes those and leaves a README that links them at the tag: the app's `design/references/` holds its own captures (`doctor` fails on a copied one) |
 | `AGENTS.md`, `CLAUDE.md` | points agents at this skill and `design/`, the non-negotiable rules and the three gates; `CLAUDE.md` imports it |
-| `vite.config.ts` | `glass({theme})` from `@duckbug/glass-config/vite` |
-| `eslint.config.js`, `stylelint.config.mjs`, `tsconfig.json` | the `app` presets of `@duckbug/glass-config` |
+| `vite.config.ts` | `glass({theme})` from `@duckbugio/glass-config/vite` |
+| `eslint.config.js`, `stylelint.config.mjs`, `tsconfig.json` | the `app` presets of `@duckbugio/glass-config` |
 
 The entry is the whole wiring; an app has no `Layout` component of its own:
 
 ```tsx
-import '@duckbug/glass-ui/styles.css';
-import '@duckbug/glass-shell/styles.css';
-import {createGlassApp} from '@duckbug/glass-shell';
+import '@duckbugio/glass-ui/styles.css';
+import '@duckbugio/glass-shell/styles.css';
+import {createGlassApp} from '@duckbugio/glass-shell';
 import {manifest} from './manifest';
 import {routes} from './routes';
 import theme from './theme.json';               // {accent, accentDark}: also read by Vite and `glass native`
@@ -116,29 +116,29 @@ needs `--local-crates` to accept them (only the crates check is relaxed).
 The tarballs and the paths are for one machine. Never commit a `package-lock.json` that
 points at them, nor a `.cargo/config.toml` with a local path, to a branch CI installs:
 `npm ci` checks the tarballs' integrity, and a rebuilt pack changes it. CI installs either
-the registry versions (`"@duckbug/glass-ui": "0.1.0"`) with the crate's git tag, or, before
+the registry versions (`"@duckbugio/glass-ui": "0.1.0"`) with the crate's git tag, or, before
 the release, the release tag (or a pinned commit) of duckglass it checks out and packs
 itself. A way that keeps `package.json` at `0.1.0` throughout: commit the lock without the
-`@duckbug/*` entries, and install with `npm install --no-save <the six tarballs>` while the
+`@duckbugio/*` entries, and install with `npm install --no-save <the six tarballs>` while the
 packs exist, `npm ci` once the lock has the registry entries. After the publish, one
 `npm install` writes those entries; commit the lock. After the release: delete `.cargo/`, set the
-five `@duckbug/glass-*` versions back to `0.1.0`, remove `overrides`, `npm install`, and
+five `@duckbugio/glass-*` versions back to `0.1.0`, remove `overrides`, `npm install`, and
 `npx glass doctor` without the flag.
 
 ## Packages
 
 ```text
-dependencies      @duckbug/glass-shell  @duckbug/glass-ui  @duckbug/glass-icons  @duckbug/glass-intl
+dependencies      @duckbugio/glass-shell  @duckbugio/glass-ui  @duckbugio/glass-icons  @duckbugio/glass-intl
                   react  react-dom  react-router (7)  @tauri-apps/api
-devDependencies   @duckbug/glass-config  eslint  prettier  stylelint  typescript
+devDependencies   @duckbugio/glass-config  eslint  prettier  stylelint  typescript
 ```
 
 - **One version for everything.** The npm packages, the crate and the skill share one
   `vX.Y.Z`. A mismatch between the JS side and the crate is a startup error naming both.
-- The app does **not** depend on `@duckbug/glass-native`: it arrives through the kit and
+- The app does **not** depend on `@duckbugio/glass-native`: it arrives through the kit and
   only the kit calls it.
 - Optional peers only when used: `react-markdown`, `remark-gfm`, `prismjs` for
-  `@duckbug/glass-ui/markdown`; `@tauri-apps/plugin-haptics` for haptics.
+  `@duckbugio/glass-ui/markdown`; `@tauri-apps/plugin-haptics` for haptics.
 - Packages ship ESM, types and compiled CSS. There is no build step of the kit in the
   app, no alias to a checkout, no copied `styles.css`.
 
@@ -205,7 +205,7 @@ before saying "done".
 
 | Check | Fails when |
 | --- | --- |
-| `versions` | the `@duckbug/glass-*` packages differ from each other or from the crate tag |
+| `versions` | the `@duckbugio/glass-*` packages differ from each other or from the crate tag |
 | `plugin` | `tauri_plugin_native_glass::init()` is not registered |
 | `capability` | `native-glass:default` is missing on the main window |
 | `macos-capability` | the macOS window may not set its theme and background |
@@ -254,18 +254,18 @@ projects and prints `wrote <file>` per file, or `Up to date`.
 
 ```js
 // eslint.config.js
-import {app} from '@duckbug/glass-config/eslint';
+import {app} from '@duckbugio/glass-config/eslint';
 export default [{ignores: ['dist/**', 'src-tauri/**', 'scripts/**']}, ...app];
 ```
 
 ```js
 // stylelint.config.mjs
-export default {extends: ['@duckbug/glass-config/stylelint']};
+export default {extends: ['@duckbugio/glass-config/stylelint']};
 ```
 
-`tsconfig.json` extends `@duckbug/glass-config/tsconfig/app.json`; `package.json` sets
-`"prettier": "@duckbug/glass-config/prettier"` (without it a copy outside the monorepo formats with Prettier defaults and fails lint on every file). Stylelint runs over `src/**/*.{css,scss}` and
-`index.html`. A locale parity test calls `checkParity` from `@duckbug/glass-intl/testing`.
+`tsconfig.json` extends `@duckbugio/glass-config/tsconfig/app.json`; `package.json` sets
+`"prettier": "@duckbugio/glass-config/prettier"` (without it a copy outside the monorepo formats with Prettier defaults and fails lint on every file). Stylelint runs over `src/**/*.{css,scss}` and
+`index.html`. A locale parity test calls `checkParity` from `@duckbugio/glass-intl/testing`.
 
 `react-hooks/exhaustive-deps` is an error in the `app` preset and cannot be waived: an
 effect that must not re-run on a value reads it through `useEffectEvent`.

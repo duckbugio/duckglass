@@ -1,5 +1,5 @@
 {
-  "note": "JavaScript regular expressions matched per line. files and allowFiles match the path relative to the repository root. A hit is a place to look, not a verdict: the ESLint and stylelint guards of @duckbug/glass-config (the app preset) are the gate, and these rules cover what lint cannot see and codebases lint has not been on yet. An exception is a comment containing duckscreen-allow and the reason, on the line or the line above.",
+  "note": "JavaScript regular expressions matched per line. files and allowFiles match the path relative to the repository root. A hit is a place to look, not a verdict: the ESLint and stylelint guards of @duckbugio/glass-config (the app preset) are the gate, and these rules cover what lint cannot see and codebases lint has not been on yet. An exception is a comment containing duckscreen-allow and the reason, on the line or the line above.",
   "rules": [
     {
       "id": "raw-button",
@@ -42,7 +42,7 @@
       "severity": "P2",
       "files": "\\.(tsx|jsx)$",
       "pattern": "<svg[\\s>]",
-      "message": "Inline SVG. An icon is a GlassIcon from @duckbug/glass-icons or defineIcon; a chart is content and may stay with a duckscreen-allow reason"
+      "message": "Inline SVG. An icon is a GlassIcon from @duckbugio/glass-icons or defineIcon; a chart is content and may stay with a duckscreen-allow reason"
     },
     {
       "id": "foreign-ui",
@@ -55,21 +55,21 @@
       "id": "chrome-import",
       "severity": "P1",
       "files": "\\.(tsx|ts|jsx|js)$",
-      "pattern": "from\\s+[\\\"'](@duckbug/glass-native|@duckbug/glass-ui/(platform|internal)|@tauri-apps/api/(window|webview|webviewWindow))",
+      "pattern": "from\\s+[\\\"'](@duckbugio/glass-native|@duckbugio/glass-ui/(platform|internal)|@tauri-apps/api/(window|webview|webviewWindow))",
       "message": "The kit and the shell own native and window calls (lint: glass/no-chrome-imports)"
     },
     {
       "id": "deep-import",
       "severity": "P1",
       "files": "\\.(tsx|ts|jsx|js)$",
-      "pattern": "from\\s+[\\\"']@duckbug/glass-(ui|shell|icons|intl)/(src|dist)/",
+      "pattern": "from\\s+[\\\"']@duckbugio/glass-(ui|shell|icons|intl)/(src|dist)/",
       "message": "Deep import. Import from a package entry"
     },
     {
       "id": "copied-kit",
       "severity": "P0",
       "files": "(vite|esbuild|webpack|rollup)\\.config\\.[cm]?[jt]s$|tsconfig.*\\.json$",
-      "pattern": "[\\\"']@duckbug/glass-[a-z]+[\\\"']\\s*:\\s*[\\\"'\\[]|alias.*glass-(ui|shell|native)",
+      "pattern": "[\\\"']@duckbugio/glass-[a-z]+[\\\"']\\s*:\\s*[\\\"'\\[]|alias.*glass-(ui|shell|native)",
       "message": "A bundler or tsconfig alias for a kit package: packages come from the registry at one version, never from a checkout"
     },
     {
@@ -128,7 +128,7 @@
       "files": "\\.(s?css|tsx|jsx|html)$",
       "pattern": "[.\\\"'\\s](dg|g|db)-[a-z][a-z0-9_-]*",
       "message": "A kit class in app code or styles. Never style or set dg-* classes; no classes of another kit",
-      "allow": "--dg-|data-dg-|@duckbug/"
+      "allow": "--dg-|data-dg-|@duckbugio/"
     },
     {
       "id": "kit-token-declared",
@@ -186,7 +186,7 @@
       "severity": "P2",
       "files": "\\.s?css$",
       "pattern": "mask-image|backdrop-filter|-webkit-mask",
-      "message": "Hand-written fade or blur. Use the scroll-edge-* mixins from @duckbug/glass-ui/scss; scrolling goes through ScrollArea"
+      "message": "Hand-written fade or blur. Use the scroll-edge-* mixins from @duckbugio/glass-ui/scss; scrolling goes through ScrollArea"
     },
     {
       "id": "font-size-unit",
@@ -282,7 +282,7 @@
       "severity": "P2",
       "files": "\\.(tsx|ts|jsx|js)$",
       "pattern": "toLocale(Date|Time)?String\\(|new Intl\\.(DateTimeFormat|RelativeTimeFormat|NumberFormat)\\(",
-      "message": "Raw Intl formatting. Use @duckbug/glass-intl/date and /number"
+      "message": "Raw Intl formatting. Use @duckbugio/glass-intl/date and /number"
     },
     {
       "id": "string-literal-in-jsx",

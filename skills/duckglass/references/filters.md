@@ -7,9 +7,9 @@ device is in `chrome.md`; this file is the filter itself. The model is
 ## Anatomy
 
 ```tsx
-import {useSearchParamsHref} from '@duckbug/glass-shell';
-import {useNavigation} from '@duckbug/glass-ui';
-import {FILTER_ICONS, type FilterFacet, Filters} from '@duckbug/glass-ui/filters';
+import {useSearchParamsHref} from '@duckbugio/glass-shell';
+import {useNavigation} from '@duckbugio/glass-ui';
+import {FILTER_ICONS, type FilterFacet, Filters} from '@duckbugio/glass-ui/filters';
 
 // The filters live in the URL (`/invoices?status=due,overdue&customer=…`): a filtered list
 // is a link, and changing a filter replaces the entry.

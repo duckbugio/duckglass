@@ -53,10 +53,10 @@ tauri::Builder::default()
 ```
 
 Add `native-glass:default` to the capability for the calling window, install
-`@duckbug/glass-native`, and use the framework-neutral controller:
+`@duckbugio/glass-native`, and use the framework-neutral controller:
 
 ```js
-import {mountNavigation} from '@duckbug/glass-native';
+import {mountNavigation} from '@duckbugio/glass-native';
 const anchor = document.querySelector('[data-toolbar-action]');
 const options = {
   id: 'settings-action',

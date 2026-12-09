@@ -1,5 +1,5 @@
 import {type ReactNode, useContext} from 'react';
-import {intl} from '@duckbug/glass-intl';
+import {intl} from '@duckbugio/glass-intl';
 import {Text} from '../../core';
 import {HeaderTitleContext} from '../../layout/headerTitleContext';
 import {SheetTitleContext} from '../../layout/sheetTitleContext';

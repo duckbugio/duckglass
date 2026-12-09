@@ -1,11 +1,11 @@
-# @duckbug/glass-ui
+# @duckbugio/glass-ui
 
 The React kit of [duckglass](https://github.com/duckbugio/duckglass): tokens, styles,
 components and native Liquid Glass hooks for Tauri apps on Apple devices, with a web
 fallback for every piece. It imports no router and no data library.
 
 ```sh
-npm install @duckbug/glass-ui @duckbug/glass-intl react react-dom
+npm install @duckbugio/glass-ui @duckbugio/glass-intl react react-dom
 ```
 
 ## Entries
@@ -14,7 +14,7 @@ Import from an entry, never from a deep path.
 
 | Entry                   | Holds                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------- |
-| `@duckbug/glass-ui`     | primitives, controls, overlays, menus, lists, states, navigation              |
+| `@duckbugio/glass-ui`     | primitives, controls, overlays, menus, lists, states, navigation              |
 | `/page`                 | page frame, toolbar, search, header actions, detail sheet                     |
 | `/filters`              | facets, filter strip, filter sheet, shortcuts                                 |
 | `/settings`             | settings hub, rows, groups, sections and their layouts                        |
@@ -30,10 +30,10 @@ Import from an entry, never from a deep path.
 ## Setup
 
 ```tsx
-import '@duckbug/glass-ui/styles.css';
-import {createIntl} from '@duckbug/glass-intl';
-import {LayoutMediaProvider, NavigationProvider, createNavigation} from '@duckbug/glass-ui';
-import {applyTheme, useResolvedTheme} from '@duckbug/glass-ui/appearance';
+import '@duckbugio/glass-ui/styles.css';
+import {createIntl} from '@duckbugio/glass-intl';
+import {LayoutMediaProvider, NavigationProvider, createNavigation} from '@duckbugio/glass-ui';
+import {applyTheme, useResolvedTheme} from '@duckbugio/glass-ui/appearance';
 import {useLayoutEffect} from 'react';
 
 createIntl({languages: ['en', 'ru']}).setLanguage('en');
@@ -82,8 +82,8 @@ function Root() {
 dark, at any width:
 
 ```sh
-npm run build -w @duckbug/glass-ui
-npm run dev -w @duckbug/glass-gallery     # http://localhost:5180/?theme=dark
+npm run build -w @duckbugio/glass-ui
+npm run dev -w @duckbugio/glass-gallery     # http://localhost:5180/?theme=dark
 ```
 
 ## Development

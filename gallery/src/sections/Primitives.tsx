@@ -24,7 +24,7 @@ import {
     Spin,
     StatusDot,
     Text,
-} from '@duckbug/glass-ui';
+} from '@duckbugio/glass-ui';
 
 import {BoxIcon, GlobeIcon, RocketIcon} from '../icons';
 import {Demo, Section} from '../Section';

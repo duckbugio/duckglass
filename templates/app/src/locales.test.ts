@@ -1,4 +1,4 @@
-import {checkParity} from '@duckbug/glass-intl/testing';
+import {checkParity} from '@duckbugio/glass-intl/testing';
 import {describe, expect, it} from 'vitest';
 import en from './locales/en';
 import ru from './locales/ru';

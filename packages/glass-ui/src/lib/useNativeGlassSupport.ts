@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {getCapabilities} from '@duckbug/glass-native';
+import {getCapabilities} from '@duckbugio/glass-native';
 import {isTauriShell} from '../platform/isTauriShell';
 
 /** Ask the native SDK; browser or OS version guesses cannot establish support. */

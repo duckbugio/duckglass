@@ -47,7 +47,7 @@ export const noNavigationHandlers = createRule<[], 'handler' | 'history' | 'loca
             history:
                 '`{{name}}` moves through history behind the router: navigate with the router, and leave Back to the shell.',
             location:
-                '`{{name}}` reloads the app behind the router: use useNavigation().navigate (or Button href) from @duckbug/glass-ui.',
+                '`{{name}}` reloads the app behind the router: use useNavigation().navigate (or Button href) from @duckbugio/glass-ui.',
         },
     },
     defaultOptions: [],

@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/markdown: Markdown with highlighted code (needs react-markdown, remark-gfm
+// @duckbugio/glass-ui/markdown: Markdown with highlighted code (needs react-markdown, remark-gfm
 // and prismjs).
 export {Markdown, type MarkdownProps} from '../markdown/Markdown/Markdown';
 export {

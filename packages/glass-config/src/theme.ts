@@ -30,7 +30,7 @@ const mix = (accent: string, base: string, share: number) =>
 
 /**
  * The shell's canvas colours as hex: the values `--dg-shell-canvas` resolves to, and the same
- * pair `@duckbug/glass-shell`'s `canvasColors` returns (a test keeps the two equal).
+ * pair `@duckbugio/glass-shell`'s `canvasColors` returns (a test keeps the two equal).
  */
 export function canvasColors(theme?: GlassThemeInput): {light: string; dark: string} {
     const accent = theme?.accent ?? DEFAULT_ACCENT;

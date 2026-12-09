@@ -1,4 +1,4 @@
-import type {Dictionary} from '@duckbug/glass-intl';
+import type {Dictionary} from '@duckbugio/glass-intl';
 
 /** The shell's strings (registered under `glass.shell.`). */
 export const en: Dictionary = {

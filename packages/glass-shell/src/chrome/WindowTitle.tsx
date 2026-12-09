@@ -1,4 +1,4 @@
-import {WindowTitlebar} from '@duckbug/glass-ui/internal';
+import {WindowTitlebar} from '@duckbugio/glass-ui/internal';
 import {useLayoutEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useManifest, useScreen} from '../app/context';

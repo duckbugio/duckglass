@@ -10,7 +10,7 @@ const compile = (source: string) =>
         importers: [
             {
                 findFileUrl: (url) =>
-                    url.startsWith('@duckbug/')
+                    url.startsWith('@duckbugio/')
                         ? pathToFileURL(createRequire(import.meta.url).resolve(url))
                         : null,
             },

@@ -10,7 +10,7 @@ const sdk = vi.hoisted(() => ({
     whenNativeIdle: vi.fn(),
 }));
 vi.mock('@tauri-apps/api/core', () => ({isTauri: () => true}));
-vi.mock('@duckbug/glass-native', async (importOriginal) => ({
+vi.mock('@duckbugio/glass-native', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ...sdk,
 }));

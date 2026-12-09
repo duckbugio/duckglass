@@ -1,18 +1,18 @@
-# @duckbug/glass-config
+# @duckbugio/glass-config
 
 Lint, format, TypeScript and browser targets for apps and kits built on
 [duckglass](https://github.com/duckbugio/duckglass), with the kit's app guards as ESLint and
 Stylelint rules.
 
 ```sh
-npm install -D @duckbug/glass-config eslint prettier stylelint typescript
+npm install -D @duckbugio/glass-config eslint prettier stylelint typescript
 ```
 
 ## ESLint
 
 ```js
 // eslint.config.js
-import {app} from '@duckbug/glass-config/eslint';
+import {app} from '@duckbugio/glass-config/eslint';
 
 export default [{ignores: ['dist/**']}, ...app];
 ```
@@ -22,9 +22,9 @@ export default [{ignores: ['dist/**']}, ...app];
 | `base` | JS and TypeScript rules (type-aware through the project service; `*.config.ts` files lint without types, so they need not be in a tsconfig), `react-hooks/rules-of-hooks`, import rules (`import/…` from eslint-plugin-import-x), JSDoc, Prettier, no `eslint-disable`, no `max-lines` in `**/locales/**` |
 | `app` | `base` plus every `glass/*` guard and `react-hooks/exhaustive-deps` as an error (with `eslint-disable` banned, an effect that must not re-run on a value reads it through `useEffectEvent`) |
 | `kit` | `base` plus `glass/no-foreign-ui`, `glass/no-dom-instanceof` and a ban on router, data and state libraries (`react-router*`, `@tanstack/react-query`, `effector*`, `lottie-web`, `bem-cn-lite`); the other guards are off, since the kit implements what they forbid. `exhaustive-deps` is off: the kit omits dependencies on purpose (effects keyed to a sheet's identity, refs passed as props) |
-| `shell` | `kit` with `react-router*` allowed: for `@duckbug/glass-shell`, the one package that owns routing |
+| `shell` | `kit` with `react-router*` allowed: for `@duckbugio/glass-shell`, the one package that owns routing |
 
-Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
+Guards (`@duckbugio/glass-config/eslint-plugin`, prefix `glass/`):
 
 | Rule | Rejects |
 | --- | --- |
@@ -38,15 +38,15 @@ Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 | `no-literal-strings` | JSX text and string literals in `title`, `label`, `placeholder`, `description`, `text`, `aria-label`, `subtitle`, `message`, `caption` (props and object keys) with words in them; dictionary keys and punctuation pass; off in tests and `mock/` |
 | `no-chrome-styles` | in inline styles and CSS strings: `position: 'fixed'` (objects, `el.style.position`, `style="…"` in HTML strings), `env(safe-area-inset-*)`, `100vw`/`100dvh` and viewport arithmetic, reads of `--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`, raw colours on colour properties, `style.setProperty` and `style.cssText` |
 | `no-dom-building` | `innerHTML`/`outerHTML` assignments, `insertAdjacentHTML`, `document.createElement`, `document.write`, `dangerouslySetInnerHTML` |
-| `no-chrome-imports` | `@duckbug/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow`, `@duckbug/glass-ui/platform`: the kit and the shell own them; option `allow` |
+| `no-chrome-imports` | `@duckbugio/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow`, `@duckbugio/glass-ui/platform`: the kit and the shell own them; option `allow` |
 | `no-kit-classes` | class strings and selectors with `g-*` (Gravity UI), `dg-*` (the kit) or `db-*` (DuckBug's former kit) classes |
-| `no-kit-classname` | `className` or `style` on a component imported from `@duckbug/glass-*` (`<Card className>`, `<Flex style>`): space it with its props or wrap it in an element of the app |
+| `no-kit-classname` | `className` or `style` on a component imported from `@duckbugio/glass-*` (`<Card className>`, `<Flex style>`): space it with its props or wrap it in an element of the app |
 | `toolbar-children` | anything in the kit's `Toolbar` but `PageTabs`, `Filters`, `SearchField`, `ActionsMenu`, `SettingsButton`, `HelpButton`, `CreateButton` (inside conditions, fragments and `HeaderActionGroup` too) |
 
 ## Prettier
 
 ```json
-{"prettier": "@duckbug/glass-config/prettier"}
+{"prettier": "@duckbugio/glass-config/prettier"}
 ```
 
 4 spaces, single quotes, no bracket spacing, width 100, trailing commas: the same output as
@@ -56,7 +56,7 @@ Guards (`@duckbug/glass-config/eslint-plugin`, prefix `glass/`):
 
 ```js
 // stylelint.config.mjs
-export default {extends: ['@duckbug/glass-config/stylelint']};   // or /stylelint/kit
+export default {extends: ['@duckbugio/glass-config/stylelint']};   // or /stylelint/kit
 ```
 
 SCSS syntax, the rules of `@gravity-ui/stylelint-config` and Prettier, and `glass/*` guards:
@@ -82,7 +82,7 @@ seen by stylelint; `glass doctor` refuses any class, style, extra script or cont
 ## TypeScript
 
 ```json
-{"extends": "@duckbug/glass-config/tsconfig/app.json"}
+{"extends": "@duckbugio/glass-config/tsconfig/app.json"}
 ```
 
 `base.json` (strict, unused checks, bundler resolution, ES2022), `app.json` (DOM, React JSX,
@@ -91,7 +91,7 @@ resolution, React JSX, declarations only: a kit bundles its JavaScript and CSS w
 
 ## Browserslist
 
-`@duckbug/glass-config/browserslist` exports the query list for tools that take it in code (the
+`@duckbugio/glass-config/browserslist` exports the query list for tools that take it in code (the
 Vite preset does). Browserslist only `extends` packages named `browserslist-config-*`, so a
 `package.json` repeats the one query:
 
@@ -103,7 +103,7 @@ Vite preset does). Browserslist only `extends` packages named `browserslist-conf
 
 ```ts
 // vite.config.ts
-import {glass} from '@duckbug/glass-config/vite';
+import {glass} from '@duckbugio/glass-config/vite';
 import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 import theme from './src/theme.json';

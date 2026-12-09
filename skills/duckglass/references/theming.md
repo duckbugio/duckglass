@@ -46,7 +46,7 @@ An app's stylesheet is small: layout of its own content. When it needs a colour:
 
 ## Light and dark
 
-- The theme is `'system' | 'light' | 'dark'`, state in `@duckbug/glass-ui/appearance`
+- The theme is `'system' | 'light' | 'dark'`, state in `@duckbugio/glass-ui/appearance`
   (`useAppearance`, `setTheme`, `setLiquidGlass`). The shell applies it: the class on
   `<html>` is copied into every native sheet document, the macOS window follows.
 - A theme switch in settings calls `setTheme`; it does not add a class or a media
@@ -79,7 +79,7 @@ An app's stylesheet is small: layout of its own content. When it needs a colour:
 - Surfaces that carry native controls are not animated from app CSS at all
   (`native.md`, `performance.md`).
 - No large background blurs or diffuse shadows; structure is restrained surfaces and
-  thin separators (`divider-*` mixins from `@duckbug/glass-ui/scss`).
+  thin separators (`divider-*` mixins from `@duckbugio/glass-ui/scss`).
 
 ## Accessibility
 

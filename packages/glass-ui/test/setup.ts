@@ -33,5 +33,5 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 
 // Component tests read the kit's strings in every language; English is the default.
-const {createIntl} = await import('@duckbug/glass-intl');
+const {createIntl} = await import('@duckbugio/glass-intl');
 createIntl({languages: ['en', 'ru', 'de', 'es', 'fr', 'pt']}).setLanguage('en');

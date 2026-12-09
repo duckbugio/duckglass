@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import type {NavigationAction} from '@duckbug/glass-native';
+import type {NavigationAction} from '@duckbugio/glass-native';
 import {type NavigateOptions, useNavigation} from '../navigation/NavigationContext';
 
 /**

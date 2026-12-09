@@ -25,7 +25,7 @@ export const noDomBuilding = createRule<[], 'html' | 'create' | 'dangerous'>({
             html: '`{{name}}` builds DOM from an HTML string: render kit components in React instead.',
             create: '`{{name}}` builds DOM by hand: render kit components in React instead.',
             dangerous:
-                '`dangerouslySetInnerHTML` renders an HTML string: use kit components, or Markdown from @duckbug/glass-ui/markdown.',
+                '`dangerouslySetInnerHTML` renders an HTML string: use kit components, or Markdown from @duckbugio/glass-ui/markdown.',
         },
     },
     defaultOptions: [],

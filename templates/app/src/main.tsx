@@ -1,7 +1,7 @@
-import '@duckbug/glass-ui/styles.css';
-import '@duckbug/glass-shell/styles.css';
+import '@duckbugio/glass-ui/styles.css';
+import '@duckbugio/glass-shell/styles.css';
 
-import {createGlassApp} from '@duckbug/glass-shell';
+import {createGlassApp} from '@duckbugio/glass-shell';
 import {manifest} from './manifest';
 import {routes} from './routes';
 import theme from './theme.json';

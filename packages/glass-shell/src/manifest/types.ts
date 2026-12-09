@@ -1,6 +1,6 @@
-import type {GlassIcon} from '@duckbug/glass-icons';
-import type {NavigationItem} from '@duckbug/glass-native';
-import {type MenuItem} from '@duckbug/glass-ui';
+import type {GlassIcon} from '@duckbugio/glass-icons';
+import type {NavigationItem} from '@duckbugio/glass-native';
+import {type MenuItem} from '@duckbugio/glass-ui';
 import type {ComponentType, ReactNode} from 'react';
 import type {Location} from 'react-router';
 

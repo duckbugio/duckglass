@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {EmptyState, Switch, Text} from '@duckbug/glass-ui';
-import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbug/glass-ui/settings';
+import {t} from '@duckbugio/glass-intl';
+import {EmptyState, Switch, Text} from '@duckbugio/glass-ui';
+import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbugio/glass-ui/settings';
 import {useState} from 'react';
 import {useParams} from 'react-router';
 import {useUser} from '../../mock/session';

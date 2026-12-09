@@ -21,7 +21,7 @@ const sdk = vi.hoisted(() => ({
     whenNativeIdle: vi.fn(),
 }));
 vi.mock('@tauri-apps/api/core', () => ({isTauri: () => true}));
-vi.mock('@duckbug/glass-native', () => sdk);
+vi.mock('@duckbugio/glass-native', () => sdk);
 let iframe: HTMLIFrameElement;
 const extraFrames: HTMLIFrameElement[] = [];
 let target: Document;

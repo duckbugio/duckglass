@@ -1,7 +1,7 @@
-import {t} from '@duckbug/glass-intl';
-import {type SearchParamsUpdate, useSearchParamsHref} from '@duckbug/glass-shell';
-import {useNavigation} from '@duckbug/glass-ui';
-import {FILTER_ICONS, type FilterFacet} from '@duckbug/glass-ui/filters';
+import {t} from '@duckbugio/glass-intl';
+import {type SearchParamsUpdate, useSearchParamsHref} from '@duckbugio/glass-shell';
+import {useNavigation} from '@duckbugio/glass-ui';
+import {FILTER_ICONS, type FilterFacet} from '@duckbugio/glass-ui/filters';
 import {useEffect, useMemo} from 'react';
 import {useLocation} from 'react-router';
 import {scenario} from '../../mock/scenario';

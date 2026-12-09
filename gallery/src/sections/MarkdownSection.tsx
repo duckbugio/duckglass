@@ -1,4 +1,4 @@
-import {CodeBlock, Markdown} from '@duckbug/glass-ui/markdown';
+import {CodeBlock, Markdown} from '@duckbugio/glass-ui/markdown';
 
 import {Demo, Section} from '../Section';
 

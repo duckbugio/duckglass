@@ -1,6 +1,6 @@
 # The shell contract: manifest, routes, sheets
 
-Everything is imported from `@duckbug/glass-shell`. The model is the template's
+Everything is imported from `@duckbugio/glass-shell`. The model is the template's
 `templates/app/src/manifest.ts`, `routes.tsx` and `sections/invoices/sheets.ts`.
 
 ## Who owns what
@@ -103,7 +103,7 @@ export const routes: GlassRouteObject[] = [
 | Need | Use |
 | --- | --- |
 | A link (row, button, text) | `useSpaLinkProps()` from the shell: `<SettingsRow {...link('/settings/billing')} />`; or `href` on `Button`, `Link`, `SettingsRow` |
-| Go somewhere after an action | `useNavigation().navigate(href, {replace})` from `@duckbug/glass-ui` |
+| Go somewhere after an action | `useNavigation().navigate(href, {replace})` from `@duckbugio/glass-ui` |
 | A link that changes query parameters | `useSearchParamsHref()`, `buildSearchParamsHref()` |
 | Open, link or close a sheet | `useSheet(sheet).open(id)`, `.link(id)`, `.close()` |
 

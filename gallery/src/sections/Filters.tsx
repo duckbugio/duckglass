@@ -1,5 +1,5 @@
-import {icons} from '@duckbug/glass-icons';
-import {Button, Flex, Text} from '@duckbug/glass-ui';
+import {icons} from '@duckbugio/glass-icons';
+import {Button, Flex, Text} from '@duckbugio/glass-ui';
 import {
     CompactFiltersHeader,
     type DateRange,
@@ -18,7 +18,7 @@ import {
     type SavedShortcut,
     type UseSavedShortcuts,
     filterShortcuts,
-} from '@duckbug/glass-ui/filters';
+} from '@duckbugio/glass-ui/filters';
 import {useState} from 'react';
 
 import {Demo, Section} from '../Section';

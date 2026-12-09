@@ -1,7 +1,7 @@
 ---
 name: duckglass
 version: 0.1.0
-description: Build, change or audit the interface of a Tauri app made with the duckglass packages (@duckbug/glass-shell, glass-ui, glass-icons, glass-intl, glass-config) so it is right on macOS, iPhone, iPad, iPhone Duo and the web. Use when starting such an app from the template, adding a section, page, sheet, dialog, list, row, form, filter, menu, action or state, touching navigation, headers, tabs or Back, checking a screen against the guidelines ("what is wrong here", "audit this page"), or moving an existing app onto the kit. Read before editing any UI file of an app that depends on @duckbug/glass-*.
+description: Build, change or audit the interface of a Tauri app made with the duckglass packages (@duckbugio/glass-shell, glass-ui, glass-icons, glass-intl, glass-config) so it is right on macOS, iPhone, iPad, iPhone Duo and the web. Use when starting such an app from the template, adding a section, page, sheet, dialog, list, row, form, filter, menu, action or state, touching navigation, headers, tabs or Back, checking a screen against the guidelines ("what is wrong here", "audit this page"), or moving an existing app onto the kit. Read before editing any UI file of an app that depends on @duckbugio/glass-*.
 ---
 
 # duckglass
@@ -25,11 +25,11 @@ sample sections, or only installed the skill, read them at
 
 ## Rules that are not negotiable
 
-Each is checked by the `app` preset of `@duckbug/glass-config` (`npm run lint`) or by
+Each is checked by the `app` preset of `@duckbugio/glass-config` (`npm run lint`) or by
 `npx glass doctor` where a guard is named. A failing guard is fixed in the code, never
 waived: `eslint-disable` is banned.
 
-1. **Only the kit.** Every element is a component, token or mixin of `@duckbug/glass-*`,
+1. **Only the kit.** Every element is a component, token or mixin of `@duckbugio/glass-*`,
    imported from a package entry, never a deep path. No local button, field, tab strip,
    dialog, header, colour, radius or fade; no other UI or icon package. No `src/ui`,
    `src/components` or `src/shared/ui` folder of local pieces: a composition used twice
@@ -51,8 +51,8 @@ waived: `eslint-disable` is banned.
    `glass/no-kit-selectors`, `glass/no-kit-tokens`, `glass/no-spacing-only-classes`.
 4. **Never copy kit code.** Packages are installed at one version from the registry, the
    crate by its git tag. No vendored bundle, copied plugin, SDK or stylesheet, no
-   bundler alias into another checkout. The app never imports `@duckbug/glass-native`,
-   `@tauri-apps/api/window|webview` or `@duckbug/glass-ui/platform`. Guard:
+   bundler alias into another checkout. The app never imports `@duckbugio/glass-native`,
+   `@tauri-apps/api/window|webview` or `@duckbugio/glass-ui/platform`. Guard:
    `glass/no-chrome-imports`; `doctor` checks the packages, the crates' source and copies.
 5. **One component, every device.** The component owns its native presentation. A page
    never branches on platform, device, user agent or a width number; the sanctioned

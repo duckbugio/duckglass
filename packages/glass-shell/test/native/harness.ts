@@ -1,4 +1,4 @@
-import type {MountOptions} from '@duckbug/glass-native';
+import type {MountOptions} from '@duckbugio/glass-native';
 import type {RefObject} from 'react';
 
 type Call = [options: MountOptions, enabled: boolean, anchor: RefObject<HTMLElement | null>];

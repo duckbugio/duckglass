@@ -8,7 +8,7 @@
         "run",
         "dev",
         "-w",
-        "@duckbug/glass-gallery"
+        "@duckbugio/glass-gallery"
       ],
       "port": 5180
     },
@@ -19,7 +19,7 @@
         "run",
         "dev",
         "-w",
-        "@duckbug/glass-template"
+        "@duckbugio/glass-template"
       ],
       "port": 5173
     }

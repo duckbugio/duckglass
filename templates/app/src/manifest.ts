@@ -1,6 +1,6 @@
-import {icons} from '@duckbug/glass-icons';
-import {t} from '@duckbug/glass-intl';
-import {defineManifest} from '@duckbug/glass-shell';
+import {icons} from '@duckbugio/glass-icons';
+import {t} from '@duckbugio/glass-intl';
+import {defineManifest} from '@duckbugio/glass-shell';
 import {createElement} from 'react';
 import markUrl from './icons/mark.svg';
 import {signOut, useSessionRestoring, useSignedOut, useUser} from './mock/session';

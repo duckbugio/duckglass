@@ -1,10 +1,10 @@
-import {Dialog} from '@duckbug/glass-ui';
-import {beginOverlayPresentation} from '@duckbug/glass-ui/internal';
+import {Dialog} from '@duckbugio/glass-ui';
+import {beginOverlayPresentation} from '@duckbugio/glass-ui/internal';
 import {useState} from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it, vi} from 'vitest';
-import type {InputEvent} from '@duckbug/glass-native';
+import type {InputEvent} from '@duckbugio/glass-native';
 import {useIosBackSwipe} from './useIosBackSwipe';
 
 const native = vi.hoisted(() => ({
@@ -14,7 +14,7 @@ vi.mock('@tauri-apps/api/core', async (original) => ({
     ...(await original<Record<string, unknown>>()),
     isTauri: () => true,
 }));
-vi.mock('@duckbug/glass-native', async (original) => ({
+vi.mock('@duckbugio/glass-native', async (original) => ({
     ...(await original<Record<string, unknown>>()),
     onInput: async (listener: (event: InputEvent) => void) => {
         native.listener = listener;

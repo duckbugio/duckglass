@@ -1,4 +1,4 @@
-import {presentationFrame} from '@duckbug/glass-native';
+import {presentationFrame} from '@duckbugio/glass-native';
 import type {Geometry, Rect, Transform} from './mediaZoom';
 
 /** The elements the viewer moves, outside React. */

@@ -8,21 +8,21 @@ Entries (import from an entry, never a deep path):
 
 | Short | Import from |
 | --- | --- |
-| root | `@duckbug/glass-ui` |
-| page | `@duckbug/glass-ui/page` |
-| filters | `@duckbug/glass-ui/filters` |
-| settings | `@duckbug/glass-ui/settings` |
-| date | `@duckbug/glass-ui/date-picker` |
-| media | `@duckbug/glass-ui/media` |
-| markdown | `@duckbug/glass-ui/markdown` (peers `react-markdown`, `remark-gfm`, `prismjs`) |
-| appearance | `@duckbug/glass-ui/appearance` |
-| haptics | `@duckbug/glass-ui/haptics` |
-| shell | `@duckbug/glass-shell` |
-| icons | `@duckbug/glass-icons` |
-| intl | `@duckbug/glass-intl`, `/date`, `/number`, `/timezone` |
+| root | `@duckbugio/glass-ui` |
+| page | `@duckbugio/glass-ui/page` |
+| filters | `@duckbugio/glass-ui/filters` |
+| settings | `@duckbugio/glass-ui/settings` |
+| date | `@duckbugio/glass-ui/date-picker` |
+| media | `@duckbugio/glass-ui/media` |
+| markdown | `@duckbugio/glass-ui/markdown` (peers `react-markdown`, `remark-gfm`, `prismjs`) |
+| appearance | `@duckbugio/glass-ui/appearance` |
+| haptics | `@duckbugio/glass-ui/haptics` |
+| shell | `@duckbugio/glass-shell` |
+| icons | `@duckbugio/glass-icons` |
+| intl | `@duckbugio/glass-intl`, `/date`, `/number`, `/timezone` |
 
-Not for app code: `@duckbug/glass-ui/platform`, `@duckbug/glass-ui/internal`,
-`@duckbug/glass-native` (lint fails). `@duckbug/glass-ui/native` is for kit authors; an
+Not for app code: `@duckbugio/glass-ui/platform`, `@duckbugio/glass-ui/internal`,
+`@duckbugio/glass-native` (lint fails). `@duckbugio/glass-ui/native` is for kit authors; an
 app that seems to need it has found a kit gap: ask.
 
 ## Page and layout
@@ -36,7 +36,7 @@ app that seems to need it has found a kit gap: ask.
 | A settings hub or settings page | `SettingsHub` → `SettingsIdentity`, `SettingsGroup`, `SettingsRow` (settings) | A private column of nav rows, an own heading |
 | A settings page with side navigation on desktop | `PageContainer` + `SettingsSideStackLayout` + `SettingsNav*`, `SettingsSection`, `SectionHeader` (settings) | `SideMenuLayout` directly |
 | Layout primitives | `Flex`, `Box`, `Card`, `Divider` (root). `Flex gap` counts 4 px steps of the spacing scale (`gap={2}` is 8 px, `gap={4}` 16 px); a string is CSS as written | `div` with inline layout styles |
-| Scroll-edge fade, divider, scale in app SCSS | `@use '@duckbug/glass-ui/scss'`: `scroll-edge-*`, `divider-*`, `scale-*` | A hand-written `linear-gradient` mask or blur |
+| Scroll-edge fade, divider, scale in app SCSS | `@use '@duckbugio/glass-ui/scss'`: `scroll-edge-*`, `divider-*`, `scale-*` | A hand-written `linear-gradient` mask or blur |
 
 ## Toolbar and header
 

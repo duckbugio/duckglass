@@ -1,5 +1,5 @@
 {
-  "name": "@duckbug/glass-config",
+  "name": "@duckbugio/glass-config",
   "version": "0.1.0",
   "description": "ESLint, Prettier, Stylelint, TypeScript and Browserslist settings for apps and kits built on duckglass, with the kit's app-guard rules",
   "type": "module",

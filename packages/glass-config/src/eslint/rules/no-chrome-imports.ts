@@ -5,7 +5,7 @@ import {createRule, staticString} from './util.js';
 /** Modules that drive the window, the webview or native chrome, with what an app uses instead. */
 const CHROME_MODULES: Array<[RegExp, string]> = [
     [
-        /^@duckbug\/glass-native(\/|$)/,
+        /^@duckbugio\/glass-native(\/|$)/,
         'kit components and the shell: they own every call to the native-glass plugin',
     ],
     [
@@ -13,7 +13,7 @@ const CHROME_MODULES: Array<[RegExp, string]> = [
         'the shell: it owns the window, its title bar and the webview',
     ],
     [
-        /^@duckbug\/glass-ui\/platform$/,
+        /^@duckbugio\/glass-ui\/platform$/,
         'kit components and the shell: device facts are theirs, a page does not branch on them',
     ],
 ];

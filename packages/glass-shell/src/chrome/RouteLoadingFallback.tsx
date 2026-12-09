@@ -1,4 +1,4 @@
-import {DataFetchError, Loader, useLoadTimedOut} from '@duckbug/glass-ui';
+import {DataFetchError, Loader, useLoadTimedOut} from '@duckbugio/glass-ui';
 import type {FC, ReactNode} from 'react';
 import {t as kit} from '../kitStrings';
 

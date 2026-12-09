@@ -55,8 +55,8 @@ the installed tag; the app's folder then holds its own captures.
 
 ## Policy
 
-- **Only the kit.** Every element is a component, token or mixin of `@duckbug/glass-*`.
-  The gates are the `app` presets of `@duckbug/glass-config` and `npx glass doctor`;
+- **Only the kit.** Every element is a component, token or mixin of `@duckbugio/glass-*`.
+  The gates are the `app` presets of `@duckbugio/glass-config` and `npx glass doctor`;
   neither is waived.
 - **New components**: the agent may propose one, never slip one in. It shows the need,
   the nearest kit piece and why it cannot do the job, and a single-purpose proposal.

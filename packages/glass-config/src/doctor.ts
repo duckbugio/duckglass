@@ -56,7 +56,7 @@ export function lockPackages(
 }
 
 const DEPENDENCIES = ['glass-shell', 'glass-ui', 'glass-icons', 'glass-intl'].map(
-    (name) => `@duckbug/${name}`,
+    (name) => `@duckbugio/${name}`,
 );
 
 /** The npm packages of the stack, from the registry's names, at one version with the crate. */
@@ -64,19 +64,19 @@ function checkVersions(root: string, app: PackageJson, lock: string | null): Doc
     const problems = DEPENDENCIES.filter((name) => !app.dependencies?.[name]).map(
         (name) => `${name} must be a dependency`,
     );
-    if (!app.devDependencies?.['@duckbug/glass-config'])
-        problems.push('@duckbug/glass-config must be a devDependency');
+    if (!app.devDependencies?.['@duckbugio/glass-config'])
+        problems.push('@duckbugio/glass-config must be a devDependency');
     if (
-        app.dependencies?.['@duckbug/glass-native'] ||
-        app.devDependencies?.['@duckbug/glass-native']
+        app.dependencies?.['@duckbugio/glass-native'] ||
+        app.devDependencies?.['@duckbugio/glass-native']
     )
-        problems.push('@duckbug/glass-native comes with @duckbug/glass-ui: do not list it');
+        problems.push('@duckbugio/glass-native comes with @duckbugio/glass-ui: do not list it');
     if (problems.length) return fail('versions', problems.join('; '));
     const names = Object.keys({...app.dependencies, ...app.devDependencies}).filter((name) =>
-        name.startsWith('@duckbug/glass-'),
+        name.startsWith('@duckbugio/glass-'),
     );
     const versions = new Map<string, string>();
-    for (const name of [...names, '@duckbug/glass-native']) {
+    for (const name of [...names, '@duckbugio/glass-native']) {
         const found = installed(root, name);
         if (found?.version) versions.set(name, found.version);
         else if (names.includes(name)) return fail('versions', `${name} is not installed`);
@@ -330,6 +330,6 @@ export function doctor(
         checkKitTodos(root),
         checkReferences(root, monorepo),
         checkRowMenus(root),
-        checkSkill(root, installed(root, '@duckbug/glass-shell')?.version, monorepo),
+        checkSkill(root, installed(root, '@duckbugio/glass-shell')?.version, monorepo),
     ];
 }

@@ -72,7 +72,7 @@
       "exclude": [],
       "excludeSections": [],
       "fixture": "src/mock/session.ts",
-      "notes": "Reached by signing out from the account menu. StandalonePage frame from @duckbug/glass-shell.",
+      "notes": "Reached by signing out from the account menu. StandalonePage frame from @duckbugio/glass-shell.",
       "knownDefects": []
     }
   ],

@@ -29,7 +29,7 @@ Top to bottom. Nothing else stands between these regions.
 
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |
-| 1 | Frame | `Page` → `Toolbar` → `ScrollArea` → `PageContent` (`@duckbug/glass-ui/page`) | One toolbar outside the scroll owner, one scroll owner |
+| 1 | Frame | `Page` → `Toolbar` → `ScrollArea` → `PageContent` (`@duckbugio/glass-ui/page`) | One toolbar outside the scroll owner, one scroll owner |
 | 2 | Title | `useHeaderTitle(title, subtitle?)` | The section title; a live status line as the subtitle ("3 due") |
 | 3 | Toolbar, leading | `PageTabs` first when the section has views (`/page`), then `Filters facets onClear` (`/filters`), shortcuts in its `leading` | The section's views, then its facets, each declared once |
 | 4 | Toolbar, trailing | `SearchField`, `ActionsMenu`, `SettingsButton`, `CreateButton` | Search, section actions, section settings, create last. Only the ones the section has |

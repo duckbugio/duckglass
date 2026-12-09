@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {render} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
 import {Icon} from '../core/primitives';

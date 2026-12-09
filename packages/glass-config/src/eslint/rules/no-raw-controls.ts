@@ -80,8 +80,8 @@ export const noRawControls = createRule<Options, 'element' | 'role' | 'handler'>
             },
         ],
         messages: {
-            element: 'Use {{replacement}} from @duckbug/glass-ui instead of a raw <{{name}}>.',
-            role: 'Use {{replacement}} from @duckbug/glass-ui instead of role="{{name}}".',
+            element: 'Use {{replacement}} from @duckbugio/glass-ui instead of a raw <{{name}}>.',
+            role: 'Use {{replacement}} from @duckbugio/glass-ui instead of role="{{name}}".',
             handler:
                 '{{name}} on a <{{element}}> makes a control the kit does not know: use Button, IconButton or Pressable.',
         },

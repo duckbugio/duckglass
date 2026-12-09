@@ -1,4 +1,4 @@
-import {Avatar, Button, Flex, Icon, type IconData, Switch, Text} from '@duckbug/glass-ui';
+import {Avatar, Button, Flex, Icon, type IconData, Switch, Text} from '@duckbugio/glass-ui';
 import {
     PageContainer,
     SectionHeader,
@@ -11,7 +11,7 @@ import {
     SettingsSection,
     SettingsSideStackLayout,
     SideMenuLayout,
-} from '@duckbug/glass-ui/settings';
+} from '@duckbugio/glass-ui/settings';
 import {useState} from 'react';
 
 import {InfoIcon, LockIcon, PersonIcon} from '../icons';

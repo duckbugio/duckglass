@@ -10,19 +10,19 @@
     "skill": "duckglass",
     "doc": null,
     "paths": [
-      "node_modules/@duckbug/glass-ui",
-      "node_modules/@duckbug/glass-shell"
+      "node_modules/@duckbugio/glass-ui",
+      "node_modules/@duckbugio/glass-shell"
     ],
     "importPrefixes": [
-      "@duckbug/glass-ui",
-      "@duckbug/glass-shell",
-      "@duckbug/glass-intl"
+      "@duckbugio/glass-ui",
+      "@duckbugio/glass-shell",
+      "@duckbugio/glass-intl"
     ],
     "gallery": null
   },
   "icons": {
     "importPrefixes": [
-      "@duckbug/glass-icons",
+      "@duckbugio/glass-icons",
       "src/icons"
     ],
     "itemIconProp": "icon",

@@ -23,16 +23,16 @@ the platform or reads a safe area. The shell places chrome; a page only register
 
 ```text
 crates/
-  tauri-plugin-native-glass/     Rust + ObjC/Swift plugin; also the npm package @duckbug/glass-native
+  tauri-plugin-native-glass/     Rust + ObjC/Swift plugin; also the npm package @duckbugio/glass-native
                                  (plugin guest SDK: api, react adapter, presentations, scroll-edge.scss)
   wry/                           the patched wry (section 9)
   wry-protocol-check/            macOS regression of the wry patch (not published)
 packages/
-  glass-intl/     @duckbug/glass-intl     i18n runtime, plurals, dates, numbers, time zones
-  glass-icons/    @duckbug/glass-icons    icon set: SVG data + SF Symbol per icon
-  glass-ui/       @duckbug/glass-ui       React kit: tokens, styles, components, native-glass hooks
-  glass-shell/    @duckbug/glass-shell    app shell, section manifest, react-router integration
-  glass-config/   @duckbug/glass-config   eslint, prettier, stylelint, tsconfig, browserslist, vite preset
+  glass-intl/     @duckbugio/glass-intl     i18n runtime, plurals, dates, numbers, time zones
+  glass-icons/    @duckbugio/glass-icons    icon set: SVG data + SF Symbol per icon
+  glass-ui/       @duckbugio/glass-ui       React kit: tokens, styles, components, native-glass hooks
+  glass-shell/    @duckbugio/glass-shell    app shell, section manifest, react-router integration
+  glass-config/   @duckbugio/glass-config   eslint, prettier, stylelint, tsconfig, browserslist, vite preset
 templates/
   app/                           starter Tauri app: shell + two sections + settings, runs on every device
     design/                      its duckscreen project config, complete, with the reference captures
@@ -43,7 +43,7 @@ gallery/                         the component catalogue app (every component, e
 docs/
 ```
 
-`@duckbug/glass-native` is published from the crate folder itself: its `package.json`
+`@duckbugio/glass-native` is published from the crate folder itself: its `package.json`
 ships `guest-js/` and `styles/`, and the folder is an npm workspace of the root, so there is
 one source and no `packages/glass-native` copy or link. The root `Cargo.toml` is a workspace
 of the plugin and the wry check; it patches `wry` to `crates/wry` and its `Cargo.lock` pins the
@@ -84,14 +84,14 @@ peers of the `/markdown` entry. Removed during extraction: Gravity packages, `ef
 - Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the
   consumer needs no build step beyond its own Vite.
 
-## 3. `@duckbug/glass-ui`: the React kit
+## 3. `@duckbugio/glass-ui`: the React kit
 
 One package, entry points by need. A consumer imports from an entry, never from a deep
 path.
 
 | Entry | Holds |
 | --- | --- |
-| `@duckbug/glass-ui` | primitives, controls, overlays, menus, lists, states |
+| `@duckbugio/glass-ui` | primitives, controls, overlays, menus, lists, states |
 | `/page` | page frame, toolbar, search, header actions, detail sheet |
 | `/filters` | facets, filter strip, filter sheet, shortcuts |
 | `/settings` | settings hub, rows, groups, sections |
@@ -224,7 +224,7 @@ Where the kit differs from the plan above:
   bundle (`page`, `media`, `appearance`, ...) is imported by its `index`, or apps with
   `allowJs` resolve the declaration to the JS bundle; stylesheets are imported by
   components, because the library build drops re-export-only modules with their CSS.
-- **Gallery.** `gallery/` (workspace `@duckbug/glass-gallery`, port 5180,
+- **Gallery.** `gallery/` (workspace `@duckbugio/glass-gallery`, port 5180,
   `.claude/launch.json`) renders the built kit with theme, Liquid Glass and language
   switches; `?theme=light|dark` pins the theme. Checked at 1280 and 390 in both themes with
   a clean console.
@@ -244,7 +244,7 @@ Changes after the review of step 2, and the deviations it asked to record:
 
   This also fixes the ported bug where `HeaderActionButton` always drew `plus`. A component
   icon with no symbol still falls back to `plus`.
-- **Entries.** `@duckbug/glass-ui/internal` holds the `Mobile*` contexts, providers, toolbar
+- **Entries.** `@duckbugio/glass-ui/internal` holds the `Mobile*` contexts, providers, toolbar
   targets, `BackUnderlay`, `WindowTitlebar` and the overlay-stack and surface-motion
   primitives. Only `glass-shell` imports it.
 
@@ -308,7 +308,7 @@ Changes after the review of step 2, and the deviations it asked to record:
   codemod are in `glass-config/codemods/MANUAL-EDITS.md`. The last product selectors in
   `glass-shell`'s `_shell.scss` went in the step 3 review follow-ups (`data-dg-fixed-content`).
 
-## 4. `@duckbug/glass-shell`: the app shell
+## 4. `@duckbugio/glass-shell`: the app shell
 
 The piece the first consumer lacked. It is `widgets/Layout` with every product concept
 replaced by a manifest. It owns, on every device:
@@ -466,10 +466,10 @@ for navigation. `glass-config`'s lint rules fail on each of these outside the ki
 
 Where the shell differs from the plan above:
 
-- **Package.** `@duckbug/glass-shell` depends on `glass-ui`, `glass-native` and
+- **Package.** `@duckbugio/glass-shell` depends on `glass-ui`, `glass-native` and
   `glass-icons`; `glass-intl`, `react-router` 7, React 19 and `@tauri-apps/api` are peers.
   Vite builds `dist/index.js` and `dist/styles.css` (the app imports
-  `@duckbug/glass-shell/styles.css` beside the kit's); its SCSS reads the kit's partials
+  `@duckbugio/glass-shell/styles.css` beside the kit's); its SCSS reads the kit's partials
   from `glass-ui/src/styles` at build time. Root `workspaces` are listed in build order
   (the shell after the kit). Lint uses the new `shell` preset of `glass-config`: `kit`
   without the router ban (the root `eslint.config.js` applies its import rule to
@@ -650,7 +650,7 @@ plan above:
 
 ### Step 4 as built (2026-12-08)
 
-`templates/app` (workspace `@duckbug/glass-template`, product "Billing", bundle id
+`templates/app` (workspace `@duckbugio/glass-template`, product "Billing", bundle id
 `io.duckbug.glass.template`) is the app an agent copies. It imports only public entries;
 `npx glass doctor` passes on it.
 
@@ -822,7 +822,7 @@ t('invoices.title'); countText('invoices.count', 3);   // .one/.few/.many/.other
   `intl.registerDefaults(language, dictionary)` in every shipped language (`/date`
   registers `glass.datetime.*`); the app registers its own with `register` and wins on any
   shared key, so it may override a `glass.*` key. Dictionaries load per language as
-  chunks. `@duckbug/glass-intl/testing` exports `checkParity`, which checks key and
+  chunks. `@duckbugio/glass-intl/testing` exports `checkParity`, which checks key and
   parameter parity across an app's languages.
 - Message semantics match `@gravity-ui/i18n` 1.8: `{{param}}`, `$t{key}`
   references one level deep, legacy plural arrays, and an empty form falling back to
@@ -878,7 +878,7 @@ the `glass doctor` command (section 8).
 - Presets: `app` turns every guard on as an error; `kit` keeps only the ones that apply
   inside a UI kit (`no-foreign-ui`, `no-dom-instanceof`, the router/data/state import ban;
   in stylelint, hover media and font-size units). The
-  guards ship as `@duckbug/glass-config/eslint-plugin` (namespace `glass/`) and
+  guards ship as `@duckbugio/glass-config/eslint-plugin` (namespace `glass/`) and
   `/stylelint-plugin`.
 - React linting is `eslint-plugin-react-hooks`, which DuckBug did not have: its Gravity
   config carried neither `eslint-plugin-react` nor `eslint-plugin-react-hooks`, so nothing
@@ -890,26 +890,26 @@ the `glass doctor` command (section 8).
   passed as props), and a warning that can never be fixed or waived is noise.
 - Guards are named by what they protect: no raw controls (`<input type="file|hidden">`
   exempt), no DOM building (`innerHTML`, `document.createElement`, `dangerouslySetInnerHTML`),
-  no chrome imports (`@duckbug/glass-native`, `@tauri-apps/api/window|webview`,
-  `@duckbug/glass-ui/platform`), no kit classes (`g-*`, `dg-*`, `db-*` in strings and
+  no chrome imports (`@duckbugio/glass-native`, `@tauri-apps/api/window|webview`,
+  `@duckbugio/glass-ui/platform`), no kit classes (`g-*`, `dg-*`, `db-*` in strings and
   selectors), no kit tokens (`--g-*`, `--db-*`, reads of `--dg-safe|nav|native-*`,
   declarations of `--dg-*` other than `--dg-accent[-dark]`), no history calls, and platform
   checks flagged by their sources (navigator facts, `__TAURI*__`, the OS plugin, pointer and
   width media, `innerWidth < N`, own detectors), not by names: the kit's own API such as
   `useLayoutMedia().isMobile` is the sanctioned answer.
-- `@duckbug/glass-ui/platform` is for the kit and the shell; apps do not import it (the
+- `@duckbugio/glass-ui/platform` is for the kit and the shell; apps do not import it (the
   `no-chrome-imports` guard), as section 1 says a page never branches on the platform.
 - `index.html` is linted by stylelint through `postcss-html` (style blocks and attributes);
   `glass doctor` adds the check of `class` attributes in a page with no style.
 - Browserslist refuses `extends` for packages not named `browserslist-config-*`, so the
-  query is exported as an array (`@duckbug/glass-config/browserslist`) and the README
+  query is exported as an array (`@duckbugio/glass-config/browserslist`) and the README
   shows the one-line query to copy into `package.json`.
 - `glass()`, `glass doctor` and `glass native` landed with step 4 (section 4, "Step 4 as built").
 
 ## 6. Theming
 
 - **Tokens** are CSS custom properties with the `--dg-` prefix, declared by
-  `@duckbug/glass-ui/styles.css` for light and dark. Classes are `dg-*`.
+  `@duckbugio/glass-ui/styles.css` for light and dark. Classes are `dg-*`.
 - **Brand is one input**: `--dg-accent` (optionally `--dg-accent-dark`). The kit derives
   the ramp, text-on-accent, the active filter tint and the focus ring with `color-mix()`;
   `createGlassApp({theme: {accent}})` sets it before first paint and passes the same
@@ -1024,8 +1024,9 @@ moves the task registry to the configuration owner: three files, public APIs onl
 ## 10. Owner decisions (2026-12-08)
 
 - Public repo `duckbugio/duckglass`, MIT; DuckBug switches to it; Gravity removed entirely.
-- npm: the owner creates the `@duckbug` org on npmjs and a CI publish token; packages are
-  public there.
+- npm: the packages are public under the `@duckbugio` scope (the npm org `duckbugio`; owner
+  decision 2026-12-09, because `@duckbug` was taken). `@duckbug` may be transferred later;
+  there is no plan to switch back now.
 - Icons: Lucide drawings (ISC, in `NOTICE`) plus own drawings; SF Symbols as native fallback.
 - Kit strings in six languages: en, ru, de, es, fr, pt.
 - Short public names (table in section 3).

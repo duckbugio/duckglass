@@ -13,8 +13,8 @@ is something to look for and delete; none is something to keep "until later".
 | --- | --- | --- |
 | The native plugin copied into the app, already drifting from its source | No install path | The crate by git tag (`start-app.md`); `doctor` compares versions |
 | The plugin's JS SDK copied into `src` | Pages called native themselves | Nothing: the app never calls it. `glass/no-chrome-imports` |
-| A 1.6 MB vendor bundle built from another product's checkout through a bundler alias, plus a copied 493 KB stylesheet | No published packages | `@duckbug/glass-*` from the registry, with compiled CSS and tree-shakeable entries |
-| Another UI kit's components and icons re-exported for pages | The kit had gaps then | Kit components for every one of them (`components.md`): `Checkbox`, `Card`, `Progress`, `TextInput`, `Select`; icons from `@duckbug/glass-icons`. `glass/no-foreign-ui` |
+| A 1.6 MB vendor bundle built from another product's checkout through a bundler alias, plus a copied 493 KB stylesheet | No published packages | `@duckbugio/glass-*` from the registry, with compiled CSS and tree-shakeable entries |
+| Another UI kit's components and icons re-exported for pages | The kit had gaps then | Kit components for every one of them (`components.md`): `Checkbox`, `Card`, `Progress`, `TextInput`, `Select`; icons from `@duckbugio/glass-icons`. `glass/no-foreign-ui` |
 | Shell pieces (top bar, bottom navigation) imported one by one and assembled by hand | There was no app shell | `createGlassApp` with a manifest; those pieces are not exported |
 | Pages in vanilla JS with `innerHTML`, React "islands" from one 1400-line file | No page model | React pages, one file per page, `Page` → `Toolbar` → `ScrollArea`. `glass/no-dom-building` |
 | Own Back-swipe and native-chrome scripts | No router integration | `manifest.route({parent})`; the shell owns the gesture. `glass/no-navigation-handlers` |
@@ -98,7 +98,7 @@ Do it in this order. Each step leaves the app running.
 | A settings page of fields | `SettingsHub` → `SettingsGroup` → rows (`blueprints/settings-form-sheet.md`) |
 | A spinner, "no data", an error text | Skeleton, `EmptyState`, `DataFetchError` (`states.md`) |
 | A toast library | `useToaster` |
-| An i18n library, a date library | `@duckbug/glass-intl` and `/date` |
+| An i18n library, a date library | `@duckbugio/glass-intl` and `/date` |
 | CSS variables of the app's palette | `theme.accent`; tokens |
 | A platform check | Nothing; or `useLayoutMedia` / `useTabletLayout` for the app's own content |
 

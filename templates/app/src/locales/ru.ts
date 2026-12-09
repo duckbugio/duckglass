@@ -1,4 +1,4 @@
-import type {Dictionary} from '@duckbug/glass-intl';
+import type {Dictionary} from '@duckbugio/glass-intl';
 
 /** Строки приложения на русском: те же ключи, что в en.ts. */
 const ru: Dictionary = {

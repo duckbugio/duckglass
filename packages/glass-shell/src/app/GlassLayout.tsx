@@ -8,9 +8,9 @@ import {
     getCompactMediaQuery,
     useAppStarting,
     useMediaQuery,
-} from '@duckbug/glass-ui';
-import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbug/glass-ui/internal';
-import {HeaderTitleContext} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui';
+import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
+import {HeaderTitleContext} from '@duckbugio/glass-ui/page';
 import {type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {

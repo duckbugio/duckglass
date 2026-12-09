@@ -20,7 +20,7 @@ const PLATFORM_NAME =
 const PLATFORM_MODULES = new Set(['@tauri-apps/plugin-os']);
 
 /** The kit's own modules: what they export is the sanctioned answer, not a platform source. */
-const KIT_MODULE = /^@duckbug\/glass-(ui|shell)(\/|$)/;
+const KIT_MODULE = /^@duckbugio\/glass-(ui|shell)(\/|$)/;
 
 /** Media features that tell the device apart: pointer, hover, width and display mode. */
 const DEVICE_MEDIA =

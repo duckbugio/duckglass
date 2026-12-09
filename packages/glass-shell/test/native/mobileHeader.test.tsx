@@ -1,8 +1,8 @@
 // Ported from DuckBug's WorkspaceMobileHeader.test.tsx: the phone header's leading control and
 // its swipe, on the web and as the native glass Back.
-import {icons} from '@duckbug/glass-icons';
-import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
-import {useHeaderLead} from '@duckbug/glass-ui/page';
+import {icons} from '@duckbugio/glass-icons';
+import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
+import {useHeaderLead} from '@duckbugio/glass-ui/page';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import type {ComponentProps} from 'react';
 import {MemoryRouter} from 'react-router';
@@ -11,13 +11,13 @@ import {MobileHeader} from '../../src/chrome/MobileHeader';
 import {native} from './harness';
 
 const navigator = vi.hoisted(() => ({navigate: vi.fn()}));
-vi.mock('@duckbug/glass-native/react', async (original) =>
+vi.mock('@duckbugio/glass-native/react', async (original) =>
     (await import('./harness')).mockNativeReact(original),
 );
-vi.mock('@duckbug/glass-native', async (original) =>
+vi.mock('@duckbugio/glass-native', async (original) =>
     (await import('./harness')).mockNativeBridge(original),
 );
-vi.mock('@duckbug/glass-ui/native', async (original) => ({
+vi.mock('@duckbugio/glass-ui/native', async (original) => ({
     ...(await original<Record<string, unknown>>()),
     useNativeGlassNavigate: () => navigator.navigate,
 }));

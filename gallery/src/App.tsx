@@ -1,4 +1,4 @@
-import {intl} from '@duckbug/glass-intl';
+import {intl} from '@duckbugio/glass-intl';
 import {
     COMPACT_MAX_WIDTH_PX,
     LayoutMediaProvider,
@@ -11,7 +11,7 @@ import {
     ToasterProvider,
     createNavigation,
     useMediaQuery,
-} from '@duckbug/glass-ui';
+} from '@duckbugio/glass-ui';
 import {
     type ThemePreference,
     applyTheme,
@@ -19,7 +19,7 @@ import {
     setTheme,
     useAppearance,
     useResolvedTheme,
-} from '@duckbug/glass-ui/appearance';
+} from '@duckbugio/glass-ui/appearance';
 import {useLayoutEffect, useState} from 'react';
 
 import {Controls} from './sections/Controls';

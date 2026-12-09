@@ -1,7 +1,7 @@
 import {afterEach, expect, it, vi} from 'vitest';
 
 const native = vi.hoisted(() => ({setTint: vi.fn()}));
-vi.mock('@duckbug/glass-native', async (importOriginal) => ({
+vi.mock('@duckbugio/glass-native', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     setTint: native.setTint,
 }));
@@ -26,7 +26,7 @@ it('leaves the kit default and clears the native tint without an accent', () => 
 
 it('computes the same canvas as the Vite preset and glass native', async () => {
     const {canvasColors} = await import('../src');
-    const preset = await import('@duckbug/glass-config/vite');
+    const preset = await import('@duckbugio/glass-config/vite');
     for (const theme of [
         undefined,
         {accent: '#1f8a70'},

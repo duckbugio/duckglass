@@ -4,7 +4,7 @@ import {createRule} from './util.js';
 
 /** What moves the person somewhere, with what the kit offers instead. */
 const BANNED: Record<string, string> = {
-    useNavigate: 'useNavigation().navigate from @duckbug/glass-ui',
+    useNavigate: 'useNavigation().navigate from @duckbugio/glass-ui',
     Link: 'useLinkProps, Button href or a sheet link from the kit',
     NavLink: 'the manifest (sections draw their own navigation)',
     Navigate: 'a route `parent` or useNavigation().navigate',

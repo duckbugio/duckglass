@@ -16,7 +16,7 @@ Blocks: `../feedback.md`, `../copy.md`.
 
 ## Anatomy
 
-All from `@duckbug/glass-ui`.
+All from `@duckbugio/glass-ui`.
 
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |

@@ -1,5 +1,5 @@
 import {useMemo, useRef, useState} from 'react';
-import type {MountOptions} from '@duckbug/glass-native';
+import type {MountOptions} from '@duckbugio/glass-native';
 import {useNativeSheet} from '../native/NativePresentation';
 import {createNativeSearchRevision} from '../page/SearchField/nativeSearchRevision';
 import {useNativeGlassId} from '../native/useNativeGlassId';

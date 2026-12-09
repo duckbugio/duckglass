@@ -1,9 +1,9 @@
 import {act, renderHook, waitFor} from '@testing-library/react';
 import {beforeEach, expect, it, vi} from 'vitest';
-import {getCapabilities} from '@duckbug/glass-native';
+import {getCapabilities} from '@duckbugio/glass-native';
 import {useNativeGlassSupport} from './useNativeGlassSupport';
 
-vi.mock('@duckbug/glass-native', () => ({getCapabilities: vi.fn()}));
+vi.mock('@duckbugio/glass-native', () => ({getCapabilities: vi.fn()}));
 vi.mock('../platform/isTauriShell', () => ({isTauriShell: () => true}));
 
 beforeEach(() => vi.resetAllMocks());

@@ -20,7 +20,7 @@ Blocks: `../chrome.md`, `../shell.md`, `../states.md`, `../icons.md`.
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |
 | 1 | Section | A manifest section with `dockSearch: false` (no list to search); the account's hub is `account.path` with `section: ACCOUNT_ID` | The hub is a root: Menu on compact layouts |
-| 2 | Hub | `SettingsHub` (`@duckbug/glass-ui/settings`) | The page; it brings its own scroll and gutters |
+| 2 | Hub | `SettingsHub` (`@duckbugio/glass-ui/settings`) | The page; it brings its own scroll and gutters |
 | 3 | Identity (optional) | `SettingsIdentity name subtitle` | On top, where the hub is about a person or a workspace |
 | 4 | Groups | `SettingsGroup title hint` | Related destinations; a title only when the rows do not say what the group is |
 | 5 | Rows | `SettingsRow left right href` with `{...link(href)}` from `useSpaLinkProps()` | Icon, name, at most one summary line, the current value or "Off" as plain secondary text, chevron |

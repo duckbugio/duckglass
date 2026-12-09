@@ -1,5 +1,5 @@
 import {type RefObject, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {declareMotionProperties, syncNavigationPresentation} from '@duckbug/glass-native';
+import {declareMotionProperties, syncNavigationPresentation} from '@duckbugio/glass-native';
 import {
     LAYER_SPRING_RESPONSE,
     type SpringHandle,

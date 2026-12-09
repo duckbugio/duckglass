@@ -20,7 +20,7 @@ record or a tint passed in makes it another component: load the record instead.
 
 ## Which list
 
-| Shape | Component (`@duckbug/glass-ui`) |
+| Shape | Component (`@duckbugio/glass-ui`) |
 | --- | --- |
 | Records with a status that people open one at a time | `RecordList items renderItem rowLink activeId footer` with `RecordItem title trailing` and the meta line as children: `rowLink={(item) => sheet.link(item.id)}` makes each row a real link, `activeId={sheet.id}` marks the open one, `footer={<InfiniteListFooter …/>}` loads the next page. `onOpen` only for a row that opens no address |
 | Columns, selection, bulk actions | `TableSelection` / `CardTable` with `useTableSelection` |
@@ -48,7 +48,7 @@ Groups (by date, by owner) use the list's own group header, not a local heading.
   dotted pill in a row, no badge for an ordinary outcome ("Completed"): a muted check,
   a red cross, a muted stop for what the user ended.
 - **Each fact once.** A status mark and a progress line do not both say "done".
-- **One date format in a list.** Only through `@duckbug/glass-intl/date`.
+- **One date format in a list.** Only through `@duckbugio/glass-intl/date`.
 - **Long text**: the title gets `min-width: 0` and ellipsizes or wraps; controls are
   `flex: none`.
 - **Fixed boxes** for avatars, state icons and counters; the slot exists when empty.

@@ -39,5 +39,5 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 
 // The shell's and the kit's strings, in English.
-const {createIntl} = await import('@duckbug/glass-intl');
+const {createIntl} = await import('@duckbugio/glass-intl');
 createIntl({languages: ['en', 'ru', 'de', 'es', 'fr', 'pt']}).setLanguage('en');

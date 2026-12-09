@@ -1,5 +1,5 @@
-import {t} from '@duckbug/glass-intl';
-import {Text} from '@duckbug/glass-ui';
+import {t} from '@duckbugio/glass-intl';
+import {Text} from '@duckbugio/glass-ui';
 import {useInvoiceSummary} from '../invoices/data';
 
 /** The sidebar's footer extra (desktop web and macOS only): the plan, above the account. */

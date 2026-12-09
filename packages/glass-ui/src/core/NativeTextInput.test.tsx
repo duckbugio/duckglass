@@ -1,5 +1,5 @@
 import {render, screen} from '@testing-library/react';
-import type {MountOptions} from '@duckbug/glass-native';
+import type {MountOptions} from '@duckbugio/glass-native';
 import {expect, it, vi} from 'vitest';
 import {NativeTextInput} from './NativeTextInput';
 

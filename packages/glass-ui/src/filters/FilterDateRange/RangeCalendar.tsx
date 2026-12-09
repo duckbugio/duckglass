@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ChevronLeft, ChevronRight} from '../../lib/icons';
 import {t} from '../../intl';
-import {dateTime} from '@duckbug/glass-intl/date';
+import {dateTime} from '@duckbugio/glass-intl/date';
 import {type DateRange, dateLabel, dayKey, monthDays, rangeForDays} from './calendar';
 
 type Props = DateRange & {onChange: (range: DateRange) => void};

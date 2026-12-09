@@ -15,7 +15,7 @@ export const DialogTitleContext = createContext<
 >(undefined);
 import {Button} from './controls';
 import {joinClassNames} from './primitives';
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {ArrowLeft, ChevronDown, X} from '../lib/icons';
 import {IconButton} from './Button';
 import {DialogSheetContext} from './dialogSheetContext';

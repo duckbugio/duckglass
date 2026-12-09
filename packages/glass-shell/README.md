@@ -1,4 +1,4 @@
-# @duckbug/glass-shell
+# @duckbugio/glass-shell
 
 The app shell of [duckglass](https://github.com/duckbugio/duckglass): an app is a manifest
 and react-router routes; the shell draws the chrome of every device from them (macOS
@@ -6,9 +6,9 @@ titlebar and resizable sidebar, iPhone header, tab bar, drawer and interactive B
 iPad sidebar and page sheets, web) and owns the providers around the pages.
 
 ```tsx
-import '@duckbug/glass-ui/styles.css';
-import '@duckbug/glass-shell/styles.css';
-import {createGlassApp} from '@duckbug/glass-shell';
+import '@duckbugio/glass-ui/styles.css';
+import '@duckbugio/glass-shell/styles.css';
+import {createGlassApp} from '@duckbugio/glass-shell';
 
 createGlassApp({
     manifest,                                   // sections, groups, home, account

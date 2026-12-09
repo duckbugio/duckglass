@@ -1,10 +1,10 @@
-import {declareMotionProperties, syncNavigationPresentation} from '@duckbug/glass-native';
+import {declareMotionProperties, syncNavigationPresentation} from '@duckbugio/glass-native';
 import {
     type SurfaceDriver,
     createSurfaceDriver,
     prefersReducedMotion,
     subscribeOverlayDepth,
-} from '@duckbug/glass-ui/internal';
+} from '@duckbugio/glass-ui/internal';
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 /**

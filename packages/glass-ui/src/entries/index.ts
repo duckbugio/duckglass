@@ -1,4 +1,4 @@
-// @duckbug/glass-ui: primitives, controls, overlays, menus, lists and states.
+// @duckbugio/glass-ui: primitives, controls, overlays, menus, lists and states.
 import '../styles/index.scss';
 
 export * from '../core';

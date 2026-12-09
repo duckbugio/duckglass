@@ -1,4 +1,4 @@
-import {type GlassIcon, icons} from '@duckbug/glass-icons';
+import {type GlassIcon, icons} from '@duckbugio/glass-icons';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {useNativeGlassControl} from '../native/useNativeGlassControl';

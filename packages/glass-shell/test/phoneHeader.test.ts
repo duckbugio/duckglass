@@ -6,11 +6,11 @@ import {expect, it} from 'vitest';
 
 // Vitest runs from the package root.
 const root = process.cwd();
-const nativeRoot = realpathSync(join(root, '../../node_modules/@duckbug/glass-native'));
+const nativeRoot = realpathSync(join(root, '../../node_modules/@duckbugio/glass-native'));
 const importers = [
     {
         findFileUrl: (url: string) =>
-            url === '@duckbug/glass-native/scroll-edge.scss'
+            url === '@duckbugio/glass-native/scroll-edge.scss'
                 ? pathToFileURL(join(nativeRoot, 'styles/_scroll-edge.scss'))
                 : null,
     },

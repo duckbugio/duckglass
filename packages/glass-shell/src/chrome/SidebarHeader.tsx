@@ -1,12 +1,12 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {
     FloatingTooltip,
     Pressable,
     ShortcutHint,
     SvgIcon,
     getAriaKeyShortcut,
-} from '@duckbug/glass-ui';
-import {nativeTooltipTitle, useNativeGlassControl} from '@duckbug/glass-ui/native';
+} from '@duckbugio/glass-ui';
+import {nativeTooltipTitle, useNativeGlassControl} from '@duckbugio/glass-ui/native';
 import {type FC, useRef} from 'react';
 import {useManifest} from '../app/context';
 import {t} from '../intl';

@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/page: page frame, toolbar, search, header actions, detail sheet.
+// @duckbugio/glass-ui/page: page frame, toolbar, search, header actions, detail sheet.
 export {
     DetailSheet,
     type DetailSheetProps,

@@ -1,7 +1,7 @@
-import {icons} from '@duckbug/glass-icons';
-import {t} from '@duckbug/glass-intl';
-import {humanDateTime} from '@duckbug/glass-intl/date';
-import {type SheetProps, useSheetHeader} from '@duckbug/glass-shell';
+import {icons} from '@duckbugio/glass-icons';
+import {t} from '@duckbugio/glass-intl';
+import {humanDateTime} from '@duckbugio/glass-intl/date';
+import {type SheetProps, useSheetHeader} from '@duckbugio/glass-shell';
 import {
     DataFetchError,
     EmptyState,
@@ -10,8 +10,8 @@ import {
     RecordList,
     RecordListSkeleton,
     Text,
-} from '@duckbug/glass-ui';
-import type {GlassIcon} from '@duckbug/glass-icons';
+} from '@duckbugio/glass-ui';
+import type {GlassIcon} from '@duckbugio/glass-icons';
 import {type InvoiceEvent, useInvoiceHistory} from './data';
 
 const EVENT_ICONS: Record<InvoiceEvent['kind'], GlassIcon> = {

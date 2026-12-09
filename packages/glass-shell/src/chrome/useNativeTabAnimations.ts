@@ -1,6 +1,6 @@
-import type {NavigationItem} from '@duckbug/glass-native';
-import {useMediaQuery} from '@duckbug/glass-ui';
-import {detectPlatform, isTauriShell} from '@duckbug/glass-ui/platform';
+import type {NavigationItem} from '@duckbugio/glass-native';
+import {useMediaQuery} from '@duckbugio/glass-ui';
+import {detectPlatform, isTauriShell} from '@duckbugio/glass-ui/platform';
 import {useEffect, useState} from 'react';
 import type {NavItem} from '../manifest/nav';
 

@@ -1,5 +1,5 @@
 import {type CSSProperties, type ReactNode, useCallback, useMemo, useRef, useState} from 'react';
-import type {NavigationAction, NavigationItem, TabPlatter} from '@duckbug/glass-native';
+import type {NavigationAction, NavigationItem, TabPlatter} from '@duckbugio/glass-native';
 import {useLiquidGlassMaterial} from '../lib/useLiquidGlassMaterial';
 import {useLiquidGlass} from '../appearance/index';
 import {useNativeGlassNavigate} from './useNativeGlassNavigate';

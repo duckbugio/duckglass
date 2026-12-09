@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {formatNumber} from '@duckbug/glass-intl/number';
+import {formatNumber} from '@duckbugio/glass-intl/number';
 import './StatusCards.scss';
 import {Skeleton} from '../../core';
 

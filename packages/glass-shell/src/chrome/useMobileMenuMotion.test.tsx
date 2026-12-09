@@ -3,7 +3,7 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {syncMobileMenuPose, useMobileMenuMotion} from './useMobileMenuMotion';
 
 const haptics = vi.hoisted(() => ({hapticSelection: vi.fn()}));
-vi.mock('@duckbug/glass-ui/haptics', () => haptics);
+vi.mock('@duckbugio/glass-ui/haptics', () => haptics);
 
 let shell: HTMLElement;
 let menu: HTMLElement;

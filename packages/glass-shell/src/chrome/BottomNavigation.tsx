@@ -1,5 +1,5 @@
-import {NativeGlassNavigation} from '@duckbug/glass-ui/native';
-import {useNativeChromeScope} from '@duckbug/glass-ui/page';
+import {NativeGlassNavigation} from '@duckbugio/glass-ui/native';
+import {useNativeChromeScope} from '@duckbugio/glass-ui/page';
 import {useMemo} from 'react';
 import {useLocation} from 'react-router';
 import type {NavItem as NavItemData} from '../manifest/nav';

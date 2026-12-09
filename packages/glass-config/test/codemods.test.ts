@@ -79,9 +79,9 @@ describe('migration codemod', () => {
         ].join('\n');
         expect(run(source, '.tsx')).toBe(
             [
-                "import {useHeaderAction} from '@duckbug/glass-ui/page';",
-                "import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';",
-                "import {useLayoutMedia} from '@duckbug/glass-ui';",
+                "import {useHeaderAction} from '@duckbugio/glass-ui/page';",
+                "import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';",
+                "import {useLayoutMedia} from '@duckbugio/glass-ui';",
                 "import {ProjectHeaderActions} from '@/shared/lib/layout/projectHeaderActionsContext';",
                 '',
             ].join('\n'),
@@ -98,8 +98,8 @@ describe('migration codemod', () => {
         ].join('\n');
         expect(run(source, '.tsx')).toBe(
             [
-                "import {Page, type PageProps} from '@duckbug/glass-ui/page';",
-                "import {BackLink} from '@duckbug/glass-ui/page';",
+                "import {Page, type PageProps} from '@duckbugio/glass-ui/page';",
+                "import {BackLink} from '@duckbugio/glass-ui/page';",
                 "import {Button} from './WorkspaceList';",
                 'export const x = <Page /> as PageProps & PageSchema;',
                 '',

@@ -1,8 +1,8 @@
 import {beforeEach, expect, it, vi} from 'vitest';
-import {focusNavigationItem} from '@duckbug/glass-native';
+import {focusNavigationItem} from '@duckbugio/glass-native';
 import {restoreControlFocus} from './restoreControlFocus';
 
-vi.mock('@duckbug/glass-native', () => ({
+vi.mock('@duckbugio/glass-native', () => ({
     focusNavigationItem: vi.fn().mockResolvedValue(undefined),
 }));
 beforeEach(() => {

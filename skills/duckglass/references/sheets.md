@@ -6,12 +6,12 @@ Every sheet looks and moves the same: record, editor, settings, filter, nested s
 
 | Need | Use |
 | --- | --- |
-| A record, a long editor, content with its own scroll | A `defineSheet` sheet from `@duckbug/glass-shell`, addressed by a query parameter (`shell.md`) |
+| A record, a long editor, content with its own scroll | A `defineSheet` sheet from `@duckbugio/glass-shell`, addressed by a query parameter (`shell.md`) |
 | Settings that belong to a page | A route with `layer: 'settings'`, opened by `SettingsButton href` |
 | A short form: rename, add, a 2 to 6 field create | `Dialog` (`blueprints/short-form-dialog.md`). Never a full sheet |
 | A filter on touch | `FilterSheet`, opened by `Filters` itself |
 | A decision | `ConfirmDialog` / `ConfirmDeleteModal` |
-| A sheet with no URL (a transient picker) | `DetailSheet` from `@duckbug/glass-ui/page`, opened by state |
+| A sheet with no URL (a transient picker) | `DetailSheet` from `@duckbugio/glass-ui/page`, opened by state |
 
 Never a new `role="dialog"` portal, a wrapper component over `Dialog`, or `createPortal`
 for an overlay: overlays go through the kit's stack so native layers, focus and
@@ -46,8 +46,8 @@ page sheet; long text is capped.
 | Refresh | An item of the sheet's "…" menu, last in its first group. Only a sheet with no entity menu gets a header refresh button. Never pull to refresh in a sheet |
 | URL | The query parameter of `defineSheet`. The page beneath does not change |
 | Navigation inside | The kit's (`useNavigation`, `useLinkProps`, `useSpaLinkProps`, `sheet.close()`), never react-router's `useNavigate` |
-| DOM checks | A native sheet is another document. Test nodes with `isElement`, `isHTMLTag`, `isSvg` from `@duckbug/glass-ui`, never `instanceof` (lint: `glass/no-dom-instanceof`), or clicks and icons inside sheets stop working |
-| Unsaved changes | Guard every dismissal path (swipe, close, Escape, backdrop, Back). A `SheetDef` has no guard field: the sheet's content calls `useSheetGuard(dirty)` from `@duckbug/glass-shell`, which asks "Discard changes?" first; the native page sheet asks React first through `nativeDismissGuard`. Model: `InvoiceSheet.tsx` in the template |
+| DOM checks | A native sheet is another document. Test nodes with `isElement`, `isHTMLTag`, `isSvg` from `@duckbugio/glass-ui`, never `instanceof` (lint: `glass/no-dom-instanceof`), or clicks and icons inside sheets stop working |
+| Unsaved changes | Guard every dismissal path (swipe, close, Escape, backdrop, Back). A `SheetDef` has no guard field: the sheet's content calls `useSheetGuard(dirty)` from `@duckbugio/glass-shell`, which asks "Discard changes?" first; the native page sheet asks React first through `nativeDismissGuard`. Model: `InvoiceSheet.tsx` in the template |
 
 ## Sheets from a sheet
 

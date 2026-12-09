@@ -2,7 +2,7 @@ import {act, fireEvent, renderHook} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {isMobileNavigationBlocked} from './useIosBackSwipe';
 import {navigationSettled, useInteractiveMobileBack} from './useInteractiveMobileBack';
-import * as nativeGlass from '@duckbug/glass-native';
+import * as nativeGlass from '@duckbugio/glass-native';
 
 beforeEach(() => {
     vi.useFakeTimers({toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance']});

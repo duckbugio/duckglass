@@ -1,8 +1,8 @@
-import {t} from '@duckbug/glass-intl';
-import {languageName, useLanguage} from '@duckbug/glass-shell';
-import {Select} from '@duckbug/glass-ui';
-import {type ThemePreference, setTheme, useAppearance} from '@duckbug/glass-ui/appearance';
-import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbug/glass-ui/settings';
+import {t} from '@duckbugio/glass-intl';
+import {languageName, useLanguage} from '@duckbugio/glass-shell';
+import {Select} from '@duckbugio/glass-ui';
+import {type ThemePreference, setTheme, useAppearance} from '@duckbugio/glass-ui/appearance';
+import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbugio/glass-ui/settings';
 
 const THEMES: {id: ThemePreference; title: string}[] = [
     {id: 'system', title: 'preferences.system'},

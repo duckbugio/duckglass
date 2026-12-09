@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/native: native-glass hooks, for kit authors and rare app needs.
+// @duckbugio/glass-ui/native: native-glass hooks, for kit authors and rare app needs.
 export {useNativeGlassSurface} from '../native/useNativeGlassSurface';
 export {useNativeGlassControl} from '../native/useNativeGlassControl';
 export {useNativeGlassActive} from '../native/useNativeGlassActive';

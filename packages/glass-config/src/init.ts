@@ -186,7 +186,7 @@ function kitVersion(root: string): string | undefined {
     const app = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
         dependencies?: Record<string, string>;
     };
-    return /^\D*(\d+\.\d+\.\d+[\w.-]*)$/.exec(app.dependencies?.['@duckbug/glass-ui'] ?? '')?.[1];
+    return /^\D*(\d+\.\d+\.\d+[\w.-]*)$/.exec(app.dependencies?.['@duckbugio/glass-ui'] ?? '')?.[1];
 }
 
 const referencesReadme = (

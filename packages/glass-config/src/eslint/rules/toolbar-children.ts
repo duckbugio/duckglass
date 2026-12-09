@@ -15,7 +15,7 @@ const ALLOWED = new Set([
 /** Wrappers whose children count as the toolbar's own. */
 const TRANSPARENT = new Set(['HeaderActionGroup']);
 
-const KIT = /^@duckbug\/glass-/;
+const KIT = /^@duckbugio\/glass-/;
 
 const nameOf = (node: TSESTree.JSXOpeningElement) =>
     node.name.type === 'JSXIdentifier' ? node.name.name : undefined;

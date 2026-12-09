@@ -1,5 +1,5 @@
-import {t} from '@duckbug/glass-intl';
-import {defineSheet} from '@duckbug/glass-shell';
+import {t} from '@duckbugio/glass-intl';
+import {defineSheet} from '@duckbugio/glass-shell';
 
 /**
  * An invoice opens over its list: `/invoices?invoice=1042`. A short record, so a compact sheet

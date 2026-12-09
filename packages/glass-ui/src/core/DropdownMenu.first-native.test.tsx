@@ -1,6 +1,6 @@
 import {act, cleanup, render, waitFor} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
-import type * as NativeGlass from '@duckbug/glass-native';
+import type * as NativeGlass from '@duckbugio/glass-native';
 import {setLiquidGlass} from '../appearance/index';
 import {DropdownMenu} from './DropdownMenu';
 
@@ -12,7 +12,7 @@ vi.mock('../platform/isTauriShell', () => ({isTauriShell: () => true}));
 vi.mock('../native/nativeControlArtwork', () => ({readNativeControlArtwork: () => undefined}));
 // Keep actual mountNavigation and React SDK lifecycle. Delay ONLY the public caller
 // promise consumed by useNativeGlassSupport, not mountNavigation's internal capability call.
-vi.mock('@duckbug/glass-native', async (original) => {
+vi.mock('@duckbugio/glass-native', async (original) => {
     const actual = await original<typeof NativeGlass>();
     return {
         ...actual,

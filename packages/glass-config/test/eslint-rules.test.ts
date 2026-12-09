@@ -87,7 +87,7 @@ tester.run('no-platform-checks', rules['no-platform-checks'], {
         'const isOpen = useOpen();',
         'type Props = {isTablet?: boolean};',
         // The kit's own API is the sanctioned answer.
-        "import {useLayoutMedia} from '@duckbug/glass-ui';\nconst {isMobile} = useLayoutMedia();",
+        "import {useLayoutMedia} from '@duckbugio/glass-ui';\nconst {isMobile} = useLayoutMedia();",
         'const layout = useLayoutMedia();\nif (layout.isMobile) collapse();',
         'if (isTauriShell()) run();',
         'const isMobile = width < 768;',
@@ -128,8 +128,8 @@ tester.run('no-platform-checks', rules['no-platform-checks'], {
 
 tester.run('no-foreign-ui', rules['no-foreign-ui'], {
     valid: [
-        "import {Button} from '@duckbug/glass-ui';",
-        "import {icons} from '@duckbug/glass-icons';",
+        "import {Button} from '@duckbugio/glass-ui';",
+        "import {icons} from '@duckbugio/glass-icons';",
         "import lucidity from 'lucidity';",
         {
             code: "import {Gear} from '@gravity-ui/icons';",
@@ -273,8 +273,8 @@ tester.run('no-dom-building', rules['no-dom-building'], {
 
 tester.run('no-chrome-imports', rules['no-chrome-imports'], {
     valid: [
-        "import {Button} from '@duckbug/glass-ui';",
-        "import {useNativeGlassControl} from '@duckbug/glass-ui/native';",
+        "import {Button} from '@duckbugio/glass-ui';",
+        "import {useNativeGlassControl} from '@duckbugio/glass-ui/native';",
         "import {invoke} from '@tauri-apps/api/core';",
         {
             code: "import {getCurrentWindow} from '@tauri-apps/api/window';",
@@ -283,11 +283,11 @@ tester.run('no-chrome-imports', rules['no-chrome-imports'], {
     ],
     invalid: [
         {
-            code: "import {mountNavigation} from '@duckbug/glass-native';",
+            code: "import {mountNavigation} from '@duckbugio/glass-native';",
             errors: [{messageId: 'module'}],
         },
         {
-            code: "import {useGlass} from '@duckbug/glass-native/react';",
+            code: "import {useGlass} from '@duckbugio/glass-native/react';",
             errors: [{messageId: 'module'}],
         },
         {
@@ -303,7 +303,7 @@ tester.run('no-chrome-imports', rules['no-chrome-imports'], {
             errors: [{messageId: 'module'}],
         },
         {
-            code: "import {isTauriShell} from '@duckbug/glass-ui/platform';",
+            code: "import {isTauriShell} from '@duckbugio/glass-ui/platform';",
             errors: [{messageId: 'module'}],
         },
     ],
@@ -313,7 +313,7 @@ tester.run('no-kit-classes', rules['no-kit-classes'], {
     valid: [
         'const a = <div className="invoice-row" />;',
         "const color = 'var(--dg-accent)';",
-        "import {Button} from '@duckbug/glass-ui';",
+        "import {Button} from '@duckbugio/glass-ui';",
         "const day = 'long-term';",
         "const label = 'img-preview';",
     ],
@@ -339,7 +339,7 @@ tester.run('no-kit-classes', rules['no-kit-classes'], {
 tester.run('no-router-navigation', rules['no-router-navigation'], {
     valid: [
         "import {useParams, useLocation, useSearchParams} from 'react-router';",
-        "import {useNavigation} from '@duckbug/glass-ui';",
+        "import {useNavigation} from '@duckbugio/glass-ui';",
         "import type {RouteObject} from 'react-router';",
     ],
     invalid: [
@@ -394,7 +394,7 @@ tester.run('no-literal-strings', rules['no-literal-strings'], {
 });
 
 const KIT_IMPORT =
-    "import {Toolbar, PageTabs, Filters, SearchField, ActionsMenu, HeaderActionGroup, Button, Text} from '@duckbug/glass-ui/page';\n";
+    "import {Toolbar, PageTabs, Filters, SearchField, ActionsMenu, HeaderActionGroup, Button, Text} from '@duckbugio/glass-ui/page';\n";
 
 tester.run('toolbar-children', rules['toolbar-children'], {
     valid: [
@@ -425,25 +425,25 @@ tester.run('toolbar-children', rules['toolbar-children'], {
 
 tester.run('no-kit-classname', rules['no-kit-classname'], {
     valid: [
-        'import {Card} from \'@duckbug/glass-ui\';\nconst a = <Card padding="none"><div className="mine" /></Card>;',
+        'import {Card} from \'@duckbugio/glass-ui\';\nconst a = <Card padding="none"><div className="mine" /></Card>;',
         'import {Card} from \'./Card\';\nconst a = <Card className="x" />;',
-        'import type {CardProps} from \'@duckbug/glass-ui\';\nconst a = <CardProps className="x" />;',
+        'import type {CardProps} from \'@duckbugio/glass-ui\';\nconst a = <CardProps className="x" />;',
     ],
     invalid: [
         {
-            code: 'import {Card} from \'@duckbug/glass-ui\';\nconst a = <Card className="pad" />;',
+            code: 'import {Card} from \'@duckbugio/glass-ui\';\nconst a = <Card className="pad" />;',
             errors: [{messageId: 'prop'}],
         },
         {
-            code: "import {Flex} from '@duckbug/glass-ui';\nconst a = <Flex style={{marginTop: 8}} />;",
+            code: "import {Flex} from '@duckbugio/glass-ui';\nconst a = <Flex style={{marginTop: 8}} />;",
             errors: [{messageId: 'prop'}],
         },
         {
-            code: 'import {Dialog} from \'@duckbug/glass-ui\';\nconst a = <Dialog.Footer className="x" />;',
+            code: 'import {Dialog} from \'@duckbugio/glass-ui\';\nconst a = <Dialog.Footer className="x" />;',
             errors: [{messageId: 'prop'}],
         },
         {
-            code: 'import * as Kit from \'@duckbug/glass-ui\';\nconst a = <Kit.Card className="x" />;',
+            code: 'import * as Kit from \'@duckbugio/glass-ui\';\nconst a = <Kit.Card className="x" />;',
             errors: [{messageId: 'prop'}],
         },
     ],

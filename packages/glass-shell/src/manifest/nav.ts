@@ -1,5 +1,5 @@
-import type {GlassIcon} from '@duckbug/glass-icons';
-import {icons} from '@duckbug/glass-icons';
+import type {GlassIcon} from '@duckbugio/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {type NavState, useManifest, useNavStateOf} from '../app/context';
 import {ACCOUNT_ID} from './screen';
 import type {GlassManifest, IconAnimation} from './types';

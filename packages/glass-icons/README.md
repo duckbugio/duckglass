@@ -1,17 +1,17 @@
-# @duckbug/glass-icons
+# @duckbugio/glass-icons
 
 One icon per meaning for [duckglass](https://github.com/duckbugio/duckglass): 24 px SVG artwork
 on one grid and stroke, plus the SF Symbol a native surface falls back to. No icon library at
 runtime; every icon is its own ESM module, so a bundler keeps only the ones used.
 
 ```sh
-npm install @duckbug/glass-icons
+npm install @duckbugio/glass-icons
 ```
 
 ## API
 
 ```ts
-import {defineIcon, icons, type GlassIcon} from '@duckbug/glass-icons';
+import {defineIcon, icons, type GlassIcon} from '@duckbugio/glass-icons';
 
 icons.create;   // {name: 'create', svg: '<svg …>', symbol: 'plus'}
 
@@ -29,7 +29,7 @@ export const invoice = defineIcon({
 - Shared meanings: `create`, `search`, `filter`, `filterClear`, `settings`, `more`, `close`,
   `back`, `refresh`, `edit`, `delete`, `copy`, `share`, `open`. Other icons are named by drawing
   (`chevronDown`, `circleCheck`, `triangleAlert`, `users`…); `iconNames` lists them all.
-- One icon as a module: `import close from '@duckbug/glass-icons/icons/close'`.
+- One icon as a module: `import close from '@duckbugio/glass-icons/icons/close'`.
 - `defineIcon` validates an app's own icon (one 24 px `<svg>`, no scripts, a valid symbol name).
 
 ## Adding an icon

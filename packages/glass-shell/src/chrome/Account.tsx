@@ -1,7 +1,7 @@
-import {icons} from '@duckbug/glass-icons';
-import {Avatar, type MenuItem, Pressable, SvgIcon} from '@duckbug/glass-ui';
-import {useOverlayLayer} from '@duckbug/glass-ui/internal';
-import {DetailSheet} from '@duckbug/glass-ui/page';
+import {icons} from '@duckbugio/glass-icons';
+import {Avatar, type MenuItem, Pressable, SvgIcon} from '@duckbugio/glass-ui';
+import {useOverlayLayer} from '@duckbugio/glass-ui/internal';
+import {DetailSheet} from '@duckbugio/glass-ui/page';
 import {
     type FC,
     type KeyboardEvent,

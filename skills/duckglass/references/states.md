@@ -5,7 +5,7 @@ is built and **reached**, not assumed.
 
 ## The five
 
-| State | When | Component (`@duckbug/glass-ui`) | Says |
+| State | When | Component (`@duckbugio/glass-ui`) | Says |
 | --- | --- | --- | --- |
 | Loading | The first load, nothing to show yet | A skeleton with the loaded layout, `role="status"`; `EmptyState loading fill` for a whole region with no known layout | Nothing |
 | Empty collection | A successful load returned nothing and no filter is on | `EmptyState` with the section icon | What appears here; the create action when the viewer may create, else who can |

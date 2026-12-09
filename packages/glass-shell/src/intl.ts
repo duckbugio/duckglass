@@ -1,4 +1,4 @@
-import {type Params, intl} from '@duckbug/glass-intl';
+import {type Params, intl} from '@duckbugio/glass-intl';
 import {useSyncExternalStore} from 'react';
 
 import {de} from './locales/de';

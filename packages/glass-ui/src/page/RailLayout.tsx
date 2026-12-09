@@ -1,7 +1,7 @@
 import {FloatingTooltip} from '../components/FloatingTooltip';
 import {IconButton} from '../core/Button';
 import {type CSSProperties, type FC, type ReactNode, useMemo, useRef, useState} from 'react';
-import type {NavigationItem} from '@duckbug/glass-native';
+import type {NavigationItem} from '@duckbugio/glass-native';
 import {useLiquidGlassMaterial} from '../lib/useLiquidGlassMaterial';
 import {useNativeGlassControl} from '../native/useNativeGlassControl';
 import {nativeTooltipTitle} from '../native/nativeTooltipTitle';

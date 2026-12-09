@@ -1,7 +1,7 @@
-import {icons} from '@duckbug/glass-icons';
-import {t} from '@duckbug/glass-intl';
-import {useSheet} from '@duckbug/glass-shell';
-import {ConfirmDeleteModal, type MenuItem, copyToClipboard, useToaster} from '@duckbug/glass-ui';
+import {icons} from '@duckbugio/glass-icons';
+import {t} from '@duckbugio/glass-intl';
+import {useSheet} from '@duckbugio/glass-shell';
+import {ConfirmDeleteModal, type MenuItem, copyToClipboard, useToaster} from '@duckbugio/glass-ui';
 import {type ReactNode, createContext, useCallback, useContext, useMemo, useState} from 'react';
 import {
     type Invoice,

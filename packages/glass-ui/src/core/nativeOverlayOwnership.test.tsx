@@ -1,7 +1,7 @@
 import {type ReactNode, useRef, useState} from 'react';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {useNativeNavigation} from '@duckbug/glass-native/react';
+import {useNativeNavigation} from '@duckbugio/glass-native/react';
 import {useNativeGlassSurface} from '../native/useNativeGlassSurface';
 import {useHoverDisclosure} from '../lib/useHoverDisclosure';
 import {
@@ -13,7 +13,7 @@ import {
     useOverlayLayer,
 } from './useOverlayLayer';
 
-vi.mock('@duckbug/glass-native/react', () => ({useNativeNavigation: vi.fn(() => false)}));
+vi.mock('@duckbugio/glass-native/react', () => ({useNativeNavigation: vi.fn(() => false)}));
 vi.mock('../platform/isTauriShell', () => ({isTauriShell: () => true}));
 
 const configuration = (id = 'first') => {

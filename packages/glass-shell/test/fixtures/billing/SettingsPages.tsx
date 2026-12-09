@@ -1,10 +1,10 @@
-import {Button, Switch, Text, useNavigation} from '@duckbug/glass-ui';
+import {Button, Switch, Text, useNavigation} from '@duckbugio/glass-ui';
 import {
     SettingsGroup,
     SettingsHub,
     SettingsIdentity,
     SettingsRow,
-} from '@duckbug/glass-ui/settings';
+} from '@duckbugio/glass-ui/settings';
 import {useState} from 'react';
 import {useParams, useSearchParams} from 'react-router';
 import {StandalonePage, useSpaLinkProps} from '../../../src';

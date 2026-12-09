@@ -33,8 +33,8 @@ import {
     TextAreaWithClear,
     TextInput,
     Tooltip,
-} from '@duckbug/glass-ui';
-import {DatePicker} from '@duckbug/glass-ui/date-picker';
+} from '@duckbugio/glass-ui';
+import {DatePicker} from '@duckbugio/glass-ui/date-picker';
 import {useState} from 'react';
 
 import {FlagIcon, GlobeIcon} from '../icons';

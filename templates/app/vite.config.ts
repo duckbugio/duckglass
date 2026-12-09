@@ -1,4 +1,4 @@
-import {glass} from '@duckbug/glass-config/vite';
+import {glass} from '@duckbugio/glass-config/vite';
 import {defineConfig} from 'vite';
 import theme from './src/theme.json' with {type: 'json'};
 

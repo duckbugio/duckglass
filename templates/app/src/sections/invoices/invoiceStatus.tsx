@@ -1,7 +1,7 @@
-import {icons} from '@duckbug/glass-icons';
-import {t} from '@duckbug/glass-intl';
-import {Flex, Icon, Text, type TextColor, Tooltip} from '@duckbug/glass-ui';
-import type {GlassIcon} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
+import {t} from '@duckbugio/glass-intl';
+import {Flex, Icon, Text, type TextColor, Tooltip} from '@duckbugio/glass-ui';
+import type {GlassIcon} from '@duckbugio/glass-icons';
 import type {InvoiceStatus} from './data';
 
 /**

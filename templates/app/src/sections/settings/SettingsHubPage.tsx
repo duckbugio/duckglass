@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {useSpaLinkProps} from '@duckbug/glass-shell';
-import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbug/glass-ui/settings';
+import {t} from '@duckbugio/glass-intl';
+import {useSpaLinkProps} from '@duckbugio/glass-shell';
+import {SettingsGroup, SettingsHub, SettingsRow} from '@duckbugio/glass-ui/settings';
 import {SETTINGS_PAGES, SETTINGS_PAGE_IDS} from './pages';
 
 /**

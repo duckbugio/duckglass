@@ -1,4 +1,4 @@
-import {intl} from '@duckbug/glass-intl';
+import {intl} from '@duckbugio/glass-intl';
 import {useCallback} from 'react';
 import {useIntlRevision} from '../intl';
 

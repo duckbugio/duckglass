@@ -5,7 +5,7 @@ import {expect, it} from 'vitest';
 // The plugin's native side announces sheet and menu events by name into the page; a guest that
 // listens under another name never hears them (a guarded sheet then ignored the swipe down).
 const nativeRoot = join(
-    realpathSync(join(process.cwd(), '../../node_modules/@duckbug/glass-native')),
+    realpathSync(join(process.cwd(), '../../node_modules/@duckbugio/glass-native')),
     'native',
 );
 const dispatched = new Set(

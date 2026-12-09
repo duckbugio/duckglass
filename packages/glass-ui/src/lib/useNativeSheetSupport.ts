@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {getCapabilities} from '@duckbug/glass-native';
+import {getCapabilities} from '@duckbugio/glass-native';
 import {isTauriShell} from '../platform/isTauriShell';
 
 // Known once the bridge answers, so a later mount (a dialog opened at once) starts with it.

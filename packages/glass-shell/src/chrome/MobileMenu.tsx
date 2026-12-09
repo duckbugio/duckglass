@@ -1,5 +1,5 @@
-import {Drawer} from '@duckbug/glass-ui';
-import {ScrollArea} from '@duckbug/glass-ui/page';
+import {Drawer} from '@duckbugio/glass-ui';
+import {ScrollArea} from '@duckbugio/glass-ui/page';
 import {useManifest, useScreen} from '../app/context';
 import {useNavItems} from '../manifest/nav';
 import {t} from '../intl';

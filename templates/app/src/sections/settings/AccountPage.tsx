@@ -1,10 +1,10 @@
-import {t} from '@duckbug/glass-intl';
+import {t} from '@duckbugio/glass-intl';
 import {
     SettingsGroup,
     SettingsHub,
     SettingsIdentity,
     SettingsRow,
-} from '@duckbug/glass-ui/settings';
+} from '@duckbugio/glass-ui/settings';
 import {signOut, useUser} from '../../mock/session';
 
 /** The account's hub: the dock's last item on a phone, the sidebar card's target on desktop. */

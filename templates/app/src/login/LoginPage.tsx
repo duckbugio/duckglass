@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {StandalonePage, useManifest, useReturnTo} from '@duckbug/glass-shell';
-import {Alert, Button, Text, TextInput, useNavigation} from '@duckbug/glass-ui';
+import {t} from '@duckbugio/glass-intl';
+import {StandalonePage, useManifest, useReturnTo} from '@duckbugio/glass-shell';
+import {Alert, Button, Text, TextInput, useNavigation} from '@duckbugio/glass-ui';
 import {useState} from 'react';
 import {DEMO_EMAIL, signIn} from '../mock/session';
 

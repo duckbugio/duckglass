@@ -1,5 +1,5 @@
 import {type RefCallback, useCallback, useRef, useState} from 'react';
-import {isHTMLElement, isHTMLTag} from '@duckbug/glass-ui';
+import {isHTMLElement, isHTMLTag} from '@duckbugio/glass-ui';
 
 // A native sheet is another document: node guards, never `instanceof` (A-110).
 const isTextField = (element: Element): element is HTMLInputElement | HTMLTextAreaElement =>

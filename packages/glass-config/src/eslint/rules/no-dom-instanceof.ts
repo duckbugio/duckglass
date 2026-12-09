@@ -36,7 +36,7 @@ export const noDomInstanceof = createRule<[], 'instanceof'>({
         schema: [],
         messages: {
             instanceof:
-                'Use isElement, isHTMLTag or isSvg from @duckbug/glass-ui instead of `instanceof {{name}}`: it fails for nodes of another document.',
+                'Use isElement, isHTMLTag or isSvg from @duckbugio/glass-ui instead of `instanceof {{name}}`: it fails for nodes of another document.',
         },
     },
     defaultOptions: [],

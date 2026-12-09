@@ -4,15 +4,15 @@ import {
     createNavigation,
     useAppStarting,
     useNavigation,
-} from '@duckbug/glass-ui';
-import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
+} from '@duckbugio/glass-ui';
+import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
 import {
     DetailSheet,
     type DetailSheetSize,
     SCREEN_QUERY_KEYS,
     ScrollArea,
     SettingsLayerContext,
-} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui/page';
 import {
     type ComponentType,
     type LazyExoticComponent,

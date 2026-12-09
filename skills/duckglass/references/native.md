@@ -6,11 +6,11 @@ where the line is: what is native, what you may assume, and what you never touch
 
 ## The one rule
 
-**An app never calls the plugin or its SDK.** `@duckbug/glass-ui` and
-`@duckbug/glass-shell` own every call. App code does not import
-`@duckbug/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow` or
-`@duckbug/glass-ui/platform` (lint: `glass/no-chrome-imports`), and does not `invoke` a
-`native-glass` command. `@duckbug/glass-ui/native` exists for kit authors; an app that
+**An app never calls the plugin or its SDK.** `@duckbugio/glass-ui` and
+`@duckbugio/glass-shell` own every call. App code does not import
+`@duckbugio/glass-native`, `@tauri-apps/api/window`, `/webview`, `/webviewWindow` or
+`@duckbugio/glass-ui/platform` (lint: `glass/no-chrome-imports`), and does not `invoke` a
+`native-glass` command. `@duckbugio/glass-ui/native` exists for kit authors; an app that
 seems to need it has found a kit gap. Report it; do not bridge it in a page.
 
 ## What is native
@@ -49,7 +49,7 @@ same component. You write one composition; you do not choose.
    portal sits under native controls and cannot block them.
 4. **A native sheet is another document.** Its content renders into its own web view.
    `instanceof HTMLElement` is false there: use `isElement`, `isHTMLTag`, `isSvg` from
-   `@duckbug/glass-ui` (lint: `glass/no-dom-instanceof`). Do not reach for `document`
+   `@duckbugio/glass-ui` (lint: `glass/no-dom-instanceof`). Do not reach for `document`
    or `window` globals from sheet content; use refs and the kit's hooks. Theme and
    accent are copied into it by the kit.
 
@@ -72,7 +72,7 @@ same component. You write one composition; you do not choose.
 - **Scrolling content under a native bar** fades by the kit's scroll area. Use
   `ScrollArea`; a local scroller gets a hard edge.
 - **Haptics** fire from kit controls. An app may call `hapticSelection`,
-  `hapticImpact`, `hapticNotification` from `@duckbug/glass-ui/haptics` for its own
+  `hapticImpact`, `hapticNotification` from `@duckbugio/glass-ui/haptics` for its own
   content gestures; they are a no-op without the plugin.
 
 ## When native looks broken

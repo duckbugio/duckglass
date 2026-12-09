@@ -2,7 +2,7 @@ import {act, renderHook} from '@testing-library/react';
 import {expect, it, vi} from 'vitest';
 
 const getCapabilities = vi.hoisted(() => vi.fn());
-vi.mock('@duckbug/glass-native', () => ({getCapabilities}));
+vi.mock('@duckbugio/glass-native', () => ({getCapabilities}));
 
 it('knows the answer before a narrow window becomes wide, so an open sheet is kept', async () => {
     getCapabilities.mockResolvedValue({nativeSheets: true});

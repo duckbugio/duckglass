@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {
     TestRouter as MemoryRouter,
@@ -11,7 +11,7 @@ import {
     type NavigationAction,
     type NavigationController,
     mountNavigation,
-} from '@duckbug/glass-native';
+} from '@duckbugio/glass-native';
 import {NativeGlassNavigation} from './NativeGlassNavigation';
 import {NativeGlassAction} from './NativeGlassAction';
 import {StrictMode, useContext, useRef, useState} from 'react';

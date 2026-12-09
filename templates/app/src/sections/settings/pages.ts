@@ -1,5 +1,5 @@
-import {icons} from '@duckbug/glass-icons';
-import type {GlassIcon} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
+import type {GlassIcon} from '@duckbugio/glass-icons';
 import {appIcons} from '../../icons';
 
 /** The pages of the settings hub (`/settings/:page`): title key and row icon. */

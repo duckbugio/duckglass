@@ -1,4 +1,4 @@
-import {type BackUnderlayScreen, useActiveMobileHeaderLead} from '@duckbug/glass-ui/internal';
+import {type BackUnderlayScreen, useActiveMobileHeaderLead} from '@duckbugio/glass-ui/internal';
 import {type ReactNode, useCallback} from 'react';
 import {useScreen} from '../app/context';
 import {MenuButton} from './MenuButton';

@@ -51,7 +51,7 @@ export const noForeignUi = createRule<Options, 'foreign'>({
         ],
         messages: {
             foreign:
-                '{{source}} is another UI or icon kit: use @duckbug/glass-ui, and @duckbug/glass-icons (defineIcon for an own drawing).',
+                '{{source}} is another UI or icon kit: use @duckbugio/glass-ui, and @duckbugio/glass-icons (defineIcon for an own drawing).',
         },
     },
     defaultOptions: [{allow: []}],

@@ -1,7 +1,7 @@
-import '@duckbug/glass-ui/styles.css';
+import '@duckbugio/glass-ui/styles.css';
 import './gallery.css';
 
-import {createIntl} from '@duckbug/glass-intl';
+import {createIntl} from '@duckbugio/glass-intl';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 

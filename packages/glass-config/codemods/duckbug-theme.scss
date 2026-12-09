@@ -6,7 +6,7 @@
 // declaration for declaration, so DuckBug's captures do not move when it switches to the kit.
 // It also restores DuckBug's fluid heading sizes, which the kit draws in steps.
 //
-// Import it after @duckbug/glass-ui/styles.css. Generated from the kit's compiled styles and
+// Import it after @duckbugio/glass-ui/styles.css. Generated from the kit's compiled styles and
 // the codemodded DuckBug sources (each live accent-derived declaration, at the selector where
 // it applies); glass-ui/test/duckbugTheme.test.ts fails when the kit grows a derived token
 // this sheet does not restore. A new app does not use it: it sets --dg-accent only.

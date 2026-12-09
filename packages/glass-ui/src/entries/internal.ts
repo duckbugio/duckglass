@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/internal: the pieces `glass-shell` draws the chrome from. Not for apps: the
+// @duckbugio/glass-ui/internal: the pieces `glass-shell` draws the chrome from. Not for apps: the
 // names, shapes and behaviour may change in any release without a codemod.
 export {MobileHeaderProviders} from '../layout/mobileHeaderProviders';
 export {type MobileHeaderLead, useActiveMobileHeaderLead} from '../layout/headerLeadContext';

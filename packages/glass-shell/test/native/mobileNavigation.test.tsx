@@ -9,10 +9,10 @@ import {routes} from '../fixtures/billing/app';
 import {renderApp} from '../render';
 import {native} from './harness';
 
-vi.mock('@duckbug/glass-native/react', async (original) =>
+vi.mock('@duckbugio/glass-native/react', async (original) =>
     (await import('./harness')).mockNativeReact(original),
 );
-vi.mock('@duckbug/glass-native', async (original) =>
+vi.mock('@duckbugio/glass-native', async (original) =>
     (await import('./harness')).mockNativeBridge(original),
 );
 

@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {humanDateTime} from '@duckbug/glass-intl/date';
-import {type SheetProps, useSheet, useSheetGuard, useSheetHeader} from '@duckbug/glass-shell';
+import {t} from '@duckbugio/glass-intl';
+import {humanDateTime} from '@duckbugio/glass-intl/date';
+import {type SheetProps, useSheet, useSheetGuard, useSheetHeader} from '@duckbugio/glass-shell';
 import {
     Alert,
     Button,
@@ -11,9 +11,9 @@ import {
     SheetFooter,
     SheetSection,
     TextArea,
-} from '@duckbug/glass-ui';
-import {ActionsMenu, ScrollArea} from '@duckbug/glass-ui/page';
-import {SettingsGroup, SettingsRow} from '@duckbug/glass-ui/settings';
+} from '@duckbugio/glass-ui';
+import {ActionsMenu, ScrollArea} from '@duckbugio/glass-ui/page';
+import {SettingsGroup, SettingsRow} from '@duckbugio/glass-ui/settings';
 import {type ReactNode, useMemo, useState} from 'react';
 import {appIcons} from '../../icons';
 import {type Invoice, reloadInvoice, updateInvoice, useInvoice} from './data';

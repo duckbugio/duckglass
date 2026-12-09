@@ -1,4 +1,4 @@
-import {createIntl, intl} from '@duckbug/glass-intl';
+import {createIntl, intl} from '@duckbugio/glass-intl';
 import {act, renderHook} from '@testing-library/react';
 import {MemoryRouter} from 'react-router';
 import {afterEach, describe, expect, it} from 'vitest';

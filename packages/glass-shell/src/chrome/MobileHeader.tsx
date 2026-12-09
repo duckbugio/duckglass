@@ -1,10 +1,10 @@
-import {type IconSource} from '@duckbug/glass-ui';
+import {type IconSource} from '@duckbugio/glass-ui';
 import {
     useActiveMobileHeaderAction,
     useActiveMobileHeaderLead,
     useActiveMobileHeaderSlot,
     useActiveMobileHeaderTitle,
-} from '@duckbug/glass-ui/internal';
+} from '@duckbugio/glass-ui/internal';
 import {useEffect} from 'react';
 import {useLocation} from 'react-router';
 import {hasBackUnderlay, useInteractiveMobileBack} from '../gestures/useInteractiveMobileBack';

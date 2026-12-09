@@ -1,6 +1,6 @@
 import {useNativeGlassId} from '../../native/useNativeGlassId';
 import {type RefObject, useCallback, useMemo, useRef, useState} from 'react';
-import {focusNavigationItem} from '@duckbug/glass-native';
+import {focusNavigationItem} from '@duckbugio/glass-native';
 import {useNativeControlPresentation} from '../../native/nativeSemanticSurface';
 import {useFindShortcut} from './useFindShortcut';
 import {dismissNativeOutsideOverlays} from '../../core/useOverlayLayer';

@@ -1,5 +1,5 @@
 import {type ButtonHTMLAttributes, type MouseEventHandler, type ReactNode, forwardRef} from 'react';
-import type {GlassIcon} from '@duckbug/glass-icons';
+import type {GlassIcon} from '@duckbugio/glass-icons';
 import {APP_ICON_SYMBOLS, AppIcon, type AppIconName} from './AppIcon';
 import {SvgIcon, isGlassIcon} from '../lib/icons';
 import {NativeButton} from './NativeButton';

@@ -1,7 +1,7 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {dateTime} from '@duckbug/glass-intl/date';
-import {getTimeZone, setTimeZone} from '@duckbug/glass-intl/timezone';
+import {dateTime} from '@duckbugio/glass-intl/date';
+import {getTimeZone, setTimeZone} from '@duckbugio/glass-intl/timezone';
 import {monthDays, rangeForDays} from './calendar';
 import {FilterDateRange} from '.';
 

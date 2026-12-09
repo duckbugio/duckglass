@@ -57,14 +57,14 @@ overlap and neither is copied into the other.
 
 Front matter: `name: duckglass`; description triggers on any work on screens,
 navigation, sheets, lists, forms, filters, menus or states of an app that depends on
-`@duckbug/glass-*`, on starting such an app, and on moving an app onto the kit. States
+`@duckbugio/glass-*`, on starting such an app, and on moving an app onto the kit. States
 the kit version it describes.
 
 ### Up front: the rules that are not negotiable
 
 Stated in the first screen of the file, each with its one-line reason.
 
-1. **Only the kit.** Every element is a component, token or mixin of `@duckbug/glass-*`.
+1. **Only the kit.** Every element is a component, token or mixin of `@duckbugio/glass-*`.
    No local button, field, tab strip, dialog, header, colour, radius or fade. A need
    with no component: stop and ask; do not build it locally.
 2. **The app has no chrome of its own.** No header, tab bar, sidebar, Back button or
@@ -125,7 +125,7 @@ A routing table "the task mentions X → read Y" over the references; the report
 | `forms-and-settings.md` | Three form shapes and when each applies | `design/blueprints/short-form-dialog.md`, `settings-form-sheet.md`, `settings-hub.md`; `ui-kit.md` "Forms"; D-039, D-045, D-048, D-050, D-074, D-SET-01, D-SET-04 | Short form (2–6 fields): `Dialog` with header, form, footer; title names the result; a lone field has no visible label. Settings form: every field is a row of a group (label leading, value trailing), no labels above bordered fields, no disclosure for "more"; hint belongs to the group, one sentence; actions on the thing are rows with their menu icon, destructive ones confirmed; Save ends the form. Settings hub: grouped rows (icon, name, one summary line, value, chevron), same destinations on desktop and phone, each with a URL; a section with several parts is rows, never segmented tabs. Every text field has a short placeholder. Fields are 44 px; state never changes height |
 | `states.md` | Five states that are never confused | `ui-kit.md` "States"; `design/blueprints/feature-state.md`; `FRONTEND_CONTRACT.md` "Empty-state semantics"; D-007, D-087, D-088, D-110 | Empty collection (section icon, create action when permitted), filtered zero (reset), loading (a skeleton with the loaded layout, in the same surface, `role="status"`), failed (`DataFetchError` with retry, in the interface's words), no access. Failed with nothing to show is never the empty state; empty only after a successful load. `FeatureState` for off / in progress / failed where a result will stand: icon, title, one sentence, one action or a pair. No mascot or generic illustration |
 | `feedback.md` | Which popup for which need | `design/blueprints/popups-and-feedback.md`; D-032 | The "which one" table (tooltip, popup, help, dialog, confirmation, toast, alert, failed region). Confirmation: the title is the question with the object and a count; one primary button named with the verb; one dialog per decision shared by every entry point; the kit's bottom sheet on every platform. Nothing needed to act lives only in a tooltip. A write the user started never fails silently |
-| `icons.md` | One meaning, one icon, on every surface | `design/blueprints/icons.md`; `ui-kit.md` "Icons"; `duckscreen/references/icons.md`; D-015, D-CALLS-05 | Icons only from `@duckbug/glass-icons` or `defineIcon`; never another package or inline SVG. Where an icon comes from: entity kind/status from a map next to the entity with its tone; an action from the items builder; a facet from the facet; a section from the manifest. The eight surfaces that must agree. Native menus and bars draw our artwork; the SF Symbol is the fallback and comes from the icon itself. An icon earns its place by telling items apart; no repeated icon in one list or menu |
+| `icons.md` | One meaning, one icon, on every surface | `design/blueprints/icons.md`; `ui-kit.md` "Icons"; `duckscreen/references/icons.md`; D-015, D-CALLS-05 | Icons only from `@duckbugio/glass-icons` or `defineIcon`; never another package or inline SVG. Where an icon comes from: entity kind/status from a map next to the entity with its tone; an action from the items builder; a facet from the facet; a section from the manifest. The eight surfaces that must agree. Native menus and bars draw our artwork; the SF Symbol is the fallback and comes from the icon itself. An icon earns its place by telling items apart; no repeated icon in one list or menu |
 | `copy.md` | Interface text | `ui-kit.md` "Copy"; `duckbug-ui/SKILL.md` copy bullets; D-042, D-061, D-066 (generalised), D-070, D-073 | Sentence case. Natural phrases, never `Label: N`. Plurals only through `countText`. Every language of the app in the same change; parity test. Create/add/edit naming ("New invoice" / "Create"; "Add" / "Add"; edit → "Save"). No long dashes. Say each fact once. One word per thing (the app's `vocabulary.md`). No implementation terms. Actions named as familiar apps name them. Dates only through `glass-intl/date` |
 | `theming.md` | Brand, themes, text size, accessibility | `ui-kit.md` "Tokens" (type, colour), "Light, dark and accessibility"; ARCHITECTURE §6 | Brand is `theme.accent`, nothing else; no kit CSS override. Text colours are the `--dg-text-*` set; fills are fills, never text. Both themes checked on every change. Dynamic Type: plain `px` or type tokens, no fixed height around text; check the largest size. Reduce Motion and Reduce Transparency. Accessible names, visible focus that returns to the trigger, status never by colour alone |
 | `performance.md` | Nothing jumps, nothing leaks | `design/blueprints/performance.md`; `duckscreen/references/performance.md`; `FRONTEND_CONTRACT.md` motion paragraphs | Skeleton equals the loaded layout; anchors drift at most 1 px between states. Keys are entity ids with a component prefix. Rows are memoised. Lists above the threshold are virtual. Every listener, observer and timer is cleaned up. An event updates the one query it concerns. Surfaces that carry native anchors move by the kit's motion drivers, never by a stylesheet `transform` transition. A claim about speed comes with a measurement |
@@ -173,7 +173,7 @@ Composition
 Kit
 4. No raw `button`, `input`, `select`, `textarea`, `role="dialog|menu|tab"`,
    `createPortal`, `innerHTML`, inline `<svg>` for a meaning, or `style={{…}}` layout.
-5. No import of a UI or icon package other than `@duckbug/glass-*`; no deep import.
+5. No import of a UI or icon package other than `@duckbugio/glass-*`; no deep import.
 6. No hex, `rgb()`, `env(safe-area…)`, `100vw`, `dvh` arithmetic, `position: fixed`,
    hand-written mask or blur, `:hover` outside `@media (hover: hover)`, `rem`/`em` font size.
 7. No platform, device or user-agent check in the app.
@@ -208,7 +208,7 @@ Project
 | What went wrong | What prevents it | Where |
 | --- | --- | --- |
 | The plugin was copied into the app and drifted from its source | Rule 4; install by one version from the registry and a tagged git dependency; `doctor` compares JS and crate versions; audit item 17 | SKILL.md, `start-app.md`, `audit.md` |
-| The JS SDK was copied into the app | The app never calls the SDK: `glass-ui`/`glass-shell` own every call; lint forbids importing `@duckbug/glass-native` from app code | `native.md`, `glass-config` |
+| The JS SDK was copied into the app | The app never calls the SDK: `glass-ui`/`glass-shell` own every call; lint forbids importing `@duckbugio/glass-native` from app code | `native.md`, `glass-config` |
 | A 1.6 MB bundle built from another product's checkout through a bundler alias, plus a copied 493 KB stylesheet | Published packages with compiled CSS and tree-shakeable entries; rule 4 names "import from another product's checkout" and "copied stylesheet" explicitly | SKILL.md, `start-app.md` |
 | Gravity components and icons re-exported into the app | The kit has no Gravity; audit item 5; lint rule on foreign UI and icon imports; `components.md` lists the kit component for every need that was taken from Gravity (Checkbox, Card, Progress, TextInput, Select, ThemeProvider) | `components.md`, `audit.md` |
 | Shell pieces (top bar, bottom navigation) imported one by one and assembled by hand | They are not exported. The only way to get chrome is `createGlassApp` with a manifest | `shell.md`, rule 2 |

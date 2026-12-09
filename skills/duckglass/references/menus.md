@@ -15,7 +15,7 @@ phone, which is for choices: a defect. `RowActionsMenu` and `ActionsMenu` set it
 
 ## Item shape
 
-`MenuItem` from `@duckbug/glass-ui`:
+`MenuItem` from `@duckbugio/glass-ui`:
 
 ```ts
 {id, text, icon, action, disabled, description, theme}   // and {type: 'separator'}

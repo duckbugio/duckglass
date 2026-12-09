@@ -1,4 +1,4 @@
-import {focusNavigationItem} from '@duckbug/glass-native';
+import {focusNavigationItem} from '@duckbugio/glass-native';
 
 /** Return keyboard focus to the control that currently owns its presentation. */
 export function restoreControlFocus(anchor: HTMLElement | null | undefined) {

@@ -1,5 +1,5 @@
 import {type RefObject, useLayoutEffect} from 'react';
-import type {TabPlatter} from '@duckbug/glass-native';
+import type {TabPlatter} from '@duckbugio/glass-native';
 
 /**
  * Let the host scroll beneath system chrome while retaining a measured safe bottom inset. The

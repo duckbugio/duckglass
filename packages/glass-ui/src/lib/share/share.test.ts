@@ -6,7 +6,7 @@ const native = vi.hoisted(() => ({
     tauri: false,
 }));
 const clipboard = vi.hoisted(() => ({copyToClipboard: vi.fn()}));
-vi.mock('@duckbug/glass-native', () => ({
+vi.mock('@duckbugio/glass-native', () => ({
     getCapabilities: native.getCapabilities,
     share: native.share,
 }));

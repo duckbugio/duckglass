@@ -20,7 +20,7 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 | # | Region | Component | Holds |
 | --- | --- | --- | --- |
 | 1 | Route | `manifest.route({layout: 'standalone'})`, no `section` | No sidebar, header, dock or drawer; the shell's canvas (the launch screen's colour) |
-| 2 | Frame | `StandalonePage` (`@duckbug/glass-shell`): a centred panel of at most 520 px on the canvas, with `header`, `notice`, `secondary` and `footer` slots | One task. Nothing else on the page |
+| 2 | Frame | `StandalonePage` (`@duckbugio/glass-shell`): a centred panel of at most 520 px on the canvas, with `header`, `notice`, `secondary` and `footer` slots | One task. Nothing else on the page |
 | 3 | Brand | The app's mark and name (`Text variant="header-1"`) | The logo is the header; no title bar, no Close button |
 | 4 | Form | `TextInput`, `Button` (one primary), `Alert` for a failure; a consent as `Switch` rows of one group | Fields in the order they are filled |
 | 5 | Result (a terminal state) | `EmptyState` with the outcome's icon, one sentence, and actions that are links (`Button href`) | "Payment received", "This invitation has expired" |
@@ -30,7 +30,7 @@ Blocks: `../shell.md` ("Startup and sign-in"), `../states.md`, `../copy.md`.
 
 - **Signed out**: `manifest.signedOut.useSignedOut` tells the shell; a visitor of any
   route is sent to `redirect(returnTo)`. After signing in the page navigates to
-  `useReturnTo()` (`@duckbug/glass-shell`: the `returnTo` parameter if it is a path of
+  `useReturnTo()` (`@duckbugio/glass-shell`: the `returnTo` parameter if it is a path of
   this app, else `/`) with `useNavigation().navigate(returnTo, {replace: true})`.
   `returnTo` is kept across sign-up and a second factor.
 - **Session restore**: while `signedOut.usePending` is truthy the shell keeps the URL

@@ -1,5 +1,5 @@
-import {icons} from '@duckbug/glass-icons';
-import {iconComponent} from '@duckbug/glass-ui';
+import {icons} from '@duckbugio/glass-icons';
+import {iconComponent} from '@duckbugio/glass-ui';
 
 /** A few kit icons as components, for demos that take `IconData`. */
 export const RocketIcon = iconComponent(icons.rocket);

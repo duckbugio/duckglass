@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {getCapabilities} from '@duckbug/glass-native';
+import {getCapabilities} from '@duckbugio/glass-native';
 
 // The shell's answer does not change while the app runs.
 let known: boolean | null = null;

@@ -5,7 +5,7 @@ import {
     type NavigationAction,
     type NavigationItem,
     type PickerOpenChange,
-} from '@duckbug/glass-native';
+} from '@duckbugio/glass-native';
 import {useTabletLayout} from '../layout/useTabletLayout';
 import './NativeGlassNavigation.scss';
 import {readNativeControlArtwork} from './nativeControlArtwork';

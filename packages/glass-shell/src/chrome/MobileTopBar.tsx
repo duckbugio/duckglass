@@ -8,7 +8,7 @@ import {
     useState,
 } from 'react';
 import {Link, useLocation} from 'react-router';
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {
     Icon,
     IconButton,
@@ -17,14 +17,14 @@ import {
     SvgIcon,
     glassIconOf,
     useLiquidGlassMaterial,
-} from '@duckbug/glass-ui';
+} from '@duckbugio/glass-ui';
 import {
     type MobileHeaderAction,
     type MobileHeaderLead,
     type MobileHeaderTitleAction,
     MobileToolbarTarget,
     useMobileNativeHeader,
-} from '@duckbug/glass-ui/internal';
+} from '@duckbugio/glass-ui/internal';
 import {
     NativeGlassHeaderSlotContext,
     NativeSemanticPlacementContext,
@@ -34,9 +34,9 @@ import {
     useNativeHeaderSurfaceId,
     useNativeSemanticItem,
     useNativeSemanticSurface,
-} from '@duckbug/glass-ui/native';
-import {HeaderActionButton} from '@duckbug/glass-ui/page';
-import {isTauriShell} from '@duckbug/glass-ui/platform';
+} from '@duckbugio/glass-ui/native';
+import {HeaderActionButton} from '@duckbugio/glass-ui/page';
+import {isTauriShell} from '@duckbugio/glass-ui/platform';
 import {spaLinkClickHandler} from '../router/links';
 import {t} from '../intl';
 

@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {useSheet} from '@duckbug/glass-shell';
-import {Alert, Dialog, Select, TextInput} from '@duckbug/glass-ui';
+import {t} from '@duckbugio/glass-intl';
+import {useSheet} from '@duckbugio/glass-shell';
+import {Alert, Dialog, Select, TextInput} from '@duckbugio/glass-ui';
 import {useState} from 'react';
 import {CUSTOMERS, createInvoice} from './data';
 import {invoiceSheet} from './sheets';

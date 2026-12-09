@@ -122,8 +122,8 @@ export function checkVite(root: string): DoctorCheck {
     ]);
     if (!config) return fail('vite', 'no vite.config');
     const problems: string[] = [];
-    if (!/@duckbug\/glass-config\/vite/.test(config.text) || !/\bglass\s*\(/.test(config.text))
-        problems.push(`${config.name} must use glass() from @duckbug/glass-config/vite`);
+    if (!/@duckbugio\/glass-config\/vite/.test(config.text) || !/\bglass\s*\(/.test(config.text))
+        problems.push(`${config.name} must use glass() from @duckbugio/glass-config/vite`);
     if (/\balias\s*:/.test(config.text))
         problems.push(`${config.name} must not alias modules (the preset keeps one copy)`);
     return check('vite', problems, `${config.name} uses the glass() preset`);
@@ -143,18 +143,18 @@ export function checkLintConfig(root: string, app: PackageJson): DoctorCheck {
     const problems: string[] = [];
     if (
         !eslint ||
-        !/@duckbug\/glass-config\/eslint/.test(eslint.text) ||
+        !/@duckbugio\/glass-config\/eslint/.test(eslint.text) ||
         !/\.\.\.app\b/.test(eslint.text)
     )
-        problems.push('eslint.config.js must spread `app` from @duckbug/glass-config/eslint');
+        problems.push('eslint.config.js must spread `app` from @duckbugio/glass-config/eslint');
     const ignores = [...(eslint?.text ?? '').matchAll(/ignores\s*:\s*\[([^\]]*)\]/g)].flatMap(
         (match) => [...match[1].matchAll(/["'`]([^"'`]+)["'`]/g)].map((item) => item[1]),
     );
     const extra = ignores.filter((pattern) => !ALLOWED_IGNORES.test(pattern));
     if (extra.length)
         problems.push(`ESLint ignores more than dist, src-tauri, scripts: ${extra.join(', ')}`);
-    if (!stylelint || !/@duckbug\/glass-config\/stylelint/.test(stylelint.text))
-        problems.push('stylelint.config.mjs must extend @duckbug/glass-config/stylelint');
+    if (!stylelint || !/@duckbugio\/glass-config\/stylelint/.test(stylelint.text))
+        problems.push('stylelint.config.mjs must extend @duckbugio/glass-config/stylelint');
     const lint = app.scripts?.lint ?? '';
     if (!/\bstylelint\b[^&|]*src\/\*\*\/\*\.\{css,scss\}/.test(lint))
         problems.push('the lint script must run stylelint over "src/**/*.{css,scss}"');

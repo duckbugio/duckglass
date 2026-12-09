@@ -1,4 +1,4 @@
-// @duckbug/glass-shell: an app is a manifest and routes; the shell draws the chrome of every device.
+// @duckbugio/glass-shell: an app is a manifest and routes; the shell draws the chrome of every device.
 export {
     type GlassApp,
     type GlassAppOptions,

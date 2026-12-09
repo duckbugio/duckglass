@@ -1,4 +1,4 @@
-import {BackLink} from '@duckbug/glass-ui/page';
+import {BackLink} from '@duckbugio/glass-ui/page';
 import {useScreen} from '../app/context';
 
 /**

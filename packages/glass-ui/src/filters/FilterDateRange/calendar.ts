@@ -1,5 +1,5 @@
 import {getLanguage} from '../../intl';
-import {dateFormatter, dateTime} from '@duckbug/glass-intl/date';
+import {dateFormatter, dateTime} from '@duckbugio/glass-intl/date';
 
 export type DateRange = {timeFrom: number | null; timeTo: number | null};
 export const dayKey = (seconds: number) => dateTime(seconds * 1000).format('YYYY-MM-DD');

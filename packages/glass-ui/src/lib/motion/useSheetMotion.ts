@@ -1,4 +1,4 @@
-import {syncNavigationPresentation} from '@duckbug/glass-native';
+import {syncNavigationPresentation} from '@duckbugio/glass-native';
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import {
     LAYER_SPRING_RESPONSE,

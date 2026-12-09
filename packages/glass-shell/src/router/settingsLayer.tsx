@@ -4,15 +4,15 @@ import {
     createNavigation,
     useAppStarting,
     useNavigation,
-} from '@duckbug/glass-ui';
-import {MobileHeaderProviders} from '@duckbug/glass-ui/internal';
+} from '@duckbugio/glass-ui';
+import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
 import {
     DetailSheet,
     HeaderTitleContext,
     type OpenSettings,
     SettingsLayerContext,
     SettingsOpenerContext,
-} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui/page';
 import {
     type ReactNode,
     Suspense,

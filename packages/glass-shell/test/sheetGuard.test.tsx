@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {useState} from 'react';
 import {expect, it} from 'vitest';

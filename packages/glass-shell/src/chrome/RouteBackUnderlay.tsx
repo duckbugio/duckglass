@@ -2,8 +2,8 @@ import {
     BackUnderlay,
     MobileHeaderProviders,
     useActiveMobileHeaderSlot,
-} from '@duckbug/glass-ui/internal';
-import {nativeGlassScope} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui/internal';
+import {nativeGlassScope} from '@duckbugio/glass-ui/page';
 import {type CSSProperties, type ReactNode, useContext} from 'react';
 import {parsePath, useLocation} from 'react-router';
 import {BackRouteContext, BackRouteLocation} from '../router/backRoute';

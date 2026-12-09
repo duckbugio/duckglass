@@ -1,5 +1,5 @@
 import {isHTMLTag} from '../lib/dom/guards';
-import type {NavigationItem} from '@duckbug/glass-native';
+import type {NavigationItem} from '@duckbugio/glass-native';
 import {nativePickerArtworkIsTemplate} from './nativePickerArtwork';
 
 export type NativePicker = NonNullable<NavigationItem['picker']>;

@@ -1,6 +1,6 @@
-import {icons} from '@duckbug/glass-icons';
-import {countText, t} from '@duckbug/glass-intl';
-import {useSheet} from '@duckbug/glass-shell';
+import {icons} from '@duckbugio/glass-icons';
+import {countText, t} from '@duckbugio/glass-intl';
+import {useSheet} from '@duckbugio/glass-shell';
 import {
     Button,
     ConfirmDeleteModal,
@@ -12,8 +12,8 @@ import {
     RecordList,
     RecordListSkeleton,
     useLoadTimedOut,
-} from '@duckbug/glass-ui';
-import {Filters} from '@duckbug/glass-ui/filters';
+} from '@duckbugio/glass-ui';
+import {Filters} from '@duckbugio/glass-ui/filters';
 import {
     ActionsMenu,
     CreateButton,
@@ -25,7 +25,7 @@ import {
     SettingsButton,
     Toolbar,
     useHeaderTitle,
-} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui/page';
 import {useState} from 'react';
 import {
     type Invoice,

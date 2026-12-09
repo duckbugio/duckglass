@@ -1,11 +1,11 @@
-import {useLayoutMedia} from '@duckbug/glass-ui';
+import {useLayoutMedia} from '@duckbugio/glass-ui';
 import {
     MobileSearchDockTarget,
     MobileToolbarScopeContext,
     useMobileSearchDocked,
-} from '@duckbug/glass-ui/internal';
-import {SearchFieldSkeleton} from '@duckbug/glass-ui/page';
-import {isIPad, useSideBar} from '@duckbug/glass-ui/platform';
+} from '@duckbugio/glass-ui/internal';
+import {SearchFieldSkeleton} from '@duckbugio/glass-ui/page';
+import {isIPad, useSideBar} from '@duckbugio/glass-ui/platform';
 import {type CSSProperties, useLayoutEffect, useRef, useState} from 'react';
 import {useManifest, useScreen} from '../app/context';
 import {dockItems, useAccountItem, useNavItems} from '../manifest/nav';

@@ -1,4 +1,4 @@
-import {NativeGlassScope, nativeGlassScope} from '@duckbug/glass-ui/page';
+import {NativeGlassScope, nativeGlassScope} from '@duckbugio/glass-ui/page';
 import type {ReactNode} from 'react';
 import {parsePath, useLocation} from 'react-router';
 import {useScreen} from '../app/context';

@@ -2,7 +2,7 @@ import type {TSESTree} from '@typescript-eslint/utils';
 
 import {createRule} from './util.js';
 
-const KIT = /^@duckbug\/glass-/;
+const KIT = /^@duckbugio\/glass-/;
 
 /**
  * No `className` or `style` on a component of the kit: a padding, margin or width put on a

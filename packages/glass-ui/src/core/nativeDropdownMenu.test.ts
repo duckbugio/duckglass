@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {describe, expect, it, vi} from 'vitest';
 
 vi.mock('../native/nativeControlArtwork', () => ({

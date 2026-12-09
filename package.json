@@ -22,7 +22,7 @@
     "doctor": "glass doctor --monorepo --root templates/app",
     "format": "prettier --write \"packages/*/{src,test,scripts}/**/*.{ts,mjs}\""
   },
-  "prettier": "@duckbug/glass-config/prettier",
+  "prettier": "@duckbugio/glass-config/prettier",
   "devDependencies": {
     "@tauri-apps/api": "~2.12.5",
     "eslint": "10.16.0",

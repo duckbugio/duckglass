@@ -6,13 +6,13 @@ import {
     useRef,
     useSyncExternalStore,
 } from 'react';
-import {useNativeNavigation} from '@duckbug/glass-native/react';
+import {useNativeNavigation} from '@duckbugio/glass-native/react';
 import type {
     MountOptions,
     NavigationAction,
     PickerOpenChange,
     SearchFocusChange,
-} from '@duckbug/glass-native';
+} from '@duckbugio/glass-native';
 import {readNativeControlArtwork} from './nativeControlArtwork';
 import {NativeGlassPassiveContext, NativeGlassScrollContext} from './NativeGlassScrollContent';
 import {isTauriShell} from '../platform/isTauriShell';

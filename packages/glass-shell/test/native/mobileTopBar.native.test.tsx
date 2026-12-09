@@ -9,15 +9,15 @@ import {
     createNativeSemanticSurface,
     useNativeSemanticItem,
     useNativeSemanticSurface,
-} from '@duckbug/glass-ui/native';
+} from '@duckbugio/glass-ui/native';
 import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {POSTER, native, stubPosterRaster} from './harness';
 
-vi.mock('@duckbug/glass-native/react', async (original) =>
+vi.mock('@duckbugio/glass-native/react', async (original) =>
     (await import('./harness')).mockNativeReact(original),
 );
-vi.mock('@duckbug/glass-native', async (original) =>
+vi.mock('@duckbugio/glass-native', async (original) =>
     (await import('./harness')).mockNativeBridge(original),
 );
 

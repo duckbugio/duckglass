@@ -1,4 +1,4 @@
-// @duckbug/glass-ui/settings: settings hub, rows, groups, sections and their layouts.
+// @duckbugio/glass-ui/settings: settings hub, rows, groups, sections and their layouts.
 export * from '../settings/SettingsHub';
 export {SettingsIdentity} from '../settings/SettingsHub/SettingsIdentity';
 export * from '../settings/SettingsNav';

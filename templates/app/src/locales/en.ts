@@ -1,4 +1,4 @@
-import type {Dictionary} from '@duckbug/glass-intl';
+import type {Dictionary} from '@duckbugio/glass-intl';
 
 /** The app's strings in English: flat keys, `{{param}}`, plural forms as `key.one`/`key.other`. */
 const en: Dictionary = {

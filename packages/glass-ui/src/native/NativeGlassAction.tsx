@@ -1,5 +1,5 @@
 import {type ReactNode, useId, useMemo, useRef} from 'react';
-import type {NavigationAction} from '@duckbug/glass-native';
+import type {NavigationAction} from '@duckbugio/glass-native';
 import {useNativeGlassSurface} from './useNativeGlassSurface';
 import './NativeGlassNavigation.scss';
 

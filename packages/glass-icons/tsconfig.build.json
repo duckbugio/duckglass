@@ -1,5 +1,5 @@
 {
-  "extends": "@duckbug/glass-config/tsconfig/library.json",
+  "extends": "@duckbugio/glass-config/tsconfig/library.json",
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",

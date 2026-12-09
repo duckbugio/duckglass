@@ -1,13 +1,18 @@
-import {setTint} from '@duckbug/glass-native';
-import {type IntlOptions, createIntl, detectBrowserLanguage, intl} from '@duckbug/glass-intl';
-import {applyTheme, useAppearance, useResolvedTheme} from '@duckbug/glass-ui/appearance';
-import {installGlobalHapticsListener} from '@duckbug/glass-ui/haptics';
-import {ErrorBoundary, ToasterComponent, ToasterProvider, defaultToaster} from '@duckbug/glass-ui';
+import {setTint} from '@duckbugio/glass-native';
+import {type IntlOptions, createIntl, detectBrowserLanguage, intl} from '@duckbugio/glass-intl';
+import {applyTheme, useAppearance, useResolvedTheme} from '@duckbugio/glass-ui/appearance';
+import {installGlobalHapticsListener} from '@duckbugio/glass-ui/haptics';
+import {
+    ErrorBoundary,
+    ToasterComponent,
+    ToasterProvider,
+    defaultToaster,
+} from '@duckbugio/glass-ui';
 import {
     installAppleNativeShellBehavior,
     installMacTitlebarBehavior,
     syncMacWindowAppearance,
-} from '@duckbug/glass-ui/platform';
+} from '@duckbugio/glass-ui/platform';
 import {type ComponentType, type ReactNode, StrictMode, useLayoutEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {RouterProvider, createBrowserRouter} from 'react-router';

@@ -77,27 +77,30 @@ function healthyApp() {
             scripts: {lint: 'tsc && eslint . && stylelint "src/**/*.{css,scss}" index.html'},
             dependencies: Object.fromEntries(
                 ['glass-ui', 'glass-shell', 'glass-icons', 'glass-intl'].map((name) => [
-                    `@duckbug/${name}`,
+                    `@duckbugio/${name}`,
                     '0.1.0',
                 ]),
             ),
-            devDependencies: {'@duckbug/glass-config': '0.1.0'},
+            devDependencies: {'@duckbugio/glass-config': '0.1.0'},
         }),
     );
     for (const name of PACKAGES)
-        write(`node_modules/@duckbug/${name}/package.json`, json({name, version: '0.1.0'}));
+        write(`node_modules/@duckbugio/${name}/package.json`, json({name, version: '0.1.0'}));
     write('src/theme.json', json(theme));
     write('src/main.tsx', "createGlassApp({manifest, routes}).mount('#root');");
     write('index.html', INDEX);
     write(
         'vite.config.ts',
-        "import {glass} from '@duckbug/glass-config/vite';\nexport default {plugins: [glass()]};",
+        "import {glass} from '@duckbugio/glass-config/vite';\nexport default {plugins: [glass()]};",
     );
     write(
         'eslint.config.js',
-        "import {app} from '@duckbug/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src-tauri/**', 'scripts/**']}, ...app];",
+        "import {app} from '@duckbugio/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src-tauri/**', 'scripts/**']}, ...app];",
     );
-    write('stylelint.config.mjs', "export default {extends: ['@duckbug/glass-config/stylelint']};");
+    write(
+        'stylelint.config.mjs',
+        "export default {extends: ['@duckbugio/glass-config/stylelint']};",
+    );
     write('AGENTS.md', 'Build screens with the duckglass skill.');
     write('.claude/skills/duckglass/SKILL.md', '---\nname: duckglass\nversion: 0.1.0\n---\n');
     write('src-tauri/src/lib.rs', '.plugin(tauri_plugin_native_glass::init())');
@@ -174,7 +177,7 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['versions']);
         write(
             'package.json',
-            json({...app, dependencies: {...app.dependencies, '@duckbug/glass-native': '0.1.0'}}),
+            json({...app, dependencies: {...app.dependencies, '@duckbugio/glass-native': '0.1.0'}}),
         );
         expect(failing()).toEqual(['versions']);
     });
@@ -196,7 +199,7 @@ describe('glass doctor', () => {
     it('fails on a Vite config without the preset or with aliases', () => {
         write(
             'vite.config.ts',
-            "export default {resolve: {alias: {'@duckbug/glass-ui': './vendor'}}};",
+            "export default {resolve: {alias: {'@duckbugio/glass-ui': './vendor'}}};",
         );
         expect(failing()).toEqual(['vite']);
     });
@@ -204,7 +207,7 @@ describe('glass doctor', () => {
     it('fails on lint that skips sources, stylesheets or turns rules off', () => {
         write(
             'eslint.config.js',
-            "import {app} from '@duckbug/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src/legacy/**']}, ...app];",
+            "import {app} from '@duckbugio/glass-config/eslint';\nexport default [{ignores: ['dist/**', 'src/legacy/**']}, ...app];",
         );
         expect(failing()).toEqual(['lint-config']);
         healthyApp();

@@ -1,4 +1,4 @@
-import {defineIcon} from '@duckbug/glass-icons';
+import {defineIcon} from '@duckbugio/glass-icons';
 
 // The app's own icons, for meanings the kit's set has no icon for. Artwork from Lucide (ISC,
 // https://lucide.dev/license), drawn with currentColor; `symbol` is the SF Symbol native

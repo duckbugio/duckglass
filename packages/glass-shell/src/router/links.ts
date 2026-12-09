@@ -1,4 +1,4 @@
-import {shouldHandleSpaLinkNavigation} from '@duckbug/glass-ui';
+import {shouldHandleSpaLinkNavigation} from '@duckbugio/glass-ui';
 import {type MouseEvent as ReactMouseEvent, useCallback, useContext} from 'react';
 import {type NavigateOptions, useLocation, useNavigate} from 'react-router';
 import {SheetNavigationContext} from './sheetNavigation';

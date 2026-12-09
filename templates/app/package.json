@@ -1,5 +1,5 @@
 {
-  "name": "@duckbug/glass-template",
+  "name": "@duckbugio/glass-template",
   "version": "0.1.0",
   "private": true,
   "description": "The duckglass starter: a Tauri 2 app on every Apple device from a manifest, routes and pages",
@@ -18,10 +18,10 @@
     "ios:sim": "node scripts/ios-sim.mjs"
   },
   "dependencies": {
-    "@duckbug/glass-icons": "0.1.0",
-    "@duckbug/glass-intl": "0.1.0",
-    "@duckbug/glass-shell": "0.1.0",
-    "@duckbug/glass-ui": "0.1.0",
+    "@duckbugio/glass-icons": "0.1.0",
+    "@duckbugio/glass-intl": "0.1.0",
+    "@duckbugio/glass-shell": "0.1.0",
+    "@duckbugio/glass-ui": "0.1.0",
     "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-haptics": "~2.4.2",
     "react": "^19.0.0",
@@ -29,7 +29,7 @@
     "react-router": "^7.0.0"
   },
   "devDependencies": {
-    "@duckbug/glass-config": "0.1.0",
+    "@duckbugio/glass-config": "0.1.0",
     "@tauri-apps/cli": "~2.12.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -43,5 +43,5 @@
   "browserslist": [
     "baseline widely available on 2025-01-01 with downstream"
   ],
-  "prettier": "@duckbug/glass-config/prettier"
+  "prettier": "@duckbugio/glass-config/prettier"
 }

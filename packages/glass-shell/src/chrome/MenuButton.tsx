@@ -1,6 +1,9 @@
-import {icons} from '@duckbug/glass-icons';
-import {IconButton, SvgIcon} from '@duckbug/glass-ui';
-import {NativeGlassHeaderSlotContext, NativeSemanticArtworkContext} from '@duckbug/glass-ui/native';
+import {icons} from '@duckbugio/glass-icons';
+import {IconButton, SvgIcon} from '@duckbugio/glass-ui';
+import {
+    NativeGlassHeaderSlotContext,
+    NativeSemanticArtworkContext,
+} from '@duckbugio/glass-ui/native';
 import {t} from '../intl';
 
 const ignore = () => undefined;

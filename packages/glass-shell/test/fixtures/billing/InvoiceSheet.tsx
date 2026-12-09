@@ -1,5 +1,5 @@
-import {Button, Dialog, SheetFact, SheetFooter, SheetSection, Text} from '@duckbug/glass-ui';
-import {ActionsMenu, ScrollArea} from '@duckbug/glass-ui/page';
+import {Button, Dialog, SheetFact, SheetFooter, SheetSection, Text} from '@duckbugio/glass-ui';
+import {ActionsMenu, ScrollArea} from '@duckbugio/glass-ui/page';
 import {useMemo} from 'react';
 import {type SheetProps, useSheetHeader} from '../../../src';
 import {deleteInvoice, markPaid, useInvoices} from './data';

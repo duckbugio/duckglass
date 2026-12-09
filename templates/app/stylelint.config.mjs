@@ -1,1 +1,1 @@
-export default {extends: ['@duckbug/glass-config/stylelint']};
+export default {extends: ['@duckbugio/glass-config/stylelint']};

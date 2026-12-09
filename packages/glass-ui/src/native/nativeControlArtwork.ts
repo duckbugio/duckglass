@@ -1,5 +1,5 @@
 import {paintNativeAvatar} from './nativeAvatarArtwork';
-import type {NavigationItem} from '@duckbug/glass-native';
+import type {NavigationItem} from '@duckbugio/glass-native';
 
 const cache = new WeakMap<Element, {source: string; image: Promise<string | undefined>}>();
 const EXCLUDED = '.dg-filter-menu__chevron, .dg-ui-button__spinner';

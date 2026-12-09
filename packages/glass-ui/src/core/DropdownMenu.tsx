@@ -24,7 +24,7 @@ import {useNativePickerSource} from '../native/useNativePickerSource';
 import {useNativeGlassControl} from '../native/useNativeGlassControl';
 import {restoreControlFocus} from '../native/restoreControlFocus';
 import {t} from '../intl';
-import {type Sheet, presentSheet} from '@duckbug/glass-native';
+import {type Sheet, presentSheet} from '@duckbugio/glass-native';
 import {usePresentationDocument} from '../native/NativePresentation';
 import {useNativeSheetSupport} from '../lib/useNativeSheetSupport';
 import {FilterSheet, useFilterSheet} from '../filters/FilterSheet/FilterSheet';

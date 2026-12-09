@@ -32,8 +32,8 @@ duckglass, not a local override of the preset.
 5. No raw `button`, `input`, `select`, `textarea`, `dialog`, `role="dialog|menu|tab|
    tablist|button"`, `createPortal`, `innerHTML`, `document.createElement`, inline
    `<svg>` for a meaning, or `style={{…}}` layout.
-6. No import of a UI or icon package other than `@duckbug/glass-*`; no deep import; no
-   `@duckbug/glass-native`, `/platform`, `/internal`, Tauri window or web view API.
+6. No import of a UI or icon package other than `@duckbugio/glass-*`; no deep import; no
+   `@duckbugio/glass-native`, `/platform`, `/internal`, Tauri window or web view API.
 7. No hex or `rgb()`, `env(safe-area…)`, `100vw`, viewport arithmetic,
    `position: fixed`, hand-written mask or blur, `:hover` outside
    `@media (hover: hover)`, `rem`/`em` font size, `dg-*` selector, `--dg-*` declaration.
@@ -60,7 +60,7 @@ duckglass, not a local override of the preset.
 
 15. Both themes; accent only from `theme.accent`; one primary action per view.
 16. Copy rules; every language; no `Label: N`; no long dashes; dates through
-    `@duckbug/glass-intl/date`.
+    `@duckbugio/glass-intl/date`.
 17. One icon per meaning across the eight surfaces; the native menu compared by eye.
 18. Accessibility: names on icon-only controls, visible focus that returns to the
     trigger, 44 pt targets, hover-only actions reachable on touch, Reduce Motion.

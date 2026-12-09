@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
     activity: vi.fn(),
 }));
 vi.mock('../platform/isTauriShell', () => ({isTauriShell: () => state.native}));
-vi.mock('@duckbug/glass-native/react', () => ({
+vi.mock('@duckbugio/glass-native/react', () => ({
     useNativeNavigation: (...args: unknown[]) => {
         state.navigation(...args);
         return state.active;

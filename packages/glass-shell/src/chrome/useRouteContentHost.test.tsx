@@ -1,4 +1,4 @@
-import {Dialog} from '@duckbug/glass-ui';
+import {Dialog} from '@duckbugio/glass-ui';
 import {useState} from 'react';
 import {createPortal} from 'react-dom';
 import {fireEvent, render, screen} from '@testing-library/react';

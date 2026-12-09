@@ -1,4 +1,4 @@
-import {AppIcon, Button, Flex, Text, useMediaQuery} from '@duckbug/glass-ui';
+import {AppIcon, Button, Flex, Text, useMediaQuery} from '@duckbugio/glass-ui';
 import {
     ActionsMenu,
     BackLink,
@@ -20,7 +20,7 @@ import {
     SideIslandSkeleton,
     SplitPane,
     Toolbar,
-} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui/page';
 import {useState} from 'react';
 
 import {SettingsIcon} from '../icons';

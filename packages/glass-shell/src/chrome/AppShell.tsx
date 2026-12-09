@@ -1,6 +1,6 @@
-import {useCompactViewport} from '@duckbug/glass-ui';
-import {SideBarToolbarTarget, useActiveMobileHeaderSlot} from '@duckbug/glass-ui/internal';
-import {nativeGlassScope} from '@duckbug/glass-ui/page';
+import {useCompactViewport} from '@duckbugio/glass-ui';
+import {SideBarToolbarTarget, useActiveMobileHeaderSlot} from '@duckbugio/glass-ui/internal';
+import {nativeGlassScope} from '@duckbugio/glass-ui/page';
 import {
     type CSSProperties,
     type ReactNode,

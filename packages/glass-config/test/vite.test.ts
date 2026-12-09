@@ -46,8 +46,8 @@ describe('glass()', () => {
             expect.arrayContaining([
                 'react',
                 'react-router',
-                '@duckbug/glass-ui',
-                '@duckbug/glass-intl',
+                '@duckbugio/glass-ui',
+                '@duckbugio/glass-intl',
                 'zustand',
             ]),
         );
@@ -59,7 +59,9 @@ describe('glass()', () => {
         const {test} = glassConfig() as {test?: {server: {deps: {inline: RegExp[]}}}};
         const inline = test?.server.deps.inline ?? [];
         expect(
-            inline.some((pattern) => pattern.test('/node_modules/@duckbug/glass-ui/dist/index.js')),
+            inline.some((pattern) =>
+                pattern.test('/node_modules/@duckbugio/glass-ui/dist/index.js'),
+            ),
         ).toBe(true);
         expect(inline.some((pattern) => pattern.test('/node_modules/react/index.js'))).toBe(false);
     });

@@ -1,5 +1,5 @@
-import {t} from '@duckbug/glass-intl';
-import {ACCOUNT_ID, type GlassRouteObject} from '@duckbug/glass-shell';
+import {t} from '@duckbugio/glass-intl';
+import {ACCOUNT_ID, type GlassRouteObject} from '@duckbugio/glass-shell';
 import {lazy} from 'react';
 import {manifest} from './manifest';
 import {INVOICE_SETTINGS, isInvoiceSettings} from './sections/invoices/data';

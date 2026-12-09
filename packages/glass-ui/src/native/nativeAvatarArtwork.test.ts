@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import type {NavigationItem} from '@duckbug/glass-native';
+import type {NavigationItem} from '@duckbugio/glass-native';
 import {paintNativeAvatar} from './nativeAvatarArtwork';
 import {readNativeControlArtwork} from './nativeControlArtwork';
 

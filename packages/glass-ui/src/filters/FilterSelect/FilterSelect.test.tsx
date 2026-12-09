@@ -2,7 +2,7 @@ import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
 import {t} from '../../intl';
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {FilterSelect} from '.';
 
 vi.mock('../../platform/isTauriShell', () => ({isTauriShell: () => true}));

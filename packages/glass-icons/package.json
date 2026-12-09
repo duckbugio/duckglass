@@ -1,5 +1,5 @@
 {
-  "name": "@duckbug/glass-icons",
+  "name": "@duckbugio/glass-icons",
   "version": "0.1.0",
   "description": "One icon per meaning: SVG artwork plus the SF Symbol native surfaces fall back to",
   "type": "module",
@@ -31,7 +31,7 @@
     "icon:add": "node scripts/add-icon.mjs"
   },
   "devDependencies": {
-    "@duckbug/glass-config": "0.1.0",
+    "@duckbugio/glass-config": "0.1.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "@types/node": "26.6.11"

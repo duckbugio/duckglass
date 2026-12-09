@@ -1,4 +1,4 @@
-import {type Sheet, prepareMenuGesture} from '@duckbug/glass-native';
+import {type Sheet, prepareMenuGesture} from '@duckbugio/glass-native';
 import {type IconSource, glassIconOf} from '../lib/icons';
 import {nativeSvgSource, rasterizeNativeControlPoster} from '../native/nativeControlArtwork';
 

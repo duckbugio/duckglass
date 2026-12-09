@@ -2,7 +2,7 @@
 
 UI: use the `duckglass` skill. UI project config: `design/`.
 
-Install the skill once per checkout, at the version of the `@duckbug/glass-*` packages:
+Install the skill once per checkout, at the version of the `@duckbugio/glass-*` packages:
 
 ```sh
 npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass
@@ -10,7 +10,7 @@ npx degit duckbugio/duckglass/skills/duckglass#v0.1.0 .claude/skills/duckglass
 
 Not negotiable (the skill's `SKILL.md` has the full list and the reasons):
 
-- Only the kit: every control, colour, radius and icon comes from `@duckbug/glass-*`.
+- Only the kit: every control, colour, radius and icon comes from `@duckbugio/glass-*`.
   No other UI or icon package, no copied kit code, no local button, field or dialog.
 - The app has no chrome: no header, tab bar, sidebar, Back, drawer, `position: fixed`,
   safe-area or tab-bar offsets. The manifest, the routes and what a page registers are

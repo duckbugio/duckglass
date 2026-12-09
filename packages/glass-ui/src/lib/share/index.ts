@@ -1,4 +1,4 @@
-import {getCapabilities, share as nativeShare} from '@duckbug/glass-native';
+import {getCapabilities, share as nativeShare} from '@duckbugio/glass-native';
 import {isTauriShell} from '../../platform/isTauriShell';
 import {copyToClipboard} from '../clipboard';
 

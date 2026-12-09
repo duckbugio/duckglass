@@ -9,7 +9,7 @@ import {
     RouteErrorPage,
     Spin,
     Text,
-} from '@duckbug/glass-ui';
+} from '@duckbugio/glass-ui';
 import {useEffect, useState} from 'react';
 
 import {LockIcon, RocketIcon} from '../icons';

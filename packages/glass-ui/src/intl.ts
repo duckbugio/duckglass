@@ -1,4 +1,4 @@
-import {type Params, countText as count, getLanguage, intl} from '@duckbug/glass-intl';
+import {type Params, countText as count, getLanguage, intl} from '@duckbugio/glass-intl';
 import {useSyncExternalStore} from 'react';
 
 import {de} from './locales/de';

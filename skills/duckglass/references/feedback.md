@@ -1,7 +1,7 @@
 # Popups and feedback
 
 Tooltips, popovers, help, confirmations, toasts and inline errors. All from
-`@duckbug/glass-ui` unless noted.
+`@duckbugio/glass-ui` unless noted.
 
 ## Which one
 

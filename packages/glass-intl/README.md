@@ -1,17 +1,17 @@
-# @duckbug/glass-intl
+# @duckbugio/glass-intl
 
 A small i18n runtime with no dependencies: one dictionary registry, `{{param}}` interpolation,
 plural forms through `Intl.PluralRules`, and dates, numbers and time zones on `Intl` with an
 explicit display zone. Part of [duckglass](https://github.com/duckbugio/duckglass).
 
 ```sh
-npm install @duckbug/glass-intl
+npm install @duckbugio/glass-intl
 ```
 
 ## Translations
 
 ```ts
-import {createIntl, countText, t} from '@duckbug/glass-intl';
+import {createIntl, countText, t} from '@duckbugio/glass-intl';
 
 const intl = createIntl({
     languages: ['en', 'ru'],          // the first is the default and the fallback
@@ -41,7 +41,7 @@ countText('invoices.count', 3);       // reads invoices.count.one / .few / .many
   with each, the snapshot for `useSyncExternalStore`. `getLanguage()`, `getLocale()`, `hasTranslation(key)`.
 - `parseLanguage`, `normalizeLanguage`, `detectBrowserLanguage` map a locale tag to a supported
   language.
-- `@duckbug/glass-intl/testing`: `checkParity(dictionaries)` lists missing, extra, empty and
+- `@duckbugio/glass-intl/testing`: `checkParity(dictionaries)` lists missing, extra, empty and
   parameter-mismatched keys across an app's languages.
 
 ## `/date`

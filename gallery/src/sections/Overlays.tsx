@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {
     Button,
     ConfirmDeleteModal,
@@ -20,9 +20,9 @@ import {
     Text,
     TextInput,
     useToaster,
-} from '@duckbug/glass-ui';
-import {MediaViewer, type MediaViewerItem} from '@duckbug/glass-ui/media';
-import {DetailSheet, ScrollArea} from '@duckbug/glass-ui/page';
+} from '@duckbugio/glass-ui';
+import {MediaViewer, type MediaViewerItem} from '@duckbugio/glass-ui/media';
+import {DetailSheet, ScrollArea} from '@duckbugio/glass-ui/page';
 import {useRef, useState} from 'react';
 
 import {Demo, Section} from '../Section';

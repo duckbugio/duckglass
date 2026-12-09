@@ -1,6 +1,6 @@
-import {t} from '@duckbug/glass-intl';
-import {humanDateTime} from '@duckbug/glass-intl/date';
-import {Flex, RecordItem, RowActionsMenu, Text} from '@duckbug/glass-ui';
+import {t} from '@duckbugio/glass-intl';
+import {humanDateTime} from '@duckbugio/glass-intl/date';
+import {Flex, RecordItem, RowActionsMenu, Text} from '@duckbugio/glass-ui';
 import type {Invoice} from './data';
 import {formatAmount} from './format';
 import {InvoiceStatusMark} from './invoiceStatus';

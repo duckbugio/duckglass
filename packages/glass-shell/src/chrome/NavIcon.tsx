@@ -1,4 +1,4 @@
-import {SvgIcon} from '@duckbug/glass-ui';
+import {SvgIcon} from '@duckbugio/glass-ui';
 import type {NavItem} from '../manifest/nav';
 
 /** A section's icon: its animation when the manifest gives one, else the still artwork. */

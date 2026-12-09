@@ -24,7 +24,7 @@ import {
     type TableColumnConfig,
     TableSelection,
     Text,
-} from '@duckbug/glass-ui';
+} from '@duckbugio/glass-ui';
 import {useState} from 'react';
 
 import {ActivityIcon, BoxIcon, FlagIcon, PersonIcon} from '../icons';

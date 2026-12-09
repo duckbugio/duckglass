@@ -1,4 +1,4 @@
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {lazy} from 'react';
 import {ACCOUNT_ID, type GlassRouteObject, defineManifest} from '../../../src';
 import {

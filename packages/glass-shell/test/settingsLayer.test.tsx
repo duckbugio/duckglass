@@ -1,6 +1,6 @@
 import {fireEvent, screen, waitFor, within} from '@testing-library/react';
-import {useNavigation} from '@duckbug/glass-ui';
-import {SettingsButton} from '@duckbug/glass-ui/page';
+import {useNavigation} from '@duckbugio/glass-ui';
+import {SettingsButton} from '@duckbugio/glass-ui/page';
 import {afterEach, expect, it} from 'vitest';
 import {type GlassRouteObject, glassRoute, useSheet} from '../src';
 import {readSettingsEntry, withSettingsEntry} from '../src/router/settingsLayer';

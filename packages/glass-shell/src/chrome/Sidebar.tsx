@@ -3,9 +3,9 @@ import {
     useHoverDisclosure,
     useLiquidGlassMaterial,
     useMediaQuery,
-} from '@duckbug/glass-ui';
-import {ResizeHandle} from '@duckbug/glass-ui/page';
-import {detectPlatform} from '@duckbug/glass-ui/platform';
+} from '@duckbugio/glass-ui';
+import {ResizeHandle} from '@duckbugio/glass-ui/page';
+import {detectPlatform} from '@duckbugio/glass-ui/platform';
 import {type FC, Fragment, useEffect, useMemo, useRef, useState} from 'react';
 import {useLocation} from 'react-router';
 import {useManifest, useScreen} from '../app/context';

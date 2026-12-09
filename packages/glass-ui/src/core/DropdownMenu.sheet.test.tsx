@@ -10,7 +10,7 @@ const native = vi.hoisted(() => ({sheets: true, presentSheet: vi.fn(), prepare: 
 vi.mock('../platform/isTauriShell', () => ({isTauriShell: () => true}));
 vi.mock('../lib/useNativeGlassSupport', () => ({useNativeGlassSupport: () => false}));
 vi.mock('../native/useNativeGlassControl', () => ({useNativeGlassControl: vi.fn(() => ({}))}));
-vi.mock('@duckbug/glass-native', async (original) => ({
+vi.mock('@duckbugio/glass-native', async (original) => ({
     ...(await original<object>()),
     getCapabilities: () => Promise.resolve({available: true, sheets: native.sheets}),
     presentSheet: native.presentSheet,

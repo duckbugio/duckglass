@@ -1,5 +1,5 @@
 import {type CSSProperties} from 'react';
-import {type ZonedDateTime, dateTime} from '@duckbug/glass-intl/date';
+import {type ZonedDateTime, dateTime} from '@duckbugio/glass-intl/date';
 import {useFieldLabelId} from '../core/fieldLabel';
 
 type DateValue = {toDate: () => Date};

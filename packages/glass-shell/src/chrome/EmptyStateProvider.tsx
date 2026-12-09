@@ -1,4 +1,4 @@
-import {EmptyStateIconContext} from '@duckbug/glass-ui';
+import {EmptyStateIconContext} from '@duckbugio/glass-ui';
 import type {ReactNode} from 'react';
 import {useScreen} from '../app/context';
 import {NavIcon} from './NavIcon';

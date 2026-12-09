@@ -1,4 +1,4 @@
-import type {Dictionary} from '@duckbug/glass-intl';
+import type {Dictionary} from '@duckbugio/glass-intl';
 
 /** The kit's strings (registered under `glass.`). Seeded from the first app's dictionaries. */
 export const pt: Dictionary = {

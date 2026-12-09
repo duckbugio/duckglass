@@ -1,4 +1,4 @@
-import type {GlassIcon} from '@duckbug/glass-icons';
+import type {GlassIcon} from '@duckbugio/glass-icons';
 import type {ComponentProps, ReactNode} from 'react';
 import {DropdownMenu} from '../core';
 import type {AppIconName} from '../core/AppIcon';

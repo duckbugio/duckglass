@@ -25,15 +25,15 @@ export const GLASS_DEDUPE = [
     'react',
     'react-dom',
     'react-router',
-    '@duckbug/glass-intl',
-    '@duckbug/glass-ui',
-    '@duckbug/glass-native',
-    '@duckbug/glass-icons',
-    '@duckbug/glass-shell',
+    '@duckbugio/glass-intl',
+    '@duckbugio/glass-ui',
+    '@duckbugio/glass-native',
+    '@duckbugio/glass-icons',
+    '@duckbugio/glass-shell',
     '@tauri-apps/api',
 ];
 
-/** The kit's storage key of the theme preference (`@duckbug/glass-ui/appearance`). */
+/** The kit's storage key of the theme preference (`@duckbugio/glass-ui/appearance`). */
 const THEME_KEY = 'dg.appearance.theme';
 /** The shell's canvas class (`SHELL_CANVAS_CLASS`). */
 const CANVAS_CLASS = 'dg-shell-canvas';
@@ -113,7 +113,7 @@ export function glassConfig(options: GlassViteOptions = {}, user: UserConfig = {
     const port = user.server?.port ?? options.port ?? 5173;
     // Vitest runs a dependency in Node as it is; the kit reads `import.meta.env` (the platform),
     // which only Vite fills in. Inline the kit so an app's tests see what its build sees.
-    const test = {server: {deps: {inline: [/@duckbug\/glass-/]}}};
+    const test = {server: {deps: {inline: [/@duckbugio\/glass-/]}}};
     return {
         clearScreen: false,
         ...({test} as UserConfig),

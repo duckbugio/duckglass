@@ -1,4 +1,4 @@
-import {type GlassIcon, icons} from '@duckbug/glass-icons';
+import {type GlassIcon, icons} from '@duckbugio/glass-icons';
 import type {ComponentType, SVGProps} from 'react';
 
 export type SvgIconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & {

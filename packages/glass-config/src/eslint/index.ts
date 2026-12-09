@@ -413,7 +413,7 @@ const shellImports: Config = {
     },
 };
 
-/** For the app shell (`@duckbug/glass-shell`): `kit` with `react-router*` allowed. */
+/** For the app shell (`@duckbugio/glass-shell`): `kit` with `react-router*` allowed. */
 export const shell = [...baseConfigs, guards(OFF), shellImports] as Linter.Config[];
 
 export default app;

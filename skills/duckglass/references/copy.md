@@ -1,12 +1,12 @@
 # Copy
 
 Interface text: wording, plurals, dates, languages. Everything goes through
-`@duckbug/glass-intl`.
+`@duckbugio/glass-intl`.
 
 ## Mechanics
 
 ```ts
-import {t, countText} from '@duckbug/glass-intl';
+import {t, countText} from '@duckbugio/glass-intl';
 
 t('invoices.title');                    // flat keys
 t('invoice.titleWithId', {id});         // 'Invoice {{id}}'
@@ -18,7 +18,7 @@ countText('invoices.due', count);       // reads invoices.due.one / .few / .many
   literals only for brevity).
 - **Every language of the app in the same change.** A new or changed key is added to
   every file in `src/locales`. The parity test (`checkParity` from
-  `@duckbug/glass-intl/testing`) fails on a missing, extra, empty or
+  `@duckbugio/glass-intl/testing`) fails on a missing, extra, empty or
   parameter-mismatched key.
 - **Plurals only through `countText(key, count)`**, with `.one`, `.few`, `.many`,
   `.other` forms in every language that needs them. Never `count === 1 ? … : …`, never
@@ -85,7 +85,7 @@ A menu item uses the same verb as the dialog it opens and that dialog's submit b
 
 ## Dates, numbers, time zones
 
-Only through `@duckbug/glass-intl`; never `toLocaleString`, `Intl.DateTimeFormat` or a
+Only through `@duckbugio/glass-intl`; never `toLocaleString`, `Intl.DateTimeFormat` or a
 date library in app code.
 
 | Need | Function |

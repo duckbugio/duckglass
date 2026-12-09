@@ -1,5 +1,5 @@
 import {act, screen, waitFor} from '@testing-library/react';
-import {icons} from '@duckbug/glass-icons';
+import {icons} from '@duckbugio/glass-icons';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {
     type GlassManifest,

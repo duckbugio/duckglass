@@ -1,5 +1,5 @@
-import {Text} from '@duckbug/glass-ui';
-import {FILTER_ICONS, type FilterFacet, Filters} from '@duckbug/glass-ui/filters';
+import {Text} from '@duckbugio/glass-ui';
+import {FILTER_ICONS, type FilterFacet, Filters} from '@duckbugio/glass-ui/filters';
 import {
     ActionsMenu,
     CreateButton,
@@ -10,8 +10,8 @@ import {
     SettingsButton,
     Toolbar,
     useHeaderTitle,
-} from '@duckbug/glass-ui/page';
-import {SettingsGroup, SettingsRow} from '@duckbug/glass-ui/settings';
+} from '@duckbugio/glass-ui/page';
+import {SettingsGroup, SettingsRow} from '@duckbugio/glass-ui/settings';
 import {useState} from 'react';
 import {useSheet} from '../../../src';
 import {CUSTOMERS, type Invoice, createInvoice, markPaid, useDueCount, useInvoices} from './data';

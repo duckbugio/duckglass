@@ -1,7 +1,7 @@
 import {useRef} from 'react';
 import {render} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
-import type {TabPlatter} from '@duckbug/glass-native';
+import type {TabPlatter} from '@duckbugio/glass-native';
 import {useNativeTabBarLayout} from './useNativeTabBarLayout';
 
 const Bar = ({inset, platter}: {inset: number; platter?: TabPlatter}) => {

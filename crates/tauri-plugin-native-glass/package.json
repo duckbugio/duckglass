@@ -1,5 +1,5 @@
 {
-  "name": "@duckbug/glass-native",
+  "name": "@duckbugio/glass-native",
   "version": "0.1.0",
   "description": "Guest SDK of tauri-plugin-native-glass: native Liquid Glass controls and presentations over Tauri webviews on macOS and iOS",
   "type": "module",
