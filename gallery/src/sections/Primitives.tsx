@@ -50,7 +50,7 @@ function Basics() {
                 </Flex>
             </Demo>
             <Demo name="Card, Box, Divider">
-                <Card className="gallery-fill">
+                <Card padding="none" className="gallery-fill">
                     <Box style={{padding: 12}}>Card content</Box>
                     <Divider />
                     <Box style={{padding: 12}}>Below the divider</Box>

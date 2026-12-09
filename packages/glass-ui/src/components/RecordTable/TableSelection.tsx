@@ -123,6 +123,7 @@ const TableSelection = <I extends TableDataItem>({
             aria-busy={pull.refreshing || undefined}
             className={variant === 'records' ? recordsClassName(compact, grouped) : undefined}
             view="raised"
+            padding="none"
             style={variant === 'records' ? undefined : PLAIN_CARD_STYLE}
         >
             {toolbar}

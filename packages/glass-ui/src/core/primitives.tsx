@@ -111,14 +111,27 @@ export const Box = ({className, ...props}: HTMLAttributes<HTMLDivElement>) => (
     <div {...props} className={joinClassNames('dg-box', className)} />
 );
 
-type CardProps = HTMLAttributes<HTMLDivElement> & {
+export type CardProps = HTMLAttributes<HTMLDivElement> & {
     view?: string;
     size?: string;
     type?: string;
     theme?: string;
+    /**
+     * The inset of the content: `md` (the default) is the kit's card padding, `none` is for a card
+     * whose content draws its own rows (a table, a list).
+     */
+    padding?: 'none' | 'md';
 };
 
-export const Card = ({view = 'filled', size, type, theme, className, ...props}: CardProps) => (
+export const Card = ({
+    view = 'filled',
+    size,
+    type,
+    theme,
+    padding = 'md',
+    className,
+    ...props
+}: CardProps) => (
     <div
         {...props}
         className={joinClassNames('dg-card', className)}
@@ -126,6 +139,7 @@ export const Card = ({view = 'filled', size, type, theme, className, ...props}: 
         data-size={size}
         data-type={type}
         data-theme={theme}
+        data-padding={padding}
     />
 );
 

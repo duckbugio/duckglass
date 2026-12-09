@@ -215,7 +215,7 @@ export function ItemCardTwoRows({
 }: ItemCardTwoRowsProps) {
     return (
         <div className={['dg-item-card-two-rows', className].filter(Boolean).join(' ')}>
-            <Card view="outlined" className="dg-item-card-neon">
+            <Card view="outlined" padding="none" className="dg-item-card-neon">
                 <ItemCardClickableArea onCardClick={onCardClick}>
                     <div className={leading ? 'dg-item-card-two-rows__with-leading' : undefined}>
                         {leading ? (

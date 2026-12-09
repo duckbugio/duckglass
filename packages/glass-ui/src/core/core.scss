@@ -647,6 +647,10 @@
     backdrop-filter: blur(22px) saturate(1.08);
 }
 
+.dg-card[data-padding='md'] {
+    padding: var(--dg-space-4);
+}
+
 .dg-card[data-view='raised'] {
     box-shadow:
         inset 0 1px 0 var(--dg-inset-highlight),

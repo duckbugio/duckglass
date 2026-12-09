@@ -46,6 +46,7 @@ const Table = <I extends TableDataItem>({
     return (
         <Card
             view="raised"
+            padding="none"
             style={{
                 marginBottom: 16,
                 boxShadow: '0px 1px 5px var(--dg-color-sfx-shadow)',
