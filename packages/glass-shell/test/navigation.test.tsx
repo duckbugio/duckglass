@@ -55,6 +55,24 @@ describe('desktop chrome derived from the manifest', () => {
         expect(router.state.historyAction).toBe('POP');
     });
 
+    it('heads a child screen with Back to its parent and its title, never a root', async () => {
+        const {container, router} = renderApp('/settings/notifications');
+        const heading = await screen.findByRole('heading', {level: 1, name: 'Notifications'});
+        const header = heading.closest('.dg-desktop-heading') as HTMLElement;
+        expect(header.parentElement).toHaveClass('dg-app-shell__content');
+        const back = within(header).getByLabelText('Back');
+        expect(back).toHaveAttribute('href', '/settings');
+        fireEvent.click(back);
+        await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+        expect(container.querySelector('.dg-desktop-heading')).toBeNull();
+    });
+
+    it('draws no heading over a list or under a settings layer', async () => {
+        const {container} = renderApp('/invoices/settings');
+        await screen.findByText('#1040 · Ada Lovelace');
+        expect(container.querySelector('.dg-desktop-heading')).toBeNull();
+    });
+
     it('replaces a cold deep link to a sheet when it closes', async () => {
         const {router} = renderApp('/invoices?invoice=1043');
         fireEvent.click(await screen.findByRole('button', {name: 'Close', hidden: true}));

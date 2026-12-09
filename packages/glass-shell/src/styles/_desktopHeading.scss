@@ -1,0 +1,40 @@
+// The heading of a desktop screen below its section's root: Back and the route's title, in the
+// readable column a settings page sits in (`.dg-settings-hub`), so Back lines up with the cards.
+
+.dg-desktop-heading {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-3, 12px);
+    width: 100%;
+    max-width: calc(720px + 2 * var(--dg-space-6, 24px));
+    margin-inline: auto;
+    padding: var(--dg-shell-page-top-gap, 16px) var(--dg-space-6, 24px) 0;
+}
+
+.dg-desktop-heading__title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--dg-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// A page in a rail layout (a list with its toolbar) or a fixed page draws its own toolbar and
+// owns the frame; its Back is the page's `BackLink`.
+
+.dg-app-shell__content:has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
+    > .dg-desktop-heading {
+    display: none;
+}
+
+// The page under the heading starts one row below it, not a second top gap.
+
+.dg-app-shell__content:has(> .dg-desktop-heading)
+    .dg-settings-hub:not(:is(.dg-drawer, .dg-dialog, .dg-detail-sheet__body) *) {
+    padding-top: var(--dg-space-4, 16px);
+}

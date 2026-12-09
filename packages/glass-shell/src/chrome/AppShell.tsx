@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {useLocation} from 'react-router';
 import {CoveredLocation} from '../app/context';
+import {DesktopHeading} from './DesktopHeading';
 import {MobileChrome} from './MobileChrome';
 import {Sidebar} from './Sidebar';
 import {WindowTitle} from './WindowTitle';
@@ -76,6 +77,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
                     onResizingChange={setSidebarResizing}
                 />
                 <main ref={content} className="dg-app-shell__content">
+                    <DesktopHeading />
                     {children}
                 </main>
             </div>
