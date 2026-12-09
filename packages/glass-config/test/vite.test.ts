@@ -73,6 +73,25 @@ describe('glass()', () => {
         });
     });
 
+    it('keeps a port given on the command line, with its HMR port', () => {
+        vi.stubEnv('TAURI_DEV_HOST', '192.168.1.5');
+        expect(glassConfig({port: 1420}, {server: {port: 5174}}).server).toMatchObject({
+            port: 5174,
+            strictPort: true,
+            hmr: {port: 5175},
+        });
+    });
+
+    it('lets `vite --port` win over the preset in a resolved config', async () => {
+        const {resolveConfig} = await import('vite');
+        const resolved = await resolveConfig(
+            {configFile: false, plugins: [glass()], server: {port: 5199}},
+            'serve',
+        );
+        expect(resolved.server.port).toBe(5199);
+        expect(resolved.server.strictPort).toBe(true);
+    });
+
     it('refuses an accent that is not #rrggbb', () => {
         expect(() => glass({theme: {accent: 'teal'}})).toThrow(/#rrggbb/);
     });

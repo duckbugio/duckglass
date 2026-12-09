@@ -100,13 +100,17 @@ export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
     ];
 }
 
-/** The config the preset merges into the app's own. */
-export function glassConfig(options: GlassViteOptions = {}): UserConfig {
+/**
+ * The config the preset merges into the app's own. `user` is the app's config with the CLI
+ * flags in it: a port given there (`vite --port 5174`) wins over the preset's, since what a
+ * plugin returns is merged over the user's config.
+ */
+export function glassConfig(options: GlassViteOptions = {}, user: UserConfig = {}): UserConfig {
     const platform = process.env.TAURI_ENV_PLATFORM;
     const scale = options.textScale ?? 'ios';
     const scaled = scale === 'ios' ? platform === 'ios' : scale;
     const host = process.env.TAURI_DEV_HOST;
-    const port = options.port ?? 5173;
+    const port = user.server?.port ?? options.port ?? 5173;
     // Vitest runs a dependency in Node as it is; the kit reads `import.meta.env` (the platform),
     // which only Vite fills in. Inline the kit so an app's tests see what its build sees.
     const test = {server: {deps: {inline: [/@duckbug\/glass-/]}}};
@@ -145,7 +149,7 @@ export function glassConfig(options: GlassViteOptions = {}): UserConfig {
 export function glass(options: GlassViteOptions = {}): Plugin[] {
     assertTheme(options.theme ?? {});
     return [
-        {name: 'glass:config', config: () => glassConfig(options)},
+        {name: 'glass:config', config: (user) => glassConfig(options, user)},
         {
             name: 'glass:pre-paint',
             transformIndexHtml: {order: 'pre', handler: () => prePaintTags(options.theme)},
