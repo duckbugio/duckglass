@@ -143,5 +143,6 @@ destructive item last and `danger`. Never work around it in a page (`native.md`)
    The pair is the proof of 1.
 
 Checks: lint `glass/menu-items-builder` refuses items written in place at a row or in a sheet;
-`glass doctor` (`row-menus`) fails on a row file (`*Row.tsx`), or a list whose rows open a
-record, that renders a `RecordItem` without a `RowActionsMenu`.
+`glass doctor` (`row-menus`) lists each row file (`*Row.tsx`), or list whose rows open a
+record, that renders a `RecordItem` without a `RowActionsMenu`: every entity on that list needs
+its menu; only a read-only record (a payment, a log) may stay without one, said in the report.

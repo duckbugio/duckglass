@@ -256,9 +256,11 @@ describe('glass doctor', () => {
         expect(todos?.message).toContain('src/data/rates.ts');
     });
 
-    it("fails on a row without the entity's menu", () => {
+    it("lists a row without the entity's menu", () => {
+        const rowMenus = () => doctor(root).find((check) => check.id === 'row-menus')?.message;
         write('src/debts/DebtRow.tsx', 'export const DebtRow = () => <RecordItem title="x" />;\n');
-        expect(failing()).toEqual(['row-menus']);
+        expect(failing()).toEqual([]);
+        expect(rowMenus()).toContain('src/debts/DebtRow.tsx');
         write(
             'src/debts/DebtRow.tsx',
             'export const DebtRow = () => <RecordItem title="x" trailing={<RowActionsMenu items={items} />} />;\n',
@@ -269,11 +271,12 @@ describe('glass doctor', () => {
             'export const History = () => <RecordList items={events} renderItem={() => <RecordItem title="x" />} />;\n',
         );
         expect(failing()).toEqual([]);
+        expect(rowMenus()).toBe('every row has its menu');
         write(
             'src/debts/DebtsPage.tsx',
             'export const Debts = () => <RecordList rowLink={link} items={debts} renderItem={() => <RecordItem title="x" />} />;\n',
         );
-        expect(failing()).toEqual(['row-menus']);
+        expect(rowMenus()).toContain('src/debts/DebtsPage.tsx');
     });
 
     it("fails on a reference capture copied from the template's", () => {

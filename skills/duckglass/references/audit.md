@@ -10,7 +10,7 @@ the content of its four passes for a duckglass app; its tools do the searching.
 | --- | --- | --- |
 | Guards | the app's lint task (ESLint `app` preset, stylelint) | Pass with no waiver. `eslint-disable` is banned; a `duckscreen-allow` comment needs a reason |
 | Types and tests | `tsc --noEmit`, unit tests, the locale parity test | Pass |
-| Project | `npx glass doctor` | Pass: one version of packages and crate, capability, patched `wry`, project settings, clean `index.html`, no local UI folder, no `TODO(duckglass)` in a route's page, no template capture in `design/references`, a menu on every row |
+| Project | `npx glass doctor` | Pass: one version of packages and crate, capability, patched `wry`, project settings, clean `index.html`, no local UI folder, no `TODO(duckglass)` in a route's page, no template capture in `design/references`; its `row-menus` line lists rows without a menu to review |
 | Scan | `design/scan.json` rules over the section | Every hit fixed or explained |
 
 A guard that fails is fixed in the code. A guard that seems wrong is a question to

@@ -108,9 +108,10 @@ export function checkReferences(root: string, monorepo: boolean): DoctorCheck {
 }
 
 /**
- * Every row of an entity carries the entity's "…": a row component (`*Row.tsx`) or a list whose
- * rows open a record (`rowLink`, `onOpen`) that renders a `RecordItem` also renders a
- * `RowActionsMenu` from the entity's items builder. A read-only log (a history) is not checked.
+ * Every row of an entity carries the entity's "…" (`menus.md`). Lists the row components
+ * (`*Row.tsx`) and lists whose rows open a record (`rowLink`, `onOpen`) that render a `RecordItem`
+ * without a `RowActionsMenu`: a read-only record (a payment, a log) may have none, which a file
+ * cannot tell, so the check lists them for the review instead of failing.
  */
 export function checkRowMenus(root: string): DoctorCheck {
     const bare = walk(join(root, 'src'))
@@ -121,9 +122,11 @@ export function checkRowMenus(root: string): DoctorCheck {
             if (!/<RecordItem\b/.test(text) || /<RowActionsMenu\b/.test(text)) return false;
             return /Row\.tsx$/.test(file) || /\b(?:rowLink|onOpen)=/.test(text);
         });
-    return check(
-        'row-menus',
-        bare.map((file) => `${file} renders an entity's row without its RowActionsMenu`),
-        'every row of an entity has its menu',
-    );
+    return {
+        id: 'row-menus',
+        ok: true,
+        message: bare.length
+            ? `rows without a RowActionsMenu (an entity's row needs one; a read-only record may not): ${bare.join(', ')}`
+            : 'every row has its menu',
+    };
 }

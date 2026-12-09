@@ -218,7 +218,7 @@ before saying "done".
 | `local-kit` | `src/ui`, `src/components`, `src/shared/ui` or `src/common/ui` exists |
 | `kit-todos` | a route's page file carries a `TODO(duckglass)` (the others are listed) |
 | `references` | a file in `design/references` is byte-identical to a template capture |
-| `row-menus` | a row file (`*Row.tsx`) or a list whose rows open a record renders a `RecordItem` without a `RowActionsMenu` |
+| `row-menus` | never fails: lists each row file (`*Row.tsx`) or list whose rows open a record that renders a `RecordItem` without a `RowActionsMenu` (an entity's row needs one; a read-only record may not) |
 
 `npx glass doctor [--root <dir>] [--theme <file>] [--local-crates]` (`npm run doctor` in the template);
 `--theme` defaults to `src/theme.json`. Exit code 0 when every check passes, 1
