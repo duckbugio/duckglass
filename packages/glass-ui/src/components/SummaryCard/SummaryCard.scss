@@ -1,0 +1,26 @@
+.dg-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-2);
+    min-width: 0;
+}
+
+.dg-summary-card__value {
+    font-variant-numeric: tabular-nums;
+}
+
+.dg-summary-card__skeleton {
+    width: 140px;
+    height: 28px;
+}
+
+.dg-summary-card__line {
+    display: flex;
+    align-items: center;
+    gap: var(--dg-space-1);
+    min-width: 0;
+
+    .dg-icon {
+        flex-shrink: 0;
+    }
+}
