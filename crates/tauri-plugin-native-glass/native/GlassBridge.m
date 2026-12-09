@@ -2241,6 +2241,10 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         searchButton = navigationItem.searchBarPlacementBarButtonItem;
         if (searchButton.enabled != enabled) searchButton.enabled = enabled;
         if (![searchButton.accessibilityLabel isEqualToString:label]) searchButton.accessibilityLabel = label;
+        // UIKit's own search button folds the query away; its indicator badge says one still applies.
+        NSString *query = [searchItem[@"search"] isKindOfClass:NSDictionary.class] ? searchItem[@"search"][@"value"] : nil;
+        BOOL filtering = [query isKindOfClass:NSString.class] && query.length;
+        if (filtering != (searchButton.badge != nil)) searchButton.badge = filtering ? [UIBarButtonItemBadge indicatorBadge] : nil;
     }
 
     NSMutableArray<NSArray<UIBarButtonItem *> *> *leading = [NSMutableArray array];
