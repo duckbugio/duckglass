@@ -110,6 +110,21 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
         flex-shrink: 0;
     }
 
+    // A sheet is the phone's list idiom: a chosen row takes the checkmark, whether the filter
+    // takes one choice or several, and an unchosen row has no mark. The empty box is the
+    // desktop menu's checkbox.
+    input[type='checkbox'] ~ .dg-filter-option-mark {
+        border: 0;
+        border-radius: 0;
+        color: transparent;
+        background: transparent;
+    }
+
+    input[type='checkbox']:checked ~ .dg-filter-option-mark {
+        color: var(--dg-fill-accent);
+        background: transparent;
+    }
+
     .dg-menu__item {
         min-height: 48px;
     }
