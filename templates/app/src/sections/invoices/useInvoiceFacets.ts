@@ -5,12 +5,16 @@ import {FILTER_ICONS, type FilterFacet} from '@duckbug/glass-ui/filters';
 import {useEffect, useMemo} from 'react';
 import {useLocation} from 'react-router';
 import {scenario} from '../../mock/scenario';
-import {CUSTOMERS, type InvoiceQuery, type InvoiceStatus} from './data';
+import {CUSTOMERS, type InvoiceQuery, type InvoiceStatus, type InvoiceView} from './data';
 import {INVOICE_STATUS} from './invoiceStatus';
 
 const STATUS_ORDER: InvoiceStatus[] = ['draft', 'due', 'overdue', 'paid'];
-/** The query parameters of the list: `/invoices?status=due,overdue&customer=…&q=…`. */
-const PARAMS = {status: 'status', customers: 'customer', search: 'q'} as const;
+/** The query parameters of the list: `/invoices?tab=recurring&status=due,overdue&customer=…&q=…`. */
+const PARAMS = {view: 'tab', status: 'status', customers: 'customer', search: 'q'} as const;
+const VIEWS: InvoiceView[] = ['one-off', 'recurring'];
+const VIEW_TITLE = {'one-off': 'invoices.oneOff', recurring: 'invoices.recurring'} as const;
+const viewOf = (value: string | null): InvoiceView =>
+    VIEWS.find((view) => view === value) ?? 'one-off';
 const list = (value: string | null) => (value ? value.split(',').filter(Boolean) : []);
 const joined = (values: string[]) => (values.length ? values.join(',') : null);
 
@@ -30,6 +34,7 @@ export function useInvoiceFacets() {
     const query: InvoiceQuery = useMemo(() => {
         const params = new URLSearchParams(search);
         return {
+            view: viewOf(params.get(PARAMS.view)),
             status: list(params.get(PARAMS.status)),
             customers: list(params.get(PARAMS.customers)),
             search: params.get(PARAMS.search) ?? '',
@@ -68,8 +73,15 @@ export function useInvoiceFacets() {
             searchable: true,
         },
     ];
+    // The page's views: each a link that keeps the filters (`PageTabs` replaces the entry).
+    const views = VIEWS.map((view) => ({
+        id: view,
+        title: t(VIEW_TITLE[view]),
+        href: href({[PARAMS.view]: view === 'one-off' ? null : view}),
+    }));
     return {
         facets,
+        views,
         query,
         setSearch: (next: string) => update({[PARAMS.search]: next || null}),
         active: query.status.length > 0 || query.customers.length > 0 || query.search.trim() !== '',

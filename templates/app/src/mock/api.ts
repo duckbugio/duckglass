@@ -14,11 +14,20 @@ export type Invoice = {
     /** When it was issued, epoch milliseconds. */
     issuedAt: number;
     note: string;
+    /** Issued again every month (a subscription), or once. */
+    recurring: boolean;
 };
 export type InvoiceEvent = {id: string; kind: 'created' | 'sent' | 'reminded' | 'paid'; at: number};
 
-/** What the list asks for: the facets and search, and the page after `cursor`. */
-export type InvoiceQuery = {status: string[]; customers: string[]; search: string};
+/** The page's views: one-off invoices, or the ones issued every month. */
+export type InvoiceView = 'one-off' | 'recurring';
+/** What the list asks for: the view, the facets and search, and the page after `cursor`. */
+export type InvoiceQuery = {
+    view: InvoiceView;
+    status: string[];
+    customers: string[];
+    search: string;
+};
 export type InvoicePage = {invoices: Invoice[]; next: string | null};
 export type InvoiceSummary = {total: number; due: number};
 
@@ -50,6 +59,7 @@ const seed = (): Invoice[] =>
         status: STATUSES[index % 6],
         issuedAt: Date.now() - index * 26 * HOUR - 40 * 60_000,
         note: '',
+        recurring: index % 3 === 1,
     }));
 
 let invoices = scenario === 'empty' ? [] : seed();
@@ -78,9 +88,10 @@ const mutate = <T>(kind: string, change: () => T): Promise<T> =>
         return change();
     });
 
-const matches = ({status, customers, search}: InvoiceQuery) => {
+const matches = ({view, status, customers, search}: InvoiceQuery) => {
     const needle = search.trim().toLowerCase();
     return (invoice: Invoice) =>
+        invoice.recurring === (view === 'recurring') &&
         (!status.length || status.includes(invoice.status)) &&
         (!customers.length || customers.includes(invoice.customer)) &&
         (!needle || `${invoice.id} ${invoice.customer}`.toLowerCase().includes(needle));
@@ -149,6 +160,7 @@ export const createInvoice = (fields: Pick<Invoice, 'customer' | 'amount'>): Pro
             status: 'draft',
             issuedAt: Date.now(),
             note: '',
+            recurring: false,
         };
         invoices = [invoice, ...invoices];
         return invoice;

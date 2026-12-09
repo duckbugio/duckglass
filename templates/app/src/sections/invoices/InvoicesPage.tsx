@@ -19,6 +19,7 @@ import {
     CreateButton,
     Page,
     PageContent,
+    PageTabs,
     ScrollArea,
     SearchField,
     SettingsButton,
@@ -179,6 +180,11 @@ export default function InvoicesPage() {
         <InvoiceActionsProvider>
             <Page>
                 <Toolbar>
+                    <PageTabs
+                        value={facets.query.view}
+                        items={facets.views}
+                        aria-label={t('invoices.views')}
+                    />
                     <Filters facets={facets.facets} onClear={facets.clear} />
                     <SearchField
                         value={facets.query.search}

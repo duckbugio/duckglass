@@ -7,6 +7,7 @@ export {
     type Invoice,
     type InvoiceEvent,
     type InvoiceQuery,
+    type InvoiceView,
     type InvoiceStatus,
 } from '../../mock/api';
 
@@ -50,7 +51,7 @@ type ListState = InvoiceList & {key: string; query: InvoiceQuery; next: string |
 
 const list = store<ListState>({
     key: '',
-    query: {status: [], customers: [], search: ''},
+    query: {view: 'one-off', status: [], customers: [], search: ''},
     status: 'loading',
     invoices: [],
     next: null,

@@ -10,6 +10,7 @@ const invoice = (status: Invoice['status']): Invoice => ({
     status,
     issuedAt: 0,
     note: '',
+    recurring: false,
 });
 const noop = () => undefined;
 const run = {
