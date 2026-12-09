@@ -6,10 +6,13 @@ through the kit and never places them.
 ## Declared once, placed per device
 
 A page is `Page` → `Toolbar` → `ScrollArea` → `PageContent`. What goes into the
-`Toolbar`, in source order filters, search, actions, settings, create:
+`Toolbar`, in source order page views, filters, search, actions, settings, create. The
+`Toolbar` holds only `PageTabs`, `Filters`, `SearchField`, `ActionsMenu`,
+`SettingsButton`, `HelpButton` and `CreateButton` (lint: `glass/toolbar-children`):
 
 | Declared once | Desktop web, macOS | Phone web, iPhone | iPad regular | iPhone Duo open |
 | --- | --- | --- | --- | --- |
+| `PageTabs value items aria-label` (the page's views, first; each a link, a choice replaces the entry) | Leading the toolbar, before the filters | Phone web: its own full-width row above the filter strip, never scrolled with it. iPhone: the system segmented control on that row | Leading, beside the filter rail | As iPad |
 | `Filters` (facets defined once) | Leading strip, anchored menus, measured overflow into a "Filters" launcher | One pill strip (native on iPhone); every filter opens `FilterSheet` | One native rail that scrolls as a whole | As iPad |
 | `SearchField` | Trailing field | A circle beside the tab bar that opens into a full-width field over the keyboard; closes with a trailing ×, clearing is a separate field action | Trailing | Trailing |
 | `ActionsMenu`, `SettingsButton`, `HelpButton` | Trailing group | Header trailing icons, native menus | Trailing | Icon column in the side bar |
@@ -17,8 +20,8 @@ A page is `Page` → `Toolbar` → `ScrollArea` → `PageContent`. What goes int
 | `useHeaderTitle(title, subtitle?)` | Page heading, left-aligned | Centred bar title, one line; a long title fades at the edge, never wraps | Heading | Heading |
 | `useHeaderAction(action)` (a page or a sheet) | Header control | Native bar button | The same | The same |
 
-Order in the toolbar everywhere: **filters lead; search, settings, help and other
-actions trail; create is last.** Only the ones the section has. One create action per
+Order in the toolbar everywhere: **page views first, then filters; search, settings,
+help and other actions trail; create is last.** Only the ones the section has. One create action per
 page; related secondary actions share one menu when space is tight.
 
 A section with no `SearchField` sets `dockSearch: false` in the manifest, so the phone

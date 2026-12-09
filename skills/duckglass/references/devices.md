@@ -26,7 +26,8 @@ inertness under overlays, the document and window title.
 | Navigation | Sidebar | Sidebar under the titlebar | Header with Menu or Back, drawer, bottom dock | The same, drawn by UIKit | Sidebar | Sidebar, status bar on one side |
 | Toolbar | 40 px controls: filters lead, search and actions trail, create last | The same as native glass controls | Actions move into the header as icons; filters are one scrolling row of 32 px pills | Native header controls, one native filter strip | Native filter rail; search and actions trailing | Toolbar actions stand in the side bar as an icon column |
 | Search | Trailing field | Trailing field | A circle beside the dock that opens over the keyboard | Native search tab and field | Trailing | Trailing |
-| Tabs, segments | `TabList`, pills | Glass tab strip | The same, scrolling | System segmented control, glass tab strip | As iPhone | As iPhone |
+| Page views (`PageTabs`) | Leading the toolbar | The same | A full-width row above the filter strip | System segmented control on that row, above the native filter strip | Leading, beside the filter rail | As iPad |
+| Tabs, segments elsewhere | `TabList`, pills | Glass tab strip | The same, scrolling | System segmented control, glass tab strip | As iPhone | As iPhone |
 | Dialogs | Centred | Centred | Bottom sheet, actions stacked | UIKit page sheet: detents, grabber, system dimming | Page sheet; short forms at the 540 pt form width | Sheet clears the side status bar |
 | Record sheet | Layer at the bottom of the page; `wide` content is a centred 880 px column, `compact` a centred card | As desktop | Large sheet | Large detent | Page sheet | Sheet clear of the side bar |
 | Menus | Anchored popup | Anchored popup | System-style menu for actions, sheet for choices | System menu at its button; context menu on long press | As iPhone | As iPhone |

@@ -31,11 +31,22 @@ Top to bottom. Nothing else stands between these regions.
 | --- | --- | --- | --- |
 | 1 | Frame | `Page` → `Toolbar` → `ScrollArea` → `PageContent` (`@duckbug/glass-ui/page`) | One toolbar outside the scroll owner, one scroll owner |
 | 2 | Title | `useHeaderTitle(title, subtitle?)` | The section title; a live status line as the subtitle ("3 due") |
-| 3 | Toolbar, leading | `Filters facets onClear` (`/filters`), shortcuts in its `leading` | The section's facets, declared once |
+| 3 | Toolbar, leading | `PageTabs` first when the section has views (`/page`), then `Filters facets onClear` (`/filters`), shortcuts in its `leading` | The section's views, then its facets, each declared once |
 | 4 | Toolbar, trailing | `SearchField`, `ActionsMenu`, `SettingsButton`, `CreateButton` | Search, section actions, section settings, create last. Only the ones the section has |
-| 5 | Summary (optional) | `StatusCards` | Counters that filter the list. Omit when there is nothing to count |
-| 6 | Rows | `RecordList` with one row component for the entity (or `TableSelection` for columns and bulk actions) | Leading state mark, title, one key figure, one meta line, `RowActionsMenu` |
+| 5 | Summary (optional) | `StatusCards` for counters that filter the list; `SummaryCard` (root) for the money or share of the list at a glance (one figure, the done share, two or three short facts) | Omit when there is nothing to count. One summary per page |
+| 6 | Rows | `RecordList` with one row component for the entity (or `TableSelection` for columns and bulk actions). A list grouped under headings (by person, by month, by supplier) is one `RecordList title aside` per group: the group's name, and its one figure trailing | Leading state mark, title, one key figure, one meta line, `RowActionsMenu` |
 | 7 | Footer | `InfiniteListFooter` | Next page, loading, retry |
+
+### Grouped under headings, with a summary
+
+A list whose records belong to someone or somewhen (debts by person, payments by
+month, invoices by supplier) keeps the same regions: the `SummaryCard` of the whole
+list (region 5), then one `RecordList title aside` per group (region 6), groups in the
+order people look for them (most overdue first, then by name or date). A group is never
+a card around rows, a hand-made heading or a `Stack` of `Text`: the kit draws the title
+at section-name size and the figure on the rows' trailing edge. A group with no rows
+is left out, not shown with its heading over a quiet line. When the page has `PageTabs`,
+a group is never titled with the name of the tab above it.
 
 The manifest side: one `SectionDef` (with `useBadge` when the section has a count worth
 showing in navigation) and one route with `sheets: [recordSheet]`.
@@ -100,7 +111,11 @@ pull-to-refresh boundary stays mounted in loading, empty and failed states.
 - A status badge in rows; a status word in the meta line.
 - A local table, row grid, "load more" button, toolbar pill, search field in the body.
 - `toolbarOverlay={false}` on a list page.
-- A heading in the body repeating the header title.
+- A heading in the body repeating the header title or the selected tab.
+- A record list inside a card (`Card` around `RecordList`), a card per record with its
+  own primary button, or a summary built from `Card` + `Text` instead of `SummaryCard`.
+- Two figures in a row's trailing (a total over a remainder): the row shows the one that
+  needs action; the rest is in the sheet.
 - A facet list declared twice; a filter drawer of the page's own.
 - A bottom padding "for the tab bar"; a second scroller around the list.
 

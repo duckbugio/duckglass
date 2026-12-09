@@ -77,6 +77,9 @@ app that seems to need it has found a kit gap: ask.
 | Next page | `InfiniteListFooter count hasMore fetching loadMoreError loadMore` (root) | Own "load more" |
 | Pull to refresh | `ScrollArea onRefresh` (page) or `TableSelection onRefresh`; pages only | `PullToRefresh` inside a sheet |
 | Summary counters that filter | `StatusCards` (root) | Hand-made counter tiles |
+| A summary of the list's money or share (one figure, a progress bar, short facts) | `SummaryCard` (root): `title`, `value`, `progress`, `lines` | A `Card` with `Text` inside and app padding |
+| A group of rows under a heading on a page | `RecordList title aside` (root): the group's name and its one figure | `Text as="h2"` above a list, a `Card` around rows |
+| A box around content | `Card` (root); `padding` is `md` by default, `none` for rows that draw their own | `className` or a CSS module for its padding |
 | Badge, status | `Label` (tone by meaning), `StatusDot`, `EnabledIndicator` (root) | A coloured `span` |
 | Tags | `CompactTags` (root) | A wrap of hand-made chips |
 | Person | `Avatar`, `AvatarStack`; with a state on its corner `AvatarMark` (root) | `img` with a radius; a state icon beside an avatar |
@@ -89,7 +92,8 @@ app that seems to need it has found a kit gap: ask.
 
 | Need | Use | Do not use |
 | --- | --- | --- |
-| Sections of a page | `TabList` + `Tab` (root); the tab lives in the URL | `role="tablist"` by hand |
+| Views of a page ("To me", "I owe") | `PageTabs value items aria-label` (page), the first child of `Toolbar`; the view lives in the URL (`?tab=`) | `TabList` in a `Toolbar`, `TabList` in the page body, `role="tablist"` by hand |
+| Tabs inside content that is not a page (a gallery, a settings card) | `TabList` + `Tab` (root) | A row of buttons |
 | Two to four modes of one view | `SegmentedRadioGroup` (root) | Tabs, a row of buttons |
 | Parts of a sheet | Rows that open their own sheet (`sheets.md`) | Tabs in a sheet |
 | A count in a pill or tab | The component's count slot; text through `countText` | `Label: N` |
