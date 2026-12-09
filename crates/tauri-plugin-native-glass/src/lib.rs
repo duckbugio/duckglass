@@ -382,6 +382,39 @@ impl Movement {
 fn default_true() -> bool {
     true
 }
+/// A link to hand to the system share sheet, anchored to the control that asked.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Share {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub presentation_id: Option<String>,
+    pub url: String,
+    pub title: Option<String>,
+    /// The opening control's viewport rectangle in CSS pixels.
+    pub anchor: Option<Rect>,
+    pub viewport: Rect,
+}
+impl Share {
+    fn validate(&self) -> Result<(), String> {
+        validate_presentation_id(self.presentation_id.as_deref())?;
+        let web = self.url.starts_with("https://") || self.url.starts_with("http://");
+        if !web
+            || self.url.len() > 4096
+            || self.url.chars().any(char::is_whitespace)
+            || !self
+                .title
+                .as_deref()
+                .is_none_or(|title| title.chars().count() <= 400)
+            || !self.viewport.valid()
+            || self.viewport.width <= 0.0
+            || !self.anchor.as_ref().is_none_or(Rect::valid)
+        {
+            return Err("Invalid share request".into());
+        }
+        Ok(())
+    }
+}
+
 impl Rect {
     fn valid(&self) -> bool {
         [self.x, self.y, self.width, self.height]
@@ -657,6 +690,26 @@ async fn present_sheet<R: Runtime>(
     {
         let _ = webview;
         Err("Native sheets are supported only on iOS".into())
+    }
+}
+
+/// Offers a link to the system share sheet (UIActivityViewController on iOS, the sharing service
+/// picker on macOS) and resolves with `shared` or `cancelled`.
+#[tauri::command]
+async fn share<R: Runtime>(webview: Webview<R>, share: Share) -> Result<String, String> {
+    share.validate()?;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        apple::share(
+            webview,
+            serde_json::to_value(share).map_err(|e| e.to_string())?,
+        )
+        .await
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        let _ = webview;
+        Err("Native sharing is supported only on macOS and iOS".into())
     }
 }
 
@@ -1057,6 +1110,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             focus_navigation_item,
             open_picker,
             present_sheet,
+            share,
             cancel_menu_gesture,
             prepare_presentation,
             show_presentation,
@@ -1095,6 +1149,41 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn share_request(url: &str) -> Share {
+        Share {
+            presentation_id: None,
+            url: url.to_owned(),
+            title: Some("Invoice 3".to_owned()),
+            anchor: Some(Rect {
+                x: 10.0,
+                y: 20.0,
+                width: 30.0,
+                height: 40.0,
+            }),
+            viewport: Rect {
+                x: 0.0,
+                y: 0.0,
+                width: 390.0,
+                height: 844.0,
+            },
+        }
+    }
+
+    #[test]
+    fn shares_only_web_links() {
+        assert!(share_request("https://kvitno.ru/i/3").validate().is_ok());
+        assert!(share_request("http://localhost:5173/i/3").validate().is_ok());
+        assert!(share_request("javascript:alert(1)").validate().is_err());
+        assert!(share_request("file:///etc/passwd").validate().is_err());
+        assert!(share_request("https://kvitno.ru/a b").validate().is_err());
+        let mut long_title = share_request("https://kvitno.ru/i/3");
+        long_title.title = Some("x".repeat(401));
+        assert!(long_title.validate().is_err());
+        let mut no_viewport = share_request("https://kvitno.ru/i/3");
+        no_viewport.viewport.width = 0.0;
+        assert!(no_viewport.validate().is_err());
+    }
 
     #[test]
     fn validates_presentation_identifiers_and_routing() {

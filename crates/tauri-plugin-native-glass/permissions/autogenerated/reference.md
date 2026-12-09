@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allow native navigation, live presentations, system sheets and capability discovery in the calling webview.
+Allow native navigation, live presentations, system sheets, the share sheet and capability discovery in the calling webview.
 
 #### This default permission set includes the following:
 
@@ -14,6 +14,7 @@ Allow native navigation, live presentations, system sheets and capability discov
 - `allow-focus-navigation-item`
 - `allow-open-picker`
 - `allow-present-sheet`
+- `allow-share`
 - `allow-cancel-menu-gesture`
 - `allow-prepare-presentation`
 - `allow-show-presentation`
@@ -390,6 +391,32 @@ Enables the set_tint command without any pre-configured scope.
 <td>
 
 Denies the set_tint command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:allow-share`
+
+</td>
+<td>
+
+Enables the share command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:deny-share`
+
+</td>
+<td>
+
+Denies the share command without any pre-configured scope.
 
 </td>
 </tr>

@@ -55,6 +55,12 @@ extern "C" {
         context: *mut c_void,
         done: Action,
     );
+    fn native_glass_share(
+        view: *mut c_void,
+        request: *const c_char,
+        context: *mut c_void,
+        done: Action,
+    );
     fn native_glass_move(view: *mut c_void, request: *const c_char);
     pub(crate) fn native_glass_reset(view: *mut c_void);
     #[cfg(target_os = "ios")]
@@ -224,4 +230,43 @@ pub(crate) async fn present_sheet<R: Runtime>(
         .recv()
         .await
         .ok_or_else(|| "Native sheet ended without an answer".to_owned())?
+}
+
+type ShareAnswer = tauri::async_runtime::Sender<Result<String, String>>;
+
+/// Native calls this exactly once per share sheet and hands back the context it was given.
+unsafe extern "C" fn share_done(context: *mut c_void, payload: *const c_char) {
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let send = Box::from_raw(context as *mut ShareAnswer);
+        let result =
+            serde_json::from_slice::<serde_json::Value>(CStr::from_ptr(payload).to_bytes())
+                .map_err(|e| e.to_string())
+                .and_then(|value| match value.get("error").and_then(|v| v.as_str()) {
+                    Some(error) => Err(error.to_owned()),
+                    None => Ok(value
+                        .get("result")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("cancelled")
+                        .to_owned()),
+                });
+        let _ = send.try_send(result);
+    }));
+}
+
+/// Presents the system share sheet and waits until it closes: `shared` or `cancelled`.
+pub(crate) async fn share<R: Runtime>(
+    view: Webview<R>,
+    value: serde_json::Value,
+) -> Result<String, String> {
+    let request = CString::new(value.to_string()).map_err(|e| e.to_string())?;
+    let (send, mut receive) = tauri::async_runtime::channel(1);
+    view.with_webview(move |native| {
+        let context = Box::into_raw(Box::new(send as ShareAnswer)) as *mut c_void;
+        unsafe { native_glass_share(native.inner(), request.as_ptr(), context, share_done) };
+    })
+    .map_err(|e| e.to_string())?;
+    receive
+        .recv()
+        .await
+        .ok_or_else(|| "Native share sheet ended without an answer".to_owned())?
 }

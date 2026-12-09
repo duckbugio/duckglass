@@ -233,6 +233,37 @@ export const presentSheet = (
         },
     }).then((actionId) => actionId ?? null);
 };
+/** The document's viewport in CSS pixels, as the bridge converts anchors. */
+const viewportOf = (view) => ({
+    x: view.visualViewport?.offsetLeft ?? 0,
+    y: view.visualViewport?.offsetTop ?? 0,
+    width: view.innerWidth,
+    height: view.visualViewport?.height ?? view.innerHeight,
+});
+
+/**
+ * Offers a link to the system share sheet, anchored to the control that asked (a popover on iPad
+ * and macOS). Resolves with `'shared'` or `'cancelled'`; rejects where `getCapabilities().share`
+ * is not true.
+ *
+ * @param {import('./index').ShareRequest} request
+ * @returns {Promise<'shared' | 'cancelled'>}
+ */
+export const share = ({url, title, anchor}, ownerDocument = document) => {
+    const presentationId = presentationIdFor(ownerDocument);
+    return invoke('plugin:native-glass|share', {
+        share: {
+            ...(presentationId ? {presentationId} : {}),
+            url,
+            title: title ?? null,
+            anchor: anchor
+                ? {x: anchor.x, y: anchor.y, width: anchor.width, height: anchor.height}
+                : null,
+            viewport: viewportOf(ownerDocument.defaultView),
+        },
+    }).then((result) => (result === 'shared' ? 'shared' : 'cancelled'));
+};
+
 let nextMenuGesture = 0;
 export const prepareMenuGesture = (sheet, onChoice, ownerDocument = document, previewSource) => {
     const gestureId = ++nextMenuGesture;

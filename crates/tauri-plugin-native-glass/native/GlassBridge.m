@@ -624,7 +624,7 @@ static NSDictionary *NGCapabilities(void) {
     BOOL reduced = NGReducedTransparency();
     return @{@"available": @(available), @"liquidGlass": [NSNumber numberWithBool:available && !reduced],
              @"reduceTransparency": @(reduced), @"engine": !available ? @"unsupported" : reduced ? @"opaque" : @"liquid-glass",
-             @"moves": @YES, @"presentations": @YES,
+             @"moves": @YES, @"presentations": @YES, @"share": @YES,
 #if TARGET_OS_OSX
              @"platform": @"macos", @"phone": @NO, @"header": @NO, @"filterRail": @NO, @"segmented": @(available)
 #else
@@ -2682,6 +2682,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
 
 #include "GlassPresentations.m"
 #include "GlassSheets.m"
+#include "GlassShare.m"
 
 // Every request consumes its callback context once. Native surfaces retain only weak Rust sinks.
 char *native_glass_call(void *view, const char *request, void *context, NGActionCallback action, NGReleaseCallback releaseContext) {

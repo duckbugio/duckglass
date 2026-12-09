@@ -463,6 +463,18 @@
           "markdownDescription": "Denies the set_tint command without any pre-configured scope."
         },
         {
+          "description": "Enables the share command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share",
+          "markdownDescription": "Enables the share command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the share command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share",
+          "markdownDescription": "Denies the share command without any pre-configured scope."
+        },
+        {
           "description": "Enables the show_presentation command without any pre-configured scope.",
           "type": "string",
           "const": "allow-show-presentation",
@@ -487,10 +499,10 @@
           "markdownDescription": "Denies the update_presentation command without any pre-configured scope."
         },
         {
-          "description": "Allow native navigation, live presentations, system sheets and capability discovery in the calling webview.\n#### This default permission set includes:\n\n- `allow-capabilities`\n- `allow-set-tint`\n- `allow-set-navigation`\n- `allow-move-navigation`\n- `allow-position-segments`\n- `allow-remove-navigation`\n- `allow-focus-element`\n- `allow-focus-navigation-item`\n- `allow-open-picker`\n- `allow-present-sheet`\n- `allow-cancel-menu-gesture`\n- `allow-prepare-presentation`\n- `allow-show-presentation`\n- `allow-update-presentation`\n- `allow-close-presentation`\n- `allow-frame-presentation`",
+          "description": "Allow native navigation, live presentations, system sheets, the share sheet and capability discovery in the calling webview.\n#### This default permission set includes:\n\n- `allow-capabilities`\n- `allow-set-tint`\n- `allow-set-navigation`\n- `allow-move-navigation`\n- `allow-position-segments`\n- `allow-remove-navigation`\n- `allow-focus-element`\n- `allow-focus-navigation-item`\n- `allow-open-picker`\n- `allow-present-sheet`\n- `allow-share`\n- `allow-cancel-menu-gesture`\n- `allow-prepare-presentation`\n- `allow-show-presentation`\n- `allow-update-presentation`\n- `allow-close-presentation`\n- `allow-frame-presentation`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allow native navigation, live presentations, system sheets and capability discovery in the calling webview.\n#### This default permission set includes:\n\n- `allow-capabilities`\n- `allow-set-tint`\n- `allow-set-navigation`\n- `allow-move-navigation`\n- `allow-position-segments`\n- `allow-remove-navigation`\n- `allow-focus-element`\n- `allow-focus-navigation-item`\n- `allow-open-picker`\n- `allow-present-sheet`\n- `allow-cancel-menu-gesture`\n- `allow-prepare-presentation`\n- `allow-show-presentation`\n- `allow-update-presentation`\n- `allow-close-presentation`\n- `allow-frame-presentation`"
+          "markdownDescription": "Allow native navigation, live presentations, system sheets, the share sheet and capability discovery in the calling webview.\n#### This default permission set includes:\n\n- `allow-capabilities`\n- `allow-set-tint`\n- `allow-set-navigation`\n- `allow-move-navigation`\n- `allow-position-segments`\n- `allow-remove-navigation`\n- `allow-focus-element`\n- `allow-focus-navigation-item`\n- `allow-open-picker`\n- `allow-present-sheet`\n- `allow-share`\n- `allow-cancel-menu-gesture`\n- `allow-prepare-presentation`\n- `allow-show-presentation`\n- `allow-update-presentation`\n- `allow-close-presentation`\n- `allow-frame-presentation`"
         }
       ]
     }

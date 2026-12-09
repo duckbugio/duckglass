@@ -189,6 +189,8 @@ export interface Capabilities {
     textInput?: boolean;
     /** The bridge presents system alerts and action sheets (`presentSheet`). */
     sheets?: boolean;
+    /** The bridge presents the system share sheet (`share`). */
+    share?: boolean;
     /** The bridge can host a same-origin live document above native controls. */
     presentations?: boolean;
     nativeSheets?: boolean;
@@ -289,6 +291,19 @@ export function syncNavigationPresentation(): void;
 export function setTint(color: string | undefined, dark?: string): void;
 /** A computed CSS color (hex, rgb(), color(srgb …)) as a packed 24-bit sRGB integer. */
 export function parseSrgb(value: string): number | undefined;
+/** A link for the system share sheet. */
+export type ShareRequest = {
+    /** An http(s) address. */
+    url: string;
+    title?: string;
+    /** The control that asked, in viewport CSS pixels: the popover's anchor on iPad and macOS. */
+    anchor?: {x: number; y: number; width: number; height: number};
+};
+/** Offers a link to the system share sheet; resolves with `'shared'` or `'cancelled'`. */
+export function share(
+    request: ShareRequest,
+    ownerDocument?: Document,
+): Promise<'shared' | 'cancelled'>;
 /** Resolves with the chosen action's ID, or null when cancelled. */
 export function presentSheet(sheet: Sheet, ownerDocument?: Document): Promise<string | null>;
 /** Arms UIKit's long press for a visible source rectangle and returns a cancellation function. */

@@ -8,6 +8,7 @@ import {
     prepareMenuGesture,
     presentSheet,
     setNavigation,
+    share,
     whenNativeIdle,
 } from '../guest-js/api.js';
 
@@ -950,4 +951,27 @@ it('hands a lifted menu source back before dismissal completes and after bridge 
     fail(new Error('Webview disposed'));
     await microtasks();
     expect(source.style.visibility).toBe('visible');
+});
+
+it('offers a link to the system share sheet, anchored to its control', async () => {
+    bridge.invoke.mockResolvedValueOnce('shared').mockResolvedValueOnce('cancelled');
+    await expect(
+        share({
+            url: 'https://kvitno.ru/i/3',
+            title: 'Invoice 3',
+            anchor: new DOMRect(10, 20, 30, 40),
+        }),
+    ).resolves.toBe('shared');
+    expect(bridge.invoke).toHaveBeenLastCalledWith('plugin:native-glass|share', {
+        share: expect.objectContaining({
+            url: 'https://kvitno.ru/i/3',
+            title: 'Invoice 3',
+            anchor: {x: 10, y: 20, width: 30, height: 40},
+            viewport: expect.objectContaining({width: window.innerWidth}),
+        }),
+    });
+    await expect(share({url: 'https://kvitno.ru/i/3'})).resolves.toBe('cancelled');
+    expect(bridge.invoke).toHaveBeenLastCalledWith('plugin:native-glass|share', {
+        share: expect.objectContaining({title: null, anchor: null}),
+    });
 });
