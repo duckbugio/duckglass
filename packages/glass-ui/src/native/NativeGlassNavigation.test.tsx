@@ -701,6 +701,40 @@ describe('native navigation acknowledgement and ownership', () => {
         expect(field.parentElement).toHaveClass('dg-search-field--active');
     });
 
+    it("clears the page's query when native search is cancelled", async () => {
+        const clear = vi.fn();
+        const Search = () => {
+            const [value, setValue] = useState('Ada');
+            return (
+                <SearchField
+                    aria-label="Find invoices"
+                    value={value}
+                    onValueChange={setValue}
+                    onClear={() => {
+                        setValue('');
+                        clear();
+                    }}
+                />
+            );
+        };
+        render(<Search />);
+        const field = screen.getByRole('textbox', {hidden: true});
+        await waitFor(() =>
+            expect(field.parentElement).toHaveAttribute('data-native-glass-active', 'true'),
+        );
+        const surfaceId = field.parentElement?.dataset.nativeGlassSurface;
+        if (!surfaceId) throw new Error('Expected native search surface');
+        const send = (payload: Record<string, unknown>) =>
+            act(() => bridge.input?.({payload: {surfaceId, itemId: 'search', ...payload}}));
+        send({type: 'searchFocusChange', focused: true});
+        // The plugin's cancel: an empty query at a newer revision, then the field folds.
+        send({type: 'searchChange', value: '', revision: 1});
+        send({type: 'searchFocusChange', focused: false});
+        expect(clear).toHaveBeenCalledOnce();
+        expect(field).toHaveValue('');
+        expect(field.parentElement).not.toHaveAttribute('data-search-value');
+    });
+
     it('keeps custom text footers editable alongside native search when the picker is disabled', async () => {
         const update = vi.fn();
         const Toolbar = () => {

@@ -180,6 +180,7 @@ static const CGFloat NGGlassSearchFieldInset = 8;
 - (void)apply:(NSDictionary *)model;
 - (void)focus;
 - (void)blur;
+- (void)cancelQuery;
 - (void)reportFocus:(BOOL)focused;
 - (void)layoutInFrame:(CGRect)frame;
 #if !TARGET_OS_OSX
@@ -430,8 +431,28 @@ static const CGFloat NGGlassSearchFieldInset = 8;
 }
 - (void)activateSearch:(id)sender { (void)sender; [self focus]; }
 #if !TARGET_OS_OSX
-- (void)cancelSearch:(id)sender { (void)sender; [self blur]; }
+- (void)cancelSearch:(id)sender { (void)sender; [self cancelQuery]; }
 #endif
+/**
+ * Cancel ends the search: the field empties and the page hears the empty query at a new
+ * revision, so its list stops filtering. Blurring alone kept the query applied behind a
+ * folded circle.
+ */
+- (void)cancelQuery {
+#if TARGET_OS_OSX
+    BOOL hadQuery = self.field.stringValue.length > 0;
+    if (hadQuery) self.field.stringValue = @"";
+#else
+    BOOL hadQuery = self.field.text.length > 0;
+    if (hadQuery) self.field.text = @"";
+#endif
+    if (hadQuery) {
+        self.modelValue = @"";
+        self.nativeEditRevision++;
+        if (self.changed) self.changed(@"");
+    }
+    [self blur];
+}
 - (void)focus {
 #if !TARGET_OS_OSX
     if (self.searchController) {

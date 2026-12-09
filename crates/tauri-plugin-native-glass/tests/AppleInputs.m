@@ -164,6 +164,20 @@ static void checkSearchOwnerHandoff(void) {
     [surface dispose];
 }
 
+static void checkSearchCancel(void) {
+    NGSearch *search = [[NGSearch alloc] initWithGlass:YES];
+    [search apply:@{@"value":@"Ada", @"revision":@3}];
+    NSMutableArray<NSString *> *changes = [NSMutableArray new];
+    search.changed = ^(NSString *value) { [changes addObject:value]; };
+    [search cancelQuery];
+    NSCAssert([search.field.stringValue isEqualToString:@""], @"Cancel empties the field");
+    NSCAssert(changes.count == 1 && [changes[0] isEqualToString:@""] && search.nativeEditRevision == 4, @"Cancel reports the empty query at a newer revision, so the page clears its own");
+    [search apply:@{@"value":@"Ada", @"revision":@3}];
+    NSCAssert([search.field.stringValue isEqualToString:@""], @"The page's older query does not come back over the cancel");
+    [changes removeAllObjects]; [search cancelQuery];
+    NSCAssert(changes.count == 0, @"Cancelling an empty search reports nothing");
+}
+
 int main(void) { @autoreleasepool {
     [NSApplication sharedApplication];
     checkVerticalResize();
@@ -173,6 +187,7 @@ int main(void) { @autoreleasepool {
     checkOpticalTitle();
     checkFilterPillTint();
     checkSearchOwnerHandoff();
+    checkSearchCancel();
     for (NSNumber *count in @[@0, @1, @12, @123]) {
         NSAttributedString *title = NGButtonTitle(@"Status", [NSFont systemFontOfSize:14], YES, YES, count.unsignedIntegerValue, NO, NO, nil);
         __block NSUInteger attachments = 0;
