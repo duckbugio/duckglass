@@ -796,6 +796,29 @@ Closed in the second follow-up pass:
   Reproduced 4 times in 11 tries before the fix and not in 4 tries after it. The bar can
   appear on a device with a hardware keyboard too; that was not tested.
 
+Closed while migrating kvitno (2026-12-09):
+
+- **Date field in the device's language.** WebKit draws `<input type="date">` and its
+  picker in the device's language whatever the page's `lang` says (kvitno sets
+  `<html lang="ru">`), so a Russian app on an English iPhone showed "1 Dec 2026" and an
+  English calendar. `DatePicker` now writes the day with glass-intl's locale and, in the
+  native shells, opens the SDK's `pickDate`: the system calendar with the app's locale
+  passed through (e19df85, 16cc6c6). In a browser the browser's input lies invisible
+  over the text and opens its own picker, which still follows the browser. Seen on the
+  iPhone 17 (en-RU device, template in Russian): "1 дек. 2026 г.", a Monday-first
+  "Декабрь 2026 г." calendar, "Очистить", and a picked day back in the field. macOS is
+  covered by `tests/AppleInputs.m` (locale, first weekday, one answer), not by a click
+  in the app.
+- **No Back and heading on a desktop list below a section root (8e-desktop).** 685e96f
+  headed settings destinations only; a list page (contacts opened from the account) hid
+  the shell's heading under its toolbar and drew neither. The shell now hands every
+  non-root screen's Back and title to the route content, and the page's `Toolbar` starts
+  its row with them (4488f9b, f3f5dad); a page's own `BackLink` in that toolbar takes the
+  lead's place. A framed page without a toolbar keeps the shell's heading in a row above
+  it. Seen at 1280 and 390 on the web with a temporary route; no template screen is
+  affected (its only non-root routes are the settings destination and the settings
+  layer, both unchanged), so nothing was recaptured. macOS was not driven.
+
 ## 5. Replacing Gravity
 
 | Was | Becomes |
