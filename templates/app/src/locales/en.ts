@@ -109,6 +109,7 @@ const en: Dictionary = {
     'billing.plan': 'Plan',
     'billing.free': 'Free',
     'billing.email': 'Billing email',
+    'billing.account': 'Account ID',
     'account.signOut': 'Sign out',
     'login.lead': 'Sign in to see your invoices.',
     'login.email': 'Email',

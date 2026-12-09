@@ -113,6 +113,7 @@ const ru: Dictionary = {
     'billing.plan': 'Тариф',
     'billing.free': 'Бесплатный',
     'billing.email': 'Почта для счетов',
+    'billing.account': 'Номер аккаунта',
     'account.signOut': 'Выйти',
     'login.lead': 'Войдите, чтобы увидеть свои счета.',
     'login.email': 'Почта',

@@ -30,6 +30,9 @@ function NotificationsPage() {
     );
 }
 
+/** An id as long as a real one: the value ellipsizes, the name keeps its place. */
+const BILLING_ACCOUNT = 'acct_01JD8X4N6P9QK2V7R3T5W8Y0ZB-eu-central-1';
+
 /** Billing details: read-only values, name leading and value trailing in secondary text. */
 function BillingPage() {
     const user = useUser();
@@ -45,6 +48,11 @@ function BillingPage() {
                     left={t('billing.email')}
                     showChevron={false}
                     right={<Text color="secondary">{user.email}</Text>}
+                />
+                <SettingsRow
+                    left={t('billing.account')}
+                    showChevron={false}
+                    right={<Text color="secondary">{BILLING_ACCOUNT}</Text>}
                 />
             </SettingsGroup>
         </SettingsHub>

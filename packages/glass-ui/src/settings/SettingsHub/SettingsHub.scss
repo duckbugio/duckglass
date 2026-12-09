@@ -169,10 +169,32 @@
     &__accessory {
         display: inline-flex;
         align-items: center;
+        justify-content: flex-end;
         flex-shrink: 0;
         gap: var(--dg-space-2);
         color: var(--dg-text-secondary);
         font: inherit;
+    }
+
+    // With a value beside it the name keeps up to 60% and wraps there; the value takes the
+    // rest and ellipsizes on one line, so a long value never runs over the name.
+    &:has(> .dg-settings-row__accessory) > .dg-settings-row__main {
+        flex: 0 1 auto;
+        max-width: 60%;
+    }
+
+    > .dg-settings-row__accessory {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    // A value as text (a string, or the kit's `Text`) ellipsizes on one line.
+    &__text,
+    > .dg-settings-row__accessory > .dg-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     &__check {
