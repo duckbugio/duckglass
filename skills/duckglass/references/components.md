@@ -35,7 +35,7 @@ app that seems to need it has found a kit gap: ask.
 | A tree or folder list beside a reader | `SplitPane` (page) with `SideMenuButton` rows (root) | A second surface around the detail |
 | A settings hub or settings page | `SettingsHub` → `SettingsIdentity`, `SettingsGroup`, `SettingsRow` (settings) | A private column of nav rows, an own heading |
 | A settings page with side navigation on desktop | `PageContainer` + `SettingsSideStackLayout` + `SettingsNav*`, `SettingsSection`, `SectionHeader` (settings) | `SideMenuLayout` directly |
-| Layout primitives | `Flex`, `Box`, `Card`, `Divider` (root) | `div` with inline layout styles |
+| Layout primitives | `Flex`, `Box`, `Card`, `Divider` (root). `Flex gap` counts 4 px steps of the spacing scale (`gap={2}` is 8 px, `gap={4}` 16 px); a string is CSS as written | `div` with inline layout styles |
 | Scroll-edge fade, divider, scale in app SCSS | `@use '@duckbug/glass-ui/scss'`: `scroll-edge-*`, `divider-*`, `scale-*` | A hand-written `linear-gradient` mask or blur |
 
 ## Toolbar and header
