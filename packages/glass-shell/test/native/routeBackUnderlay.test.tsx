@@ -57,7 +57,12 @@ it('does not carry an uncovered mask into a different destination preview', asyn
     previous.style.width = '430px';
     previous.style.setProperty('--back-progress', '1');
     await act(() => router.navigate('/invoices/settings'));
-    await waitFor(() => expect(underlay()).not.toBe(previous));
+    // Between the two routes there may be no underlay at all; wait for the new one itself.
+    await waitFor(() => {
+        const current = underlay();
+        expect(current).not.toBeNull();
+        expect(current).not.toBe(previous);
+    });
     const next = underlay();
     assert(next);
     expect(previous.isConnected).toBe(false);
