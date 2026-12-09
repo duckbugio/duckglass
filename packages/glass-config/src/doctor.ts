@@ -156,7 +156,7 @@ const DUCKGLASS_GIT = /^git\+https:\/\/github\.com\/duckbugio\/duckglass(?:[?#]|
  * Cargo takes the plugin and the patched wry from duckglass's repository. A path (a copy in the
  * app, or this repository's crates) passes only with `--monorepo`.
  */
-function checkCrates(lock: string | null, monorepo: boolean): DoctorCheck {
+function checkCrates(lock: string | null, localPaths: boolean): DoctorCheck {
     if (lock === null) return skip('crates', 'no src-tauri/Cargo.lock yet (build once)');
     const problems: string[] = [];
     const found: string[] = [];
@@ -168,7 +168,7 @@ function checkCrates(lock: string | null, monorepo: boolean): DoctorCheck {
         }
         const [{source, version}] = entries;
         if (source && DUCKGLASS_GIT.test(source)) found.push(`${name} ${version} from duckglass`);
-        else if (!source && monorepo) found.push(`${name} ${version} from this repository`);
+        else if (!source && localPaths) found.push(`${name} ${version} from a duckglass checkout`);
         else if (source)
             problems.push(
                 `${name} ${version} resolves to ${source}: take it from duckglass${name === 'wry' ? ' ([patch.crates-io]; without the patch a live presentation aborts the app)' : ''}`,
@@ -296,10 +296,18 @@ function checkIos(root: string, theme: ReturnType<typeof readTheme>): DoctorChec
     ];
 }
 
-/** Every check of `glass doctor` for the app at `root`; `monorepo`: inside duckglass itself. */
+/**
+ * Every check of `glass doctor` for the app at `root`; `monorepo`: inside duckglass itself;
+ * `localCrates`: an app before the release tag, whose crates are paths into a checkout (only the
+ * crates check is relaxed).
+ */
 export function doctor(
     root: string,
-    {theme: themeFile, monorepo = false}: {theme?: string; monorepo?: boolean} = {},
+    {
+        theme: themeFile,
+        monorepo = false,
+        localCrates = false,
+    }: {theme?: string; monorepo?: boolean; localCrates?: boolean} = {},
 ): DoctorCheck[] {
     const app = readJson<PackageJson>(join(root, 'package.json'));
     if (!app) return [fail('versions', 'no package.json')];
@@ -308,7 +316,7 @@ export function doctor(
     return [
         checkVersions(root, app, lock),
         ...checkPlugin(root),
-        checkCrates(lock, monorepo),
+        checkCrates(lock, monorepo || localCrates),
         checkWindow(root),
         checkTransparency(root),
         ...checkIos(root, theme),

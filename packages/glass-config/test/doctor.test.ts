@@ -220,6 +220,17 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['copies']);
     });
 
+    it('takes path crates from an app before the release with --local-crates only', () => {
+        write('src-tauri/Cargo.lock', lock(null, '0.1.0', null));
+        expect(failing()).toEqual(['crates']);
+        const checks = doctor(root, {localCrates: true});
+        expect(checks.filter((item) => !item.ok)).toEqual([]);
+        const lines: string[] = [];
+        expect(run(['doctor', '--root', root, '--local-crates'], (line) => lines.push(line))).toBe(
+            0,
+        );
+    });
+
     it('fails on a local UI kit folder', () => {
         write('src/ui/Tabs.tsx', 'export const Tabs = () => null;');
         expect(failing()).toEqual(['local-kit']);

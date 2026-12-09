@@ -3,13 +3,14 @@ import {type DoctorCheck, doctor} from './doctor.js';
 import {init} from './init.js';
 import {readTheme, syncNative} from './native.js';
 
-const USAGE = `glass <command> [--root <dir>] [--theme <file>] [--monorepo]
+const USAGE = `glass <command> [--root <dir>] [--theme <file>] [--monorepo] [--local-crates]
 
   init     make the template yours: glass init --name "My App" --id com.example.myapp
            [--slug my-app] (required when the name has no Latin letters); rewrites the product name, bundle id, package and crate names and the Xcode project
   doctor   check the app: packages and versions, plugin, capabilities and crates, the
            windows and the iOS project, index.html, entry, Vite, lint, copies, the skill
-           (--monorepo: the template inside duckglass, path crates allowed)
+           (--monorepo: the template inside duckglass, path crates allowed;
+            --local-crates: an app before the release tag, its crates from a checkout)
   native   write the theme (src/theme.json) into the native projects: the iOS AccentColor
            and LaunchBackground colour sets and the window backgroundColor`;
 
@@ -26,7 +27,11 @@ type Options = {
 };
 
 function runDoctor({root, option, flag}: Options, log: Log): number {
-    const checks = doctor(root, {theme: option('theme'), monorepo: flag('monorepo')});
+    const checks = doctor(root, {
+        theme: option('theme'),
+        monorepo: flag('monorepo'),
+        localCrates: flag('local-crates'),
+    });
     for (const check of checks) log(`${mark(check)} ${check.id}: ${check.message}`);
     const failed = checks.filter((check) => !check.ok).length;
     log(failed ? `\n${failed} problem(s)` : '\nAll checks passed');

@@ -111,13 +111,17 @@ tauri-plugin-native-glass = { path = "<checkout>/crates/tauri-plugin-native-glas
 ```
 
 Cargo then resolves both to the checkout without fetching the tag, and `glass doctor`
-needs `--monorepo` to accept local crates.
+needs `--local-crates` to accept them (only the crates check is relaxed).
 
 The tarballs and the paths are for one machine. Never commit a `package-lock.json` that
 points at them, nor a `.cargo/config.toml` with a local path, to a branch CI installs:
 `npm ci` checks the tarballs' integrity, and a rebuilt pack changes it. CI installs either
 the registry versions (`"@duckbug/glass-ui": "0.1.0"`) with the crate's git tag, or, before
-the release, a pinned duckglass commit it checks out and packs itself. After the release: delete `.cargo/`, set the
+the release, the release tag (or a pinned commit) of duckglass it checks out and packs
+itself. A way that keeps `package.json` at `0.1.0` throughout: commit the lock without the
+`@duckbug/*` entries, and install with `npm install --no-save <the six tarballs>` while the
+packs exist, `npm ci` once the lock has the registry entries. After the publish, one
+`npm install` writes those entries; commit the lock. After the release: delete `.cargo/`, set the
 five `@duckbug/glass-*` versions back to `0.1.0`, remove `overrides`, `npm install`, and
 `npx glass doctor` without the flag.
 
@@ -216,7 +220,7 @@ before saying "done".
 | `references` | a file in `design/references` is byte-identical to a template capture |
 | `row-menus` | a row file (`*Row.tsx`) or a list whose rows open a record renders a `RecordItem` without a `RowActionsMenu` |
 
-`npx glass doctor [--root <dir>] [--theme <file>]` (`npm run doctor` in the template);
+`npx glass doctor [--root <dir>] [--theme <file>] [--local-crates]` (`npm run doctor` in the template);
 `--theme` defaults to `src/theme.json`. Exit code 0 when every check passes, 1
 otherwise. A check that does not apply prints `-`. On the template:
 
