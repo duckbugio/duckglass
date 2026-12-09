@@ -152,10 +152,12 @@ static void checkSearchOwnerHandoff(void) {
     NSMutableDictionary *model = [@{@"id":@"header-search",@"generation":@1,@"presentation":@"search",@"visible":@YES,@"frame":@{@"x":@20,@"y":@20,@"width":@40,@"height":@40},@"viewport":@{@"x":@0,@"y":@0,@"width":@800,@"height":@600},@"items":@[item]} mutableCopy];
     [surface apply:model]; NGSearch *search = surface.search; NSView *host = surface.host;
     NSCAssert(search.nativeEditRevision == 3, @"The old route has native edits");
+    NSCAssert([objc_getAssociatedObject(search.collapsedButton, &indicatorKey) count] == 1, @"A folded search marks the query that still applies");
     model[@"generation"] = @2; model[@"interactive"] = @NO;
     item[@"search"] = @{@"value":@"",@"revision":@0}; [surface apply:model];
     NSCAssert(surface.search == search && surface.host == host && !host.hidden, @"A new route retains the native search host");
     NSCAssert(search.nativeEditRevision == 0 && [search.field.stringValue isEqualToString:@""], @"A new owner resets native edit revisions and applies its initial value");
+    NSCAssert([objc_getAssociatedObject(search.collapsedButton, &indicatorKey) count] == 0, @"An empty search has no mark");
     NSCAssert(!surface.host.allowsInteraction && !search.hasFocus && !surface.picker, @"Handoff closes old editing and picker interaction");
     model[@"interactive"] = @YES; [surface apply:model];
     NSCAssert(surface.host.allowsInteraction && surface.search == search, @"The applied successor restores interaction without recreation");

@@ -1976,6 +1976,9 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     self.search.field.accessibilityLabel = item[@"title"];
     self.search.collapsedButton.enabled = self.search.field.enabled;
     self.search.collapsedButton.accessibilityLabel = item[@"title"];
+    // Folded to its circle, the search hides its query; the dot says one still filters the page.
+    NSString *query = [item[@"search"] isKindOfClass:NSDictionary.class] ? item[@"search"][@"value"] : nil;
+    NGUpdateIndicators(self.search.collapsedButton, [query isKindOfClass:NSString.class] && query.length ? @[@"accent"] : @[]);
 #if TARGET_OS_OSX
     self.search.collapsedButton.toolTip = [item[@"tooltip"] isKindOfClass:NSString.class] ? item[@"tooltip"] : item[@"title"];
 #endif
