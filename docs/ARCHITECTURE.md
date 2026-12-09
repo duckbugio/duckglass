@@ -780,9 +780,21 @@ settings destination has Back and its title (685e96f). Filter pickers mark the c
 with a checkmark, natively and in `FilterSheet` (0315978, 80a49a6). A folded search marks a
 query that still applies (270bcc5, 44df2bd).
 
-Found and open: on iPhone, the expanded search's close button empties the native field but
-the page keeps the query (the list stays filtered and the circle loses its mark). A
-`searchBarCancelButtonClicked:` report did not reach it; the close path is still to trace.
+Closed in the second follow-up pass:
+
+- **Search close on iPhone.** The expanded search's close button only blurred the field:
+  the text stayed in it and the page kept the query, so the list stayed filtered. Close now
+  cancels the search (1626bd0): the field empties and the page hears the empty query at a
+  new revision, so a late model echo cannot restore it. The earlier note that the native
+  field was emptied was wrong; the logs showed it still held the query.
+- **Page cut short after a sheet with a keyboard.** Closing a record sheet while its note
+  field still edited could leave the page about 68pt short at the bottom, without its dock.
+  With the simulator's hardware keyboard the keyboard collapses to its 68pt shortcut bar,
+  and the sheet took the bar away with no final notification. WebKit kept that frame, so
+  the main page's visual viewport (and `--dg-visible-height`) stayed 806 of 874pt. A
+  closing presentation now ends its editing first, so the keyboard reports leaving.
+  Reproduced 4 times in 11 tries before the fix and not in 4 tries after it. The bar can
+  appear on a device with a hardware keyboard too; that was not tested.
 
 ## 5. Replacing Gravity
 
