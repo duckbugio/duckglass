@@ -220,6 +220,42 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['copies']);
     });
 
+    it('fails on a local UI kit folder', () => {
+        write('src/ui/Tabs.tsx', 'export const Tabs = () => null;');
+        expect(failing()).toEqual(['local-kit']);
+        rmSync(join(root, 'src/ui'), {recursive: true});
+        write('src/components/Card.tsx', 'export const Card = () => null;');
+        expect(failing()).toEqual(['local-kit']);
+    });
+
+    it("fails on a TODO(duckglass) in a route's page, and lists it elsewhere", () => {
+        write(
+            'src/routes.tsx',
+            "import DebtsPage from './sections/debts/DebtsPage';\nexport const routes = [DebtsPage];\n",
+        );
+        write('src/sections/debts/DebtsPage.tsx', '// TODO(duckglass): tabs under the strip\n');
+        expect(failing()).toEqual(['kit-todos']);
+        write('src/sections/debts/DebtsPage.tsx', 'export default () => null;\n');
+        write('src/data/rates.ts', '// TODO(duckglass): a rates hook\n');
+        expect(failing()).toEqual([]);
+        const todos = doctor(root).find((check) => check.id === 'kit-todos');
+        expect(todos?.message).toContain('src/data/rates.ts');
+    });
+
+    it("fails on a reference capture copied from the template's", () => {
+        const template = readFileSync(
+            new URL(
+                '../../../templates/app/design/references/list-detail-sheet/list-web-light.png',
+                import.meta.url,
+            ),
+        );
+        mkdirSync(join(root, 'design/references'), {recursive: true});
+        writeFileSync(join(root, 'design/references/debts-web-light.png'), template);
+        expect(failing()).toEqual(['references']);
+        writeFileSync(join(root, 'design/references/debts-web-light.png'), 'an own capture');
+        expect(failing()).toEqual([]);
+    });
+
     it('fails without AGENTS.md or with a skill of another version', () => {
         write('AGENTS.md', 'Read the README.');
         write('.claude/skills/duckglass/SKILL.md', '---\nname: duckglass\nversion: 0.0.9\n---\n');

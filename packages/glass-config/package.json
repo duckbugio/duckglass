@@ -62,6 +62,7 @@
     "browserslist",
     "tsconfig",
     "codemods",
+    "template-references.json",
     "README.md",
     "LICENSE"
   ],
