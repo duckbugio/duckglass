@@ -87,6 +87,30 @@
     margin-inline-start: auto;
 }
 
+// Back and the title of a screen below its section's root (`ToolbarLead`): the start of the
+// row, before the page's views and filters. The title gives way first.
+
+.dg-toolbar__lead {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--dg-space-3, 12px);
+    min-width: 0;
+    margin-inline-end: var(--dg-space-2, 8px);
+}
+
+.dg-toolbar__title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--dg-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 // UIKit's own vertical bar: 48pt buttons, 12pt apart, centred 48pt from the edge.
 
 .dg-side-bar-toolbar {

@@ -45,3 +45,5 @@ export {
     createVelocityTracker,
     prefersReducedMotion,
 } from '../lib/motion/surfaceMotion';
+// Back and the title of a desktop screen below its section's root, drawn by the page's toolbar.
+export {type PageLead, PageLeadContext} from '../layout/pageLeadContext';

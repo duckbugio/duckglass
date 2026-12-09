@@ -12,6 +12,8 @@ import {
 } from 'react';
 import {MobileToolbarScopeContext} from '../layout/toolbarContext';
 import {SettingsLayerContext} from '../layout/settingsLayerContext';
+import {PageLeadContext} from '../layout/pageLeadContext';
+import {SheetTitleContext} from '../layout/sheetTitleContext';
 import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
 import {useMediaQuery} from '../lib/useMediaQuery';
 import {getCompactMediaQuery} from '../layout/breakpoints';
@@ -23,6 +25,7 @@ import {
     useNativeSemanticSurface,
 } from '../native/nativeSemanticSurface';
 import {PageTabs, type PageTabsProps, PageTabsView} from './PageTabs';
+import {ToolbarLead} from './PageHeader/ToolbarLead';
 import './PageFrame.scss';
 
 export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -91,7 +94,8 @@ function ToolbarRail({
 /**
  * The page's toolbar: `PageTabs` first when the page has views, then `Filters`, `SearchField`,
  * `ActionsMenu`, `SettingsButton`, `HelpButton`, `CreateButton`. The shell places each per
- * device; the views never share the filter strip (on a phone they are a row above it).
+ * device; the views never share the filter strip (on a phone they are a row above it). On a
+ * desktop screen below its section's root the row starts with Back and the screen's title.
  */
 export const Toolbar = ({className, children, wideNativeRail = false, ...props}: ToolbarProps) => {
     const settingsLayer = Boolean(useContext(SettingsLayerContext));
@@ -105,12 +109,18 @@ export const Toolbar = ({className, children, wideNativeRail = false, ...props}:
     const [surface] = useState(() => createNativeSemanticSurface('filterRail'));
     const native = inlineRail && !settingsLayer && !scrolling;
     const active = useNativeSemanticSurface(anchor, surface, id, undefined, native);
+    const pageLead = useContext(PageLeadContext);
+    const inSheet = useContext(SheetTitleContext) !== null;
+    // A phone and an iPad's native rail show Back in their own bars; a layer or a sheet has its own.
+    const lead = pageLead && !inlineRail && !settingsLayer && !inSheet ? pageLead : null;
+    const led = (content: ReactNode) =>
+        lead ? <ToolbarLead lead={lead}>{content}</ToolbarLead> : content;
     const {tabs, rest} = splitTabs(children);
     const rail = {anchor, surface, inlineRail, settingsLayer, scrolling, active, className};
     if (!tabs)
         return (
             <ToolbarRail {...rail} {...props} stacked={false}>
-                {rest}
+                {led(rest)}
             </ToolbarRail>
         );
     const layout = mobile ? 'row' : 'inline';
@@ -121,10 +131,14 @@ export const Toolbar = ({className, children, wideNativeRail = false, ...props}:
             data-tabs-layout={layout}
             {...props}
         >
-            <PageTabsView {...tabs} layout={layout} native={native} />
-            <ToolbarRail {...rail} stacked>
-                {rest}
-            </ToolbarRail>
+            {led(
+                <>
+                    <PageTabsView {...tabs} layout={layout} native={native} />
+                    <ToolbarRail {...rail} stacked>
+                        {rest}
+                    </ToolbarRail>
+                </>,
+            )}
         </div>
     );
 };

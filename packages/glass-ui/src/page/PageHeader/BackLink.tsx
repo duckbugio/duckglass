@@ -1,6 +1,7 @@
-import {useRef} from 'react';
+import {useContext, useLayoutEffect, useRef} from 'react';
 import {useOptionalLayoutMedia} from '../../layout/layoutMediaContext';
 import {useMobileHeaderLead} from '../../layout/headerLeadContext';
+import {type PageLeadBack, PageLeadBackContext} from '../../layout/pageLeadContext';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
 import {useNativeGlassNavigate} from '../../native/useNativeGlassNavigate';
 import {IconButton} from '../../core/Button';
@@ -28,7 +29,7 @@ const MobileHeaderBack = ({to, label = t('common.back'), onBack}: BackLinkProps)
     return null;
 };
 
-const ToolbarBackLink = ({to, label = t('common.back'), onBack}: BackLinkProps) => {
+export const ToolbarBackLink = ({to, label = t('common.back'), onBack}: BackLinkProps) => {
     const spaLinkProps = useLinkProps();
     const ref = useRef<HTMLElement>(null);
     const navigate = useNativeGlassNavigate();
@@ -58,14 +59,35 @@ const ToolbarBackLink = ({to, label = t('common.back'), onBack}: BackLinkProps) 
     );
 };
 
+/** In a toolbar that leads with the screen's Back and title, the page's Back replaces that Back. */
+const LeadBack = ({
+    claim,
+    to,
+    label,
+    onBack,
+}: BackLinkProps & {claim: (back: PageLeadBack | null) => void}) => {
+    const onBackRef = useRef(onBack);
+    const custom = Boolean(onBack);
+    useLayoutEffect(() => {
+        onBackRef.current = onBack;
+    }, [onBack]);
+    useLayoutEffect(() => {
+        claim({to, label, onBack: custom ? () => onBackRef.current?.() : undefined});
+        return () => claim(null);
+    }, [claim, to, label, custom]);
+    return null;
+};
+
 /**
  * Back of a page opened on its own. On a phone the toolbar floats over the content, so
  * Back becomes the header's one leading control instead: never beside Menu,
- * never over the page's first heading.
+ * never over the page's first heading. In a desktop toolbar that already leads with the
+ * screen's Back, it takes that place instead of standing beside it.
  */
-export const BackLink = (props: BackLinkProps) =>
-    useOptionalLayoutMedia()?.isMobileLayout ? (
-        <MobileHeaderBack {...props} />
-    ) : (
-        <ToolbarBackLink {...props} />
-    );
+export const BackLink = (props: BackLinkProps) => {
+    const mobile = useOptionalLayoutMedia()?.isMobileLayout;
+    const claim = useContext(PageLeadBackContext);
+    if (mobile) return <MobileHeaderBack {...props} />;
+    if (claim) return <LeadBack {...props} claim={claim} />;
+    return <ToolbarBackLink {...props} />;
+};
