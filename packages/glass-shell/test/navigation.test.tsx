@@ -180,7 +180,10 @@ describe('phone chrome derived from the manifest', () => {
     it("docks the account with the manifest's icon instead of the initials", async () => {
         const {container} = renderApp('/invoices', {
             phone: true,
-            manifest: {...billing, account: {...billing.account!, icon: icons.circleUser}},
+            manifest: {
+                ...billing,
+                account: billing.account && {...billing.account, icon: icons.circleUser},
+            },
         });
         await screen.findByText('#1040 · Ada Lovelace');
         const account = container.querySelector('.dg-bottom-navigation__item[href="/account"]');

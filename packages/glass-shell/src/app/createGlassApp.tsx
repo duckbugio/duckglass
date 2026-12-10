@@ -62,8 +62,8 @@ const PassThrough = ({children}: {children: ReactNode}) => children;
 export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
     if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
     if (theme?.accentDark) root.style.setProperty('--dg-accent-dark', theme.accentDark);
-    if (theme?.divider === 'plain') root.dataset.dgDivider = 'plain';
-    else delete root.dataset.dgDivider;
+    if (theme?.divider === 'plain') root.setAttribute('data-dg-divider', 'plain');
+    else root.removeAttribute('data-dg-divider');
     setTint(theme?.accent, theme?.accentDark);
 }
 
