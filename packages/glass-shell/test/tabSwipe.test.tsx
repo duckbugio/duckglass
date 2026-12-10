@@ -1,9 +1,13 @@
 import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {afterEach, expect, it} from 'vitest';
+import {manifest as billing} from './fixtures/billing/app';
 import {resetData} from './fixtures/billing/data';
 import {renderApp} from './render';
 
 afterEach(resetData);
+
+/** The swipe is the app's choice: these tests turn it on. */
+const swiping = {...billing, tabSwipe: true};
 
 const swipe = async (target: Element, from: number, to: number) => {
     await act(async () => {
@@ -21,8 +25,15 @@ const docked = () =>
         (link) => new URL(link.href).pathname,
     );
 
-it('moves to the next tab on a swipe across a root screen, and back on the opposite one', async () => {
+it('leaves the tabs to taps unless the app turns the swipe on', async () => {
     const {router} = renderApp('/invoices', {phone: true});
+    const row = await screen.findByText('#1040 · Ada Lovelace');
+    await swipe(row, 300, 80);
+    expect(router.state.location.pathname).toBe('/invoices');
+});
+
+it('moves to the next tab on a swipe across a root screen, and back on the opposite one', async () => {
+    const {router} = renderApp('/invoices', {phone: true, manifest: swiping});
     const row = await screen.findByText('#1040 · Ada Lovelace');
     const tabs = docked();
     expect(tabs.length).toBeGreaterThan(1);
@@ -36,7 +47,7 @@ it('moves to the next tab on a swipe across a root screen, and back on the oppos
 });
 
 it('keeps the screen on a short drag, and leaves the leading edge to Back', async () => {
-    const {router} = renderApp('/invoices', {phone: true});
+    const {router} = renderApp('/invoices', {phone: true, manifest: swiping});
     const row = await screen.findByText('#1040 · Ada Lovelace');
     await swipe(row, 300, 280);
     await swipe(row, 10, 300);

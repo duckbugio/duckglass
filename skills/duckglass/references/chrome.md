@@ -50,6 +50,7 @@ page. A page that needs a different lead asks first; it does not draw one.
 | The header title or the status-bar area | Scrolls to the top; yields to the top overlay |
 | Menu | Reveals the drawer; the reveal follows the finger |
 | Back, or the edge swipe | Goes to the route's `parent`, revealing the actual previous screen; scroll restored |
+| A swipe across a root screen | Nothing by default: tabs switch by tap, as in the system's apps. `tabSwipe: true` in the manifest moves to the dock tab beside; only for tabs read one after another, like pages |
 | A row | Opens the record. Long press opens its menu |
 | A filter pill | Opens the filter: a menu with a pointer, a sheet on touch |
 | Search | Focuses the field and brings up the keyboard |

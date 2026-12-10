@@ -111,4 +111,11 @@ export type GlassManifest<SectionId extends string = string> = {
      * an app whose dock already holds every destination: the root screens then lead with nothing.
      */
     phoneMenu?: boolean;
+    /**
+     * A horizontal swipe across a phone's root screen moves to the dock tab beside it (default
+     * `false`). The system's own apps switch tabs by tapping only, and the swipe competes with
+     * every other horizontal gesture on the page; turn it on only for a dock whose tabs are read
+     * one after another, like pages.
+     */
+    tabSwipe?: boolean;
 };

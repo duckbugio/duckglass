@@ -77,7 +77,12 @@ export function useDockItems() {
 /** The phone's dock with the search circle beside it; a group of one has no dock. */
 export const MobileNavigation = () => {
     const {dock, screen} = useDockItems();
-    useTabSwipe(dock.length > 1 && Boolean(screen.root) && !isIPad(), dock, screen.activeId);
+    const {tabSwipe = false} = useManifest();
+    useTabSwipe(
+        tabSwipe && dock.length > 1 && Boolean(screen.root) && !isIPad(),
+        dock,
+        screen.activeId,
+    );
     const searchDocked = useMobileSearchDocked();
     const trailingInset = useDockedSearchInset(searchDocked);
     if (!dock.length) return null;
