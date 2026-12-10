@@ -76,9 +76,9 @@ peers of the `/markdown` entry. Removed during extraction: Gravity packages, `ef
 
   ```toml
   [dependencies]
-  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.3" }
+  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.4" }
   [patch.crates-io]
-  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.3" }
+  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.4" }
   ```
 
 - Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the

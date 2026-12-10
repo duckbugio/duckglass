@@ -1,6 +1,6 @@
 {
   "name": "@duckbugio/glass-intl",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A small i18n runtime: dictionaries, plurals, dates, numbers and time zones on Intl, with no dependencies",
   "type": "module",
   "license": "MIT",
@@ -38,7 +38,7 @@
     "lint": "tsc -p tsconfig.json && eslint ."
   },
   "devDependencies": {
-    "@duckbugio/glass-config": "0.1.3",
+    "@duckbugio/glass-config": "0.1.4",
     "@types/node": "^26.6.11",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
