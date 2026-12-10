@@ -4,10 +4,10 @@ A complete Tauri 2 app on duckglass: web, macOS, iPhone, iPad and the foldable i
 one React tree. It uses only the packages' public entries. Start an app from it:
 
 ```sh
-npx degit duckbugio/duckglass/templates/app#v0.1.12 my-app && cd my-app
+npx degit duckbugio/duckglass/templates/app#v0.1.13 my-app && cd my-app
 npm install
 npx glass init --name "My App" --id com.example.myapp   # every place the name and id live
-npx degit duckbugio/duckglass/skills/duckglass#v0.1.12 .claude/skills/duckglass
+npx degit duckbugio/duckglass/skills/duckglass#v0.1.13 .claude/skills/duckglass
 npx glass native && npx glass doctor
 ```
 
@@ -71,10 +71,10 @@ native build has no address bar: `VITE_SCENARIO=empty npm run ios:sim` bakes one
 
 ```toml
 [dependencies]
-tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.12" }
+tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.13" }
 
 [patch.crates-io]
-wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.12" }
+wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.13" }
 ```
 
 Live native presentations need the patched wry; `glass doctor` checks that `Cargo.lock`
