@@ -215,4 +215,20 @@ describe('phone chrome derived from the manifest', () => {
         const header = container.querySelector('.dg-mobile-header') as HTMLElement;
         expect(within(header).getByText('Invoices')).toBeInTheDocument();
     });
+
+    it('returns a phone screen on Back to where it was left, and opens a new one at its top', async () => {
+        const {container, router} = renderApp('/invoices', {phone: true});
+        await screen.findByText('#1042 · Alan Turing');
+        const main = container.querySelector('main') as HTMLElement;
+        const scrolls: number[] = [];
+        main.scrollTo = ((options: ScrollToOptions) =>
+            scrolls.push(options.top ?? 0)) as typeof main.scrollTo;
+        main.scrollTop = 300;
+        fireEvent.scroll(main);
+        await act(() => router.navigate('/account/contacts'));
+        expect(scrolls).toEqual([0]);
+        await act(() => router.navigate(-1));
+        await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
+        expect(scrolls.at(-1)).toBe(300);
+    });
 });
