@@ -46,8 +46,11 @@ page on every device.
 - **Creating and editing an item** use a dialog or a sheet, not a new page.
 - **A destination with several parts is a group of rows**, each opening its own page or
   sheet; never segmented tabs.
-- **A choice among a few values** is a group of rows with `pressed` on the selected
-  one, or a `Select` row; it applies at once unless the form has a Save.
+- **A choice among a few values** (theme, language, a default) is one row with the
+  current value trailing that opens a choice sheet: `SettingsRow right={<Select
+  filterSheet …/>}`. Never a page of its own for it. It applies at once unless the form
+  has a Save. A group of rows with `pressed` is only for a page whose whole content is
+  that one choice among others of its kind.
 - **Refresh** of a destination is an item of its "…", never a button beside a heading.
 - **Sign out** is a `destructive` row of the account page and an item of
   `account.useMenu` on desktop.

@@ -12,7 +12,8 @@ const THEMES: {id: ThemePreference; title: string}[] = [
 
 /**
  * The person's preferences, both from the kit: the interface language (`useLanguage`, each
- * language named in itself) and the appearance (`setTheme`), a choice of rows.
+ * language named in itself) and the appearance (`setTheme`), each a row whose value opens a
+ * choice sheet.
  */
 export function PreferencesPage() {
     const {language, languages, setLanguage} = useLanguage();
@@ -26,6 +27,7 @@ export function PreferencesPage() {
                     right={
                         <Select
                             aria-label={t('preferences.language')}
+                            filterSheet
                             value={[language]}
                             options={languages.map((code) => ({
                                 value: code,
@@ -35,17 +37,19 @@ export function PreferencesPage() {
                         />
                     }
                 />
-            </SettingsGroup>
-            <SettingsGroup title={t('preferences.appearance')}>
-                {THEMES.map(({id, title}) => (
-                    <SettingsRow
-                        key={id}
-                        left={t(title)}
-                        pressed={theme === id}
-                        showChevron={false}
-                        onClick={() => setTheme(id)}
-                    />
-                ))}
+                <SettingsRow
+                    left={t('preferences.appearance')}
+                    showChevron={false}
+                    right={
+                        <Select
+                            aria-label={t('preferences.appearance')}
+                            filterSheet
+                            value={[theme]}
+                            options={THEMES.map(({id, title}) => ({value: id, content: t(title)}))}
+                            onUpdate={([next]) => next && setTheme(next)}
+                        />
+                    }
+                />
             </SettingsGroup>
         </SettingsHub>
     );
