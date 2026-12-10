@@ -1,6 +1,6 @@
 {
   "name": "@duckbugio/glass-shell",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "App shell for Tauri apps on Apple devices: the chrome of every device derived from a section manifest, on react-router",
   "type": "module",
   "license": "MIT",
@@ -26,20 +26,20 @@
     "lint": "tsc -p tsconfig.json && eslint . && stylelint \"src/**/*.scss\""
   },
   "dependencies": {
-    "@duckbugio/glass-icons": "0.1.6",
-    "@duckbugio/glass-native": "0.1.6",
-    "@duckbugio/glass-ui": "0.1.6"
+    "@duckbugio/glass-icons": "0.1.7",
+    "@duckbugio/glass-native": "0.1.7",
+    "@duckbugio/glass-ui": "0.1.7"
   },
   "peerDependencies": {
-    "@duckbugio/glass-intl": "0.1.6",
+    "@duckbugio/glass-intl": "0.1.7",
     "@tauri-apps/api": "^2.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router": "^7.0.0"
   },
   "devDependencies": {
-    "@duckbugio/glass-config": "0.1.6",
-    "@duckbugio/glass-intl": "0.1.6",
+    "@duckbugio/glass-config": "0.1.7",
+    "@duckbugio/glass-intl": "0.1.7",
     "@tauri-apps/api": "~2.12.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
