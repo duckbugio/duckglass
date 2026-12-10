@@ -1,0 +1,68 @@
+// A month facet: the year between two arrows, then its months three to a row.
+
+.dg-month-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dg-space-3);
+    padding: var(--dg-space-2);
+
+    button {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 0 var(--dg-space-2);
+        border: 0;
+        border-radius: var(--dg-radius-m, 12px);
+        background: transparent;
+        color: var(--dg-text-primary);
+        font: inherit;
+        cursor: var(--dg-cursor-action, pointer);
+
+        &:disabled {
+            color: var(--dg-text-hint);
+            cursor: default;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--dg-interaction-focus);
+            outline-offset: 1px;
+        }
+
+        @media (hover: hover) {
+            &:not(:disabled):hover {
+                background: var(--dg-interaction-hover);
+            }
+        }
+    }
+}
+
+.dg-month-grid__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    button {
+        width: 44px;
+    }
+
+    strong {
+        font-size: 17px;
+        font-weight: 600;
+    }
+}
+
+.dg-month-grid__months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--dg-space-1);
+
+    button[aria-current='date'] {
+        box-shadow: inset 0 0 0 1px var(--dg-fill-accent);
+    }
+
+    button[aria-pressed='true'] {
+        background: var(--dg-fill-accent);
+        color: var(--dg-text-on-accent);
+        font-weight: 600;
+    }
+}

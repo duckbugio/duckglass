@@ -44,7 +44,7 @@ const facets: FilterFacet[] = [
 
 A facet: `id`, `label`, `icon`, `value: string[]`, `active`, `options`, `onChange`,
 `onClear`; optional `selectionMode: 'single' | 'multiple'`, `searchable`, `loading`,
-`count`, `emptyContent`, `footer`.
+`count`, `emptyContent`, `footer`, `layout`.
 
 ## Rules
 
@@ -59,6 +59,11 @@ A facet: `id`, `label`, `icon`, `value: string[]`, `active`, `options`, `onChang
 - **Facet icon** from `FILTER_ICONS` (`status`, `created`, `author`, `people`,
   `display`) or a `GlassIcon` of the app. The facet's icon stands on its trigger only;
   it is not copied onto its options.
+- **A period of one month** is a single-choice facet with `layout: 'months'` and
+  `YYYY-MM` options: the body is the year between two arrows and its twelve months,
+  never a long list of months.
+- **A fixed set of options gets icons.** Options of a set the app defines (statuses,
+  kinds) lead with the mark their rows lead with, in its tone (`icon`, `color`).
 - **Option icons only when they tell options apart**: statuses, kinds, people
   (`FilterPersonOption`). Options of one kind (customers, projects, sources) are plain
   words.

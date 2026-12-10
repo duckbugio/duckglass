@@ -1,134 +1,20 @@
-import {
-    type ComponentProps,
-    type FC,
-    type ReactNode,
-    useEffect,
-    useId,
-    useRef,
-    useState,
-} from 'react';
+import {type FC, type ReactNode, useEffect, useId, useRef, useState} from 'react';
 import {useHoverDisclosure} from '../../lib/useHoverDisclosure';
 import {Icon, Popup} from '../../core';
 import {type IconSource, iconSymbol} from '../../lib/icons';
-import {ChevronDown, Xmark} from '../../lib/icons';
+import {ChevronDown} from '../../lib/icons';
 import './FilterMenu.scss';
 import {useNativeGlassControl} from '../../native/useNativeGlassControl';
 import {useNativePickerSource} from '../../native/useNativePickerSource';
 import {NativePickerSource} from '../../native/NativePickerSource';
 import {useMobileToolbarScope} from '../../layout/toolbarContext';
-import {t} from '../../intl';
-import {FilterOptionsSkeleton, FilterSheet, useFilterControlSheet} from '../FilterSheet';
-import {
-    FilterOptionSeparator,
-    groupFilterOptions,
-    optionsHaveMarks,
-} from '../FilterSheet/filterOptions';
+import {FilterSheet, useFilterControlSheet} from '../FilterSheet';
 
-import {type FilterOption, FilterOptionRow} from '../FilterOptionRow/FilterOptionRow';
+import {type FilterOption} from '../FilterOptionRow/FilterOptionRow';
 export {type FilterOption} from '../FilterOptionRow/FilterOptionRow';
 
-const FilterOptions: FC<{
-    options: FilterOption[];
-    value: string[];
-    selectionMode: 'multiple' | 'single';
-    radioName: string;
-    onChange: (value: string[]) => void;
-    onClose: () => void;
-}> = ({options, value, selectionMode, radioName, onChange, onClose}) => {
-    const {resets, choices} = groupFilterOptions(options, selectionMode === 'single');
-    const marked = optionsHaveMarks(choices);
-    const renderOption = (option: FilterOption) => (
-        <FilterOptionRow
-            key={option.value}
-            option={option}
-            checked={value.includes(option.value)}
-            selectionMode={selectionMode}
-            marked={marked}
-            name={selectionMode === 'single' ? radioName : undefined}
-            onChange={(next) => {
-                if (selectionMode === 'single') {
-                    if (!value.includes(option.value)) onChange([option.value]);
-                    onClose();
-                    return;
-                }
-                onChange(
-                    next ? [...value, option.value] : value.filter((item) => item !== option.value),
-                );
-            }}
-        />
-    );
-    return (
-        <>
-            {resets.map((option) =>
-                renderOption({
-                    ...option,
-                    reset: true,
-                    groupStart: undefined,
-                    separatorBefore: false,
-                }),
-            )}
-            {choices.map((option, index) =>
-                renderOption(
-                    index === 0 && resets.length ? {...option, separatorBefore: true} : option,
-                ),
-            )}
-        </>
-    );
-};
+import {FilterMenuContent, type FilterMenuContentData} from './FilterMenuContent';
 
-const FilterMenuContent = ({
-    hoverProps,
-    search,
-    emptyContent,
-    loading,
-    footer,
-    onClear,
-    boundaryId,
-    ...options
-}: ComponentProps<typeof FilterOptions> & {
-    hoverProps: Partial<ReturnType<typeof useHoverDisclosure>['hoverProps']>;
-    search?: ReactNode;
-    emptyContent?: ReactNode;
-    loading?: boolean;
-    footer?: ReactNode;
-    onClear?: () => void;
-    boundaryId?: string;
-}) => (
-    <div
-        className="dg-filter-menu dg-filter-menu--floating"
-        data-selection-mode={options.selectionMode}
-        data-hover-boundary-id={boundaryId}
-        {...hoverProps}
-    >
-        {search ? <div className="dg-filter-menu__search">{search}</div> : null}
-        <div className="dg-filter-menu__floating-menu">
-            <FilterOptions {...options} />
-            {loading ? <FilterOptionsSkeleton /> : null}
-            {options.options.length === 0 && emptyContent && !loading ? (
-                <div className="dg-filter-menu__empty">{emptyContent}</div>
-            ) : null}
-            {footer}
-            {onClear ? (
-                <>
-                    <FilterOptionSeparator />
-                    <button type="button" className="dg-filter-menu__clear" onClick={onClear}>
-                        <i className="dg-filter-option-mark" aria-hidden="true">
-                            <Icon data={Xmark} size={14} />
-                        </i>
-                        {t('common.clear')}
-                    </button>
-                </>
-            ) : null}
-        </div>
-    </div>
-);
-
-type FilterMenuContentData = Omit<
-    ComponentProps<typeof FilterMenuContent>,
-    'hoverProps' | 'boundaryId' | 'radioName'
->;
-
-/** The web surface of a filter: a sheet on mobile and a popup on desktop. */
 const FilterMenuWebLayer = ({
     asSheet,
     open,
@@ -251,6 +137,8 @@ type Props = {
     selectionMode?: 'multiple' | 'single';
     activeCount?: number;
     hideCount?: boolean;
+    /** `months`: a year and its months instead of a list (`FilterFacet.layout`). */
+    layout?: 'list' | 'months';
 };
 
 const hasMenuContent = ({options, emptyContent, loading, footer}: Props) =>
@@ -262,12 +150,14 @@ const useFilterDisclosure = (props: Props & FilterTriggerState) => {
     const {
         label,
         triggerLabel = label,
-        nativePicker = true,
+        nativePicker: nativePickerProp = true,
         onOpen,
         selectionMode = 'multiple',
         active,
         badge,
     } = props;
+    // The system picker lists rows only; a month grid opens the kit's own sheet.
+    const nativePicker = nativePickerProp && props.layout !== 'months';
     const detailsRef = useRef<HTMLDetailsElement>(null);
     const mobile = useMobileToolbarScope();
     const summaryRef = useRef<HTMLElement>(null);
@@ -374,6 +264,7 @@ export const FilterMenu: FC<Props> = (props) => {
         loading: props.loading,
         footer,
         onClear: active ? clearAction(props) : undefined,
+        layout: props.layout,
     };
     if (!hasMenuContent(props)) return null;
     return (

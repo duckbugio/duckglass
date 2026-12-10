@@ -76,6 +76,8 @@ export const de: Dictionary = {
     'filters.period.chooseStart': 'Startdatum wählen',
     'filters.period.next': 'Nächster Monat',
     'filters.period.previous': 'Vorheriger Monat',
+    'filters.year.previous': 'Vorheriges Jahr',
+    'filters.year.next': 'Nächstes Jahr',
     'filters.reset': 'Zurücksetzen',
     'filters.title': 'Filter',
     'help.action': 'So funktioniert es',

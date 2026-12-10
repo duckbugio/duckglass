@@ -26,6 +26,11 @@ export type FilterFacet = {
     loading?: boolean;
     footer?: ReactNode;
     searchable?: boolean;
+    /**
+     * `months`: the options are `YYYY-MM` and the body is a year with its twelve months, three
+     * to a row, instead of a list (a period of one month). Single choice.
+     */
+    layout?: 'list' | 'months';
 };
 
 export const activeFacetCount = (facets: FilterFacet[]) =>
@@ -52,6 +57,7 @@ export const FilterFacetMenus = ({facets}: {facets: FilterFacet[]}) =>
             emptyContent={facet.emptyContent}
             loading={facet.loading}
             footer={facet.footer}
+            layout={facet.layout}
         />
     ));
 

@@ -73,6 +73,8 @@ export const ru: Dictionary = {
     'filters.period.chooseStart': 'Выберите начало периода',
     'filters.period.next': 'Следующий месяц',
     'filters.period.previous': 'Предыдущий месяц',
+    'filters.year.previous': 'Предыдущий год',
+    'filters.year.next': 'Следующий год',
     'filters.reset': 'Сбросить',
     'filters.title': 'Фильтры',
     'help.action': 'Как это работает',
