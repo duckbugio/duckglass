@@ -364,7 +364,16 @@
         }
 
         .dg-table :is(th, td):not(.dg-table__selection) {
-            padding-inline: var(--dg-page-inset, var(--dg-space-3));
+            padding-inline: 0;
+        }
+
+        // The rows run to the screen edges; their content keeps the page inset.
+        .dg-table :is(th, td):first-child {
+            padding-inline-start: var(--dg-page-inset, 12px);
+        }
+
+        .dg-table :is(th, td):last-child {
+            padding-inline-end: var(--dg-page-inset, 12px);
         }
 
         .dg-table :is(thead, tbody) tr :is(th, td):is(:first-child, :last-child) {
@@ -494,12 +503,12 @@
     padding-inline: var(--dg-space-4);
 }
 
-// On a phone the rows run edge to edge with the page inset inside: the heading starts there too,
-// above the rows' leading marks.
+// On a phone the rows run edge to edge with the page inset inside, and the group already sits on
+// that inset: the heading starts flush, above the rows' leading marks.
 
 @media (max-width: 768px) {
     .dg-app-shell--mobile .dg-record-group__header {
-        padding-inline: var(--dg-page-inset, var(--dg-space-3));
+        padding-inline: 0;
     }
 }
 
