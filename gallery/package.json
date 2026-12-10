@@ -11,9 +11,9 @@
     "lint": "tsc -p tsconfig.json && eslint ."
   },
   "dependencies": {
-    "@duckbugio/glass-icons": "0.1.15",
-    "@duckbugio/glass-intl": "0.1.15",
-    "@duckbugio/glass-ui": "0.1.15",
+    "@duckbugio/glass-icons": "0.1.16",
+    "@duckbugio/glass-intl": "0.1.16",
+    "@duckbugio/glass-ui": "0.1.16",
     "prismjs": "^1.30.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -21,7 +21,7 @@
     "remark-gfm": "^4.0.0"
   },
   "devDependencies": {
-    "@duckbugio/glass-config": "0.1.15",
+    "@duckbugio/glass-config": "0.1.16",
     "vite": "^8.4.2"
   }
 }
