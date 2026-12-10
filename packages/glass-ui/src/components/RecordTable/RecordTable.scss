@@ -347,9 +347,9 @@
 }
 
 @media (max-width: 768px) {
-    // The list reaches the frame's edges. Inside PageContent, which already extends to them,
-    // a second bleed would push the rows' inset under the scroll area's clip.
-    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table):not(.dg-page-content *) {
+    // The list reaches the screen's edges: the scroll area spans them and the rows keep the
+    // page inset inside.
+    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
         width: calc(100% + 2 * var(--dg-page-inset, 12px));
         margin-inline: calc(-1 * var(--dg-page-inset, 12px));
     }

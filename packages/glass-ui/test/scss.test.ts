@@ -121,19 +121,22 @@ it('paints a warning text in the warning hue, not the accent', () => {
     expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);
 });
 
-it('bleeds a phone list to the frame once, not again inside PageContent', () => {
-    const {css} = compileString(`@use 'src/components/RecordTable/RecordTable';`, {
+it('runs a phone list and its scroll area to the screen edges', () => {
+    const table = compileString(`@use 'src/components/RecordTable/RecordTable';`, {
         loadPaths: [root],
         importers,
-    });
-    const bleeds = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-        .filter(
-            ([, head, body]) =>
-                /dg-record-table/.test(head) && /margin-inline:\s*calc\(-1/.test(body),
-        )
-        .map(([, head]) => head);
+    }).css;
+    const bleeds = [...table.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+        ([, head, body]) => /dg-record-table/.test(head) && /margin-inline:\s*calc\(-1/.test(body),
+    );
     expect(bleeds.length).toBeGreaterThan(0);
-    for (const head of bleeds) expect(head).toMatch(/:not\(\.dg-page-content \*\)/);
+    for (const [head] of bleeds) expect(head).not.toMatch(/dg-page-content/);
+
+    const frame = compileString(`@use 'src/page/PageFrame';`, {loadPaths: [root], importers}).css;
+    expect(frame).toMatch(
+        /\.dg-rail-layout__main > \.dg-scroll-area\s*\{\s*margin-inline:\s*calc\(var\(--dg-page-inset\) \* -1\)/,
+    );
+    expect(frame).toMatch(/\.dg-scroll-area \.dg-page-content\s*\{\s*margin-inline:\s*0/);
 });
 
 it("fades a sheet's scroll area into the sheet, not the page canvas", () => {

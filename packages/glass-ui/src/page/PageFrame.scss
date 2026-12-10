@@ -636,6 +636,17 @@ body:not([data-native-presentation]) :is(.dg-drawer, .dg-modal__surface) .dg-scr
         display: none;
     }
 
+    // The scroll area reaches the screen edges, so nothing it clips stops short of them: a card's
+    // shadow fades out on the screen, and a list can run edge to edge. The viewport's padding
+    // keeps the resting content at the page inset, so PageContent no longer bleeds here.
+    .dg-app-shell--mobile .dg-rail-layout__main > .dg-scroll-area {
+        margin-inline: calc(var(--dg-page-inset) * -1);
+    }
+
+    .dg-app-shell--mobile .dg-scroll-area .dg-page-content {
+        margin-inline: 0;
+    }
+
     .dg-app-shell--mobile
         .dg-rail-layout:not(:has(.dg-toolbar :is(button, input, select, summary, [role='button'])))
         .dg-scroll-area__viewport {
