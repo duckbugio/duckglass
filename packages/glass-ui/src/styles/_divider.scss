@@ -1,9 +1,22 @@
+@use 'sass:map';
+
 // Shared separators preserve layout and do not occupy pseudo-elements.
 
+// The image is drawn on its own edge only: an element with borders on every side (a menu item)
+// would otherwise frame itself once the divider is a plain line.
+
 @mixin edge($edge: bottom) {
+    $widths: (
+        top: 1px 0 0,
+        right: 0 1px 0 0,
+        bottom: 0 0 1px,
+        left: 0 0 0 1px,
+    );
+
     border-#{$edge}: 1px solid transparent;
     border-image-source: var(--dg-divider);
     border-image-slice: 1;
+    border-image-width: map.get($widths, $edge);
 }
 
 @mixin list-edges($edge: null) {
