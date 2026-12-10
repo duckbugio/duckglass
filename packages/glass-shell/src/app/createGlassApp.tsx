@@ -24,6 +24,8 @@ export type GlassTheme = {
     accent?: string;
     /** The accent on dark surfaces, when the brand colour is too dark there. */
     accentDark?: string;
+    /** How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line. */
+    divider?: 'fade' | 'plain';
 };
 
 export type GlassIntlOptions = IntlOptions<string> & {
@@ -57,6 +59,8 @@ const PassThrough = ({children}: {children: ReactNode}) => children;
 export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
     if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
     if (theme?.accentDark) root.style.setProperty('--dg-accent-dark', theme.accentDark);
+    if (theme?.divider === 'plain') root.dataset.dgDivider = 'plain';
+    else delete root.dataset.dgDivider;
     setTint(theme?.accent, theme?.accentDark);
 }
 

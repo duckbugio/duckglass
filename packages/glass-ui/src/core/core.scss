@@ -179,6 +179,13 @@
     --dg-surface-shadow: var(--dg-shadow-md);
 }
 
+// `theme.divider: 'plain'`: the same hairline, flat from end to end. Still a gradient, so the
+// separators drawn as a border image keep working.
+:root[data-dg-divider='plain'],
+:root[data-dg-divider='plain'] .dg-root {
+    --dg-divider: linear-gradient(var(--dg-divider-color), var(--dg-divider-color));
+}
+
 .dg-root_theme_light,
 [data-theme='light'] {
     --dg-accent-tone: var(--dg-accent);

@@ -63,6 +63,11 @@ export type AccountSlot = {
     title: () => string;
     /** Hook; the picture (or the initials of `name`). */
     useAvatar: () => {src?: string; name: string};
+    /**
+     * For an app without profile pictures: this icon stands for the account in the dock, the
+     * sidebar and the account card instead of the picture or the initials.
+     */
+    icon?: GlassIcon;
     /** A quiet second line under the title in the sidebar (an email, a plan). Hook. */
     useSubtitle?: () => string | undefined;
     /** The account's settings hub. */
@@ -101,4 +106,9 @@ export type GlassManifest<SectionId extends string = string> = {
      * here and are desktop-only too); a phone reaches the same things from a settings page.
      */
     sidebarFooter?: ComponentType<{collapsed: boolean}>;
+    /**
+     * The phone's menu drawer and the header button that opens it (default `true`). `false` for
+     * an app whose dock already holds every destination: the root screens then lead with nothing.
+     */
+    phoneMenu?: boolean;
 };

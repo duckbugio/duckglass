@@ -16,6 +16,29 @@ import {useManifest, useNavStateOf} from '../app/context';
 import {useSpaLinkProps} from '../router/links';
 import {t} from '../intl';
 
+/** The account's picture or initials, or the manifest's account icon in an app without pictures. */
+function AccountMark({
+    avatar,
+    size,
+    className,
+}: {
+    avatar: {src?: string; name: string};
+    size: number;
+    className?: string;
+}) {
+    const icon = useManifest().account?.icon;
+    if (!icon)
+        return <Avatar className={className} name={avatar.name} src={avatar.src} size={size} />;
+    return (
+        <span
+            className={['dg-shell-account-icon', className].filter(Boolean).join(' ')}
+            aria-hidden="true"
+        >
+            <SvgIcon icon={icon} size={Math.round(size * 0.7)} />
+        </span>
+    );
+}
+
 /** The account popup of the desktop sidebar: a non-modal layer closed by Escape or outside. */
 const useAccountMenu = (modal: boolean) => {
     const menuRef = useRef<HTMLDivElement>(null);
@@ -95,7 +118,7 @@ const AccountMenu: FC<{
                 role="menuitem"
                 {...link(path, {onNavigate: onClose})}
             >
-                <Avatar name={identity.avatar.name} src={identity.avatar.src} size={40} />
+                <AccountMark avatar={identity.avatar} size={40} />
                 <span className="dg-shell-account-card__text">
                     <span className="dg-shell-account-card__title">{identity.title}</span>
                     {identity.subtitle ? (
@@ -189,11 +212,10 @@ function AccountIdentity({
                     else navigate(account.path);
                 }}
             >
-                <Avatar
+                <AccountMark
                     className="dg-shell-profile__avatar"
                     size={modal ? 34 : 28}
-                    name={identity.avatar.name}
-                    src={identity.avatar.src}
+                    avatar={identity.avatar}
                 />
                 <span className="dg-shell-profile__meta">
                     <strong>{identity.title}</strong>

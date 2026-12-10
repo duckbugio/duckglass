@@ -1,6 +1,7 @@
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {BackLink, Page, Toolbar} from '@duckbugio/glass-ui/page';
 import {afterEach, describe, expect, it} from 'vitest';
+import {icons} from '@duckbugio/glass-icons';
 import {ACCOUNT_ID} from '../src';
 import {manifest as billing, routes as billingRoutes} from './fixtures/billing/app';
 import {markPaid, resetData} from './fixtures/billing/data';
@@ -165,6 +166,26 @@ describe('phone chrome derived from the manifest', () => {
         const header = container.querySelector('.dg-mobile-header') as HTMLElement;
         expect(within(header).getByText('Invoices')).toBeInTheDocument();
         expect(within(header).queryByLabelText('Back')).toBeNull();
+    });
+
+    it('leads a root screen with the menu button unless the manifest turns the phone menu off', async () => {
+        const first = renderApp('/invoices', {phone: true});
+        expect(await screen.findByLabelText('Open navigation menu')).toBeInTheDocument();
+        first.unmount();
+        renderApp('/invoices', {phone: true, manifest: {...billing, phoneMenu: false}});
+        await screen.findByText('#1040 · Ada Lovelace');
+        expect(screen.queryByLabelText('Open navigation menu')).toBeNull();
+    });
+
+    it("docks the account with the manifest's icon instead of the initials", async () => {
+        const {container} = renderApp('/invoices', {
+            phone: true,
+            manifest: {...billing, account: {...billing.account!, icon: icons.circleUser}},
+        });
+        await screen.findByText('#1040 · Ada Lovelace');
+        const account = container.querySelector('.dg-bottom-navigation__item[href="/account"]');
+        expect(account).not.toBeNull();
+        expect(account?.querySelector('[data-ui-avatar]')).toBeNull();
     });
 
     it('shows a list below a section root with Back in the header, not in its toolbar', async () => {

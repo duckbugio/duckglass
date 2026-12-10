@@ -24,6 +24,13 @@ it('leaves the kit default and clears the native tint without an accent', () => 
     expect(native.setTint).toHaveBeenLastCalledWith(undefined, undefined);
 });
 
+it('marks the root for a plain divider and clears the mark for the fading one', () => {
+    applyAccent({divider: 'plain'});
+    expect(document.documentElement.dataset.dgDivider).toBe('plain');
+    applyAccent({divider: 'fade'});
+    expect(document.documentElement.dataset.dgDivider).toBeUndefined();
+});
+
 it('computes the same canvas as the Vite preset and glass native', async () => {
     const {canvasColors} = await import('../src');
     const preset = await import('@duckbugio/glass-config/vite');

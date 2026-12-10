@@ -13,7 +13,12 @@ canvas tint. The shell sets it before first paint and passes the same colour to 
 native tint, so tab selection, the filter rail, prominent native buttons, sheets,
 pickers, menu checkmarks, the caret and alerts follow it.
 
-That is the **only** brand setting. An app:
+One more choice sits beside it: `divider`, how rows are separated. `fade` (the default)
+thins the hairline out at both ends; `plain` draws it flat from end to end
+(`theme: {accent: '#305c41', divider: 'plain'}`). The whole app takes one; it is not
+chosen per list.
+
+Those are the **only** brand settings. An app:
 
 - never declares or overrides a `--dg-*` token (stylelint `glass/no-kit-tokens` allows
   only `--dg-accent` and `--dg-accent-dark`, and the shell sets those: use `theme`);

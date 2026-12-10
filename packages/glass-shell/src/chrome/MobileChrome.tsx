@@ -4,7 +4,7 @@ import {
 } from '@duckbugio/glass-ui/internal';
 import {useEffect} from 'react';
 import {useLocation, useNavigate} from 'react-router';
-import {useScreen} from '../app/context';
+import {useManifest, useScreen} from '../app/context';
 import {MobileHeader} from './MobileHeader';
 import {MobileMenu} from './MobileMenu';
 import {MobileNavigation} from './MobileNavigation';
@@ -28,6 +28,7 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
     const navigate = useNavigate();
     const location = useLocation();
     const menuGesture = useMobileMenuMotion();
+    const withMenu = useManifest().phoneMenu !== false;
     useEffect(() => {
         if (!passive) menuGesture.finish(false);
         // A navigation closes the drawer.
@@ -46,13 +47,13 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                     if (backHref) navigate(backHref);
                 }}
                 passive={passive}
-                onOpenMenu={() => menuGesture.finish(true)}
+                onOpenMenu={withMenu ? () => menuGesture.finish(true) : undefined}
                 menuOpen={menuGesture.open}
                 onMenuProgress={menuGesture.progress}
                 onMenuFinish={menuGesture.finish}
             />
             <MobileNavigation />
-            {!passive && (
+            {!passive && withMenu && (
                 <MobileMenu
                     open={menuGesture.present}
                     modal={menuGesture.modal}

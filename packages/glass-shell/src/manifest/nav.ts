@@ -62,9 +62,9 @@ export function useAccountItem(): NavItem | null {
         id: ACCOUNT_ID,
         title: account.title(),
         href: account.path,
-        icon: icons.user,
+        icon: account.icon ?? icons.user,
         group: groups[0]?.id ?? '',
-        avatar,
+        avatar: account.icon ? undefined : avatar,
     };
 }
 

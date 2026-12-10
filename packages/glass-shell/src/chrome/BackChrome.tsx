@@ -1,6 +1,6 @@
 import {type BackUnderlayScreen, useActiveMobileHeaderLead} from '@duckbugio/glass-ui/internal';
 import {type ReactNode, useCallback} from 'react';
-import {useScreen} from '../app/context';
+import {useManifest, useScreen} from '../app/context';
 import {MenuButton} from './MenuButton';
 import {MobileNavigation} from './MobileNavigation';
 import {MobileTopBar} from './MobileTopBar';
@@ -18,6 +18,7 @@ const ignore = () => undefined;
 export function BackChrome({title, children}: {title: string; children: ReactNode}) {
     const lead = useActiveMobileHeaderLead();
     const screen = useScreen();
+    const withMenu = useManifest().phoneMenu !== false;
     const destination = lead?.backHref ?? screen.backHref ?? undefined;
     return (
         <ShellNativeGlassScope href={destination}>
@@ -25,7 +26,7 @@ export function BackChrome({title, children}: {title: string; children: ReactNod
                 <header className="dg-mobile-header">
                     <MobileTopBar
                         pageTitle={title}
-                        menu={<MenuButton />}
+                        menu={withMenu ? <MenuButton /> : null}
                         showBackButton={false}
                         onBack={ignore}
                     />

@@ -76,3 +76,13 @@
         color: var(--dg-text-hint);
     }
 }
+
+// The account icon of an app without profile pictures: the icon centred in the avatar's place.
+
+.dg-shell-account-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--dg-text-secondary);
+}

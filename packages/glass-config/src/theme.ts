@@ -3,7 +3,12 @@
  * on dark surfaces. The same object goes to `createGlassApp({theme})`, to `glass({theme})` and to
  * `glass native`, so the web, the static page and the native project derive one colour.
  */
-export type GlassThemeInput = {accent?: string; accentDark?: string};
+export type GlassThemeInput = {
+    accent?: string;
+    accentDark?: string;
+    /** How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line. */
+    divider?: 'fade' | 'plain';
+};
 
 /** The kit's default accent (`--dg-accent`). */
 export const DEFAULT_ACCENT = '#2f6fed';
@@ -40,9 +45,16 @@ export function canvasColors(theme?: GlassThemeInput): {light: string; dark: str
     };
 }
 
-/** Throws on an accent that is not `#rrggbb` (native colour assets need one exact colour). */
+/**
+ * Throws on an accent that is not `#rrggbb` (native colour assets need one exact colour) and on a
+ * divider other than `fade` or `plain`.
+ */
 export function assertTheme(theme: GlassThemeInput): void {
-    for (const [key, value] of Object.entries(theme))
+    for (const key of ['accent', 'accentDark'] as const) {
+        const value = theme[key];
         if (value !== undefined && !HEX.test(value))
             throw new Error(`theme.${key} must be a #rrggbb colour, got ${JSON.stringify(value)}`);
+    }
+    if (theme.divider !== undefined && theme.divider !== 'fade' && theme.divider !== 'plain')
+        throw new Error(`theme.divider must be "fade" or "plain", got ${JSON.stringify(theme.divider)}`);
 }
