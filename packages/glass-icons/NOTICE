@@ -19,6 +19,7 @@ width 1.8, no size). Lucide drawings used:
   circle-check
   circle-question-mark
   circle-user
+  contrast
   copy
   ellipsis
   external-link
@@ -40,6 +41,7 @@ width 1.8, no size). Lucide drawings used:
   lock
   map
   minus
+  moon
   panel-left
   panel-right
   pencil
@@ -50,6 +52,7 @@ width 1.8, no size). Lucide drawings used:
   rotate-ccw
   settings
   share
+  sun
   tag
   trash-2
   triangle-alert

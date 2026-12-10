@@ -101,6 +101,10 @@
       "symbol": "person.crop.circle",
       "source": "lucide:circle-user"
     },
+    "contrast": {
+      "symbol": "circle.lefthalf.filled",
+      "source": "lucide:contrast"
+    },
     "copy": {
       "symbol": "doc.on.doc",
       "source": "lucide:copy"
@@ -185,6 +189,10 @@
       "symbol": "minus",
       "source": "lucide:minus"
     },
+    "moon": {
+      "symbol": "moon",
+      "source": "lucide:moon"
+    },
     "panel-left": {
       "symbol": "sidebar.left",
       "source": "lucide:panel-left"
@@ -232,6 +240,10 @@
     "share": {
       "symbol": "square.and.arrow.up",
       "source": "lucide:share"
+    },
+    "sun": {
+      "symbol": "sun.max",
+      "source": "lucide:sun"
     },
     "tag": {
       "symbol": "tag",
