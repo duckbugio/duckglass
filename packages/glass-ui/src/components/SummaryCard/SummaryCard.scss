@@ -43,6 +43,12 @@
     margin-top: var(--dg-space-1);
 
     @include divider.edge(top);
+
+    // A row is a touch target tall; at the card's end it eats into the padding below, so the
+    // space under its text matches the space over the card's title.
+    &:last-child {
+        margin-bottom: calc(var(--dg-space-2) * -1);
+    }
 }
 
 .dg-summary-card__row {
