@@ -217,3 +217,16 @@ it('keeps the native header element across a filter change while the edge epoch 
     const updates = native.calls.filter(([model]) => model.presentation === 'header');
     expect(updates.every(([model, enabled]) => enabled && model.id === id)).toBe(true);
 });
+
+it('tells the native header which way its title travels: in from the trailing edge on a push, from the leading one on Back', async () => {
+    native.ready = true;
+    const {router} = renderApp('/account', {phone: true});
+    await waitFor(() => expect(header()?.header?.title).toBeTruthy());
+    const parent = header()?.header?.title;
+    await act(() => router.navigate('/account/contacts'));
+    await waitFor(() => expect(header()?.header?.title).not.toBe(parent));
+    expect(header()?.header?.motion).toBe('push');
+    await act(() => router.navigate(-1));
+    await waitFor(() => expect(header()?.header?.title).toBe(parent));
+    expect(header()?.header?.motion).toBe('pop');
+});

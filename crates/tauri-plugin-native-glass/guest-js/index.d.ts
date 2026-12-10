@@ -115,6 +115,8 @@ export interface Header {
     titleActionId?: string;
     titleAccessibilityLabel?: string;
     titleDisclosure?: boolean;
+    /** How the title arrives: from the trailing edge on a push, from the leading one on Back. */
+    motion?: 'push' | 'pop';
 }
 export interface Navigation {
     /** Live presentation document containing this surface; omitted for the main webview. */

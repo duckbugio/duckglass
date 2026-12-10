@@ -1,3 +1,4 @@
+import {useDecideHeaderMotion} from './headerMotion';
 import {isElement, useCompactViewport} from '@duckbugio/glass-ui';
 import {SideBarToolbarTarget, useActiveMobileHeaderSlot} from '@duckbugio/glass-ui/internal';
 import {nativeGlassScope} from '@duckbugio/glass-ui/page';
@@ -50,6 +51,7 @@ function restoreScroll(main: HTMLElement, mark: ScrollMark) {
  * as a navigation stack does. A sheet or a filter change keeps the scroll.
  */
 function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement | null>) {
+    useDecideHeaderMotion();
     const location = useLocation();
     const navigation = useNavigationType();
     const last = useRef<{screen: string; key: string} | null>(null);

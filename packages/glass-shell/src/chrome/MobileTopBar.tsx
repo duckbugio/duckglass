@@ -1,3 +1,4 @@
+import {useHeaderMotion} from './headerMotion';
 import {
     type FC,
     type ReactNode,
@@ -346,9 +347,11 @@ function useHeaderSurface(
     const title = titleAction?.label ?? pageTitle;
     const selectableTitle = Boolean(titleAction);
     const scrollsToTop = Boolean(onScrollToTop);
+    const motion = useHeaderMotion();
     const header = useMemo(
         () => ({
             title,
+            motion,
             ...metrics,
             subtitle: pageSubtitle ?? undefined,
             titleActionId: selectableTitle || scrollsToTop ? 'title' : undefined,
@@ -356,7 +359,7 @@ function useHeaderSurface(
             titleAccessibilityLabel:
                 !selectableTitle && scrollsToTop ? `${title}, ${t('scrollToTop')}` : undefined,
         }),
-        [title, metrics, pageSubtitle, selectableTitle, scrollsToTop],
+        [title, motion, metrics, pageSubtitle, selectableTitle, scrollsToTop],
     );
     const active = useNativeSemanticSurface(anchor, surface, id, header);
     return {anchor, id, active};

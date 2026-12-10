@@ -181,6 +181,16 @@ pub struct Header {
     pub title_accessibility_label: Option<String>,
     #[serde(default)]
     pub title_disclosure: bool,
+    /// How the title arrives: from the trailing edge on a push, from the leading one on Back.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub motion: Option<HeaderMotion>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum HeaderMotion {
+    Push,
+    Pop,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -1642,6 +1652,20 @@ mod tests {
         assert!(encoded["header"].get("subtitle").is_none());
         assert!(encoded["header"].get("subtitleSymbol").is_none());
         assert!(encoded["header"].get("titleActionId").is_none());
+        assert!(encoded["header"].get("motion").is_none());
+    }
+
+    #[test]
+    fn header_carries_the_way_its_title_arrives() {
+        let header: Header =
+            serde_json::from_value(serde_json::json!({"title":"Contacts","motion":"push"}))
+                .unwrap();
+        assert_eq!(header.motion, Some(HeaderMotion::Push));
+        assert_eq!(serde_json::to_value(&header).unwrap()["motion"], "push");
+        assert!(
+            serde_json::from_value::<Header>(serde_json::json!({"title":"A","motion":"fly"}))
+                .is_err()
+        );
     }
 
     #[test]
