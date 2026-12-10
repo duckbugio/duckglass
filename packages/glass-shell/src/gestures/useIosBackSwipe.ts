@@ -42,7 +42,7 @@ export const isMobileNavigationBlocked = (
     );
 };
 
-const ownsHorizontalGesture = (target: EventTarget | null) => {
+export const ownsHorizontalGesture = (target: EventTarget | null) => {
     if ((target as Node | null)?.nodeType !== 1) return false;
     const element = target as Element;
     if (
