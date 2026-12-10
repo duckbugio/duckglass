@@ -319,3 +319,33 @@
         background: transparent;
     }
 }
+
+// A choice on a hub row (`right={<Select …/>}`) reads as the row's value, not as a field: the
+// current value in the secondary colour with the disclosure after it, on the row's own surface.
+
+.dg-settings-row__accessory {
+    .dg-select__control {
+        height: auto;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+
+        &::after {
+            right: 2px;
+        }
+    }
+
+    .dg-select__native {
+        padding-inline: 0 18px;
+        color: var(--dg-text-secondary);
+        font-size: inherit;
+        text-align: end;
+    }
+}
+
+// The account icon of an app without profile pictures, in the avatar's place.
+
+.dg-settings-identity__icon {
+    display: inline-flex;
+    color: var(--dg-text-secondary);
+}

@@ -1,11 +1,14 @@
 import {Avatar, type AvatarProps} from '../../components/Avatar';
-import {Skeleton} from '../../core';
+import {Icon, Skeleton} from '../../core';
+import type {IconSource} from '../../lib/icons';
 import './SettingsHub.scss';
 
 type Props = Pick<AvatarProps, 'kind' | 'entityId' | 'name'> & {
     subtitle?: string;
     /** The subtitle comes from another request: hold its line until it arrives. */
     subtitleLoading?: boolean;
+    /** For an app without profile pictures: this icon instead of the initials. */
+    icon?: IconSource;
 };
 
 /** An e-mail used as the name wraps after "@", not in the middle of the domain. */
@@ -21,9 +24,22 @@ const breakAfterAt = (name: string) => {
     );
 };
 
-export const SettingsIdentity = ({kind, entityId, name, subtitle, subtitleLoading}: Props) => (
+export const SettingsIdentity = ({
+    kind,
+    entityId,
+    name,
+    subtitle,
+    subtitleLoading,
+    icon,
+}: Props) => (
     <div className="dg-settings-identity">
-        <Avatar kind={kind} entityId={entityId} name={name} size={64} />
+        {icon ? (
+            <span className="dg-settings-identity__icon" aria-hidden="true">
+                <Icon data={icon} size={64} />
+            </span>
+        ) : (
+            <Avatar kind={kind} entityId={entityId} name={name} size={64} />
+        )}
         <strong>{breakAfterAt(name)}</strong>
         {subtitle ? <span>{subtitle}</span> : null}
         {!subtitle && subtitleLoading ? (

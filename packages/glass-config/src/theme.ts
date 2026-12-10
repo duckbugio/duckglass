@@ -6,8 +6,11 @@
 export type GlassThemeInput = {
     accent?: string;
     accentDark?: string;
-    /** How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line. */
-    divider?: 'fade' | 'plain';
+    /**
+     * How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line.
+     * A string, so a `theme.json` import fits; `glass doctor` and the Vite preset reject others.
+     */
+    divider?: string;
 };
 
 /** The kit's default accent (`--dg-accent`). */
