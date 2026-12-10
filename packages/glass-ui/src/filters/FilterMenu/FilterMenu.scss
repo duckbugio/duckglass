@@ -166,6 +166,15 @@
     @include list-controls.filter-active;
 }
 
+/* In the native shell the web pill stands in for the native chip until that paints, so a chosen
+   one wears the native chip's fill: a pale tint would turn solid a frame later. */
+
+html.dg-native-shell .dg-filter-menu > summary[data-filter-active='true'] {
+    color: var(--dg-on-accent);
+    background: var(--dg-filter-rail-accent);
+    box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dg-filter-menu__chevron {
         transition-duration: 0.01ms;
