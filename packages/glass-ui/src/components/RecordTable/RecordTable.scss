@@ -496,6 +496,7 @@
 
 // On a phone the rows run edge to edge with the page inset inside: the heading starts there too,
 // above the rows' leading marks.
+
 @media (max-width: 768px) {
     .dg-app-shell--mobile .dg-record-group__header {
         padding-inline: var(--dg-page-inset, var(--dg-space-3));
