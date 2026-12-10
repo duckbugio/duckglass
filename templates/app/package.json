@@ -18,10 +18,10 @@
     "ios:sim": "node scripts/ios-sim.mjs"
   },
   "dependencies": {
-    "@duckbugio/glass-icons": "0.1.1",
-    "@duckbugio/glass-intl": "0.1.1",
-    "@duckbugio/glass-shell": "0.1.1",
-    "@duckbugio/glass-ui": "0.1.1",
+    "@duckbugio/glass-icons": "0.1.2",
+    "@duckbugio/glass-intl": "0.1.2",
+    "@duckbugio/glass-shell": "0.1.2",
+    "@duckbugio/glass-ui": "0.1.2",
     "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-haptics": "~2.4.2",
     "react": "^19.0.0",
@@ -29,7 +29,7 @@
     "react-router": "^7.0.0"
   },
   "devDependencies": {
-    "@duckbugio/glass-config": "0.1.1",
+    "@duckbugio/glass-config": "0.1.2",
     "@tauri-apps/cli": "~2.12.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
