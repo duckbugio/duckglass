@@ -5,10 +5,10 @@ Tauri project, never files taken from another product, never a kit package built
 checkout.
 
 ```sh
-npx degit duckbugio/duckglass/templates/app#v0.1.11 my-app
+npx degit duckbugio/duckglass/templates/app#v0.1.12 my-app
 cd my-app && npm install
 npx glass init --name "My App" --id com.example.myapp
-npx degit duckbugio/duckglass/skills/duckglass#v0.1.11 .claude/skills/duckglass
+npx degit duckbugio/duckglass/skills/duckglass#v0.1.12 .claude/skills/duckglass
 npx glass native && npx glass doctor
 ```
 
@@ -148,10 +148,10 @@ devDependencies   @duckbugio/glass-config  eslint  prettier  stylelint  typescri
 
 ```toml
 [dependencies]
-tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.11" }
+tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.12" }
 
 [patch.crates-io]
-wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.11" }
+wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.12" }
 ```
 
 ```rust
