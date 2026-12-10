@@ -259,7 +259,7 @@ version = "0.9"
 version = "0.10"
 
 [target.'cfg(target_os = "android")'.dependencies.tao-macros]
-version = "0.1.5"
+version = "0.1.4"
 
 [target.'cfg(target_os = "ios")'.dependencies.objc2-ui-kit]
 version = "0.3.2"
