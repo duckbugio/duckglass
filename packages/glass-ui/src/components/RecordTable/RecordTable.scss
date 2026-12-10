@@ -380,8 +380,17 @@
             border-radius: 0;
         }
 
+        // A row's divider starts at its text, as a phone list's does: past the inset and the mark.
         .dg-table {
+            --dg-table-row-divider-start: var(--dg-page-inset, 12px);
+
             @include divider.table-rows;
+        }
+
+        .dg-table:has(.dg-record--leading) {
+            --dg-table-row-divider-start: calc(
+                var(--dg-page-inset, 12px) + var(--dg-record-leading-size, 20px) + var(--dg-space-3)
+            );
         }
 
         .dg-table tbody {
