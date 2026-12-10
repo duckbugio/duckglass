@@ -56,7 +56,9 @@ it('does not carry an uncovered mask into a different destination preview', asyn
     assert(previous);
     previous.style.width = '430px';
     previous.style.setProperty('--back-progress', '1');
-    await act(() => router.navigate('/invoices/settings'));
+    // A replace, not a push: a push paints its own entrance on the new underlay. The other screen
+    // is a child of another parent, so its underlay previews a different destination.
+    await act(() => router.navigate('/account/contacts', {replace: true}));
     // Between the two routes there may be no underlay at all; wait for the new one itself. Its
     // route loads lazily, which takes over a second on a CI runner.
     await waitFor(
@@ -72,4 +74,18 @@ it('does not carry an uncovered mask into a different destination preview', asyn
     expect(previous.isConnected).toBe(false);
     expect(next.style.width).toBe('');
     expect(next.style.getPropertyValue('--back-progress')).toBe('');
+});
+
+it('slides a pushed screen in over the parent it renders under itself', async () => {
+    const {router} = renderApp('/account', {phone: true});
+    await waitFor(() => expect(router.state.location.pathname).toBe('/account'));
+    const widths: string[] = [];
+    const observer = new MutationObserver(() => {
+        const width = underlay()?.style.width;
+        if (width) widths.push(width);
+    });
+    observer.observe(document.body, {subtree: true, attributes: true, attributeFilter: ['style']});
+    await act(() => router.navigate('/account/contacts'));
+    await waitFor(() => expect(widths).toContain(`${window.innerWidth}px`), {timeout: 5000});
+    observer.disconnect();
 });
