@@ -218,15 +218,26 @@ it('keeps the native header element across a filter change while the edge epoch 
     expect(updates.every(([model, enabled]) => enabled && model.id === id)).toBe(true);
 });
 
+/** The live screen's header, not the one the parent draws under it for Back. */
+const screenHeader = () =>
+    native.calls.findLast(
+        ([options, enabled, anchor]) =>
+            options.presentation === 'header' &&
+            enabled &&
+            !anchor.current?.closest('.dg-route-back-screen'),
+    )?.[0];
+
 it('tells the native header which way its title travels: in from the trailing edge on a push, from the leading one on Back', async () => {
+    // The contacts page is a lazy chunk: load it first, or a slow run sees its loading state.
+    await import('../fixtures/billing/ContactsPage');
     native.ready = true;
     const {router} = renderApp('/account', {phone: true});
-    await waitFor(() => expect(header()?.header?.title).toBeTruthy());
-    const parent = header()?.header?.title;
+    await waitFor(() => expect(screenHeader()?.header?.title).toBeTruthy(), {timeout: 5000});
+    const parent = screenHeader()?.header?.title;
     await act(() => router.navigate('/account/contacts'));
-    await waitFor(() => expect(header()?.header?.title).not.toBe(parent));
-    expect(header()?.header?.motion).toBe('push');
+    await waitFor(() => expect(screenHeader()?.header?.title).not.toBe(parent), {timeout: 5000});
+    expect(screenHeader()?.header?.motion).toBe('push');
     await act(() => router.navigate(-1));
-    await waitFor(() => expect(header()?.header?.title).toBe(parent));
-    expect(header()?.header?.motion).toBe('pop');
+    await waitFor(() => expect(screenHeader()?.header?.title).toBe(parent), {timeout: 5000});
+    expect(screenHeader()?.header?.motion).toBe('pop');
 });
