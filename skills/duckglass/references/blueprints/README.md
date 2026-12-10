@@ -24,7 +24,7 @@ archetype.
 Paths are the template's, under `templates/app`; in an app made from it drop the
 `templates/app/` prefix (`src/...`); the captures stay in the kit. If the app has removed the
 sample section, or only installs the skill, read the files at
-`https://github.com/duckbugio/duckglass/tree/v0.1.2/templates/app`. Captures are in
+`https://github.com/duckbugio/duckglass/tree/v0.1.3/templates/app`. Captures are in
 `templates/app/design/references/<blueprint>/`, named `<screen>-<device>-<theme>.png`;
 each blueprint's Reference lists its own, and `../audit.md` lists them per device.
 
