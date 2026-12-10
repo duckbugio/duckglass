@@ -65,4 +65,34 @@ static NSDictionary *NGTabAnimationAsset(NSDictionary *item, WKWebView *webview)
     assets[key] = asset;
     return asset;
 }
+/**
+ * The bounce of a tab's icon without frames of its own: the icon pressed in and springing past its
+ * size back to it, drawn into the icon's own canvas so the item keeps its size, tint and glass.
+ */
+static char tabBounceKey;
+static NSArray<UIImage *> *NGTabBounceFrames(UIImage *image) {
+    if (!image || image.size.width <= 0 || image.size.height <= 0) return nil;
+    NSArray<UIImage *> *cached = objc_getAssociatedObject(image, &tabBounceKey);
+    if (cached) return cached;
+    NSMutableArray<UIImage *> *frames = [NSMutableArray new];
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+    format.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:image.size format:format];
+    const NSInteger count = 24;
+    for (NSInteger index = 0; index < count; index++) {
+        CGFloat t = (CGFloat)index / (count - 1);
+        // In to 0.84 over the first fifth, then a lightly damped spring back to 1.
+        CGFloat scale = t < 0.2 ? 1 - 0.16 * sin(t / 0.2 * M_PI_2)
+                                : 1 - 0.16 * exp(-6 * (t - 0.2)) * cos(2.6 * M_PI * (t - 0.2));
+        CGSize size = CGSizeMake(image.size.width * scale, image.size.height * scale);
+        UIImage *frame = [renderer imageWithActions:^(__unused UIGraphicsImageRendererContext *context) {
+            [image drawInRect:CGRectMake((image.size.width - size.width) / 2, (image.size.height - size.height) / 2,
+                                         size.width, size.height)];
+        }];
+        [frames addObject:[frame imageWithRenderingMode:image.renderingMode]];
+    }
+    objc_setAssociatedObject(image, &tabBounceKey, frames, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return frames;
+}
 #endif
+
