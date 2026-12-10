@@ -24,3 +24,15 @@
         content: '';
     }
 }
+
+// The top screen's card shadow, as UIKit casts it while a screen slides over another: a soft dark
+// edge on the screen below, right where the top one begins.
+
+.dg-back-underlay::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 0 auto;
+    width: 14px;
+    background: linear-gradient(to left, rgb(0 0 0 / 0.07), rgb(0 0 0 / 0));
+    content: '';
+}
