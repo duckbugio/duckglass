@@ -1351,6 +1351,11 @@ export function mountNavigation(anchor, initialOptions) {
     document.addEventListener('focusin', schedule, true);
     document.addEventListener('focusout', schedule, true);
     for (const event of motionEvents) document.addEventListener(event, onMotion, true);
+    // A surface made while its page is already gliding (a tab swiped in) missed the transition's
+    // start: follow any ancestor that is moving now, or it would hold its first, mid-glide place.
+    for (let parent = anchor.parentElement; parent; parent = parent.parentElement)
+        if ((parent.getAnimations?.() ?? []).some((animation) => animation.playState === 'running'))
+            track(parent);
     window.visualViewport?.addEventListener('resize', invalidateArtworkWhenSettled);
     window.visualViewport?.addEventListener('scroll', schedule);
     queue = getCapabilities()

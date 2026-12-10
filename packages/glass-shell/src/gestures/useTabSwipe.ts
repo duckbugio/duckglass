@@ -1,6 +1,6 @@
 import {createVelocityTracker, subscribeOverlayDepth} from '@duckbugio/glass-ui/internal';
 import {isElement} from '@duckbugio/glass-ui';
-import {type RefObject, useEffect, useRef} from 'react';
+import {type RefObject, useEffect, useLayoutEffect, useRef} from 'react';
 import {useNavigate} from 'react-router';
 import {isMobileNavigationBlocked, ownsHorizontalGesture} from './useIosBackSwipe';
 
@@ -23,16 +23,19 @@ const content = () =>
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function place(element: HTMLElement, offset: number, width: number) {
+/**
+ * Pages move and never fade: the native controls over a page (segments, a filter rail) follow a
+ * transform in the same frame, but an opacity change reads as a repaint, so they would lag behind
+ * the page and stay opaque while it faded.
+ */
+function place(element: HTMLElement, offset: number) {
     element.style.setProperty('transition', 'none');
     element.style.setProperty('transform', `translateX(${offset}px)`);
-    element.style.setProperty('opacity', String(1 - Math.min(1, Math.abs(offset) / width) * 0.6));
 }
 
 function release(element: HTMLElement) {
     element.style.removeProperty('transition');
     element.style.removeProperty('transform');
-    element.style.removeProperty('opacity');
 }
 
 /**
@@ -42,12 +45,8 @@ function release(element: HTMLElement) {
 function glide(element: HTMLElement, duration: number) {
     // The page's present pose is committed before the transition starts from it.
     element.getBoundingClientRect();
-    element.style.setProperty(
-        'transition',
-        `transform ${duration}ms ${SETTLE}, opacity ${duration}ms ${SETTLE}`,
-    );
+    element.style.setProperty('transition', `transform ${duration}ms ${SETTLE}`);
     element.style.setProperty('transform', 'translateX(0px)');
-    element.style.setProperty('opacity', '1');
     const settled = {timer: undefined as ReturnType<typeof setTimeout> | undefined};
     const done = (event?: TransitionEvent) => {
         if (event && (event.target !== element || event.propertyName !== 'transform')) return;
@@ -67,26 +66,33 @@ function settleBack(element: HTMLElement) {
     else glide(element, 320);
 }
 
-/** The next tab's page arrives from the side the finger pulled it in from. */
-function enter(direction: number, width: number) {
-    let frames = 0;
-    // The next route renders its page into the same content host within a few frames.
-    const arrive = () => {
-        const element = content();
-        if (!element) {
-            if (frames++ < 30) requestAnimationFrame(arrive);
-            return;
-        }
-        if (reduceMotion()) {
-            release(element);
-            return;
-        }
-        element.style.setProperty('transition', 'none');
-        element.style.setProperty('transform', `translateX(${direction * width * 0.35}px)`);
-        element.style.setProperty('opacity', '0');
-        glide(element, 380);
-    };
-    requestAnimationFrame(arrive);
+/**
+ * The next tab's page arrives from where the finger left it: beside the old page's edge, as
+ * the next page of a pager, and glides the rest of the way in. It is placed in the commit that
+ * renders it (the hook's layout effect on the new tab), before that frame paints, so neither
+ * page is ever drawn in the other's place; until then the old page stays under the finger.
+ */
+let arriving: {from: number; timer: ReturnType<typeof setTimeout>} | null = null;
+
+function arrive() {
+    const pending = arriving;
+    arriving = null;
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    const host = content();
+    if (!host) return;
+    if (reduceMotion()) {
+        release(host);
+        return;
+    }
+    place(host, pending.from);
+    glide(host, 380);
+}
+
+function enter(from: number) {
+    if (arriving) clearTimeout(arriving.timer);
+    // A navigation that never commits (blocked, the same tab) still settles.
+    arriving = {from, timer: setTimeout(arrive, 500)};
 }
 
 type Tabs = {tabs: Tab[]; activeId: string | null; navigate: (href: string) => void};
@@ -146,7 +152,7 @@ function createTabSwipe(state: RefObject<Tabs>) {
         }
         const element = content();
         if (!element) return;
-        place(element, neighbour(dx < 0 ? 1 : -1) ? dx : dx * RUBBER, innerWidth);
+        place(element, neighbour(dx < 0 ? 1 : -1) ? dx : dx * RUBBER);
         if (event.cancelable) event.preventDefault();
     };
     const end = (event: TouchEvent) => {
@@ -164,9 +170,8 @@ function createTabSwipe(state: RefObject<Tabs>) {
             settleBack(element);
             return;
         }
-        place(element, -direction * innerWidth * 0.35, innerWidth);
+        enter(direction * innerWidth + dx);
         state.current.navigate(target.href);
-        enter(direction, innerWidth);
     };
     const reset = () => {
         start = null;
@@ -184,6 +189,8 @@ export function useTabSwipe(enabled: boolean, tabs: Tab[], activeId: string | nu
     const navigate = useNavigate();
     const state = useRef<Tabs>({tabs, activeId, navigate});
     state.current = {tabs, activeId, navigate};
+    // The new tab's page is in the DOM now and not yet painted: place it beside the old one's edge.
+    useLayoutEffect(arrive, [activeId]);
 
     useEffect(() => {
         if (!enabled) return undefined;
