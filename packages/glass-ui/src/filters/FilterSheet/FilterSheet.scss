@@ -141,11 +141,16 @@ $grouped-option-rows: '.dg-filter-menu-option, .dg-filter-options-skeleton, .dg-
         display: flex;
         min-height: 48px;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--dg-space-2);
+        gap: var(--dg-space-3);
         background: transparent;
         color: var(--dg-text-primary);
         cursor: var(--dg-cursor-action, pointer);
+
+        // The label takes the row, so an icon before it keeps the text at the start.
+        > span:not(.dg-filter-option-icon) {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
 
         input {
             position: absolute;

@@ -1,3 +1,4 @@
+import {icons} from '@duckbugio/glass-icons';
 import {useState} from 'react';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -136,4 +137,24 @@ it('opens list filters in the mobile sheet and applies the selected option', asy
     await user.click(screen.getByRole('radio', {name: 'Closed'}));
     expect(change).toHaveBeenCalledWith(['closed']);
     expect(screen.queryByRole('dialog', {name: 'Status'})).not.toBeInTheDocument();
+});
+
+it('leads each choice in the mobile sheet with its icon', async () => {
+    render(
+        <LayoutMediaProvider isMobileLayout>
+            <Select
+                filterSheet
+                placeholder="Theme"
+                value={['light']}
+                options={[
+                    {value: 'light', content: 'Light', icon: icons.sun},
+                    {value: 'dark', content: 'Dark', icon: icons.moon},
+                ]}
+                onUpdate={vi.fn()}
+            />
+        </LayoutMediaProvider>,
+    );
+    await userEvent.setup().click(screen.getByRole('button', {name: 'Theme'}));
+    const choice = screen.getByRole('radio', {name: 'Dark'}).closest('label');
+    expect(choice?.querySelector('.dg-filter-option-icon svg')).not.toBeNull();
 });

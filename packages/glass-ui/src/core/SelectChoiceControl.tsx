@@ -2,6 +2,7 @@ import {type ReactNode, type RefObject, useId, useRef, useState} from 'react';
 import {t} from '../intl';
 import {FilterSheet, useFilterSheet} from '../filters/FilterSheet/FilterSheet';
 import {
+    FilterOptionIcon,
     FilterOptionMark,
     FilterOptionSeparator,
     groupFilterOptions,
@@ -41,6 +42,7 @@ function SelectSheetOptions<T extends string>({
                     disabled={option.disabled}
                     onChange={() => onSelect(option.value)}
                 />
+                <FilterOptionIcon option={option} />
                 <span>{renderFilterOptionContent(option)}</span>
                 <FilterOptionMark />
             </label>
