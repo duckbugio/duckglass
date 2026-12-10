@@ -45,9 +45,9 @@
     @include divider.edge(top);
 
     // A row is a touch target tall; at the card's end it eats into the padding below, so the
-    // space under its text matches the space over the card's title.
+    // space under its text equals the space over the card's title.
     &:last-child {
-        margin-bottom: calc(var(--dg-space-2) * -1);
+        margin-bottom: calc(var(--dg-space-3) * -1);
     }
 }
 
