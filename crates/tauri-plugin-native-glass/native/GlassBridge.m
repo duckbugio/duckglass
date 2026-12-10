@@ -1111,11 +1111,36 @@ static void NGSegmentAction(void *context, const char *itemID) {
     self.action(self.context, json); free(json);
 }
 #if !TARGET_OS_OSX
+/**
+ * Another tab's screen replaces this one over a few commits: its title, segments and filters
+ * register one after another. The screen above the tab bar is held as it was and fades into the
+ * next one, so none of those in-between frames shows; the tab bar keeps its own selection motion.
+ */
+static void NGCrossfadeScreen(UIView *tabHost, UIView *tabBar) {
+    UIWindow *window = tabHost.window;
+    if (!window || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
+    CGFloat bottom = tabBar.window ? CGRectGetMinY([tabBar convertRect:tabBar.bounds toView:window]) : CGRectGetMaxY(window.bounds);
+    CGRect area = CGRectMake(0, 0, CGRectGetWidth(window.bounds), MAX(0, MIN(bottom, CGRectGetMaxY(window.bounds))));
+    if (CGRectIsEmpty(area)) return;
+    UIView *held = [window resizableSnapshotViewFromRect:area afterScreenUpdates:NO withCapInsets:UIEdgeInsetsZero];
+    if (!held) return;
+    held.frame = area;
+    held.userInteractionEnabled = NO;
+    held.accessibilityElementsHidden = YES;
+    [window addSubview:held];
+    [UIView animateWithDuration:0.2 delay:0.06 options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionAllowUserInteraction animations:^{
+        held.alpha = 0;
+    } completion:^(__unused BOOL finished) {
+        [held removeFromSuperview];
+    }];
+}
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item {
     NSArray *items = self.configuration[@"items"];
     if (item.tag >= 0 && item.tag < (NSInteger)items.count) {
         NSDictionary *model = items[item.tag];
         if (self.tabItems[model[@"id"]] != item || self.host.hidden || !self.host.allowsInteraction) return;
+        NSString *selectedID = [self.configuration[@"selectedId"] isKindOfClass:NSString.class] ? self.configuration[@"selectedId"] : nil;
+        if (selectedID && ![selectedID isEqualToString:model[@"id"]]) NGCrossfadeScreen(self.host, tabBar);
         NSDictionary *animation = NGTabAnimationAsset(model, self.webview);
         if (!self.iconAnimation) self.iconAnimation = [NGTabIconAnimation new];
         [self.iconAnimation start:item frames:animation[@"frames"] duration:[animation[@"duration"] doubleValue]];
