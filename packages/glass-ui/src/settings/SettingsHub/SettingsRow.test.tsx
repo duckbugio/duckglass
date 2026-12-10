@@ -1,4 +1,5 @@
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {compileString} from 'sass-embedded';
 import {describe, expect, it} from 'vitest';
 import {Gear} from '../../lib/icons';
@@ -84,4 +85,10 @@ describe('SettingsRow with a long value', () => {
         expect(document.getElementById(labelId ?? '')).toHaveTextContent('Due date');
         expect(input).not.toHaveAttribute('aria-label');
     });
+});
+
+it('focuses the field on its row when the row is tapped anywhere', async () => {
+    render(<SettingsRow left="New password" right={<input aria-label="New password" />} />);
+    await userEvent.setup().click(screen.getByText('New password'));
+    expect(screen.getByRole('textbox', {name: 'New password'})).toHaveFocus();
 });

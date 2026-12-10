@@ -122,7 +122,9 @@ export const SettingsRow: FC<SettingsRowProps> = ({
         );
     }
 
-    if (!interactive) return <div className={className}>{content}</div>;
+    // A row with a control in it is that control's label: a tap anywhere on the row focuses the
+    // field or opens the choice, as an iOS form row does.
+    if (!interactive) return <label className={className}>{content}</label>;
 
     return (
         <button

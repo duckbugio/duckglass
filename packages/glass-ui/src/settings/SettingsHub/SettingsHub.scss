@@ -343,6 +343,37 @@
     }
 }
 
+// A text field on a row (`right={<TextInput …/>}`) is the row's entry, as in an iOS form: no
+// box of its own, the typed text at the row's size after the name, the hint in the hint colour.
+
+.dg-settings-row__accessory .dg-field--input {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    .dg-field__control {
+        height: auto;
+        min-height: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    input {
+        padding: 0;
+        color: var(--dg-text-primary);
+        font-size: inherit;
+        text-align: end;
+    }
+}
+
+// A row without an icon starts its divider where its text starts.
+
+:is(.dg-settings-group__card, .dg-switch-group__rows)
+    > *
+    + .dg-settings-row:not(:has(> .dg-settings-row__main > .dg-icon))::before {
+    left: 16px;
+}
+
 // The account icon of an app without profile pictures, in the avatar's place.
 
 .dg-settings-identity__icon {
