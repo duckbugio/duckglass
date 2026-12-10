@@ -59,5 +59,7 @@ export function assertTheme(theme: GlassThemeInput): void {
             throw new Error(`theme.${key} must be a #rrggbb colour, got ${JSON.stringify(value)}`);
     }
     if (theme.divider !== undefined && theme.divider !== 'fade' && theme.divider !== 'plain')
-        throw new Error(`theme.divider must be "fade" or "plain", got ${JSON.stringify(theme.divider)}`);
+        throw new Error(
+            `theme.divider must be "fade" or "plain", got ${JSON.stringify(theme.divider)}`,
+        );
 }
