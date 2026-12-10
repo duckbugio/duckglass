@@ -1148,14 +1148,13 @@ static void NGSegmentAction(void *context, const char *itemID) {
  * title, segments and filters register over a few frames, and a held screen that dipped would
  * show the old page twice at two sizes until they do.
  */
-static void NGRiseScreen(UIView *tabHost, UIView *tabBar, UIView *screen) {
-    (void)tabBar;
-    if (!tabHost.window || !screen || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
-    // The next tab rises in place on the layer alone: no picture of the old screen is laid over the
-    // web view, since taking one stalls WebKit and drops the touch that lands next.
-    CGFloat height = MAX(1, CGRectGetHeight(screen.bounds));
+/** When a tab change began: the next title to land in a header within a moment rises with it. */
+static CFTimeInterval NGTabChangedAt = 0;
+
+/** The rise of a tab change on one layer: a spring from `scale` to full size and a fade from 0.6. */
+static void NGRiseLayer(CALayer *layer, CGFloat scale) {
     CASpringAnimation *rise = [CASpringAnimation animationWithKeyPath:@"transform.scale"];
-    rise.fromValue = @((height - 3) / height);
+    rise.fromValue = @(scale);
     rise.toValue = @1;
     rise.mass = 1;
     rise.stiffness = 380;
@@ -1166,8 +1165,19 @@ static void NGRiseScreen(UIView *tabHost, UIView *tabBar, UIView *screen) {
     fade.toValue = @1;
     fade.duration = 0.22;
     fade.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    [screen.layer addAnimation:rise forKey:@"ngTabRise"];
-    [screen.layer addAnimation:fade forKey:@"ngTabFade"];
+    [layer addAnimation:rise forKey:@"ngTabRise"];
+    [layer addAnimation:fade forKey:@"ngTabFade"];
+}
+
+static void NGRiseScreen(UIView *tabHost, UIView *tabBar, UIView *screen) {
+    (void)tabBar;
+    if (!tabHost.window || !screen || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
+    // The next tab rises in place on the layer alone: no picture of the old screen is laid over the
+    // web view, since taking one stalls WebKit and drops the touch that lands next.
+    CGFloat height = MAX(1, CGRectGetHeight(screen.bounds));
+    NGRiseLayer(screen.layer, (height - 3) / height);
+    // The header is the screen's too: its title rises as well, when the next tab's title lands.
+    NGTabChangedAt = CACurrentMediaTime();
 }
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item {
     NSArray *items = self.configuration[@"items"];
@@ -2560,6 +2570,13 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
             }
         }
         [headerTitle replaceTitleContent:titleView animated:animateHeader motion:head[@"motion"]];
+        // The title of a tab just chosen arrives a few frames after the screen began to rise;
+        // it rises then, from a little smaller since a few points of a short title read as less.
+        if (NGTabChangedAt > 0 && CACurrentMediaTime() - NGTabChangedAt < 0.6 && UIView.areAnimationsEnabled &&
+            !UIAccessibilityIsReduceMotionEnabled()) {
+            NGTabChangedAt = 0;
+            NGRiseLayer(headerTitle.layer, 0.94);
+        }
     }
     if (integratedHeader) {
         if (@available(iOS 26.0, *)) [self applyIntegratedHeaderItems:headerActions search:searchItem item:navigationItem];
