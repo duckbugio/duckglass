@@ -262,6 +262,7 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 @property(nonatomic, strong) UIStackView *titleContent;
 @property(nonatomic, strong) NSLayoutConstraint *preferredTitleWidth;
 - (void)replaceTitleContent:(UIStackView *)content animated:(BOOL)animated;
+- (void)replaceTitleContent:(UIStackView *)content animated:(BOOL)animated motion:(NSString *)motion;
 @end
 @implementation NGHeaderTitleView
 - (CGSize)intrinsicContentSize {
@@ -276,6 +277,9 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
     self.titleContent.frame = self.bounds;
 }
 - (void)replaceTitleContent:(UIStackView *)content animated:(BOOL)animated {
+    [self replaceTitleContent:content animated:animated motion:nil];
+}
+- (void)replaceTitleContent:(UIStackView *)content animated:(BOOL)animated motion:(NSString *)motion {
     UIStackView *previous = self.titleContent;
     self.titleContent = content;
     content.frame = self.bounds;
@@ -301,6 +305,28 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
         UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
     previous.accessibilityElementsHidden = YES;
     content.alpha = 0;
+    // A push or a Back slides the titles as UIKit's navigation bar does: the next title from the
+    // edge its screen comes from, the one left toward the other edge, both fading on the screen's
+    // spring.
+    CGFloat direction = [motion isEqualToString:@"push"] ? 1 : [motion isEqualToString:@"pop"] ? -1 : 0;
+    if (direction != 0) {
+        CGFloat distance = MIN(96, CGRectGetWidth(self.superview.bounds) / 4);
+        content.transform = CGAffineTransformMakeTranslation(direction * distance, 0);
+        [UIView animateWithDuration:0.5 delay:0 usingSpringWithDamping:1 initialSpringVelocity:0
+                            options:NGHeaderAnimationOptions animations:^{
+            content.transform = CGAffineTransformIdentity;
+            previous.transform = CGAffineTransformMakeTranslation(-direction * distance, 0);
+        } completion:^(__unused BOOL finished) {
+            [previous removeFromSuperview];
+        }];
+        [UIView animateWithDuration:0.16 delay:0 options:NGHeaderAnimationOptions animations:^{
+            previous.alpha = 0;
+        } completion:nil];
+        [UIView animateWithDuration:0.24 delay:0.08 options:NGHeaderAnimationOptions animations:^{
+            content.alpha = 1;
+        } completion:nil];
+        return;
+    }
     [UIView animateWithDuration:0.18 delay:0 options:NGHeaderAnimationOptions animations:^{
         previous.alpha = 0;
         content.alpha = 1;
@@ -1116,23 +1142,32 @@ static void NGSegmentAction(void *context, const char *itemID) {
  * register one after another. The screen above the tab bar is held as it was and fades into the
  * next one, so none of those in-between frames shows; the tab bar keeps its own selection motion.
  */
-static void NGCrossfadeScreen(UIView *tabHost, UIView *tabBar) {
-    UIWindow *window = tabHost.window;
-    if (!window || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
-    CGFloat bottom = tabBar.window ? CGRectGetMinY([tabBar convertRect:tabBar.bounds toView:window]) : CGRectGetMaxY(window.bounds);
-    CGRect area = CGRectMake(0, 0, CGRectGetWidth(window.bounds), MAX(0, MIN(bottom, CGRectGetMaxY(window.bounds))));
-    if (CGRectIsEmpty(area)) return;
-    UIView *held = [window resizableSnapshotViewFromRect:area afterScreenUpdates:NO withCapInsets:UIEdgeInsetsZero];
-    if (!held) return;
-    held.frame = area;
-    held.userInteractionEnabled = NO;
-    held.accessibilityElementsHidden = YES;
-    [window addSubview:held];
-    [UIView animateWithDuration:0.2 delay:0.06 options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionAllowUserInteraction animations:^{
-        held.alpha = 0;
-    } completion:^(__unused BOOL finished) {
-        [held removeFromSuperview];
-    }];
+/**
+ * A tab change as Telegram makes it: the next screen rises from a dip of a few points to its size
+ * while the screen left fades over it. The screen left is held as it was, unscaled: the next tab's
+ * title, segments and filters register over a few frames, and a held screen that dipped would
+ * show the old page twice at two sizes until they do.
+ */
+static void NGRiseScreen(UIView *tabHost, UIView *tabBar, UIView *screen) {
+    (void)tabBar;
+    if (!tabHost.window || !screen || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
+    // The next tab rises in place on the layer alone: no picture of the old screen is laid over the
+    // web view, since taking one stalls WebKit and drops the touch that lands next.
+    CGFloat height = MAX(1, CGRectGetHeight(screen.bounds));
+    CASpringAnimation *rise = [CASpringAnimation animationWithKeyPath:@"transform.scale"];
+    rise.fromValue = @((height - 3) / height);
+    rise.toValue = @1;
+    rise.mass = 1;
+    rise.stiffness = 380;
+    rise.damping = 2 * sqrt(rise.stiffness * rise.mass);
+    rise.duration = MIN(0.45, rise.settlingDuration);
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = @0.6;
+    fade.toValue = @1;
+    fade.duration = 0.22;
+    fade.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
+    [screen.layer addAnimation:rise forKey:@"ngTabRise"];
+    [screen.layer addAnimation:fade forKey:@"ngTabFade"];
 }
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item {
     NSArray *items = self.configuration[@"items"];
@@ -1140,10 +1175,13 @@ static void NGCrossfadeScreen(UIView *tabHost, UIView *tabBar) {
         NSDictionary *model = items[item.tag];
         if (self.tabItems[model[@"id"]] != item || self.host.hidden || !self.host.allowsInteraction) return;
         NSString *selectedID = [self.configuration[@"selectedId"] isKindOfClass:NSString.class] ? self.configuration[@"selectedId"] : nil;
-        if (selectedID && ![selectedID isEqualToString:model[@"id"]]) NGCrossfadeScreen(self.host, tabBar);
+        if (selectedID && ![selectedID isEqualToString:model[@"id"]]) NGRiseScreen(self.host, tabBar, self.webview);
         NSDictionary *animation = NGTabAnimationAsset(model, self.webview);
         if (!self.iconAnimation) self.iconAnimation = [NGTabIconAnimation new];
-        [self.iconAnimation start:item frames:animation[@"frames"] duration:[animation[@"duration"] doubleValue]];
+        // A tab without frames of its own bounces its icon, as Telegram's tabs answer a tap.
+        NSArray *frames = animation[@"frames"] ?: NGTabBounceFrames(item.selectedImage ?: item.image);
+        CFTimeInterval duration = animation ? [animation[@"duration"] doubleValue] : 0.42;
+        [self.iconAnimation start:item frames:frames duration:duration];
         [self activate:model[@"id"]];
     }
 }
@@ -2521,7 +2559,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
                 [titleView addArrangedSubview:detail];
             }
         }
-        [headerTitle replaceTitleContent:titleView animated:animateHeader];
+        [headerTitle replaceTitleContent:titleView animated:animateHeader motion:head[@"motion"]];
     }
     if (integratedHeader) {
         if (@available(iOS 26.0, *)) [self applyIntegratedHeaderItems:headerActions search:searchItem item:navigationItem];
