@@ -796,12 +796,15 @@ export function mountNavigation(anchor, initialOptions) {
     // UIKit can draw its chrome before the webview receives the IPC acknowledgement.
     // Keep measuring the DOM chrome while only the native host paints.
     const paintOwner = String(generation);
-    const paintAttribute =
-        options.presentation === 'tabBar'
-            ? 'nativeTabPaint'
-            : options.presentation === 'header'
-              ? 'nativeHeaderPaint'
-              : undefined;
+    // The filter rail and the segments hand over the same way: the web pills hide in the frame
+    // the native ones first draw, not a few frames later when the acknowledgement re-renders.
+    const paintAttributes = {
+        tabBar: 'nativeTabPaint',
+        header: 'nativeHeaderPaint',
+        filterRail: 'nativeRailPaint',
+        segmented: 'nativeSegmentsPaint',
+    };
+    const paintAttribute = paintAttributes[options.presentation];
     const reserveChromePaint = (reserved) => {
         if (!paintAttribute) return;
         if (reserved) anchor.dataset[paintAttribute] = paintOwner;

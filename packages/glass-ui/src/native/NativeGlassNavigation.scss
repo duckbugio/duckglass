@@ -1,7 +1,9 @@
 // Reserve measurable fallback geometry while system controls own focus and hit testing.
 
 [data-native-glass-active='true'],
-[data-native-tab-paint] {
+[data-native-tab-paint],
+[data-native-rail-paint] [data-native-glass-item],
+[data-native-segments-paint] .dg-page-tabs__list {
     visibility: hidden;
 }
 
