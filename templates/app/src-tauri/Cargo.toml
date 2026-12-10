@@ -19,7 +19,7 @@ tauri-build = { version = "2.7", features = [] }
 tauri = { version = "~2.12.4", features = [] }
 # The plugin at the release tag equal to the npm packages' version (`glass doctor` compares
 # them). Inside the duckglass repository templates/.cargo/config.toml swaps in the local crates.
-tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.4" }
+tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.5" }
 
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
 # Haptic feedback of the kit's controls (`capabilities/mobile.json`).
@@ -31,4 +31,4 @@ tauri-plugin-haptics = "~2.4.2"
 # Live native presentations need the patched wry; without it the first request of a child
 # WKWebView aborts the app. `npx glass doctor` checks that Cargo.lock resolves wry to it.
 [patch.crates-io]
-wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.4" }
+wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.5" }

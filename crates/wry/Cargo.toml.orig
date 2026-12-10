@@ -197,7 +197,7 @@ sha2 = "0.10"
 base64 = "0.22"
 jni = "0.21"
 ndk = "0.9"
-tao-macros = "0.1.4"
+tao-macros = "0.1.5"
 libc = "0.2"
 dom_query = { version = "0.28.0", default-features = false }
 
