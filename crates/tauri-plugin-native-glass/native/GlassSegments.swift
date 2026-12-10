@@ -23,7 +23,6 @@ private struct SegmentItem: Decodable, Equatable, Identifiable {
 private struct SegmentConfiguration: Decodable {
     let items: [SegmentItem]
     let selectedId: String?
-    let selectedTint: Int?
 }
 
 @available(iOS 26.0, macOS 26.0, *)
@@ -31,7 +30,6 @@ private final class SegmentModel: ObservableObject {
     @Published var items: [SegmentItem] = []
     @Published var images: [String: SegmentImage] = [:]
     @Published var selection = ""
-    @Published var tint: Color?
     /// Where the pages below stand between two segments while a finger moves them.
     @Published var position: CGFloat?
     /// The pages are watched in their own scroll, so the mark needs no round trip through the page.
@@ -83,10 +81,6 @@ private final class SegmentModel: ObservableObject {
     func update(_ configuration: SegmentConfiguration, images: [String: SegmentImage]) {
         if items != configuration.items { items = configuration.items }
         if self.images != images { self.images = images }
-        let tint = configuration.selectedTint.map {
-            Color(red: Double($0 >> 16 & 0xff) / 255, green: Double($0 >> 8 & 0xff) / 255, blue: Double($0 & 0xff) / 255)
-        }
-        if self.tint != tint { self.tint = tint }
         let selection = configuration.items.first { $0.placement != "trailing" && ($0.selected == true || $0.id == configuration.selectedId) }?.id ?? ""
         if self.selection != selection { self.selection = selection }
     }
@@ -97,12 +91,21 @@ private struct SegmentContent: View {
     @ObservedObject var model: SegmentModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var frames: [String: CGRect] = [:]
+    /// Each segment's own width, to give every segment the widest one's, as the system control does.
+    @State private var naturalWidths: [String: CGFloat] = [:]
     @State private var contentWidth: CGFloat?
     @State private var visibleIDs: Set<String> = []
     @State private var isScrolling = false
 
     private var segments: [SegmentItem] { model.items.filter { $0.placement != "trailing" } }
+
+    /// The system control's segments are equal: the widest label sets them all.
+    private var segmentWidth: CGFloat { max(44, (naturalWidths.values.max() ?? 0) + 24) }
+
+    /// The selection's thumb is the system's: white over the track in light, a raised grey in dark.
+    private var thumb: Color { colorScheme == .dark ? Color(white: 0.39) : .white }
 
     private var markedID: String {
         guard let position = model.position, !segments.isEmpty else { return model.selection }
@@ -158,7 +161,9 @@ private struct SegmentContent: View {
                                 HStack(spacing: 4) {
                                     icon(item)
                                     if item.placement != "trailing" {
-                                        Text(item.title).font(.subheadline.weight(.semibold)).fixedSize()
+                                        Text(item.title)
+                                            .font(.subheadline.weight(item.id == markedID ? .semibold : .medium))
+                                            .fixedSize()
                                         if let count = item.badgeText, !count.isEmpty {
                                             Text(count)
                                                 .font(.caption.weight(.semibold))
@@ -168,9 +173,12 @@ private struct SegmentContent: View {
                                         }
                                     }
                                 }
-                                .foregroundStyle(item.placement != "trailing" && item.id == markedID ? model.tint ?? .primary : .primary)
+                                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                                    if item.placement != "trailing" { naturalWidths[item.id] = width }
+                                }
+                                .foregroundStyle(.primary)
                                 .padding(.horizontal, 10)
-                                .frame(minWidth: 44, minHeight: geometry.size.height)
+                                .frame(minWidth: item.placement == "trailing" ? 44 : segmentWidth, minHeight: geometry.size.height)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -185,7 +193,8 @@ private struct SegmentContent: View {
                     .background(alignment: .topLeading) {
                         if let mark {
                             Capsule()
-                                .fill((model.tint ?? .primary).opacity(model.tint == nil ? 0.12 : 0.16))
+                                .fill(thumb)
+                                .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.12), radius: 4, y: 1)
                                 .frame(width: mark.width, height: max(0, mark.height - inset * 2))
                                 .offset(x: mark.minX, y: mark.minY + inset)
                         }
@@ -197,6 +206,9 @@ private struct SegmentContent: View {
                     )
                     .scrollTargetLayout()
                     .padding(.horizontal, inset)
+                    .onChange(of: model.items.map(\.id)) { _, ids in
+                        naturalWidths = naturalWidths.filter { ids.contains($0.key) }
+                    }
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
                 }
                 .frame(width: viewportWidth)

@@ -323,10 +323,9 @@ function useSurfaceOptions(
             presentation,
             compact: presentation === 'buttons' ? true : undefined,
             header,
+            // Segments keep the system's neutral thumb; only the filter rail marks in its accent.
             selectedTintToken:
-                presentation === 'filterRail' || presentation === 'segmented'
-                    ? '--dg-filter-rail-accent'
-                    : undefined,
+                presentation === 'filterRail' ? '--dg-filter-rail-accent' : undefined,
             items: items.map(({item}) => item),
             onAction: (event) => dispatch(event, (owner, input) => owner.onAction(input)),
             onPickerChange: (event) =>
