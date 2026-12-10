@@ -60,4 +60,27 @@ describe('SummaryCard', () => {
         expect(container.querySelector('.dg-summary-card__skeleton')).not.toBeNull();
         expect(container.querySelector('.dg-progress')).toBeNull();
     });
+
+    it('puts the scale under the bar and a figure row below a hairline', () => {
+        const {container} = render(
+            <SummaryCard
+                title="Left to receive"
+                value="18 280 ₽"
+                progress={{
+                    value: 38,
+                    label: 'Received share',
+                    start: 'Received 11 400 ₽',
+                    end: 'of 29 680 ₽',
+                }}
+                lines={[{id: 'late', text: 'Overdue', value: '7 500 ₽', tone: 'danger'}]}
+            />,
+        );
+        const scale = container.querySelector('.dg-summary-card__scale');
+        expect(scale?.children[0]).toHaveTextContent('Received 11 400 ₽');
+        expect(scale?.children[1]).toHaveTextContent('of 29 680 ₽');
+        const row = container.querySelector('.dg-summary-card__rows .dg-summary-card__row');
+        expect(row?.querySelector('.dg-summary-card__row-name')).toHaveTextContent('Overdue');
+        expect(row?.querySelector('.dg-summary-card__row-value')).toHaveTextContent('7 500 ₽');
+        expect(container.querySelector('.dg-summary-card__line')).toBeNull();
+    });
 });

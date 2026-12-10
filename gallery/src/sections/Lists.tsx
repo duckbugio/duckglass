@@ -295,10 +295,21 @@ function Summaries() {
                     <SummaryCard
                         title="Left to receive in December"
                         value="12 400 ₽"
-                        progress={{value: 62, label: 'Received share', tone: 'warning'}}
+                        progress={{
+                            value: 62,
+                            label: 'Received share',
+                            tone: 'warning',
+                            start: 'Received 20 300 ₽',
+                            end: 'of 32 700 ₽',
+                        }}
                         lines={[
-                            {id: 'paid', text: 'Received 20 300 ₽ · left 12 400 ₽'},
-                            {id: 'late', text: 'Overdue 3 000 ₽', tone: 'danger'},
+                            {
+                                id: 'late',
+                                text: 'Overdue',
+                                value: '3 000 ₽',
+                                tone: 'danger',
+                                icon: FlagIcon,
+                            },
                         ]}
                     />
                 </div>

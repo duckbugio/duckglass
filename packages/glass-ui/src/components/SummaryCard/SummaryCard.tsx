@@ -5,10 +5,15 @@ import './SummaryCard.scss';
 
 export type SummaryTone = 'secondary' | 'success' | 'warning' | 'danger';
 
-/** One fact under the figure: what is paid, what is overdue. */
+/**
+ * One fact under the figure: what is paid, what is overdue. With a `value` it is a row, its name
+ * at the start and its figure at the end, below a hairline, as a grouped list's row reads.
+ */
 export type SummaryLine = {
     id: string;
     text: ReactNode;
+    /** The row's figure, at the end ("7 500 ₽"). */
+    value?: ReactNode;
     /** `secondary` by default; `success` for "all paid", `danger` for an overdue part. */
     tone?: SummaryTone;
     icon?: IconSource;
@@ -20,7 +25,15 @@ export type SummaryCardProps = {
     /** The one key figure, already formatted ("12 000 ₽"); `undefined` while it loads. */
     value: ReactNode | undefined;
     /** The done share of the whole, 0 to 100, with its name for assistive technology. */
-    progress?: {value: number; label: string; tone?: 'success' | 'warning' | 'danger'};
+    progress?: {
+        value: number;
+        label: string;
+        tone?: 'success' | 'warning' | 'danger';
+        /** Under the bar at its start: the done part ("Received 11 400 ₽"). */
+        start?: ReactNode;
+        /** Under the bar at its end: the whole ("of 29 680 ₽"). */
+        end?: ReactNode;
+    };
     lines?: readonly SummaryLine[];
 };
 
@@ -36,6 +49,8 @@ const TONE: Record<SummaryTone, TextColor> = {
  * share and a few short facts. One per page, never a list inside it.
  */
 export function SummaryCard({title, value, progress, lines = []}: SummaryCardProps) {
+    const facts = lines.filter((line) => line.value === undefined);
+    const rows = lines.filter((line) => line.value !== undefined);
     return (
         <Card view="raised" className="dg-summary-card" role="group">
             <Text color="secondary" className="dg-summary-card__title">
@@ -51,7 +66,13 @@ export function SummaryCard({title, value, progress, lines = []}: SummaryCardPro
                     aria-label={progress.label}
                 />
             ) : null}
-            {lines.map((line) => (
+            {progress?.start !== undefined || progress?.end !== undefined ? (
+                <Text color="secondary" className="dg-summary-card__scale">
+                    <span>{progress.start}</span>
+                    <span>{progress.end}</span>
+                </Text>
+            ) : null}
+            {facts.map((line) => (
                 <Text
                     key={line.id}
                     color={TONE[line.tone ?? 'secondary']}
@@ -61,6 +82,26 @@ export function SummaryCard({title, value, progress, lines = []}: SummaryCardPro
                     <span>{line.text}</span>
                 </Text>
             ))}
+            {rows.length ? (
+                <div className="dg-summary-card__rows">
+                    {rows.map((line) => (
+                        <div key={line.id} className="dg-summary-card__row">
+                            {line.icon ? (
+                                <Text color={TONE[line.tone ?? 'secondary']}>
+                                    <Icon data={line.icon} size={18} />
+                                </Text>
+                            ) : null}
+                            <Text className="dg-summary-card__row-name">{line.text}</Text>
+                            <Text
+                                color={line.tone ? TONE[line.tone] : 'primary'}
+                                className="dg-summary-card__row-value"
+                            >
+                                {line.value}
+                            </Text>
+                        </div>
+                    ))}
+                </div>
+            ) : null}
         </Card>
     );
 }

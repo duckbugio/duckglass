@@ -77,7 +77,7 @@ app that seems to need it has found a kit gap: ask.
 | Next page | `InfiniteListFooter count hasMore fetching loadMoreError loadMore` (root) | Own "load more" |
 | Pull to refresh | `ScrollArea onRefresh` (page) or `TableSelection onRefresh`; pages only | `PullToRefresh` inside a sheet |
 | Summary counters that filter | `StatusCards` (root) | Hand-made counter tiles |
-| A summary of the list's money or share (one figure, a progress bar, short facts) | `SummaryCard` (root): `title`, `value`, `progress`, `lines` | A `Card` with `Text` inside and app padding |
+| A summary of the list's money or share (one figure, a progress bar, short facts) | `SummaryCard` (root): `title`, `value`, `progress` (`start` and `end` caption the bar: the done part and the whole), `lines` (a line with `value` is a row below a hairline, its figure at the end: the overdue part) | A `Card` with `Text` inside and app padding |
 | A group of rows under a heading on a page | `RecordList title aside` (root): the group's name and its one figure | `Text as="h2"` above a list, a `Card` around rows |
 | A box around content | `Card` (root); `padding` is `md` by default, `none` for rows that draw their own | `className` or a CSS module for its padding |
 | Badge, status | `Label` (tone by meaning), `StatusDot`, `EnabledIndicator` (root) | A coloured `span` |
