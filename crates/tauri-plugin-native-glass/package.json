@@ -1,6 +1,6 @@
 {
   "name": "@duckbugio/glass-native",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "Guest SDK of tauri-plugin-native-glass: native Liquid Glass controls and presentations over Tauri webviews on macOS and iOS",
   "type": "module",
   "license": "MIT",
