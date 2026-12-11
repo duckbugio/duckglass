@@ -13,6 +13,22 @@ canvas tint. The shell sets it before first paint and passes the same colour to 
 native tint, so tab selection, the filter rail, prominent native buttons, sheets,
 pickers, menu checkmarks, the caret and alerts follow it.
 
+The status colours are inputs of the same kind: `success`, `danger`, `warning` and `info`,
+each with an optional `…Dark` (`successDark` and so on). By default they are iOS's system
+colours (`#34c759` / `#30d158`, `#ff3b30` / `#ff453a`, `#ff9500` / `#ff9f0a`, `#007aff` /
+`#0a84ff`), so marks, alerts, toasts and destructive items read as on iOS. An app that needs
+its own sets only the ones it changes, in `src/theme.json`:
+
+```json
+{"accent": "#34c759", "success": "#1f8a70", "danger": "#e5484d", "dangerDark": "#ff6369"}
+```
+
+A colour given without its `…Dark` serves both appearances. Every tint is mixed from these:
+the soft fills and lines, and the text tones, which the light theme deepens so they read on
+white (`--dg-text-positive` is the success colour 80% with black); marks and fills use the
+colour itself. The page canvas and the header's scroll-edge fade both follow the accent, so
+the fade never shows a colour of its own.
+
 One more choice sits beside it: `divider`, how rows are separated. `fade` (the default)
 thins the hairline out at both ends; `plain` draws it flat from end to end
 (`theme: {accent: '#305c41', divider: 'plain'}`). The whole app takes one; it is not
@@ -21,7 +37,7 @@ chosen per list.
 Those are the **only** brand settings. An app:
 
 - never declares or overrides a `--dg-*` token (stylelint `glass/no-kit-tokens` allows
-  only `--dg-accent` and `--dg-accent-dark`, and the shell sets those: use `theme`);
+  only `--dg-accent` and `--dg-accent-dark`, and the shell sets those and the status colours: use `theme`);
 - never styles a `dg-*` class or copies kit CSS (stylelint `glass/no-kit-selectors`);
 - never writes a colour literal: no hex, `rgb()`, `hsl()`, `oklch()` (stylelint
   `glass/no-raw-colors`; ESLint `glass/no-chrome-styles` for inline styles);

@@ -1,9 +1,9 @@
 import {resolve as resolvePath} from 'node:path';
 import type {Plugin as PostcssPlugin} from 'postcss';
 import type {HtmlTagDescriptor, Plugin, UserConfig} from 'vite';
-import {type GlassThemeInput, assertTheme, canvasColors} from './theme.js';
+import {type GlassThemeInput, assertTheme, canvasColors, toneProperties} from './theme.js';
 
-export {type GlassThemeInput, canvasColors} from './theme.js';
+export {type GlassThemeInput, TONES, canvasColors, toneProperties} from './theme.js';
 
 /** Options of the `glass()` Vite preset. */
 export type GlassViteOptions = {
@@ -83,6 +83,7 @@ export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
     const accent = [
         theme.accent ? `--dg-accent:${theme.accent};` : '',
         theme.accentDark ? `--dg-accent-dark:${theme.accentDark};` : '',
+        ...Object.entries(toneProperties(theme)).map(([name, value]) => `${name}:${value};`),
     ].join('');
     const style = [
         accent ? `:root{${accent}}` : '',

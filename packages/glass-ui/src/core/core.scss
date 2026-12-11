@@ -16,11 +16,25 @@
        specificity, so an app's value wins whatever the order, and a nested .dg-root (body, portals)
        inherits the app's accent instead of resetting it to the default. */
     --dg-accent: #2f6fed;
+    /* Status colours are inputs too, iOS's system colours by default: an app overrides any of
+       them (and its dark counterpart) through the theme, and every tint below follows. */
+    --dg-success: #34c759;
+    --dg-success-dark: #30d158;
+    --dg-danger: #ff3b30;
+    --dg-danger-dark: #ff453a;
+    --dg-warning: #ff9500;
+    --dg-warning-dark: #ff9f0a;
+    --dg-info: #007aff;
+    --dg-info-dark: #0a84ff;
 }
 
 :root,
 .dg-root {
     --dg-accent-tone: var(--dg-accent);
+    --dg-success-tone: var(--dg-success);
+    --dg-danger-tone: var(--dg-danger);
+    --dg-warning-tone: var(--dg-warning);
+    --dg-info-tone: var(--dg-info);
     --dg-divider-color: rgba(207, 199, 218, 0.1);
     --dg-divider: linear-gradient(
         90deg,
@@ -44,14 +58,14 @@
     --dg-fill-accent: var(--dg-accent-tone);
     --dg-accent-strong: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
     --dg-filter-rail-accent: color-mix(in sRGB, var(--dg-accent-tone) 93%, #000);
-    --dg-fill-info: #648cff;
+    --dg-fill-info: var(--dg-info-tone);
     --dg-system-tag-color: var(--dg-fill-info);
     --dg-release-tag-color: var(--dg-fill-info);
     --dg-environment-tag-color: var(--dg-fill-positive);
     --dg-service-tag-color: var(--dg-fill-warning);
-    --dg-fill-danger: #ff576c;
-    --dg-fill-positive: #39d7a0;
-    --dg-fill-warning: #ffad42;
+    --dg-fill-danger: var(--dg-danger-tone);
+    --dg-fill-positive: var(--dg-success-tone);
+    --dg-fill-warning: var(--dg-warning-tone);
     --dg-on-accent: #fff;
     --dg-brand-text: color-mix(in sRGB, var(--dg-accent-tone) 74%, #fff);
     --dg-brand-text-hover: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
@@ -68,14 +82,14 @@
     --dg-brand-action-bg: linear-gradient(
         135deg,
         var(--dg-accent-tone),
-        color-mix(in srgb, var(--dg-accent-tone) 82%, #000) 58%,
-        color-mix(in srgb, var(--dg-accent-tone) 70%, #3b4cca)
+        color-mix(in sRGB, var(--dg-accent-tone) 82%, #000) 58%,
+        color-mix(in sRGB, var(--dg-accent-tone) 70%, #3b4cca)
     );
     --dg-brand-action-bg-hover: linear-gradient(
         135deg,
-        color-mix(in srgb, var(--dg-accent-tone) 88%, #fff),
-        color-mix(in srgb, var(--dg-accent-tone) 92%, #000) 58%,
-        color-mix(in srgb, var(--dg-accent-tone) 70%, #4b5fe0)
+        color-mix(in sRGB, var(--dg-accent-tone) 88%, #fff),
+        color-mix(in sRGB, var(--dg-accent-tone) 92%, #000) 58%,
+        color-mix(in sRGB, var(--dg-accent-tone) 70%, #4b5fe0)
     );
     --dg-brand-action-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -89,10 +103,10 @@
         0 0 26px color-mix(in sRGB, var(--dg-accent-tone) 18%, transparent);
     --dg-contrast-line: rgb(255 255 255 / 0.12);
     --dg-contrast-soft: rgb(255 255 255 / 0.08);
-    --dg-danger-line: rgb(255 87 108 / 0.3);
-    --dg-danger-line-strong: rgb(255 87 108 / 0.58);
-    --dg-success-line: rgb(57 215 160 / 0.26);
-    --dg-warning-line: rgb(255 173 66 / 0.26);
+    --dg-danger-line: color-mix(in sRGB, var(--dg-danger-tone) 30%, transparent);
+    --dg-danger-line-strong: color-mix(in sRGB, var(--dg-danger-tone) 58%, transparent);
+    --dg-success-line: color-mix(in sRGB, var(--dg-success-tone) 26%, transparent);
+    --dg-warning-line: color-mix(in sRGB, var(--dg-warning-tone) 26%, transparent);
     --dg-brand-line: color-mix(in sRGB, var(--dg-accent-tone) 25%, transparent);
     --dg-toggle-thumb-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
     --dg-toggle-active-line: color-mix(
@@ -190,11 +204,19 @@
 .dg-root_theme_light,
 [data-theme='light'] {
     --dg-accent-tone: var(--dg-accent);
+    --dg-success-tone: var(--dg-success);
+    --dg-danger-tone: var(--dg-danger);
+    --dg-warning-tone: var(--dg-warning);
+    --dg-info-tone: var(--dg-info);
 }
 
 .dg-root_theme_dark,
 [data-theme='dark'] {
     --dg-accent-tone: var(--dg-accent-dark, var(--dg-accent));
+    --dg-success-tone: var(--dg-success-dark, var(--dg-success));
+    --dg-danger-tone: var(--dg-danger-dark, var(--dg-danger));
+    --dg-warning-tone: var(--dg-warning-dark, var(--dg-warning));
+    --dg-info-tone: var(--dg-info-dark, var(--dg-info));
 }
 
 .dg-root_theme_dark,
@@ -238,8 +260,8 @@
 
 .dg-root_theme_dark,
 [data-theme='dark'] {
-    --dg-canvas: #100d18;
-    --dg-canvas-soft: #181420;
+    --dg-canvas: color-mix(in sRGB, var(--dg-accent-tone) 6%, #101014);
+    --dg-canvas-soft: color-mix(in sRGB, var(--dg-accent-tone) 6%, #18181d);
     --dg-surface: rgb(45 43 52 / 0.84);
     --dg-surface-solid: #2c2a33;
     --dg-surface-raised: rgb(57 54 66 / 0.9);
@@ -284,9 +306,9 @@
     --dg-skeleton-highlight: rgb(255 255 255 / 0.11);
     --dg-brand-soft: color-mix(in sRGB, var(--dg-accent-tone) 11%, transparent);
     --dg-brand-glow: color-mix(in sRGB, var(--dg-accent-tone) 24%, transparent);
-    --dg-danger-soft: rgb(255 87 108 / 0.08);
-    --dg-success-soft: rgb(57 215 160 / 0.08);
-    --dg-warning-soft: rgb(255 173 66 / 0.08);
+    --dg-danger-soft: color-mix(in sRGB, var(--dg-danger-tone) 8%, transparent);
+    --dg-success-soft: color-mix(in sRGB, var(--dg-success-tone) 8%, transparent);
+    --dg-warning-soft: color-mix(in sRGB, var(--dg-warning-tone) 8%, transparent);
     --dg-drawer-shadow: -18px 0 54px rgb(0 0 0 / 0.28);
     --dg-date-bg: rgb(255 255 255 / 0.025);
     --dg-page-accent-primary: color-mix(
@@ -319,20 +341,20 @@
     --dg-accent-soft: color-mix(in sRGB, var(--dg-accent-tone) 16%, transparent);
     --dg-base-selection: color-mix(in sRGB, var(--dg-accent-tone) 20%, transparent);
     --dg-base-selection-hover: color-mix(in sRGB, var(--dg-accent-tone) 28%, transparent);
-    --dg-base-danger-light: rgb(255 87 108 / 0.14);
-    --dg-base-danger-medium: rgb(255 87 108 / 0.24);
+    --dg-base-danger-light: color-mix(in sRGB, var(--dg-danger-tone) 14%, transparent);
+    --dg-base-danger-medium: color-mix(in sRGB, var(--dg-danger-tone) 24%, transparent);
     --dg-base-danger-heavy: var(--dg-fill-danger);
     --dg-base-positive: var(--dg-fill-positive);
-    --dg-base-positive-light: rgb(57 215 160 / 0.14);
-    --dg-base-positive-medium: rgb(57 215 160 / 0.24);
-    --dg-base-positive-heavy: #46e2ad;
-    --dg-base-warning-light: rgb(255 173 66 / 0.14);
-    --dg-base-warning-medium: rgb(255 173 66 / 0.24);
+    --dg-base-positive-light: color-mix(in sRGB, var(--dg-success-tone) 14%, transparent);
+    --dg-base-positive-medium: color-mix(in sRGB, var(--dg-success-tone) 24%, transparent);
+    --dg-base-positive-heavy: color-mix(in sRGB, var(--dg-success-tone) 85%, #fff);
+    --dg-base-warning-light: color-mix(in sRGB, var(--dg-warning-tone) 14%, transparent);
+    --dg-base-warning-medium: color-mix(in sRGB, var(--dg-warning-tone) 24%, transparent);
     --dg-base-warning-heavy: var(--dg-fill-warning);
     --dg-base-info: var(--dg-fill-info);
-    --dg-base-info-light: rgb(100 140 255 / 0.14);
-    --dg-base-info-medium: rgb(100 140 255 / 0.24);
-    --dg-base-info-heavy: #7da0ff;
+    --dg-base-info-light: color-mix(in sRGB, var(--dg-info-tone) 14%, transparent);
+    --dg-base-info-medium: color-mix(in sRGB, var(--dg-info-tone) 24%, transparent);
+    --dg-base-info-heavy: color-mix(in sRGB, var(--dg-info-tone) 85%, #fff);
     --dg-base-misc-light: color-mix(
         in sRGB,
         color-mix(in sRGB, var(--dg-accent-tone) 72%, #fff) 14%,
@@ -350,14 +372,14 @@
     --dg-text-link-hover: color-mix(in sRGB, var(--dg-accent-tone) 50%, #fff);
     --dg-text-link-visited: color-mix(in sRGB, var(--dg-accent-tone) 62%, #fff);
     --dg-text-link-visited-hover: color-mix(in sRGB, var(--dg-accent-tone) 38%, #fff);
-    --dg-text-danger: #ff7182;
-    --dg-text-danger-heavy: #ff8c99;
-    --dg-text-positive: #55dbad;
-    --dg-text-positive-heavy: #7be5c0;
-    --dg-text-warning: #ffc36e;
-    --dg-text-warning-heavy: #ffd393;
-    --dg-text-info: #86a6ff;
-    --dg-text-info-heavy: #a6bcff;
+    --dg-text-danger: color-mix(in sRGB, var(--dg-danger-tone) 90%, #fff);
+    --dg-text-danger-heavy: color-mix(in sRGB, var(--dg-danger-tone) 72%, #fff);
+    --dg-text-positive: color-mix(in sRGB, var(--dg-success-tone) 90%, #fff);
+    --dg-text-positive-heavy: color-mix(in sRGB, var(--dg-success-tone) 72%, #fff);
+    --dg-text-warning: color-mix(in sRGB, var(--dg-warning-tone) 90%, #fff);
+    --dg-text-warning-heavy: color-mix(in sRGB, var(--dg-warning-tone) 72%, #fff);
+    --dg-text-info: color-mix(in sRGB, var(--dg-info-tone) 90%, #fff);
+    --dg-text-info-heavy: color-mix(in sRGB, var(--dg-info-tone) 72%, #fff);
     --dg-text-misc: color-mix(in sRGB, var(--dg-accent-tone) 61%, #fff);
     --dg-line-generic-accent: color-mix(
         in sRGB,
@@ -376,8 +398,8 @@
     );
     --dg-line-generic-solid: #4b4653;
     --dg-line-focus: color-mix(in sRGB, var(--dg-accent-tone) 87%, #fff);
-    --dg-line-danger: rgb(255 87 108 / 0.58);
-    --dg-line-info: rgb(100 140 255 / 0.58);
+    --dg-line-danger: color-mix(in sRGB, var(--dg-danger-tone) 58%, transparent);
+    --dg-line-info: color-mix(in sRGB, var(--dg-info-tone) 58%, transparent);
     --dg-color-sfx-shadow: rgb(0 0 0 / 0.42);
     --dg-text-input-background-color: rgb(255 255 255 / 0.035);
     --dg-text-input-border-color-hover: color-mix(
@@ -398,8 +420,8 @@
     --dg-interaction-focus: rgba(94, 87, 103, 0.52);
     --dg-interaction-border-hover: rgba(94, 87, 103, 0.24);
     --dg-navigation-text: #111014;
-    --dg-canvas: #f7f5fb;
-    --dg-canvas-soft: #eeeaf6;
+    --dg-canvas: color-mix(in sRGB, var(--dg-accent-tone) 4%, #f5f5f7);
+    --dg-canvas-soft: color-mix(in sRGB, var(--dg-accent-tone) 4%, #ececf1);
     --dg-surface: rgb(255 255 255 / 0.76);
     --dg-surface-solid: #fff;
     --dg-surface-raised: rgb(255 255 255 / 0.92);
@@ -448,9 +470,9 @@
         color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 20%,
         transparent
     );
-    --dg-danger-soft: rgb(225 54 77 / 0.08);
-    --dg-success-soft: rgb(19 139 100 / 0.08);
-    --dg-warning-soft: rgb(178 108 14 / 0.08);
+    --dg-danger-soft: color-mix(in sRGB, var(--dg-danger-tone) 8%, transparent);
+    --dg-success-soft: color-mix(in sRGB, var(--dg-success-tone) 8%, transparent);
+    --dg-warning-soft: color-mix(in sRGB, var(--dg-warning-tone) 8%, transparent);
     --dg-contrast-line: rgb(33 29 40 / 0.18);
     --dg-contrast-soft: #211d28;
     --dg-drawer-shadow: -18px 0 54px rgb(46 32 60 / 0.14);
@@ -497,20 +519,20 @@
         color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 20%,
         transparent
     );
-    --dg-base-danger-light: rgb(225 54 77 / 0.1);
-    --dg-base-danger-medium: rgb(225 54 77 / 0.18);
-    --dg-base-danger-heavy: #d9364d;
-    --dg-base-positive: #138b64;
-    --dg-base-positive-light: rgb(19 139 100 / 0.1);
-    --dg-base-positive-medium: rgb(19 139 100 / 0.18);
-    --dg-base-positive-heavy: #08724f;
-    --dg-base-warning-light: rgb(178 108 14 / 0.1);
-    --dg-base-warning-medium: rgb(178 108 14 / 0.18);
-    --dg-base-warning-heavy: #a76209;
-    --dg-base-info: #376bd6;
-    --dg-base-info-light: rgb(55 107 214 / 0.1);
-    --dg-base-info-medium: rgb(55 107 214 / 0.18);
-    --dg-base-info-heavy: #2858b9;
+    --dg-base-danger-light: color-mix(in sRGB, var(--dg-danger-tone) 10%, transparent);
+    --dg-base-danger-medium: color-mix(in sRGB, var(--dg-danger-tone) 18%, transparent);
+    --dg-base-danger-heavy: color-mix(in sRGB, var(--dg-danger-tone) 88%, #000);
+    --dg-base-positive: color-mix(in sRGB, var(--dg-success-tone) 88%, #000);
+    --dg-base-positive-light: color-mix(in sRGB, var(--dg-success-tone) 10%, transparent);
+    --dg-base-positive-medium: color-mix(in sRGB, var(--dg-success-tone) 18%, transparent);
+    --dg-base-positive-heavy: color-mix(in sRGB, var(--dg-success-tone) 76%, #000);
+    --dg-base-warning-light: color-mix(in sRGB, var(--dg-warning-tone) 10%, transparent);
+    --dg-base-warning-medium: color-mix(in sRGB, var(--dg-warning-tone) 18%, transparent);
+    --dg-base-warning-heavy: color-mix(in sRGB, var(--dg-warning-tone) 82%, #000);
+    --dg-base-info: color-mix(in sRGB, var(--dg-info-tone) 92%, #000);
+    --dg-base-info-light: color-mix(in sRGB, var(--dg-info-tone) 10%, transparent);
+    --dg-base-info-medium: color-mix(in sRGB, var(--dg-info-tone) 18%, transparent);
+    --dg-base-info-heavy: color-mix(in sRGB, var(--dg-info-tone) 80%, #000);
     --dg-base-misc-light: color-mix(
         in sRGB,
         color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 10%,
@@ -528,14 +550,14 @@
     --dg-text-link-hover: color-mix(in sRGB, var(--dg-accent-tone) 59%, #000);
     --dg-text-link-visited: color-mix(in sRGB, var(--dg-accent-tone) 70%, #000);
     --dg-text-link-visited-hover: color-mix(in sRGB, var(--dg-accent-tone) 51%, #000);
-    --dg-text-danger: #cf3148;
-    --dg-text-danger-heavy: #a91f34;
-    --dg-text-positive: #087b56;
-    --dg-text-positive-heavy: #056344;
-    --dg-text-warning: #a76209;
-    --dg-text-warning-heavy: #855008;
-    --dg-text-info: #2858b9;
-    --dg-text-info-heavy: #1d448f;
+    --dg-text-danger: color-mix(in sRGB, var(--dg-danger-tone) 86%, #000);
+    --dg-text-danger-heavy: color-mix(in sRGB, var(--dg-danger-tone) 70%, #000);
+    --dg-text-positive: color-mix(in sRGB, var(--dg-success-tone) 80%, #000);
+    --dg-text-positive-heavy: color-mix(in sRGB, var(--dg-success-tone) 64%, #000);
+    --dg-text-warning: color-mix(in sRGB, var(--dg-warning-tone) 82%, #000);
+    --dg-text-warning-heavy: color-mix(in sRGB, var(--dg-warning-tone) 66%, #000);
+    --dg-text-info: color-mix(in sRGB, var(--dg-info-tone) 90%, #000);
+    --dg-text-info-heavy: color-mix(in sRGB, var(--dg-info-tone) 74%, #000);
     --dg-text-misc: color-mix(in sRGB, var(--dg-accent-tone) 78%, #000);
     --dg-line-generic-accent: rgb(83 59 112 / 0.18);
     --dg-line-generic-active: color-mix(
@@ -546,8 +568,8 @@
     --dg-line-generic-hover: rgb(83 59 112 / 0.24);
     --dg-line-generic-solid: #d8d1e1;
     --dg-line-focus: color-mix(in sRGB, var(--dg-accent-tone) 88%, #000);
-    --dg-line-danger: rgb(207 49 72 / 0.48);
-    --dg-line-info: rgb(40 88 185 / 0.45);
+    --dg-line-danger: color-mix(in sRGB, var(--dg-danger-tone) 48%, transparent);
+    --dg-line-info: color-mix(in sRGB, var(--dg-info-tone) 45%, transparent);
     --dg-color-sfx-shadow: rgb(46 32 60 / 0.18);
     --dg-text-input-background-color: rgb(255 255 255 / 0.66);
     --dg-text-input-border-color-hover: rgb(83 59 112 / 0.24);

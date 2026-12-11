@@ -22,7 +22,7 @@ from one `vX.Y.Z`.
 | `src/main.tsx` | the two stylesheet imports and one `createGlassApp({...}).mount('#root')` |
 | `src/manifest.ts` | `defineManifest`: groups, sections, home, account, signed-out redirect |
 | `src/routes.tsx` | plain route objects with `manifest.route(...)` handles; `React.lazy` pages |
-| `src/theme.json` | `{accent, accentDark}`: the one brand input (app, Vite preset, `glass native`) |
+| `src/theme.json` | `{accent, accentDark}` and, when the app's differ from iOS's, the status colours `success`, `danger`, `warning`, `info` (each with `…Dark`): the one brand input (app, Vite preset, `glass native`) |
 | `src/sections/invoices/` | `InvoicesPage.tsx`, `InvoiceRow.tsx`, `useInvoiceActions.tsx` (the items builder and `InvoiceActionsProvider`), `useInvoiceFacets.ts` (filters in the URL), `sheets.ts` + `InvoiceSheet.tsx` + `HistorySheet.tsx` (a sheet over a sheet), `NewInvoiceDialog.tsx`, `InvoiceSettingsPage.tsx`, `invoiceStatus.tsx`, `data.ts`, `format.ts` |
 | `src/sections/settings/` | `SettingsHubPage.tsx`, `SettingsDetailPage.tsx` (notifications, billing details), `ProfilePage.tsx` (a form), `PreferencesPage.tsx` (language and appearance), `AccountPage.tsx`, `PlanFooter.tsx`, `pages.ts` |
 | `src/login/LoginPage.tsx` | the standalone sign-in |

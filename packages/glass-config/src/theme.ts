@@ -7,6 +7,18 @@ export type GlassThemeInput = {
     accent?: string;
     accentDark?: string;
     /**
+     * Status colours (`--dg-success` and the rest): iOS's system colours by default. One colour
+     * serves both appearances; the `…Dark` one, when given, is used on dark surfaces.
+     */
+    success?: string;
+    successDark?: string;
+    danger?: string;
+    dangerDark?: string;
+    warning?: string;
+    warningDark?: string;
+    info?: string;
+    infoDark?: string;
+    /**
      * How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line.
      * A string, so a `theme.json` import fits; `glass doctor` and the Vite preset reject others.
      */
@@ -20,6 +32,25 @@ export const DEFAULT_ACCENT = '#2f6fed';
 const CANVAS = {light: {base: '#f5f5f7', accent: 0.04}, dark: {base: '#101014', accent: 0.06}};
 
 const HEX = /^#[\da-f]{6}$/i;
+
+/** The status colours a theme may set; each has a `…Dark` counterpart. */
+export const TONES = ['success', 'danger', 'warning', 'info'] as const;
+
+/**
+ * The custom properties a theme's status colours set, `--dg-success` and `--dg-success-dark` and
+ * so on. A colour given without its dark counterpart serves both appearances, so an app's own
+ * green never meets the kit's default dark green.
+ */
+export function toneProperties(theme?: GlassThemeInput): Record<string, string> {
+    const properties: Record<string, string> = {};
+    for (const tone of TONES) {
+        const light = theme?.[tone];
+        const dark = theme?.[`${tone}Dark`] ?? light;
+        if (light) properties[`--dg-${tone}`] = light;
+        if (dark) properties[`--dg-${tone}-dark`] = dark;
+    }
+    return properties;
+}
 
 /** `#rrggbb` as three 0..255 channels; anything else is the default accent. */
 export const hexChannels = (hex: string | undefined): [number, number, number] => {
@@ -53,7 +84,8 @@ export function canvasColors(theme?: GlassThemeInput): {light: string; dark: str
  * divider other than `fade` or `plain`.
  */
 export function assertTheme(theme: GlassThemeInput): void {
-    for (const key of ['accent', 'accentDark'] as const) {
+    const colours = ['accent', 'accentDark', ...TONES.flatMap((tone) => [tone, `${tone}Dark`])];
+    for (const key of colours as (keyof GlassThemeInput)[]) {
         const value = theme[key];
         if (value !== undefined && !HEX.test(value))
             throw new Error(`theme.${key} must be a #rrggbb colour, got ${JSON.stringify(value)}`);

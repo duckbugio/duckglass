@@ -9,6 +9,7 @@ export {
 } from './app/createGlassApp';
 export {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './app/GlassLayout';
 export {SHELL_CANVAS_CLASS, canvasColors} from './app/canvas';
+export {TONES, toneProperties} from './app/tones';
 export {type DefinedManifest, defineManifest} from './manifest/define';
 export {useManifest, useScreen} from './app/context';
 export type {

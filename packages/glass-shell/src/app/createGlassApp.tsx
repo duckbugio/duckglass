@@ -18,12 +18,25 @@ import {createRoot} from 'react-dom/client';
 import {RouterProvider, createBrowserRouter} from 'react-router';
 import {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './GlassLayout';
 import {storedLanguage} from './language';
+import {toneProperties} from './tones';
 
 export type GlassTheme = {
     /** The brand colour (`--dg-accent`): the kit derives its ramp, and native controls take it. */
     accent?: string;
     /** The accent on dark surfaces, when the brand colour is too dark there. */
     accentDark?: string;
+    /**
+     * Status colours (`--dg-success` and the rest): iOS's system colours by default. One colour
+     * serves both appearances; the `…Dark` one, when given, is used on dark surfaces.
+     */
+    success?: string;
+    successDark?: string;
+    danger?: string;
+    dangerDark?: string;
+    warning?: string;
+    warningDark?: string;
+    info?: string;
+    infoDark?: string;
     /**
      * How rows are separated: `fade` (default) thins out at both ends, `plain` is a flat line.
      * A string, so a `theme.json` import fits; `glass doctor` and the Vite preset reject others.
@@ -62,6 +75,8 @@ const PassThrough = ({children}: {children: ReactNode}) => children;
 export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
     if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
     if (theme?.accentDark) root.style.setProperty('--dg-accent-dark', theme.accentDark);
+    for (const [name, value] of Object.entries(toneProperties(theme)))
+        root.style.setProperty(name, value);
     if (theme?.divider === 'plain') root.setAttribute('data-dg-divider', 'plain');
     else root.removeAttribute('data-dg-divider');
     setTint(theme?.accent, theme?.accentDark);

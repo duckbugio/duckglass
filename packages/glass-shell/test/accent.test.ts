@@ -1,4 +1,4 @@
-import {afterEach, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 const native = vi.hoisted(() => ({setTint: vi.fn()}));
 vi.mock('@duckbugio/glass-native', async (importOriginal) => ({
@@ -40,4 +40,24 @@ it('computes the same canvas as the Vite preset and glass native', async () => {
         {accent: '#9555f6', accentDark: '#b58bff'},
     ])
         expect(canvasColors(theme)).toEqual(preset.canvasColors(theme));
+});
+
+describe('status colours', () => {
+    it('sets a colour for both appearances unless its dark one is given', async () => {
+        const {toneProperties} = await import('../src');
+        const root = document.createElement('div');
+        applyAccent({success: '#1f8a70', danger: '#e5484d', dangerDark: '#ff6369'}, root);
+        expect(root.style.getPropertyValue('--dg-success')).toBe('#1f8a70');
+        expect(root.style.getPropertyValue('--dg-success-dark')).toBe('#1f8a70');
+        expect(root.style.getPropertyValue('--dg-danger-dark')).toBe('#ff6369');
+        expect(root.style.getPropertyValue('--dg-warning')).toBe('');
+        expect(toneProperties()).toEqual({});
+    });
+
+    it('matches the preset', async () => {
+        const {toneProperties} = await import('../src');
+        const preset = await import('../../glass-config/src/theme');
+        const theme = {info: '#0a7cff', warning: '#f5a623', warningDark: '#ffb340'};
+        expect(toneProperties(theme)).toEqual(preset.toneProperties(theme));
+    });
 });

@@ -124,6 +124,13 @@ describe('pre-paint tags', () => {
         expect(script.children).toContain('dg.appearance.theme');
     });
 
+    it('puts the status colours before the first paint and rejects a bad one', () => {
+        const [style] = prePaintTags({success: '#1f8a70', dangerDark: '#ff6369'});
+        expect(style.children).toContain('--dg-success:#1f8a70;--dg-success-dark:#1f8a70;');
+        expect(style.children).toContain('--dg-danger-dark:#ff6369;');
+        expect(() => prePaintTags({warning: 'orange'})).toThrow(/theme.warning/);
+    });
+
     it('runs the theme script against storage and the device scheme', () => {
         const [, script] = prePaintTags();
         const run = (stored: string | null, dark: boolean) => {

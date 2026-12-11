@@ -34,6 +34,8 @@
 }
 
 .dg-root_theme_dark, [data-theme=dark] {
+    --dg-canvas: #100d18;
+    --dg-canvas-soft: #181420;
     --dg-line: rgb(205 191 232 / 0.16);
     --dg-line-strong: rgb(191 144 255 / 0.38);
     --dg-brand-text: #b77cff;
@@ -69,6 +71,8 @@
 }
 
 .dg-root_theme_light, [data-theme=light] {
+    --dg-canvas: #f7f5fb;
+    --dg-canvas-soft: #eeeaf6;
     --dg-line-strong: rgb(124 63 225 / 0.3);
     --dg-brand-text: #6f32d2;
     --dg-brand-text-hover: #5520ad;
