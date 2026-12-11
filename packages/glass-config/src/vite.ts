@@ -1,3 +1,4 @@
+import {resolve as resolvePath} from 'node:path';
 import type {Plugin as PostcssPlugin} from 'postcss';
 import type {HtmlTagDescriptor, Plugin, UserConfig} from 'vite';
 import {type GlassThemeInput, assertTheme, canvasColors} from './theme.js';
@@ -18,6 +19,12 @@ export type GlassViteOptions = {
     port?: number;
     /** Packages to dedupe besides the kit's own and React. */
     dedupe?: string[];
+    /**
+     * Resolve `@/…` to `src/…`, for an app that already imports that way everywhere (the
+     * tsconfig needs the same `paths`). The only alias the preset allows: an app's own config
+     * declares none, so nothing can point the kit at a copy.
+     */
+    srcAlias?: boolean;
 };
 
 /** Packages that must resolve to one copy: two copies of a context provider break the app. */
@@ -119,7 +126,12 @@ export function glassConfig(options: GlassViteOptions = {}, user: UserConfig = {
         ...({test} as UserConfig),
         // TAURI_ENV_PLATFORM tells the kit which native presentation to draw.
         envPrefix: ['VITE_', 'TAURI_ENV_'],
-        resolve: {dedupe: [...GLASS_DEDUPE, ...(options.dedupe ?? [])]},
+        resolve: {
+            dedupe: [...GLASS_DEDUPE, ...(options.dedupe ?? [])],
+            ...(options.srcAlias
+                ? {alias: [{find: /^@\//, replacement: `${resolvePath(user.root ?? '.', 'src')}/`}]}
+                : {}),
+        },
         ...(scaled ? {css: {postcss: {plugins: [textScale()]}}} : {}),
         server: {
             port,

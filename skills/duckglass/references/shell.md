@@ -49,13 +49,16 @@ and "a root shows Menu, a child shows Back".
 | --- | --- |
 | `groups` | A group is a dock on a phone. Order equals sidebar order. A dock with one item is not rendered: do not make a group for one section unless that is wanted |
 | `SectionDef.title`, `AccountSlot.title`, `signedOut.redirect`, `match` | Plain functions. No hooks inside. `title` returns `t(...)` so the language can change |
-| `useBadge`, `useVisible`, `useAvatar`, `useSubtitle`, `useMenu`, `useSignedOut`, `usePending`, `startup.useReady`, `startup.usePending` | Called as hooks, once per render by the shell: hooks are allowed only in these. Keep them cheap and subscribed to a store, not fetching |
+| `useBadge`, `useVisible`, `usePath`, `app.useSubtitle`, `useAvatar`, `useSubtitle`, `useMenu`, `useSignedOut`, `usePending`, `startup.useReady`, `startup.usePending` | Called as hooks, once per render by the shell: hooks are allowed only in these. Keep them cheap and subscribed to a store, not fetching |
 | `useVisible` | Hides the section's entries in sidebar, drawer and dock. **It does not guard the route**: the app redirects or renders its own "no access" state |
 | `dockSearch: false` | For a section with no `SearchField`: the phone keeps no search circle beside the tab bar |
 | `match` | Only when "pathname starts with `path`" is wrong |
-| `account` | The avatar entry closing the first group; `path` is the account's settings hub; `useMenu` is the desktop sidebar popup (`MenuItem[]`) |
+| `usePath` | A section under runtime state (`/orgs/:orgId/chats`): `path` is then the route pattern, which decides membership, and `usePath` gives the href every link uses (sidebar, dock, `/` redirect, "Go home"). A pattern `path` without `usePath` throws |
+| `account` | The avatar entry closing the first group; `path` is the account's settings hub; `useMenu` is the desktop sidebar popup (`MenuItem[]`); `menu` is a component of the app's own above those items, in the popup and the phone's account sheet, for what a flat list cannot hold (a switcher with pictures and drag sorting). It gets `close`: call it before opening a dialog |
 | `signedOut.usePending` | While truthy the shell keeps the URL and shows the loading fallback (session restore) |
 | `sidebarFooter` | A rare desktop extra (a plan line). Not a place for navigation |
+| `overlay` | Floating UI over every signed-in screen (a call pill, a mini player), above the page and the dock, below the drawer and sheets. It gets `content` (the content rect) and `insets` (what the header, dock and safe areas cover) and places itself from them: no shell selectors, no `position: fixed`. The layer lets presses through; the app's controls set `pointer-events: auto` |
+| `app.useSubtitle` | A live part of the window and document title after the app's name (the current organisation) |
 
 `defineManifest` returns the manifest plus `manifest.route(handle)`, typed on the
 section ids: a misspelt section or `home` fails to compile. In development it throws on
@@ -83,6 +86,7 @@ export const routes: GlassRouteObject[] = [
 | `title(match)` | Default: the section title. A plain function |
 | `parent(match)` | Makes the route nested: Back and the edge swipe go there and reveal that screen underneath. No other file knows about Back |
 | `layout: 'standalone'` | No chrome: sign-in, a result page, an invitation |
+| `layout: 'immersive'` | A screen that is one surface of its own (a conversation thread): header and Back stay, the phone's dock goes, the page owns its scroll down to the bottom edge and clears the safe area itself, phone scroll bars show |
 | `layer: 'settings'` | The route opens as a compact layer over the page that opened it (below) |
 | `sheets` | The sheets this route accepts |
 
@@ -174,8 +178,13 @@ or close leaves it. A cold link opens it over `parent`.
 
 ## Startup and sign-in
 
-- `createGlassApp({startup: {useReady, usePending, indicator, onReady}})` gates the
-  splash. `mount` waits for the start language.
+- `createGlassApp({startup: {useReady, usePending, indicator, onReady, recoveryAction}})`
+  gates the splash; `recoveryAction` is a second way out of a slow start, shown after
+  `recoveryDelay`. `mount` waits for the start language.
+- `providers` wrap the router from outside (data layer, auth). Providers that need the
+  router (they navigate or read the location) go in `inRouter`, mounted inside it around
+  every route.
+- `onError` receives every error the app-wide boundary catches (an error reporter).
 - `signedOut` sends a signed-out visitor to `redirect(returnTo)`; the sign-in page is a
   `layout: 'standalone'` route that navigates to `returnTo` with `replace: true`.
 - `open` is the handler for modified clicks (the Tauri opener on a desktop shell).

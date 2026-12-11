@@ -11,7 +11,8 @@ import {
     useState,
 } from 'react';
 import {useLocation, useNavigationType} from 'react-router';
-import {CoveredLocation} from '../app/context';
+import {CoveredLocation, useManifest, useScreen} from '../app/context';
+import {OverlayHost} from './Overlay';
 import {DesktopHeading} from './DesktopHeading';
 import {MobileChrome} from './MobileChrome';
 import {Sidebar} from './Sidebar';
@@ -96,12 +97,15 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
     const [sidebarResizing, setSidebarResizing] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useSidebarWidth(sidebarResizing);
     const headerSlot = useActiveMobileHeaderSlot();
+    const {overlay} = useManifest();
+    const overlayHost = overlay ? <OverlayHost overlay={overlay} content={content} /> : null;
+    const immersive = useScreen().layout === 'immersive' ? ' dg-app-shell--immersive' : '';
 
     if (isMobile) {
         return (
             <ShellNativeGlassScope>
                 <div
-                    className="dg-app-shell dg-app-shell--mobile dg-mobile-shell"
+                    className={`dg-app-shell dg-app-shell--mobile dg-mobile-shell${immersive}`}
                     data-native-glass-layout-root
                     style={
                         {
@@ -113,6 +117,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
                     <main ref={content} className="dg-app-shell__content">
                         {children}
                     </main>
+                    {overlayHost}
                 </div>
             </ShellNativeGlassScope>
         );
@@ -120,7 +125,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
 
     return (
         <div
-            className={`dg-app-shell${sidebarResizing ? ' dg-app-shell--resizing' : ''}`}
+            className={`dg-app-shell${sidebarResizing ? ' dg-app-shell--resizing' : ''}${immersive}`}
             style={{'--dg-shell-sidebar-expanded-width': `${sidebarWidth}px`} as CSSProperties}
         >
             <WindowTitle />
@@ -136,6 +141,7 @@ function Shell({isMobile, children}: {isMobile: boolean; children: ReactNode}) {
                 </main>
             </div>
             <SideBarToolbarTarget />
+            {overlayHost}
         </div>
     );
 }

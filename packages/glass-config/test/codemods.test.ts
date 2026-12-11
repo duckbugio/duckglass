@@ -64,6 +64,16 @@ describe('migration codemod', () => {
         ).toBe("const c = cn('dg-field', `dg-page ${x}`, 'dg-root'); const db = 1;\n");
     });
 
+    it('leaves a bare-word literal alone unless it is a className', () => {
+        expect(run("editor.setContent(text, {contentType: 'markdown'});\n", '.tsx')).toBe(
+            "editor.setContent(text, {contentType: 'markdown'});\n",
+        );
+        expect(run('<div className="markdown" />\n', '.tsx')).toBe(
+            '<div className="dg-markdown" />\n',
+        );
+        expect(run("cn('markdown-body')\n", '.tsx')).toBe("cn('dg-markdown-body')\n");
+    });
+
     it('renames the --ui-* names the kit declares and keeps the ones an app declares', () => {
         expect(run('color: var(--ui-text);', '.scss')).toBe('color: var(--dg-ui-text);');
         expect(run('--ui-empty-copy: red;', '.scss')).toBe('--ui-empty-copy: red;');

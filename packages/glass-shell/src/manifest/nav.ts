@@ -28,12 +28,16 @@ export function navItems(manifest: GlassManifest, nav: NavState): NavItem[] {
     for (const group of manifest.groups) {
         let first = true;
         manifest.sections.forEach((section, index) => {
-            const {visible, badge} = nav.sections[index] ?? {visible: true, badge: undefined};
+            const {visible, badge, href} = nav.sections[index] ?? {
+                visible: true,
+                badge: undefined,
+                href: section.path,
+            };
             if (section.group !== group.id || !visible) return;
             items.push({
                 id: section.id,
                 title: section.title(),
-                href: section.path,
+                href,
                 icon: section.icon,
                 iconAnimation: section.iconAnimation,
                 badge,

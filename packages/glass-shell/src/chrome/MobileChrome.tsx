@@ -52,7 +52,7 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                 onMenuProgress={menuGesture.progress}
                 onMenuFinish={menuGesture.finish}
             />
-            <MobileNavigation />
+            {screen.layout === 'immersive' ? null : <MobileNavigation />}
             {!passive && withMenu && (
                 <MobileMenu
                     open={menuGesture.present}

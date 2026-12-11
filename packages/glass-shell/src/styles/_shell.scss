@@ -749,6 +749,14 @@ html.dg-shell-canvas {
     background: var(--dg-navigation-divider);
 }
 
+// The app's own content under the account card (`AccountSlot.menu`): it lays itself out.
+
+.dg-shell-profile-menu__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .dg-shell-sidebar--collapsed .dg-shell-profile-menu {
     left: calc(100% + 10px);
     bottom: 0;
@@ -1673,4 +1681,35 @@ html.dg-native-shell_ios .dg-app-shell--mobile {
 html:has(.dg-app-shell--mobile) {
     overflow-x: clip;
     overscroll-behavior-x: none;
+}
+
+// An immersive screen (a thread) owns its scroll on every device: the content area is its
+// frame. Last in the file: it outranks the mobile scroll rule of equal weight.
+
+.dg-app-shell.dg-app-shell--immersive .dg-app-shell__content {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+// The layer of floating app UI (`GlassManifest.overlay`): above the page and the dock, below the
+// drawer, sheets and dialogs; presses go through to the page except on the app's own controls.
+
+.dg-shell-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    pointer-events: none;
+}
+
+// The chrome's clear area inside the shell, measured for the overlay; never painted.
+
+.dg-shell-overlay-probe {
+    position: absolute;
+    inset: var(--dg-mobile-header-inset, 0px) var(--dg-safe-right, 0px)
+        max(var(--dg-mobile-dock-inset, 0px), var(--dg-mobile-safe-bottom, 0px))
+        var(--dg-safe-left, 0px);
+    visibility: hidden;
+    pointer-events: none;
 }

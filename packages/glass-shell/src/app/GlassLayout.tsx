@@ -11,7 +11,15 @@ import {
 } from '@duckbugio/glass-ui';
 import {BackUnderlayChromeContext, MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
 import {HeaderTitleContext} from '@duckbugio/glass-ui/page';
-import {type ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useState} from 'react';
+import {
+    type ComponentType,
+    type ReactNode,
+    Suspense,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useState,
+} from 'react';
 import {createPortal} from 'react-dom';
 import {
     Navigate,
@@ -49,6 +57,9 @@ export type GlassStartup = {
     indicator?: ReactNode;
     /** Called once the splash has gone. */
     onReady?: () => void;
+    /** A second way out of a slow start (a network setting), offered after `recoveryDelay` ms. */
+    recoveryAction?: ReactNode;
+    recoveryDelay?: number;
 };
 
 export type GlassRootConfig = {
@@ -58,9 +69,17 @@ export type GlassRootConfig = {
     startup?: GlassStartup;
     /** Opens an href outside the app (a modified click): the browser from a desktop shell. */
     open?: Navigation['open'];
+    /**
+     * The app's providers that need the router (a store that navigates, a listener of the
+     * location), inside the router around every route; `providers` of `createGlassApp` wrap
+     * the router from outside.
+     */
+    inRouter?: ComponentType<{children: ReactNode}>;
 };
 
 const ready = () => true;
+const noSubtitle = (): string | undefined => undefined;
+const PassThrough = ({children}: {children: ReactNode}) => children;
 const nothingPending = () => 0;
 
 /** The kit's navigation is the router's. */
@@ -108,23 +127,37 @@ function BackRoutes({
 function useDocumentTitle() {
     const manifest = useManifest();
     const screen = useScreen();
+    // A static manifest: the same hook on every render.
+    const useSubtitle = manifest.app.useSubtitle ?? noSubtitle;
+    const subtitle = useSubtitle();
     useEffect(() => {
-        const {name} = manifest.app;
-        document.title = screen.title && screen.title !== name ? `${screen.title} · ${name}` : name;
-    }, [manifest, screen.title]);
+        const name = subtitle ? `${manifest.app.name} · ${subtitle}` : manifest.app.name;
+        document.title =
+            screen.title && screen.title !== manifest.app.name ? `${screen.title} · ${name}` : name;
+    }, [manifest, screen.title, subtitle]);
 }
 
-/** Phone scroll bars stay hidden while the shell is mounted. */
-function useMobileScrollbars() {
+/** Phone scroll bars stay hidden while the shell is mounted, except on an immersive screen. */
+function useMobileScrollbars(immersive: boolean) {
     useEffect(() => {
         const className = 'dg-mobile-scrollbar-hidden';
         const roots = [document.documentElement, document.body];
-        roots.forEach((root) => root.classList.add(className));
+        roots.forEach((root) => root.classList.toggle(className, !immersive));
         return () => roots.forEach((root) => root.classList.remove(className));
-    }, []);
+    }, [immersive]);
 }
 
 const signedIn = () => false;
+const noPath = (): string | undefined => undefined;
+
+/** The home section's href: its `usePath` hook when it has one, else its `path`. */
+function useHomeHref(): string {
+    const manifest = useManifest();
+    const home = findSection(manifest, manifest.home);
+    // A static manifest: the same hook on every render.
+    const usePath = home?.usePath ?? noPath;
+    return usePath() ?? home?.path ?? '/';
+}
 const notPending = (): ReactNode => null;
 
 const StartupRouteFallback = ({indicator}: {indicator?: ReactNode}) => {
@@ -167,6 +200,8 @@ function Shell({routes, startup = {}}: {routes: RouteObject[]; startup?: GlassSt
             pending={pending}
             indicator={startup.indicator}
             onReady={startup.onReady}
+            recoveryAction={startup.recoveryAction}
+            recoveryDelay={startup.recoveryDelay}
         >
             <LayoutMediaProvider isMobileLayout={isMobile}>
                 <NavStateProvider>
@@ -229,7 +264,7 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     const location = useLocation();
     const screen = useScreen(location);
     useDocumentTitle();
-    useMobileScrollbars();
+    useMobileScrollbars(screen.layout === 'immersive');
     // Standalone routes too: sign-in is the first screen after the launch screen.
     useShellCanvas(true);
     // Hooks of a static manifest: called in the same order on every render.
@@ -237,6 +272,7 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     const useSessionPending = manifest.signedOut?.usePending ?? notPending;
     const signedOut = useSignedOut();
     const sessionPending = useSessionPending();
+    const homeHref = useHomeHref();
 
     if (screen.layout === 'standalone') return <Outlet />;
     if (sessionPending)
@@ -249,23 +285,15 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
         const returnTo = `${location.pathname}${location.search}${location.hash}`;
         return <Navigate to={manifest.signedOut.redirect(returnTo)} replace />;
     }
-    if (location.pathname === '/') {
-        const home = findSection(manifest, manifest.home);
-        if (home && home.path !== '/') return <Navigate to={home.path} replace />;
-    }
+    if (location.pathname === '/' && homeHref !== '/') return <Navigate to={homeHref} replace />;
     return <Shell routes={routes} startup={startup} />;
 }
 
 /** The root route's error page; "Go home" leads to the home section. */
 function GlassRouteError() {
     const error = useRouteError();
-    const manifest = useManifest();
-    return (
-        <RouteErrorPage
-            error={error}
-            homeHref={findSection(manifest, manifest.home)?.path ?? '/'}
-        />
-    );
+    const homeHref = useHomeHref();
+    return <RouteErrorPage error={error} homeHref={homeHref} />;
 }
 
 type ShellRoutes = Omit<GlassRootConfig, 'routes'> & {routes: RouteObject[]};
@@ -289,13 +317,16 @@ function GlassRoot({config, children}: {config: ShellRoutes; children: ReactNode
  */
 export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => {
     const routes = toRouteObjects(config.routes);
+    const InRouter = config.inRouter ?? PassThrough;
     validateSheets(routes);
     const shell = {...config, routes};
     return [
         {
             element: (
                 <GlassRoot config={shell}>
-                    <GlassLayout routes={routes} startup={config.startup} />
+                    <InRouter>
+                        <GlassLayout routes={routes} startup={config.startup} />
+                    </InRouter>
                 </GlassRoot>
             ),
             errorElement: (

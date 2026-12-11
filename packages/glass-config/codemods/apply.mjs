@@ -128,10 +128,14 @@ export function rewrite(text, extension, maps, what, seen = () => {}) {
             out = out.replace(/\.(?=[a-z])[\w-]+/g, (match) => `.${renameIn(match.slice(1))}`);
             out = out.replace(/(['"])([^'"\n]*)\1/g, (m, q, inner) => `${q}${renameIn(inner)}${q}`);
         } else {
-            // Only inside string and template literals.
-            out = out.replace(
-                /(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g,
-                (m, q, inner) => `${q}${renameIn(inner)}${q}`,
+            // Only inside string and template literals. A literal that is one bare word
+            // ('markdown') is as likely a value as a class (an editor's content type): it is a
+            // class only right after `className=` / `className:`.
+            out = out.replace(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g, (m, q, inner, offset, whole) =>
+                /^[a-z]+$/.test(inner) &&
+                !/className\s*[=:]\s*\{?\s*$/.test(whole.slice(Math.max(0, offset - 40), offset))
+                    ? m
+                    : `${q}${renameIn(inner)}${q}`,
             );
         }
     }

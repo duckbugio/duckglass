@@ -3,6 +3,7 @@ import type {NavigationItem} from '@duckbugio/glass-native';
 import {type MenuItem} from '@duckbugio/glass-ui';
 import type {ComponentType, ReactNode} from 'react';
 import type {Location} from 'react-router';
+import type {OverlayProps} from '../chrome/Overlay';
 
 /** A group of sections: one run of the sidebar, one dock on a phone. */
 export type NavGroup = {id: string; title?: () => string};
@@ -33,8 +34,18 @@ export type SectionDef<Id extends string = string> = {
     group: string;
     /** Called at render, so the language can change. */
     title: () => string;
-    /** Root route of the section, a real href. */
+    /**
+     * Root route of the section. A real href, or a route pattern (`/orgs/:orgId/chats`) when
+     * the section lives under runtime state: the pattern then decides which locations belong to
+     * the section, and `usePath` gives the href.
+     */
     path: string;
+    /**
+     * Hook; the section's href when it depends on runtime state (the current organisation).
+     * Wins over `path` wherever the shell links to the section: sidebar, drawer, dock, native
+     * tab, the home redirect at '/' and the error page's "Go home".
+     */
+    usePath?: () => string;
     /** SVG + SF Symbol: one artwork on every surface. */
     icon: GlassIcon;
     iconAnimation?: IconAnimation;
@@ -74,6 +85,13 @@ export type AccountSlot = {
     path: string;
     /** Hook; the desktop sidebar popup under the account card. */
     useMenu?: () => MenuItem[];
+    /**
+     * Content of the app's own under the account card, in the desktop popup and the phone's
+     * account sheet, above the `useMenu` items: what a flat list cannot hold (a switcher with
+     * pictures and drag sorting). `close` closes the popup; call it before opening a dialog,
+     * which would otherwise close it as an outside press.
+     */
+    menu?: ComponentType<{close: () => void}>;
 };
 
 export type SignedOut = {
@@ -90,8 +108,11 @@ export type SignedOut = {
 };
 
 export type GlassManifest<SectionId extends string = string> = {
-    /** Sidebar header, window and document title. */
-    app: {name: string; mark?: ReactNode};
+    /**
+     * Sidebar header, window and document title. `useSubtitle` (hook) adds a live part after
+     * the name in the window and document title (the current organisation).
+     */
+    app: {name: string; mark?: ReactNode; useSubtitle?: () => string | undefined};
     /** Order = sidebar order; one group = one dock on a phone. */
     groups: NavGroup[];
     sections: SectionDef<SectionId>[];
@@ -106,6 +127,13 @@ export type GlassManifest<SectionId extends string = string> = {
      * here and are desktop-only too); a phone reaches the same things from a settings page.
      */
     sidebarFooter?: ComponentType<{collapsed: boolean}>;
+    /**
+     * Floating app UI over every signed-in screen (a call pill, a mini player): drawn above the
+     * page and the dock, below the drawer, sheets and dialogs, in a layer that lets presses
+     * through. It receives the content rect and the room the chrome takes, so it places itself
+     * without shell selectors or `position: fixed`; its own controls set `pointer-events: auto`.
+     */
+    overlay?: ComponentType<OverlayProps>;
     /**
      * The phone's menu drawer and the header button that opens it (default `true`). `false` for
      * an app whose dock already holds every destination: the root screens then lead with nothing.

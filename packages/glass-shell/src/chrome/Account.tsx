@@ -3,6 +3,7 @@ import {Avatar, type MenuItem, Pressable, SvgIcon} from '@duckbugio/glass-ui';
 import {useOverlayLayer} from '@duckbugio/glass-ui/internal';
 import {DetailSheet} from '@duckbugio/glass-ui/page';
 import {
+    type ComponentType,
     type FC,
     type KeyboardEvent,
     type MouseEvent,
@@ -79,6 +80,10 @@ const useAccountMenu = (modal: boolean) => {
 
 const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    // The app's own content keeps its keys (a field, a sortable list) unless a menu item has focus.
+    const target = event.target as HTMLElement;
+    if (target.closest('.dg-shell-profile-menu__content') && !target.matches('[role^="menuitem"]'))
+        return;
     const items = Array.from(
         event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)'),
     );
@@ -99,10 +104,11 @@ const AccountMenu: FC<{
     identity: Identity;
     path: string;
     items: MenuItem[];
+    content?: ComponentType<{close: () => void}>;
     open: boolean;
     panelRef?: RefObject<HTMLDivElement | null>;
     onClose: () => void;
-}> = ({identity, path, items, open, panelRef, onClose}) => {
+}> = ({identity, path, items, content: Content, open, panelRef, onClose}) => {
     const link = useSpaLinkProps();
     return (
         <div
@@ -131,6 +137,14 @@ const AccountMenu: FC<{
                     className="dg-shell-account-card__chevron"
                 />
             </a>
+            {Content ? (
+                <>
+                    <div className="dg-shell-profile-menu__divider" />
+                    <div className="dg-shell-profile-menu__content">
+                        <Content close={onClose} />
+                    </div>
+                </>
+            ) : null}
             {items.length ? <div className="dg-shell-profile-menu__divider" /> : null}
             {items.map((item, index) =>
                 item.type === 'separator' ? (
@@ -208,7 +222,7 @@ function AccountIdentity({
                 aria-expanded={menu.menuOpen}
                 aria-haspopup="menu"
                 onClick={(event) => {
-                    if (items.length || modal) menu.toggleMenu(event);
+                    if (items.length || account.menu || modal) menu.toggleMenu(event);
                     else navigate(account.path);
                 }}
             >
@@ -235,6 +249,7 @@ function AccountIdentity({
                             identity={identity}
                             path={account.path}
                             items={items}
+                            content={account.menu}
                             open
                             onClose={close}
                         />
@@ -245,6 +260,7 @@ function AccountIdentity({
                     identity={identity}
                     path={account.path}
                     items={items}
+                    content={account.menu}
                     open={menu.menuOpen}
                     panelRef={menu.menuPanelRef}
                     onClose={close}

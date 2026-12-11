@@ -14,7 +14,7 @@ import {layerEntryOf} from '../router/settingsLayer';
 
 /** What the manifest's hooks returned, resolved once per render of the shell. */
 export type NavState = {
-    sections: {visible: boolean; badge: number | undefined}[];
+    sections: {visible: boolean; badge: number | undefined; href: string}[];
     avatar: {src?: string; name: string} | null;
     subtitle?: string;
 };
@@ -45,6 +45,7 @@ export function NavStateProvider({children}: {children: ReactNode}) {
     const sections = manifest.sections.map((section) => ({
         visible: section.useVisible ? section.useVisible() : true,
         badge: section.useBadge ? section.useBadge() : undefined,
+        href: section.usePath ? section.usePath() : section.path,
     }));
     const useAvatar = manifest.account?.useAvatar ?? noAvatar;
     const useSubtitle = manifest.account?.useSubtitle ?? noSubtitle;

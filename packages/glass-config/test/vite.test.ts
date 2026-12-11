@@ -55,6 +55,17 @@ describe('glass()', () => {
         expect(config.server).toMatchObject({port: 5173, strictPort: true});
     });
 
+    it("resolves @/ to the app's src only when asked, and to nothing else", () => {
+        expect(glassConfig().resolve?.alias).toBeUndefined();
+        const alias = glassConfig({srcAlias: true}, {root: '/app'}).resolve?.alias as {
+            find: RegExp;
+            replacement: string;
+        }[];
+        expect(alias).toHaveLength(1);
+        expect('@/shared/x'.replace(alias[0].find, alias[0].replacement)).toBe('/app/src/shared/x');
+        expect(alias[0].find.test('@duckbugio/glass-ui')).toBe(false);
+    });
+
     it("inlines the kit in an app's tests, so it reads the platform as the build does", () => {
         const {test} = glassConfig() as {test?: {server: {deps: {inline: RegExp[]}}}};
         const inline = test?.server.deps.inline ?? [];

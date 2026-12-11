@@ -1,4 +1,4 @@
-import {type Location, type RouteObject, matchRoutes, parsePath} from 'react-router';
+import {type Location, type RouteObject, matchPath, matchRoutes, parsePath} from 'react-router';
 import {
     type GlassLayout,
     type GlassMatch,
@@ -15,10 +15,11 @@ type Place = Pick<Location, 'pathname' | 'search'>;
 
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
-/** Whether `path` is `root` or a route below it. */
+/** Whether `path` is `root` or a route below it; `root` may be a pattern (`/orgs/:orgId`). */
 export const isUnder = (pathname: string, root: string) => {
     const path = trimSlash(pathname);
     const base = trimSlash(root.split(/[?#]/)[0]);
+    if (base.includes('/:')) return matchPath({path: base, end: false}, path) !== null;
     return path === base || path.startsWith(base === '/' ? '/' : `${base}/`);
 };
 

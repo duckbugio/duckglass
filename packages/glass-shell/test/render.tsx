@@ -2,6 +2,7 @@ import {render} from '@testing-library/react';
 import {RouterProvider, createMemoryRouter} from 'react-router';
 import {
     type GlassManifest,
+    type GlassRootConfig,
     type GlassRouteObject,
     type GlassStartup,
     createGlassRoutes,
@@ -17,15 +18,17 @@ export function renderApp(
         manifest = billing,
         routes = billingRoutes,
         startup,
+        inRouter,
     }: {
         phone?: boolean;
         manifest?: GlassManifest;
         routes?: GlassRouteObject[];
         startup?: GlassStartup;
+        inRouter?: GlassRootConfig['inRouter'];
     } = {},
 ) {
     setCompactViewport(phone);
-    const router = createMemoryRouter(createGlassRoutes({manifest, routes, startup}), {
+    const router = createMemoryRouter(createGlassRoutes({manifest, routes, startup, inRouter}), {
         initialEntries: [path],
     });
     return {router, ...render(<RouterProvider router={router} />)};

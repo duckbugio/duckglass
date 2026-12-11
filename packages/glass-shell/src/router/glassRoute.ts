@@ -11,9 +11,11 @@ export type GlassMatch = {
 
 /**
  * `shell`: the full chrome. `standalone`: no chrome at all (sign-in, a public page).
- * (An `immersive` layout for a conversation thread returns with its kit frame in step 7.)
+ * `immersive`: a screen that is one long surface of its own (a conversation thread): the header
+ * and Back stay, the phone's dock goes, the page owns its scroll to the bottom edge (it
+ * clears the safe area itself) and the phone keeps its scroll bars.
  */
-export type GlassLayout = 'shell' | 'standalone';
+export type GlassLayout = 'shell' | 'standalone' | 'immersive';
 
 /**
  * A layer the route renders in instead of replacing the page: `settings` shows the route in a

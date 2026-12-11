@@ -125,7 +125,9 @@ export function checkVite(root: string): DoctorCheck {
     if (!/@duckbugio\/glass-config\/vite/.test(config.text) || !/\bglass\s*\(/.test(config.text))
         problems.push(`${config.name} must use glass() from @duckbugio/glass-config/vite`);
     if (/\balias\s*:/.test(config.text))
-        problems.push(`${config.name} must not alias modules (the preset keeps one copy)`);
+        problems.push(
+            `${config.name} must not alias modules (the preset keeps one copy; glass({srcAlias: true}) gives @/ → src/)`,
+        );
     return check('vite', problems, `${config.name} uses the glass() preset`);
 }
 

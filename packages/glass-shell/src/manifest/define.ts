@@ -21,6 +21,13 @@ export function defineManifest<const SectionId extends string>(
         const groups = new Set(manifest.groups.map(({id}) => id));
         const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
         if (duplicate) throw new Error(`glass-shell: two sections are named "${duplicate}"`);
+        const unresolved = manifest.sections.find(
+            ({path, usePath}) => path.includes('/:') && !usePath,
+        );
+        if (unresolved)
+            throw new Error(
+                `glass-shell: section "${unresolved.id}" has the pattern "${unresolved.path}" as its path and no usePath to give its href`,
+            );
         const stray = manifest.sections.find(({group}) => !groups.has(group));
         if (stray)
             throw new Error(
