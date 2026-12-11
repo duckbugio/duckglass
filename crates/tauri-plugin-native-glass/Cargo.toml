@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-native-glass"
-version = "0.1.17"
+version = "0.1.18"
 description = "Public-API native Liquid Glass navigation over Tauri webviews on macOS and iOS"
 edition = "2021"
 rust-version = "1.90"
