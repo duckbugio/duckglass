@@ -16,3 +16,9 @@ export const SettingsLayerContext = createContext<SettingsLayer | null>(null);
 export type OpenSettings = (href: string, label: string, options?: NavigateOptions) => void;
 
 export const SettingsOpenerContext = createContext<OpenSettings | null>(null);
+
+/**
+ * True while the page is drawn under a settings layer: its location is the covered one, not the
+ * live URL, so it must not write the URL (sync its query, redirect) until the layer closes.
+ */
+export const SettingsBackgroundContext = createContext(false);

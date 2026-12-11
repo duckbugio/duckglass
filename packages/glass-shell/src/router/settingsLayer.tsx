@@ -10,6 +10,7 @@ import {
     DetailSheet,
     HeaderTitleContext,
     type OpenSettings,
+    SettingsBackgroundContext,
     SettingsLayerContext,
     SettingsOpenerContext,
 } from '@duckbugio/glass-ui/page';
@@ -70,7 +71,11 @@ export const readSettingsEntry = (location: Pick<Location, 'state'>): SettingsEn
 export const isLayerRoute = (
     routes: RouteObject[],
     location: Partial<Pick<Location, 'pathname' | 'search'>> | string,
-) => matchGlassRoute(routes, location).handle?.layer === 'settings';
+) => {
+    const {handle, match} = matchGlassRoute(routes, location);
+    const layer = typeof handle?.layer === 'function' ? handle.layer(match) : handle?.layer;
+    return layer === 'settings';
+};
 
 /**
  * The layer entry of a location: only a settings-layer route is shown as a layer; history
@@ -97,6 +102,22 @@ export const settingsLayerNavigationOptions = (
     staysInLayer
         ? {...options, replace: true, state: withSettingsEntry(options?.state, entry)}
         : options;
+
+/**
+ * For an app's own React Router navigation inside a settings layer (`setSearchParams` on a tab,
+ * a link to the layer's next step): the options that keep it in the layer. Outside one they are
+ * returned unchanged. The kit's own navigation (`useNavigation`) needs none of this.
+ */
+export function useSettingsLayerNavigation() {
+    const {state} = useLocation();
+    return useCallback(
+        (options?: NavigateOptions): NavigateOptions | undefined => {
+            const entry = readSettingsEntry({state});
+            return entry ? settingsLayerNavigationOptions(entry, true, options) : options;
+        },
+        [state],
+    );
+}
 
 const place = ({pathname, search, hash, state}: Location): Place => ({
     pathname,
@@ -264,7 +285,7 @@ export function SettingsRoutes({
     }, [entry, navigate]);
     return (
         <SettingsOpenerContext value={open}>
-            {primary}
+            <SettingsBackgroundContext value={Boolean(entry)}>{primary}</SettingsBackgroundContext>
             {shown ? (
                 <SettingsNavigation entry={shown.entry} isLayer={isLayer}>
                     <MobileHeaderProviders>

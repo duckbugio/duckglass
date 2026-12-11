@@ -27,6 +27,7 @@ export {
 export {
     type OpenSettings,
     type SettingsLayer,
+    SettingsBackgroundContext,
     SettingsLayerContext,
     SettingsOpenerContext,
 } from '../layout/settingsLayerContext';

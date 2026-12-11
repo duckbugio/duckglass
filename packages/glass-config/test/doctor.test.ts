@@ -87,7 +87,14 @@ function healthyApp() {
     for (const name of PACKAGES)
         write(`node_modules/@duckbugio/${name}/package.json`, json({name, version: '0.1.0'}));
     write('src/theme.json', json(theme));
-    write('src/main.tsx', "createGlassApp({manifest, routes}).mount('#root');");
+    write(
+        'src/main.tsx',
+        [
+            "import '@duckbugio/glass-ui/styles.css';",
+            "import '@duckbugio/glass-shell/styles.css';",
+            "createGlassApp({manifest, routes}).mount('#root');",
+        ].join('\n'),
+    );
     write('index.html', INDEX);
     write(
         'vite.config.ts',
@@ -194,6 +201,16 @@ describe('glass doctor', () => {
     it('fails on an entry without createGlassApp or a dist Tauri does not ship', () => {
         write('src/main.tsx', "createRoot(document.getElementById('root')).render(<App />);");
         expect(failing()).toEqual(['entry']);
+    });
+
+    it('fails when the shell stylesheet is never imported, and passes from a stylesheet', () => {
+        write(
+            'src/main.tsx',
+            "import '@duckbugio/glass-ui/styles.css';\ncreateGlassApp({manifest, routes}).mount('#root');",
+        );
+        expect(failing()).toEqual(['entry']);
+        write('src/styles/app.scss', "@import '@duckbugio/glass-shell/styles.css';");
+        expect(failing()).toEqual([]);
     });
 
     it('fails on a Vite config without the preset or with aliases', () => {

@@ -51,6 +51,7 @@ export {
     useSearchParamsHref,
     useSpaLinkProps,
 } from './router/links';
+export {useSettingsLayerNavigation} from './router/settingsLayer';
 export {type LanguageSetting, languageName, useLanguage} from './app/language';
 export {StandalonePage, type StandalonePageProps} from './chrome/StandalonePage';
 export type {OverlayInsets, OverlayProps} from './chrome/Overlay';

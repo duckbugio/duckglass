@@ -1,8 +1,10 @@
 import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {useNavigation} from '@duckbugio/glass-ui';
-import {SettingsButton} from '@duckbugio/glass-ui/page';
+import {useSearchParams} from 'react-router';
+import {SettingsBackgroundContext, SettingsButton} from '@duckbugio/glass-ui/page';
+import {useContext} from 'react';
 import {afterEach, expect, it} from 'vitest';
-import {type GlassRouteObject, glassRoute, useSheet} from '../src';
+import {type GlassRouteObject, glassRoute, useSettingsLayerNavigation, useSheet} from '../src';
 import {readSettingsEntry, withSettingsEntry} from '../src/router/settingsLayer';
 import {routes as billingRoutes} from './fixtures/billing/app';
 import {resetData} from './fixtures/billing/data';
@@ -55,8 +57,45 @@ const layer = glassRoute({
     sheets: [invoiceSheet],
 });
 
+function Notes() {
+    const [params, setParams] = useSearchParams();
+    const covered = useContext(SettingsBackgroundContext);
+    const layerNavigation = useSettingsLayerNavigation();
+    return (
+        <div>
+            <p>
+                Notes tab {params.get('tab') ?? 'list'}
+                {params.get('pane') ? ` pane ${params.get('pane')}` : ''}
+                {covered ? ' (covered)' : ''}
+            </p>
+            <SettingsButton label="Notes settings" icon={Gear} href="/notes?tab=settings" />
+            <button
+                type="button"
+                onClick={() => setParams({tab: 'settings', pane: 'advanced'}, layerNavigation())}
+            >
+                Advanced
+            </button>
+        </div>
+    );
+}
+
 const routes: GlassRouteObject[] = [
     ...billingRoutes,
+    {
+        path: 'notes',
+        element: <Notes />,
+        handle: glassRoute({
+            section: 'invoices',
+            // The layer has a title of its own; the list falls back to the section's.
+            title: ({searchParams}) =>
+                searchParams.get('tab') === 'settings' ? 'Notes settings' : undefined,
+            // Settings are a tab of the page, shown as a layer over its list.
+            layer: ({searchParams}) =>
+                searchParams.get('tab') === 'settings' ? 'settings' : undefined,
+            parent: ({searchParams}) =>
+                searchParams.get('tab') === 'settings' ? '/notes?tab=list' : '/invoices',
+        }),
+    },
     {path: 'board', element: <Board />, handle: glassRoute({section: 'invoices'})},
     {path: 'board/help', element: <p>Help page</p>, handle: glassRoute({section: 'invoices'})},
     {path: 'board/settings/columns', element: <BoardSettings section="columns" />, handle: layer},
@@ -195,4 +234,41 @@ it('gives a nested step of the layer its own title and a Back within the layer',
     // One Back of the browser still leaves the settings.
     await router.navigate(-1);
     await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
+});
+
+it('opens a tab of a page as a layer when its route says so for that query', async () => {
+    const {router} = renderApp('/notes?tab=list', {routes});
+    expect(await screen.findByText('Notes tab list')).toBeInTheDocument();
+    fireEvent.click(await screen.findByLabelText('Notes settings'));
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=settings'));
+    expect(await screen.findByText('Notes tab settings')).toBeInTheDocument();
+    // The list stays under the layer, and knows it is covered.
+    expect(screen.getByText('Notes tab list (covered)')).toBeInTheDocument();
+    expect(readSettingsEntry(router.state.location)).toMatchObject({
+        background: {pathname: '/notes', search: '?tab=list'},
+    });
+    // The app's own React Router navigation stays in the layer with its options.
+    const buttons = screen.getAllByRole('button', {name: 'Advanced', hidden: true});
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=settings&pane=advanced'));
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(readSettingsEntry(router.state.location)?.background.search).toBe('?tab=list');
+    expect(await screen.findByText('Notes tab settings pane advanced')).toBeInTheDocument();
+});
+
+it('titles a cold tab layer by its route and the page under it by its section', async () => {
+    renderApp('/notes?tab=settings', {routes});
+    expect(
+        await screen.findByRole('dialog', {name: 'Notes settings', hidden: true}),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Notes tab list (covered)')).toBeInTheDocument();
+});
+
+it('opens a cold link to a tab layer over the page its parent names', async () => {
+    const {router} = renderApp('/notes?tab=settings', {routes});
+    expect(await screen.findByText('Notes tab settings')).toBeInTheDocument();
+    expect(await screen.findByText('Notes tab list (covered)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Close', hidden: true}));
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=list'));
+    expect(router.state.historyAction).toBe('REPLACE');
 });

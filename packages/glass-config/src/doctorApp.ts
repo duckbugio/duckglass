@@ -96,7 +96,12 @@ export function checkForeignUi(app: PackageJson): DoctorCheck {
     );
 }
 
-/** The page loads one module that calls `createGlassApp`; Tauri ships Vite's `dist`. */
+const KIT_STYLESHEETS = ['@duckbugio/glass-ui/styles.css', '@duckbugio/glass-shell/styles.css'];
+
+/**
+ * The page loads one module that calls `createGlassApp`, the app imports both kit stylesheets
+ * (from the entry or a stylesheet of its own), and Tauri ships Vite's `dist`.
+ */
 export function checkEntry(root: string): DoctorCheck {
     const html = read(join(root, 'index.html')) ?? '';
     const src = /<script type=["']module["'][^>]*src=["']\/?([^"']+)["']/i.exec(html)?.[1];
@@ -107,6 +112,14 @@ export function checkEntry(root: string): DoctorCheck {
     const problems: string[] = [];
     if (!entry || !/\bcreateGlassApp\s*\(/.test(entry))
         problems.push(`the module script (${src ?? 'none'}) must call createGlassApp`);
+    const sources = walk(join(root, 'src'))
+        .filter((file) => /\.(?:[cm]?[jt]sx?|s?css)$/.test(file))
+        .map((file) => read(join(root, 'src', file)) ?? '');
+    for (const sheet of KIT_STYLESHEETS)
+        if (!sources.some((text) => text.includes(sheet)))
+            problems.push(
+                `nothing in src imports ${sheet}; without it the screens render unstyled`,
+            );
     if (conf && conf.build?.frontendDist !== '../dist')
         problems.push('tauri.conf.json build.frontendDist must be "../dist" (Vite\'s output)');
     return check('entry', problems, `${src} starts the app with createGlassApp`);

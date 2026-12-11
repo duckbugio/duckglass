@@ -30,16 +30,22 @@ export type GlassRouteHandle<SectionId extends string = string> = {
      * route without its own inherits its ancestors'.
      */
     section?: SectionId;
-    /** Default: the section title. */
-    title?: (match: GlassMatch) => string;
+    /** Default (or `undefined` for a match): the section title. */
+    title?: (match: GlassMatch) => string | undefined;
     /**
      * A nested route: where Back and the edge swipe go. Without it the route is a root. On a
-     * settings-layer route it is also the page a cold link opens the layer over.
+     * settings-layer route it is also the page a cold link opens the layer over. `null` (or
+     * nothing) makes the screen a root for that match: a settings hub whose sections go back to it.
      */
-    parent?: (match: GlassMatch) => string;
+    parent?: (match: GlassMatch) => string | null | undefined;
     layout?: GlassLayout;
-    /** The route opens as a layer over the current page (inherited by child routes). */
-    layer?: GlassRouteLayer;
+    /**
+     * The route opens as a layer over the current page (inherited by child routes). A function
+     * decides by the match: a page whose settings are one of its own tabs is a layer for that
+     * tab's query alone (`({searchParams}) => searchParams.get('tab') === 'settings' ?
+     * 'settings' : undefined`), with `parent` giving the page a cold link opens it over.
+     */
+    layer?: GlassRouteLayer | ((match: GlassMatch) => GlassRouteLayer | undefined);
     /**
      * Sheets this route accepts, addressed by their query parameter. A child route also accepts
      * its ancestors' sheets.

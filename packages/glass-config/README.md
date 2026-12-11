@@ -136,7 +136,7 @@ npx glass native [--root dir] [--theme file]   # write the theme into the native
 | `ios-*`, `accent-color`, `launch-background`, `launch-screen` | `UIRequiresFullScreen`, a missing iPad orientation or scene manifest, colour sets behind the theme, a launch screen without `LaunchBackground` |
 | `index-html` | a kit class, a `<style>`, a stylesheet link, an inline style, a second script, content in `#root` or `<body>` beyond `#root`, `<noscript>` and the module script, a viewport without `viewport-fit=cover` |
 | `foreign-ui` | `@gravity-ui/*`, `lucide-react`, `@mui/*`, `antd`, `@radix-ui/*`, `@headlessui/*` in `package.json` |
-| `entry` | the module script does not call `createGlassApp`; `frontendDist` is not `../dist` |
+| `entry` | the module script does not call `createGlassApp`; nothing in `src` imports `@duckbugio/glass-ui/styles.css` and `@duckbugio/glass-shell/styles.css`; `frontendDist` is not `../dist` |
 | `vite` | the Vite config does not use `glass()` or has `resolve.alias` |
 | `lint-config` | ESLint does not spread `app` or ignores more than `dist`, `src-tauri`, `scripts`; stylelint does not extend the preset; `lint` does not run stylelint over `src/**/*.{css,scss}`; an `eslint-disable` or `stylelint-disable` in `src` |
 | `copies` | a file or folder named `*native-glass*`, `*glass-sdk*` or `vendor*.js` outside `node_modules`; an app stylesheet styling `.dg-` or `.g-` classes |
