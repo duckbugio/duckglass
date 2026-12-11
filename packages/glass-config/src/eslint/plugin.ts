@@ -16,7 +16,7 @@ import {toolbarChildren} from './rules/toolbar-children.js';
 
 /** The kit's app-guard rules, registered as the `glass` plugin. */
 export const plugin = {
-    meta: {name: '@duckbugio/glass-config/eslint-plugin', version: '0.1.22'},
+    meta: {name: '@duckbugio/glass-config/eslint-plugin', version: '0.1.23'},
     rules: {
         'no-raw-controls': noRawControls,
         'no-dom-instanceof': noDomInstanceof,
