@@ -24,8 +24,8 @@ const externals = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDepe
 
 // The JavaScript of every entry, plus one styles.css with every kit style (light and dark).
 // Declarations come from tsc (tsconfig.build.json).
-// Read by the consumer's bundler, not frozen into the kit's build.
-const runtimeEnv = ['TAURI_ENV_PLATFORM', 'TAURI_ENV_PLATFORM_VERSION', 'VITE_APP_VERSION'];
+// Read by the consumer's bundler, not frozen into the kit's build (platform/buildEnv.ts).
+const runtimeEnv = ['TAURI_ENV_PLATFORM', 'TAURI_ENV_PLATFORM_VERSION', 'VITE_APP_VERSION', 'DEV'];
 
 export default defineConfig({
     define: Object.fromEntries(

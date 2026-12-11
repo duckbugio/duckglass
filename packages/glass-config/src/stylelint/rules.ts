@@ -2,7 +2,7 @@ import type {AtRule, Declaration, Node as PostcssNode, Root} from 'postcss';
 import valueParser, {type Node as ValueNode} from 'postcss-value-parser';
 
 import {noChromeOffsets, noRawRadius, noSpacingOnly} from './chromeRules.js';
-import {defineRule} from './rule.js';
+import {defineRule, valueSpan} from './rule.js';
 
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const COLOR_FUNCTIONS = new Set([
@@ -55,9 +55,9 @@ export const noRawColors = defineRule(
         root.walkDecls((decl) => {
             walkValue(decl.value, (node) => {
                 if (node.type === 'word' && HEX.test(node.value))
-                    fail(decl, node.value, node.value);
+                    fail(decl, node.value, valueSpan(decl, node));
                 if (node.type === 'function' && COLOR_FUNCTIONS.has(node.value.toLowerCase()))
-                    fail(decl, `${node.value}()`, node.value);
+                    fail(decl, `${node.value}()`, valueSpan(decl, node));
             });
         });
     },
@@ -90,7 +90,7 @@ export const noViewportArithmetic = defineRule(
                 const unit = valueParser.unit(node.value);
                 if (!unit || !VIEWPORT_UNIT.test(unit.unit)) return;
                 const full = Number(unit.number) === 100 && /^(d|s|l)?v[hw]$/i.test(unit.unit);
-                if (inMath || full) fail(decl, node.value, node.value);
+                if (inMath || full) fail(decl, node.value, valueSpan(decl, node));
             });
         });
     },
@@ -167,11 +167,11 @@ export const fontSizeUnits = defineRule(
         root.walkDecls(/^font(-size)?$/i, (decl) => {
             if (decl.prop.toLowerCase() === 'font') {
                 for (const node of shorthandSizes(decl.value))
-                    if (badFontSize(node)) fail(decl, node.value, node.value);
+                    if (badFontSize(node)) fail(decl, node.value, valueSpan(decl, node));
                 return;
             }
             walkValue(decl.value, (node) => {
-                if (badFontSize(node)) fail(decl, node.value, node.value);
+                if (badFontSize(node)) fail(decl, node.value, valueSpan(decl, node));
             });
         });
     },
@@ -236,7 +236,7 @@ export const noKitTokens = defineRule(
             walkValue(decl.value, (node) => {
                 if (node.type !== 'word' || !node.value.startsWith('--')) return;
                 const message = tokenMessage(node.value, false);
-                if (message) fail(decl, message, node.value);
+                if (message) fail(decl, message, valueSpan(decl, node));
             });
         });
     },

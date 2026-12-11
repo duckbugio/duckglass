@@ -118,9 +118,14 @@ export class ViewerStage {
 
     /** React rendered `index` (a thumbnail, or a page this stage committed). */
     sync(index: number) {
+        if (this.phase === 'closing') {
+            // The close runs on to its end and tells the host; stopping it would keep the viewer.
+            this.index = index;
+            return;
+        }
         if (index !== this.index) {
-            this.runner.stop();
-            this.animating = null;
+            this.settleOpening();
+            this.halt();
             this.switchTo(index);
             this.host.zoomChanged(1);
         } else if (!this.target?.isConnected) {
@@ -160,8 +165,9 @@ export class ViewerStage {
         if (this.phase === 'closing') return;
         const next = stepIndex(this.index, delta, this.host.count());
         if (next === this.index) return;
+        this.settleOpening();
         if (this.phase !== 'open' || reducedMotion() || !this.geometry.view.width) {
-            this.runner.stop();
+            this.halt();
             this.commitPage(next);
             return;
         }
@@ -175,17 +181,20 @@ export class ViewerStage {
     /** A thumbnail of the strip: straight to it. */
     jump(index: number) {
         if (this.phase === 'closing' || index === this.index) return;
-        this.runner.stop();
+        this.settleOpening();
+        this.halt();
         this.commitPage(index);
     }
 
     zoomBy(factor: number) {
         if (!this.host.isImage(this.index) || this.phase === 'closing') return;
+        this.settleOpening();
         this.animateTo(zoomAt(this.transform, factor, this.middle(), this.geometry));
     }
 
     resetZoom() {
         if (this.phase === 'closing') return;
+        this.settleOpening();
         this.animateTo(FIT);
     }
 
@@ -400,6 +409,26 @@ export class ViewerStage {
         const origin = await originRect(pager, this.host.origin(this.index));
         if (!origin) return null;
         return originTransform(origin.rect, this.geometry.center, this.geometry.box, origin.radius);
+    }
+
+    /**
+     * A page turn while the viewer flies in: it is open at once. Stopping the flight alone would
+     * leave the backdrop and the picture where the motion was, half shown for good.
+     */
+    private settleOpening() {
+        if (this.phase !== 'opening') return;
+        this.halt();
+        this.phase = 'open';
+        this.transform = FIT;
+        this.clip = null;
+        this.fade = 1;
+        this.backdrop = 1;
+    }
+
+    /** Stops the motion in hand: what it was doing is over, a pointer starts afresh. */
+    private halt() {
+        this.runner.stop();
+        this.animating = null;
     }
 
     private commitPage(index: number) {

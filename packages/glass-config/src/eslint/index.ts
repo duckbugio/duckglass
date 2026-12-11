@@ -60,7 +60,8 @@ const javascript: Config[] = [
             eqeqeq: [ERROR, 'always'],
             'guard-for-in': ERROR,
             'no-caller': ERROR,
-            'no-console': ERROR,
+            // `info`, `warn` and `error` are diagnostics an app keeps; `console.log` is a leftover.
+            'no-console': [ERROR, {allow: ['info', 'warn', 'error']}],
             'no-div-regex': WARNING,
             'no-eq-null': ERROR,
             'no-eval': ERROR,

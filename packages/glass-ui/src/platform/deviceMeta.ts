@@ -1,5 +1,6 @@
 import {detectPlatform, getTauriPlatformVersion} from './platform';
 import type {DeviceMeta, Platform} from './types';
+import {appVersion} from './buildEnv';
 
 function defaultDeviceName(platform: Platform, ua: string): string {
     const browser = detectBrowser(ua);
@@ -66,6 +67,6 @@ export function buildDeviceMeta(): DeviceMeta {
         platform,
         deviceName: defaultDeviceName(platform, ua),
         osVersion: tauriOsVersion ?? osVersionFromUserAgent(platform, ua),
-        appVersion: import.meta.env?.VITE_APP_VERSION,
+        appVersion: appVersion(),
     };
 }

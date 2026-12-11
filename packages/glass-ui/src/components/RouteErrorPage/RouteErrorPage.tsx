@@ -12,6 +12,7 @@ import {useEmptyStateIcon} from '../EmptyState/emptyStateIconContext';
 import {PageContainer} from '../../settings/PageContainer';
 import {RouteErrorDetails} from './RouteErrorDetails';
 import './RouteErrorPage.scss';
+import {isDevBuild} from '../../platform/buildEnv';
 
 /** A router's error response (react-router's `isRouteErrorResponse` shape). */
 const isErrorResponse = (error: unknown): error is {status: number; statusText: string} =>
@@ -114,7 +115,7 @@ export const RouteErrorPage = ({error, homeHref = '/'}: RouteErrorPageProps) => 
                         </Button>
                     </div>
 
-                    {import.meta.env?.DEV ? (
+                    {isDevBuild() ? (
                         <RouteErrorDetails
                             showDetails={showDetails}
                             errorMessage={errorMessage ?? null}

@@ -1,5 +1,6 @@
 import {isTauriShell} from './isTauriShell';
 import type {Platform} from './types';
+import {tauriPlatform, tauriPlatformVersion} from './buildEnv';
 
 // The Tauri 2 is built-time env (see vite.config.ts envPrefix='TAURI_ENV_'):
 //   TAURI_ENV_PLATFORM = darwin | windows | linux | ios | android
@@ -8,7 +9,7 @@ import type {Platform} from './types';
 
 export function detectPlatform(): Platform {
     if (isTauriShell()) {
-        switch (import.meta.env?.TAURI_ENV_PLATFORM) {
+        switch (tauriPlatform()) {
             case 'darwin':
                 return 'macos';
             case 'windows':
@@ -31,7 +32,7 @@ export function detectPlatform(): Platform {
 }
 
 export function getTauriPlatformVersion(): string | undefined {
-    return import.meta.env?.TAURI_ENV_PLATFORM_VERSION;
+    return tauriPlatformVersion();
 }
 
 export function isIPhone(): boolean {

@@ -681,8 +681,9 @@ static char *NGJSON(NSDictionary *value) {
     return strdup([[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
 }
 // The app accent (setTint in the guest SDK). AppKit and UIKit would otherwise paint prominent
-// buttons and counters with the system accent; without an app tint the plugin keeps its default.
-static const NSUInteger NGDefaultTintRGB = 0x8839ed;
+// buttons and counters with the system accent; without an app tint the plugin keeps the kit's
+// default accent (DEFAULT_ACCENT in glass-config, --dg-accent of glass-ui).
+static const NSUInteger NGDefaultTintRGB = 0x2f6fed;
 static NSUInteger NGTintRGB = NGDefaultTintRGB;
 // The dark-appearance accent of the window tint; NSNotFound uses the light one.
 static NSUInteger NGTintDarkRGB = NSNotFound;

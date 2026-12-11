@@ -42,6 +42,31 @@ describe('MediaViewer', () => {
         await waitFor(() => expect(screen.getByRole('img', {name: 'first.png'})).toBeVisible());
     });
 
+    it('turns the page while it is still opening, and ends open', async () => {
+        render(<Harness start={1} />);
+        const backdrop = document.querySelector('.dg-media-viewer__backdrop') as HTMLElement;
+        // Mid-flight: the backdrop is fading in.
+        await waitFor(() => expect(Number(backdrop.style.opacity)).toBeGreaterThan(0), {
+            interval: 5,
+        });
+        expect(Number(backdrop.style.opacity)).toBeLessThan(1);
+        await userEvent.keyboard('{ArrowLeft}');
+        await waitFor(() => expect(screen.getByRole('img', {name: 'first.png'})).toBeVisible());
+        expect(backdrop.style.opacity).toBe('1');
+    });
+
+    it('finishes closing when its index changes meanwhile', async () => {
+        const onClose = vi.fn();
+        const {rerender} = render(
+            <MediaViewer items={items} index={1} onIndexChange={vi.fn()} onClose={onClose} />,
+        );
+        const backdrop = document.querySelector('.dg-media-viewer__backdrop') as HTMLElement;
+        await waitFor(() => expect(backdrop.style.opacity).toBe('1'));
+        await userEvent.keyboard('{Escape}');
+        rerender(<MediaViewer items={items} index={0} onIndexChange={vi.fn()} onClose={onClose} />);
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+
     it('zooms by its buttons and keys and starts the next image fitted', async () => {
         render(<Harness />);
         const frame = () => document.querySelector('.dg-media-viewer__frame');

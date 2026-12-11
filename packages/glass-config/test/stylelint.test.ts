@@ -16,7 +16,7 @@ async function warnings(config: typeof app, code: string, codeFilename = 'fixtur
         config: withPrettier,
         codeFilename,
     });
-    return results[0].warnings.map(({rule, text}) => ({rule, text}));
+    return results[0].warnings.map(({rule, text, line, column}) => ({rule, text, line, column}));
 }
 
 const rulesOf = async (config: typeof app, code: string) =>
@@ -228,5 +228,16 @@ describe('stylelint guards', () => {
 }
 `;
         expect(await rules(box, 'Debts.module.css')).toEqual([]);
+    });
+});
+
+describe('where a guard points', () => {
+    it('marks every colour of a multi-line value at its own place', async () => {
+        const code =
+            '.a {\n    background:\n        linear-gradient(rgb(0 0 0 / 0.1), #fff),\n        rgb(1 2 3);\n}\n';
+        const found = (await warnings(app, code)).filter(
+            ({rule}) => rule === 'glass/no-raw-colors',
+        );
+        expect(found.map(({line, column}) => `${line}:${column}`)).toEqual(['3:25', '3:43', '4:9']);
     });
 });
