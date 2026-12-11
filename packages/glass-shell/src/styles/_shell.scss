@@ -1691,6 +1691,12 @@ html:has(.dg-app-shell--mobile) {
     flex-direction: column;
     padding-bottom: 0;
     overflow: hidden;
+    scrollbar-gutter: auto;
+}
+
+.dg-app-shell.dg-app-shell--immersive .dg-app-shell__content > * {
+    flex: 1;
+    min-height: 0;
 }
 
 // The layer of floating app UI (`GlassManifest.overlay`): above the page and the dock, below the

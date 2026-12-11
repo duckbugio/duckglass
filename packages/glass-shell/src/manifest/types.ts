@@ -43,7 +43,9 @@ export type SectionDef<Id extends string = string> = {
     /**
      * Hook; the section's href when it depends on runtime state (the current organisation).
      * Wins over `path` wherever the shell links to the section: sidebar, drawer, dock, native
-     * tab, the home redirect at '/' and the error page's "Go home".
+     * tab, the home redirect at '/' and the error page's "Go home". It runs on every screen,
+     * standalone ones and the error page included, outside `inRouter`: it reads the app's own
+     * stores only. A route's `parent` takes the state from its own params.
      */
     usePath?: () => string;
     /** SVG + SF Symbol: one artwork on every surface. */
@@ -88,8 +90,9 @@ export type AccountSlot = {
     /**
      * Content of the app's own under the account card, in the desktop popup and the phone's
      * account sheet, above the `useMenu` items: what a flat list cannot hold (a switcher with
-     * pictures and drag sorting). `close` closes the popup; call it before opening a dialog,
-     * which would otherwise close it as an outside press.
+     * pictures and drag sorting). Mounted only while the popup is open, on every device; `close`
+     * closes it. A dialog it opens keeps its state outside this component (an app store), since
+     * the popup closes on the press that opens it and takes the component along.
      */
     menu?: ComponentType<{close: () => void}>;
 };
@@ -128,10 +131,13 @@ export type GlassManifest<SectionId extends string = string> = {
      */
     sidebarFooter?: ComponentType<{collapsed: boolean}>;
     /**
-     * Floating app UI over every signed-in screen (a call pill, a mini player): drawn above the
-     * page and the dock, below the drawer, sheets and dialogs, in a layer that lets presses
-     * through. It receives the content rect and the room the chrome takes, so it places itself
-     * without shell selectors or `position: fixed`; its own controls set `pointer-events: auto`.
+     * Floating app UI over every signed-in screen (a call pill, a mini player): a layer on the
+     * page that stays put while a Back swipe or the drawer moves the shell, above the web dock,
+     * below the drawer, sheets and dialogs; the native tab bar and header of an iPhone are system
+     * views above every web layer, so the component keeps inside `insets`. It receives the
+     * content rect and the room the chrome takes, so it places itself without shell selectors or
+     * `position: fixed`; the layer lets presses through, its controls set `pointer-events: auto`.
+     * Under a sheet or a settings layer it reads the covered page's location.
      */
     overlay?: ComponentType<OverlayProps>;
     /**

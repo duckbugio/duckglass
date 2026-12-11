@@ -12,8 +12,9 @@ export type GlassMatch = {
 /**
  * `shell`: the full chrome. `standalone`: no chrome at all (sign-in, a public page).
  * `immersive`: a screen that is one long surface of its own (a conversation thread): the header
- * and Back stay, the phone's dock goes, the page owns its scroll to the bottom edge (it
- * clears the safe area itself) and the phone keeps its scroll bars.
+ * and Back stay on every device, the phone's dock goes, and the page fills the content area and
+ * owns its scroll down to the bottom edge (it clears the safe area itself). Child routes inherit
+ * it.
  */
 export type GlassLayout = 'shell' | 'standalone' | 'immersive';
 

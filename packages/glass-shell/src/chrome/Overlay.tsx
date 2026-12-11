@@ -1,4 +1,5 @@
 import {type ComponentType, type RefObject, useLayoutEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 
 /** Room the chrome takes inside the content area: header, dock, safe areas. */
 export type OverlayInsets = {top: number; right: number; bottom: number; left: number};
@@ -58,12 +59,13 @@ export function OverlayHost({
             if (!frame) frame = requestAnimationFrame(measure);
         };
         measure();
-        const observer = new ResizeObserver(schedule);
-        observer.observe(area);
-        observer.observe(clear);
+        const observer =
+            typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+        observer?.observe(area);
+        observer?.observe(clear);
         window.addEventListener('resize', schedule);
         return () => {
-            observer.disconnect();
+            observer?.disconnect();
             window.removeEventListener('resize', schedule);
             if (frame) cancelAnimationFrame(frame);
         };
@@ -72,9 +74,13 @@ export function OverlayHost({
         <>
             {/* The chrome's clear area, in the shell's own metrics. */}
             <div ref={probe} className="dg-shell-overlay-probe" aria-hidden />
-            <div className="dg-shell-overlay">
-                {state ? <Overlay content={state.content} insets={state.insets} /> : null}
-            </div>
+            {/* On the body: it stays put while a Back swipe or the drawer moves the shell. */}
+            {createPortal(
+                <div className="dg-shell-overlay">
+                    {state ? <Overlay content={state.content} insets={state.insets} /> : null}
+                </div>,
+                document.body,
+            )}
         </>
     );
 }

@@ -75,6 +75,8 @@ export type GlassRootConfig = {
      * the router from outside.
      */
     inRouter?: ComponentType<{children: ReactNode}>;
+    /** Every render error of a route (the route error page shows it) and of the app's providers. */
+    onError?: (error: unknown) => void;
 };
 
 const ready = () => true;
@@ -290,9 +292,12 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
 }
 
 /** The root route's error page; "Go home" leads to the home section. */
-function GlassRouteError() {
+function GlassRouteError({onError}: {onError?: (error: unknown) => void}) {
     const error = useRouteError();
     const homeHref = useHomeHref();
+    useEffect(() => {
+        onError?.(error);
+    }, [error, onError]);
     return <RouteErrorPage error={error} homeHref={homeHref} />;
 }
 
@@ -331,7 +336,7 @@ export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => {
             ),
             errorElement: (
                 <GlassRoot config={shell}>
-                    <GlassRouteError />
+                    <GlassRouteError onError={config.onError} />
                 </GlassRoot>
             ),
             // `/` matches the shell, which opens the home section there.

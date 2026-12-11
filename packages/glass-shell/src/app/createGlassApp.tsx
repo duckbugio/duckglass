@@ -13,13 +13,7 @@ import {
     installMacTitlebarBehavior,
     syncMacWindowAppearance,
 } from '@duckbugio/glass-ui/platform';
-import {
-    type ComponentType,
-    type ErrorInfo,
-    type ReactNode,
-    StrictMode,
-    useLayoutEffect,
-} from 'react';
+import {type ComponentType, type ReactNode, StrictMode, useLayoutEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {RouterProvider, createBrowserRouter} from 'react-router';
 import {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './GlassLayout';
@@ -51,8 +45,6 @@ export type GlassAppOptions = Omit<GlassRootConfig, 'startup'> & {
     startup?: GlassStartup;
     /** Router base path. */
     basename?: string;
-    /** Every render error the app-wide boundary catches (an error reporter). */
-    onError?: (error: Error, info: ErrorInfo) => void;
 };
 
 export type GlassApp = {
@@ -127,7 +119,6 @@ export function createGlassApp({
     intl: intlOptions,
     providers: Providers = PassThrough,
     basename,
-    onError,
     ...config
 }: GlassAppOptions): GlassApp {
     applyAccent(theme);
@@ -144,7 +135,7 @@ export function createGlassApp({
                 <StrictMode>
                     <ThemeSync />
                     <ToasterProvider toaster={defaultToaster}>
-                        <ErrorBoundary onError={onError}>
+                        <ErrorBoundary onError={config.onError}>
                             <Providers>
                                 <RouterProvider router={router} />
                             </Providers>

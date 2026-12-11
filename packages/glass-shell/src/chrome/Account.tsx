@@ -137,7 +137,7 @@ const AccountMenu: FC<{
                     className="dg-shell-account-card__chevron"
                 />
             </a>
-            {Content ? (
+            {Content && open ? (
                 <>
                     <div className="dg-shell-profile-menu__divider" />
                     <div className="dg-shell-profile-menu__content">

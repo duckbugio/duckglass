@@ -1,3 +1,4 @@
+import {useScreen} from '../app/context';
 import {
     BackUnderlay,
     MobileHeaderProviders,
@@ -42,9 +43,10 @@ export function RouteBackUnderlay({href}: {href: string}) {
 
 function BackScreen({children}: {children: ReactNode}) {
     const slot = useActiveMobileHeaderSlot();
+    const immersive = useScreen().layout === 'immersive' ? ' dg-app-shell--immersive' : '';
     return (
         <div
-            className="dg-app-shell dg-app-shell--mobile dg-mobile-shell dg-route-back-screen"
+            className={`dg-app-shell dg-app-shell--mobile dg-mobile-shell dg-route-back-screen${immersive}`}
             style={
                 {
                     '--dg-mobile-header-slot-height': `${slot?.height ? slot.height + 10 : 0}px`,

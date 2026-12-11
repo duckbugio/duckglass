@@ -12,7 +12,7 @@ function useDesktopLead(): PageLead | null {
     const covered = useCoveredLocation();
     const {root, backHref, layout, title} = useScreen(covered ?? undefined);
     return useMemo(
-        () => (root || !backHref || layout !== 'shell' ? null : {backHref, title}),
+        () => (root || !backHref || layout === 'standalone' ? null : {backHref, title}),
         [root, backHref, layout, title],
     );
 }

@@ -53,11 +53,11 @@ and "a root shows Menu, a child shows Back".
 | `useVisible` | Hides the section's entries in sidebar, drawer and dock. **It does not guard the route**: the app redirects or renders its own "no access" state |
 | `dockSearch: false` | For a section with no `SearchField`: the phone keeps no search circle beside the tab bar |
 | `match` | Only when "pathname starts with `path`" is wrong |
-| `usePath` | A section under runtime state (`/orgs/:orgId/chats`): `path` is then the route pattern, which decides membership, and `usePath` gives the href every link uses (sidebar, dock, `/` redirect, "Go home"). A pattern `path` without `usePath` throws |
-| `account` | The avatar entry closing the first group; `path` is the account's settings hub; `useMenu` is the desktop sidebar popup (`MenuItem[]`); `menu` is a component of the app's own above those items, in the popup and the phone's account sheet, for what a flat list cannot hold (a switcher with pictures and drag sorting). It gets `close`: call it before opening a dialog |
+| `usePath` | A section under runtime state (`/orgs/:orgId/chats`): `path` is then the route pattern, which decides membership, and `usePath` gives the href every link uses (sidebar, dock, `/` redirect, "Go home"). It runs on every screen, the error page included, outside `inRouter`: read the app's stores only. Sections are matched in manifest order and a pattern covers everything below it, so a broader pattern (`/orgs/:orgId`) comes after the narrower ones (`/orgs/:orgId/chats`) or gets a `match`. Development builds throw on a pattern `path` without `usePath` |
+| `account` | The avatar entry closing the first group; `path` is the account's settings hub; `useMenu` is the desktop sidebar popup (`MenuItem[]`); `menu` is a component of the app's own above those items, in the popup and the phone's account sheet, for what a flat list cannot hold (a switcher with pictures and drag sorting). It is mounted only while the popup is open and gets `close`; a dialog it opens keeps its state in an app store, since the popup closes on the press that opens it |
 | `signedOut.usePending` | While truthy the shell keeps the URL and shows the loading fallback (session restore) |
 | `sidebarFooter` | A rare desktop extra (a plan line). Not a place for navigation |
-| `overlay` | Floating UI over every signed-in screen (a call pill, a mini player), above the page and the dock, below the drawer and sheets. It gets `content` (the content rect) and `insets` (what the header, dock and safe areas cover) and places itself from them: no shell selectors, no `position: fixed`. The layer lets presses through; the app's controls set `pointer-events: auto` |
+| `overlay` | Floating UI over every signed-in screen (a call pill, a mini player): it stays put while Back or the drawer moves the page, sits above the web dock and below the drawer and sheets. The iPhone's native tab bar and header are above every web layer, so it keeps inside `insets`. It gets `content` (the content rect) and `insets` (what the header, dock and safe areas cover) and places itself from them: no shell selectors, no `position: fixed`. The layer lets presses through; the app's controls set `pointer-events: auto` |
 | `app.useSubtitle` | A live part of the window and document title after the app's name (the current organisation) |
 
 `defineManifest` returns the manifest plus `manifest.route(handle)`, typed on the
@@ -86,7 +86,7 @@ export const routes: GlassRouteObject[] = [
 | `title(match)` | Default: the section title. A plain function |
 | `parent(match)` | Makes the route nested: Back and the edge swipe go there and reveal that screen underneath. No other file knows about Back |
 | `layout: 'standalone'` | No chrome: sign-in, a result page, an invitation |
-| `layout: 'immersive'` | A screen that is one surface of its own (a conversation thread): header and Back stay, the phone's dock goes, the page owns its scroll down to the bottom edge and clears the safe area itself, phone scroll bars show |
+| `layout: 'immersive'` | A screen that is one surface of its own (a conversation thread): header and Back stay on every device, the phone's dock goes, the page fills the content area and owns its scroll down to the bottom edge, clearing the safe area itself. Child routes inherit it |
 | `layer: 'settings'` | The route opens as a compact layer over the page that opened it (below) |
 | `sheets` | The sheets this route accepts |
 
@@ -184,7 +184,7 @@ or close leaves it. A cold link opens it over `parent`.
 - `providers` wrap the router from outside (data layer, auth). Providers that need the
   router (they navigate or read the location) go in `inRouter`, mounted inside it around
   every route.
-- `onError` receives every error the app-wide boundary catches (an error reporter).
+- `onError` receives every render error: a route's (the route error page shows it) and the providers' (an error reporter).
 - `signedOut` sends a signed-out visitor to `redirect(returnTo)`; the sign-in page is a
   `layout: 'standalone'` route that navigates to `returnTo` with `replace: true`.
 - `open` is the handler for modified clicks (the Tauri opener on a desktop shell).
