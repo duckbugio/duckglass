@@ -3,6 +3,7 @@ import {type FC, type MouseEvent as ReactMouseEvent, type ReactNode, useId} from
 import {Check, ChevronRight, type IconSource} from '../../lib/icons';
 import {Icon} from '../../core';
 import {FieldLabelContext} from '../../core/fieldLabel';
+import {isElement, isHTMLTag} from '../../lib/dom/guards';
 
 export type SettingsRowProps = {
     /** @default false */
@@ -82,6 +83,54 @@ const accessoryOf = ({
     return {right: mark, chevron: false};
 };
 
+// What takes a tap itself: a control, a link, or an element focusable by Tab.
+const INTERACTIVE = [
+    'a[href]',
+    'button',
+    'input',
+    'select',
+    'textarea',
+    'label',
+    '[contenteditable]',
+    '[tabindex]:not([tabindex="-1"])',
+    ...[
+        'button',
+        'link',
+        'switch',
+        'checkbox',
+        'radio',
+        'combobox',
+        'menuitem',
+        'option',
+        'slider',
+        'tab',
+        'textbox',
+    ].map((role) => `[role="${role}"]`),
+].join(', ');
+const FIELD =
+    'input:not([type="hidden"]):not([type="file"]), textarea, select, [role="switch"], [role="combobox"]';
+
+/**
+ * A tap on a row that holds a control reaches the control, as an iOS form row does: a field
+ * takes focus, a switch toggles. A tap on the control itself is left to it. The row is not a
+ * `<label>`: a label names a button inside it with the whole row text.
+ */
+const forwardRowTap = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const row = event.currentTarget;
+    const target = isElement(event.target) ? event.target : null;
+    // A click from a popup or dialog the accessory opened bubbles here through the portal.
+    if (!target || !row.contains(target)) return;
+    const control = target.closest(INTERACTIVE);
+    if (control && row.contains(control)) return;
+    const field = row.querySelector<HTMLElement>(`.dg-settings-row__accessory :is(${FIELD})`);
+    if (!field || field.matches(':disabled, [aria-disabled="true"]')) return;
+    const toggles =
+        field.getAttribute('role') === 'switch' ||
+        (isHTMLTag(field, 'input') && ['checkbox', 'radio'].includes(field.type));
+    if (toggles) field.click();
+    else field.focus();
+};
+
 /** Without an action or address the row only shows its value. */
 export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
@@ -122,9 +171,13 @@ export const SettingsRow: FC<SettingsRowProps> = ({
         );
     }
 
-    // A row with a control in it is that control's label: a tap anywhere on the row focuses the
-    // field or opens the choice, as an iOS form row does.
-    if (!interactive) return <label className={className}>{content}</label>;
+    if (!interactive)
+        return (
+            // A pointer convenience: the controls stay reachable and named on their own.
+            <div className={className} onClick={forwardRowTap}>
+                {content}
+            </div>
+        );
 
     return (
         <button

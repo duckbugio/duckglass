@@ -47,3 +47,7 @@ export {
 } from '../lib/motion/surfaceMotion';
 // Back and the title of a desktop screen below its section's root, drawn by the page's toolbar.
 export {type PageLead, PageLeadContext} from '../layout/pageLeadContext';
+// An app's own search control on the native glass (DuckBug's observability filter): the kit's
+// revision counter for the native field and the outside-tap dismissal of open overlays.
+export {createNativeSearchRevision} from '../page/SearchField/nativeSearchRevision';
+export {dismissNativeOutsideOverlays} from '../core/useOverlayLayer';

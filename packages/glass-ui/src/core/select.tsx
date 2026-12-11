@@ -13,6 +13,7 @@ import {
 import type {SelectProps} from './selectTypes';
 import {SelectChoiceControl} from './SelectChoiceControl';
 import {t} from '../intl';
+import {useFieldLabelId} from './fieldLabel';
 
 export {type SelectOption, renderFilterOptionContent} from './selectOptions';
 
@@ -23,15 +24,26 @@ type NativeSelectProps<T extends string> = Pick<
     allOptions: Array<SelectOption<T>>;
     id?: string;
     ariaLabel?: string;
+    ariaLabelledBy?: string;
     overlay: boolean;
     controlRef: Ref<HTMLSelectElement>;
     value: T[];
+};
+
+/** The select's own name; without one, the row it stands in names it, then its placeholder. */
+const useSelectName = (
+    props: Pick<SelectProps<string>, 'aria-label' | 'label' | 'placeholder'>,
+) => {
+    const rowLabel = useFieldLabelId();
+    const own = props['aria-label'] ?? (typeof props.label === 'string' ? props.label : undefined);
+    return {label: own ?? props.placeholder, labelledBy: own ? undefined : rowLabel};
 };
 
 const NativeSelect = <T extends string>({
     allOptions,
     id,
     ariaLabel,
+    ariaLabelledBy,
     disabled,
     loading,
     multiple,
@@ -56,7 +68,8 @@ const NativeSelect = <T extends string>({
             value={multiple ? value : (value[0] ?? '')}
             multiple={multiple}
             disabled={[disabled, loading].some(Boolean)}
-            aria-label={ariaLabel}
+            aria-label={ariaLabelledBy ? undefined : ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             onFocus={() => onOpenChange?.(true)}
             onBlur={() => onOpenChange?.(false)}
             onChange={(event) => {
@@ -135,6 +148,7 @@ function SelectValueControl<T extends string>({
     const selectRef = useRef<HTMLSelectElement>(null);
     const {value = [], disabled, loading, renderControl, onUpdate} = props;
     const unavailable = [disabled, loading].some(Boolean);
+    const name = useSelectName(props);
     return (
         <span className={renderControl ? 'dg-select__custom-control' : 'dg-select__control'}>
             {renderControl?.({
@@ -145,10 +159,8 @@ function SelectValueControl<T extends string>({
                 {...props}
                 controlRef={selectRef}
                 allOptions={options}
-                ariaLabel={
-                    props['aria-label'] ??
-                    (typeof props.label === 'string' ? props.label : props.placeholder)
-                }
+                ariaLabel={name.label}
+                ariaLabelledBy={name.labelledBy}
                 overlay={Boolean(renderControl)}
                 value={value}
             />

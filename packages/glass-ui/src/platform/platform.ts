@@ -8,7 +8,7 @@ import type {Platform} from './types';
 
 export function detectPlatform(): Platform {
     if (isTauriShell()) {
-        switch (import.meta.env.TAURI_ENV_PLATFORM) {
+        switch (import.meta.env?.TAURI_ENV_PLATFORM) {
             case 'darwin':
                 return 'macos';
             case 'windows':
@@ -31,7 +31,7 @@ export function detectPlatform(): Platform {
 }
 
 export function getTauriPlatformVersion(): string | undefined {
-    return import.meta.env.TAURI_ENV_PLATFORM_VERSION;
+    return import.meta.env?.TAURI_ENV_PLATFORM_VERSION;
 }
 
 export function isIPhone(): boolean {

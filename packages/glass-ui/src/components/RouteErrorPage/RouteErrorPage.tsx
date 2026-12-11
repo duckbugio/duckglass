@@ -114,7 +114,7 @@ export const RouteErrorPage = ({error, homeHref = '/'}: RouteErrorPageProps) => 
                         </Button>
                     </div>
 
-                    {import.meta.env.DEV ? (
+                    {import.meta.env?.DEV ? (
                         <RouteErrorDetails
                             showDetails={showDetails}
                             errorMessage={errorMessage ?? null}

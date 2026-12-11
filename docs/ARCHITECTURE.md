@@ -76,9 +76,9 @@ peers of the `/markdown` entry. Removed during extraction: Gravity packages, `ef
 
   ```toml
   [dependencies]
-  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.18" }
+  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.19" }
   [patch.crates-io]
-  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.18" }
+  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.19" }
   ```
 
 - Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the
@@ -127,7 +127,8 @@ Optional entries: `Markdown` + `CodeBlock` → `/markdown`; `MediaViewer` → `/
 `HeldKeyState`, `planCardStyles`, `AvatarEditor`, `SetupStepBlockHeader`,
 `AdminSection*`, `LazyLottieIcon`, `WorkspaceSidebarLottieIcon`, `WorkspacePreviewScene`,
 `icons/CookieIcon`, the pull-to-refresh mascot (the kit's indicator is a neutral
-spinner with a `indicator` slot), `OrganizationProjectFilter` and every entitlement or
+spinner: the app sets its own once through `PullRefreshIndicatorContext`, a list overrides it
+with `indicator`), `OrganizationProjectFilter` and every entitlement or
 organization concept. They import the kit like any feature.
 
 ### Internal dependencies that move with the kit
@@ -184,7 +185,7 @@ Where the kit differs from the plan above:
   `createNavigation`, `LayoutMediaProvider`, `FilterShortcutStoreContext` (a
   `UseSavedShortcuts` hook instead of react-query), `SettingsLayerContext` /
   `SettingsOpenerContext`, `HeaderTitleContext` / `SheetTitleContext`,
-  `MarkdownLinkResolverContext`, `AvatarImageProvider`; slots `TableSelection empty`,
+  `MarkdownLinkResolverContext`, `AvatarImageProvider`, `PullRefreshIndicatorContext`; slots `TableSelection empty`,
   `AppStartupBoundary pending|indicator|recoveryAction`, `RouteErrorPage error`,
   `ErrorBoundary onError`, `BackUnderlay onEnter`, `PullToRefresh indicator`;
   `useRailWidth(storageKey)`.
@@ -246,7 +247,9 @@ Changes after the review of step 2, and the deviations it asked to record:
   icon with no symbol still falls back to `plus`.
 - **Entries.** `@duckbugio/glass-ui/internal` holds the `Mobile*` contexts, providers, toolbar
   targets, `BackUnderlay`, `WindowTitlebar` and the overlay-stack and surface-motion
-  primitives. Only `glass-shell` imports it.
+  primitives. Only `glass-shell` imports it, with one exception: an app's own native search
+  control (DuckBug's observability filter) takes `createNativeSearchRevision` and
+  `dismissNativeOutsideOverlays` from it.
 
   `/page` exports the public names: `HeaderAction`, `useHeaderAction`, `HeaderLead`,
   `useHeaderLead`, `useHeaderSlot`, `HeaderToolbarAction`, `ToolbarScopeContext`,

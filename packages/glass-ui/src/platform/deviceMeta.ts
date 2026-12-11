@@ -66,6 +66,6 @@ export function buildDeviceMeta(): DeviceMeta {
         platform,
         deviceName: defaultDeviceName(platform, ua),
         osVersion: tauriOsVersion ?? osVersionFromUserAgent(platform, ua),
-        appVersion: import.meta.env.VITE_APP_VERSION,
+        appVersion: import.meta.env?.VITE_APP_VERSION,
     };
 }

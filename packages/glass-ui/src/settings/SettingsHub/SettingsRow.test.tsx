@@ -1,7 +1,8 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {compileString} from 'sass-embedded';
-import {describe, expect, it} from 'vitest';
+import {createPortal} from 'react-dom';
+import {describe, expect, it, vi} from 'vitest';
 import {Gear} from '../../lib/icons';
 import {SettingsGroup} from './SettingsGroup';
 import {SettingsRow} from './SettingsRow';
@@ -91,4 +92,105 @@ it('focuses the field on its row when the row is tapped anywhere', async () => {
     render(<SettingsRow left="New password" right={<input aria-label="New password" />} />);
     await userEvent.setup().click(screen.getByText('New password'));
     expect(screen.getByRole('textbox', {name: 'New password'})).toHaveFocus();
+});
+
+it('toggles the switch on its row when the row is tapped', async () => {
+    const {Switch} = await import('../../core/controls');
+    let checked = false;
+    render(
+        <SettingsRow
+            left="Live"
+            right={
+                <Switch
+                    checked={checked}
+                    onUpdate={(next) => {
+                        checked = next;
+                    }}
+                />
+            }
+        />,
+    );
+    await userEvent.setup().click(screen.getByText('Live'));
+    expect(checked).toBe(true);
+});
+
+it('keeps a button on the right named by its own text and leaves its tap to it', async () => {
+    let taps = 0;
+    render(
+        <SettingsRow
+            left="The assistant is not set up yet"
+            right={
+                <button
+                    type="button"
+                    onClick={() => {
+                        taps += 1;
+                    }}
+                >
+                    Set up
+                </button>
+            }
+        />,
+    );
+    const button = screen.getByRole('button', {name: 'Set up'});
+    await userEvent.setup().click(button);
+    expect(taps).toBe(1);
+});
+
+describe('SettingsRow with a control on the right', () => {
+    it('names a switch, a text field and a select by the row label', async () => {
+        const {Switch} = await import('../../core/controls');
+        const {TextInput} = await import('../../core/fields');
+        const {Select} = await import('../../core/select');
+        render(
+            <>
+                <SettingsRow left="Live" right={<Switch checked={false} />} />
+                <SettingsRow left="Server name" right={<TextInput value="" />} />
+                <SettingsRow
+                    left="Region"
+                    right={<Select options={[{value: 'eu', content: 'Europe'}]} value={['eu']} />}
+                />
+            </>,
+        );
+        expect(screen.getByRole('switch', {name: 'Live'})).toBeInTheDocument();
+        expect(screen.getByRole('textbox', {name: 'Server name'})).toBeInTheDocument();
+        expect(screen.getByRole('combobox', {name: 'Region'})).toBeInTheDocument();
+    });
+
+    it('toggles once on a tap on the switch itself and never when disabled', async () => {
+        const {Switch} = await import('../../core/controls');
+        const onUpdate = vi.fn();
+        const {rerender} = render(
+            <SettingsRow left="Live" right={<Switch checked={false} onUpdate={onUpdate} />} />,
+        );
+        const user = userEvent.setup();
+        await user.click(screen.getByRole('switch'));
+        expect(onUpdate).toHaveBeenCalledOnce();
+        rerender(
+            <SettingsRow
+                left="Live"
+                right={<Switch checked={false} disabled onUpdate={onUpdate} />}
+            />,
+        );
+        await user.click(screen.getByText('Live'));
+        expect(onUpdate).toHaveBeenCalledOnce();
+    });
+
+    it('ignores a click that bubbles from a portal the accessory opened', async () => {
+        const {Switch} = await import('../../core/controls');
+        const onUpdate = vi.fn();
+        const Popup = () => createPortal(<p>Popup text</p>, document.body);
+        render(
+            <SettingsRow
+                left="Live"
+                right={
+                    <>
+                        <Switch checked={false} onUpdate={onUpdate} />
+                        <Popup />
+                    </>
+                }
+            />,
+        );
+        await userEvent.setup().click(screen.getByText('Popup text'));
+        expect(onUpdate).not.toHaveBeenCalled();
+    });
 });

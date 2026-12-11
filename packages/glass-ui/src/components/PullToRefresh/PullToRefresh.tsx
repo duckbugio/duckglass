@@ -1,5 +1,5 @@
 import {isElement} from '../../lib/dom/guards';
-import {type ReactNode, type RefObject, useRef} from 'react';
+import {type ReactNode, type RefObject, createContext, useContext, useRef} from 'react';
 import {t} from '../../intl';
 import {useOptionalLayoutMedia} from '../../layout/layoutMediaContext';
 import {getCompactMediaQuery} from '../../layout/breakpoints';
@@ -34,11 +34,16 @@ const defaultIndicator: PullRefreshIndicator = ({refreshing}) => (
     />
 );
 
+/** The app's indicator for every pull-to-refresh that names none (an app's mascot, for one). */
+export const PullRefreshIndicatorContext = createContext<PullRefreshIndicator | null>(null);
+
 export const usePullToRefresh = <T extends HTMLElement = HTMLDivElement>(
     onRefresh?: RefreshList,
     existingRef?: RefObject<T | null>,
-    renderIndicator: PullRefreshIndicator = defaultIndicator,
+    indicatorOverride?: PullRefreshIndicator,
 ) => {
+    const appIndicator = useContext(PullRefreshIndicatorContext);
+    const renderIndicator = indicatorOverride ?? appIndicator ?? defaultIndicator;
     const fallbackRef = useRef<T>(null);
     const ref = existingRef ?? fallbackRef;
     const layout = useOptionalLayoutMedia();

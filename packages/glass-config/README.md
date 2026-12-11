@@ -152,8 +152,22 @@ custom properties and classes (`codemods/tokens.json`, the table of section 6 of
 architecture), public component names and import specifiers (`codemods/names.json`).
 
 ```sh
-npx glass-codemod [--tokens] [--classes] [--names] [--modules] [--dry] [--report] src
+npx glass-codemod [--tokens] [--classes] [--names] [--modules] [--dry] [--report] \
+    [--exclude=<path>]... src
 ```
+
+In scripts a class is renamed only where it is plainly a class: a name under the old kit's
+namespaces (`classes.namespaces` in `tokens.json`: `db-`, `app-ui-`) or with a BEM element or
+modifier, a dotted name in a selector call (`querySelector`, `closest`, `matches`), or any name
+in a class context: right after a class attribute (`className=`, `wrapperClassName=`, `class:`)
+or inside a still open class call (`cn(…)`, `clsx(…)`, `classList.add(…)`, `toHaveClass(…)`).
+Code inside `${…}` stays code; a quoted word in it takes the template's context. A literal with
+a `/` (a path, a URL, a MIME type) is left alone, and so is a plain word elsewhere
+(`'markdown'`, `'section-header'`, `'.markdown'` as an extension): `--report` lists those as
+`class (not renamed, check)` for review. Markdown
+keeps its class words. A file under an `--exclude` path, or one that says `glass-codemod-ignore`
+in a comment, is left as written: a name shared with the old kit by contract, such as the custom
+properties a sandbox for stored user content reads.
 
 With no map flag every map applies. `--report` lists each rename and marks names that two old
 names collapse into (an alias declaration `--x: var(--x)` left by such a merge is removed).

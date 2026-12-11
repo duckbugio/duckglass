@@ -3,7 +3,7 @@ import {act, createEvent, fireEvent, render, screen, waitFor} from '@testing-lib
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {t} from '../../intl';
 import {LayoutMediaProvider} from '../../layout/layoutMediaContext';
-import {PullToRefresh, usePullToRefresh} from './PullToRefresh';
+import {PullRefreshIndicatorContext, PullToRefresh, usePullToRefresh} from './PullToRefresh';
 import {hapticImpact} from '../../haptics/index';
 import {useOverlayLayer} from '../../core/useOverlayLayer';
 
@@ -157,6 +157,42 @@ describe('mobile list pull to refresh', () => {
         expect(screen.getByTestId('mascot')).toHaveAttribute('data-on', 'true');
         finishCycle(screen.getByTestId('mascot'));
         expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('draws the app-wide indicator for every list that names none', async () => {
+        const refresh = vi.fn().mockResolvedValue(undefined);
+        mobile(
+            <PullRefreshIndicatorContext
+                value={({refreshing}) => (
+                    <i data-testid="mascot" data-pull-refresh-cycle="" data-on={refreshing} />
+                )}
+            >
+                <PullList refresh={refresh} />
+            </PullRefreshIndicatorContext>,
+        );
+        const list = screen.getByTestId('list');
+        pullDown(list);
+        await act(async () => fireEvent.touchEnd(list));
+        expect(screen.getByTestId('mascot')).toHaveAttribute('data-on', 'true');
+    });
+
+    it("lets a list's own indicator win over the app-wide one", async () => {
+        const refresh = vi.fn().mockResolvedValue(undefined);
+        mobile(
+            <PullRefreshIndicatorContext value={() => <i data-testid="mascot" />}>
+                <PullToRefresh
+                    onRefresh={refresh}
+                    indicator={() => <i data-testid="own" data-pull-refresh-cycle="" />}
+                >
+                    Chats
+                </PullToRefresh>
+            </PullRefreshIndicatorContext>,
+        );
+        const list = screen.getByText('Chats');
+        pullDown(list);
+        await act(async () => fireEvent.touchEnd(list));
+        expect(screen.getByTestId('own')).toBeInTheDocument();
+        expect(screen.queryByTestId('mascot')).toBeNull();
     });
 
     it('dismisses without an animation when Reduce Motion is enabled during a refresh', async () => {

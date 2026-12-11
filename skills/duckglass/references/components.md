@@ -71,11 +71,11 @@ app that seems to need it has found a kit gap: ask.
 | A list of records | `RecordList items renderItem rowLink activeId footer` with `RecordItem title trailing` (root); loading `RecordListSkeleton`; next page `InfiniteListFooter` as `footer` | Own table or row grid; a row that opens a sheet without a link |
 | A table with columns, selection, bulk actions | `TableSelection` (`variant="records"`), `CardTable`, `useTableSelection` (root); loading `RecordTableSkeleton` | A hand-made table |
 | A list of cards (settings items, integrations) | `ItemCardTwoRows` with `leading`, `corner`, `MetaRow`/`MetaInline`/`MetaValue`, `EnabledIndicator` (root); loading `ItemCardTwoRowsSkeleton` | A `Label` "On/Off", a card with its own frame |
-| Grouped rows (settings, facts, action rows, short lists) | `SettingsGroup title hint` → `SettingsRow left right href destructive` (settings) | A `dl`, a local `__group` block |
+| Grouped rows (settings, facts, action rows, short lists) | `SettingsGroup title hint` → `SettingsRow left right href destructive` (settings). A control in `right` (switch, field, select, date) is named by the row's `left` with no prop, and a tap on the row reaches it; a button keeps its own text as its name | A `dl`, a local `__group` block |
 | A named block in a sheet | `SheetSection`, `SheetFact` (label, value; `stacked` for a long value) (root) | Per-feature fact rows, titled outline cards |
 | Raw key and value data | `SheetData` (root) | A JSON `<pre>`, a `<details>` |
 | Next page | `InfiniteListFooter count hasMore fetching loadMoreError loadMore` (root) | Own "load more" |
-| Pull to refresh | `ScrollArea onRefresh` (page) or `TableSelection onRefresh`; pages only | `PullToRefresh` inside a sheet |
+| Pull to refresh | `ScrollArea onRefresh` (page) or `TableSelection onRefresh`; pages only. The app's mascot goes in `PullRefreshIndicatorContext` once, at the root | `PullToRefresh` inside a sheet |
 | Summary counters that filter | `StatusCards` (root) | Hand-made counter tiles |
 | A summary of the list's money or share (one figure, a progress bar, short facts) | `SummaryCard` (root): `title`, `value`, `progress` (`start` and `end` caption the bar: the done part and the whole), `lines` (a line with `value` is a row below a hairline, its figure at the end: the overdue part) | A `Card` with `Text` inside and app padding |
 | A group of rows under a heading on a page | `RecordList title aside` (root): the group's name and its one figure | `Text as="h2"` above a list, a `Card` around rows |

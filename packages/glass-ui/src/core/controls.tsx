@@ -1,3 +1,4 @@
+import {useFieldLabelId} from './fieldLabel';
 import {
     type ChangeEvent,
     Children,
@@ -22,6 +23,16 @@ export type {
     TextAreaPropsAlias,
 } from './fields';
 
+/** A toggle without its own name or text takes the label of the row it stands in. */
+const useToggleLabel = (
+    props: Pick<InputHTMLAttributes<HTMLInputElement>, 'aria-label' | 'aria-labelledby'>,
+    text: ReactNode,
+) => {
+    const rowLabel = useFieldLabelId();
+    if (props['aria-labelledby'] !== undefined) return props['aria-labelledby'];
+    return props['aria-label'] !== undefined || text ? undefined : rowLabel;
+};
+
 type ToggleProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'onChange' | 'content'> & {
     size?: string;
     content?: ReactNode;
@@ -39,27 +50,31 @@ export const Checkbox = ({
     indeterminate,
     className,
     ...props
-}: ToggleProps) => (
-    <label
-        className={joinClassNames('dg-check', className)}
-        data-size={size}
-        data-disabled={props.disabled ? true : undefined}
-    >
-        <input
-            {...props}
-            type="checkbox"
-            ref={(input) => {
-                if (input) Object.assign(input, {indeterminate: Boolean(indeterminate)});
-            }}
-            onChange={(event) => {
-                onChange?.(event);
-                onUpdate?.(event.currentTarget.checked);
-            }}
-        />
-        <span className="dg-check__mark" aria-hidden="true" />
-        {(content ?? children) ? <span>{content ?? children}</span> : null}
-    </label>
-);
+}: ToggleProps) => {
+    const labelledBy = useToggleLabel(props, content ?? children);
+    return (
+        <label
+            className={joinClassNames('dg-check', className)}
+            data-size={size}
+            data-disabled={props.disabled ? true : undefined}
+        >
+            <input
+                {...props}
+                aria-labelledby={labelledBy}
+                type="checkbox"
+                ref={(input) => {
+                    if (input) Object.assign(input, {indeterminate: Boolean(indeterminate)});
+                }}
+                onChange={(event) => {
+                    onChange?.(event);
+                    onUpdate?.(event.currentTarget.checked);
+                }}
+            />
+            <span className="dg-check__mark" aria-hidden="true" />
+            {(content ?? children) ? <span>{content ?? children}</span> : null}
+        </label>
+    );
+};
 
 export const Switch = ({
     icon,
@@ -70,32 +85,36 @@ export const Switch = ({
     onChange,
     onUpdate,
     ...props
-}: ToggleProps & {icon?: ReactNode}) => (
-    <label
-        className={joinClassNames('dg-switch', className)}
-        data-size={size}
-        data-disabled={props.disabled ? true : undefined}
-    >
-        <input
-            {...props}
-            type="checkbox"
-            role="switch"
-            onChange={(event) => {
-                onChange?.(event);
-                onUpdate?.(event.currentTarget.checked);
-            }}
-        />
-        <span className="dg-switch__track" aria-hidden="true">
-            <span />
-        </span>
-        {icon ? (
-            <span className="dg-switch__icon" aria-hidden="true">
-                {icon}
+}: ToggleProps & {icon?: ReactNode}) => {
+    const labelledBy = useToggleLabel(props, content ?? children);
+    return (
+        <label
+            className={joinClassNames('dg-switch', className)}
+            data-size={size}
+            data-disabled={props.disabled ? true : undefined}
+        >
+            <input
+                {...props}
+                aria-labelledby={labelledBy}
+                type="checkbox"
+                role="switch"
+                onChange={(event) => {
+                    onChange?.(event);
+                    onUpdate?.(event.currentTarget.checked);
+                }}
+            />
+            <span className="dg-switch__track" aria-hidden="true">
+                <span />
             </span>
-        ) : null}
-        {(content ?? children) ? <span>{content ?? children}</span> : null}
-    </label>
-);
+            {icon ? (
+                <span className="dg-switch__icon" aria-hidden="true">
+                    {icon}
+                </span>
+            ) : null}
+            {(content ?? children) ? <span>{content ?? children}</span> : null}
+        </label>
+    );
+};
 
 /** Grouped settings rows: optional icon, label, control on the trailing edge, hint below. */
 export const SwitchGroup = ({

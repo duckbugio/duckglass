@@ -4,7 +4,11 @@
 // names.json (the single source, also quoted by docs/ARCHITECTURE.md sections 3 and 6).
 //
 //   node codemods/apply.mjs [--tokens] [--classes] [--names] [--modules] [--dry] [--report]
-//                           <file or directory>...
+//                           [--exclude=<path>]... <file or directory>...
+//
+// A file under an --exclude path, or one that says `glass-codemod-ignore` (in a comment), is left
+// as written: a name an app shares with the old kit by contract, such as the custom properties
+// of a sandbox that stored user content reads.
 //
 // With no map flag every map is applied. --dry writes nothing. --report prints every rename
 // seen and fails when two different old names become one new name, unless the duplicates are
@@ -49,6 +53,9 @@ export function loadMaps() {
     return {
         property: makeRenamer(tokens.properties),
         className: makeRenamer(tokens.classes),
+        // The old kit's own namespaces ('db-', 'app-ui-'): a name under one is a class wherever
+        // it stands. A prefix such as 'workspace-' or 'sheet-' is also an app's word.
+        classNamespaces: tokens.classes.namespaces ?? [],
         classPrefixes: [
             ...tokens.classes.prefixes.map(([from]) => from),
             ...Object.keys(tokens.classes.exact),
@@ -70,6 +77,53 @@ export function loadMaps() {
         },
     };
 }
+
+/** A class attribute right before the literal: `className=`, `wrapperClassName={`, `class:`. */
+const CLASS_ATTRIBUTE = /\b\w*[cC]lass(?:Name)?\s*[=:]\s*\{?\s*$/;
+/** A call that takes class names; the literal counts while the call is still open. */
+const CLASS_CALL =
+    /\b(?:cn|cx|clsx|classNames|classnames|toHaveClass|getElementsByClassName|classList\.\w+)\(/g;
+/** A call that takes a selector: a dotted name in its literal is a class. */
+const SELECTOR_CALL = /\b(?:querySelector(?:All)?|closest|matches)\(\s*$/;
+
+const stripStrings = (text) => text.replace(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g, '""');
+
+/**
+ * Whether the code before a literal makes it a class list.
+ * @param {string} before the code up to the literal
+ * @returns {boolean} whether the literal is a class list
+ */
+function inClassContext(before) {
+    if (CLASS_ATTRIBUTE.test(before)) return true;
+    const code = stripStrings(before.slice(-400));
+    let open = -1;
+    for (const match of code.matchAll(CLASS_CALL)) open = match.index + match[0].length;
+    if (open < 0) return false;
+    let depth = 1;
+    for (const char of code.slice(open)) {
+        if (char === '(') depth += 1;
+        else if (char === ')') depth -= 1;
+        if (depth === 0) return false;
+    }
+    return true;
+}
+
+/**
+ * Masks `${…}` of a template literal, so its code is not read as class names.
+ * @param {string} inner the literal's text between its quotes
+ * @returns {{masked: string, unmask: (text: string) => string}} the masked text and its inverse
+ */
+function maskInterpolations(inner) {
+    const parts = [];
+    const masked = inner.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, (part) => {
+        parts.push(part);
+        return `${parts.length - 1}`;
+    });
+    return {masked, unmask: (text) => text.replace(/(\d+)/g, (_, i) => parts[Number(i)])};
+}
+
+/** A file that says `glass-codemod-ignore` anywhere (in a comment) is left as written. */
+const IGNORE_MARKER = 'glass-codemod-ignore';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -116,9 +170,18 @@ export function rewrite(text, extension, maps, what, seen = () => {}) {
             `(?<![\\w$@%-])(?:${alternatives})(?:[\\w-]*)(?![\\w(])`,
             'g',
         );
-        const renameIn = (segment) =>
+        // A name under a namespace or with a BEM element or modifier is a class wherever it
+        // stands; a plain word ('markdown', 'section-header') only where the literal is a class.
+        const unmistakable = (name) =>
+            /__|--/.test(name) || maps.classNamespaces.some((ns) => name.startsWith(ns));
+        const renameIn = (segment, plainToo = true) =>
             segment.replace(classPattern, (name, offset, whole) => {
                 if (whole.slice(Math.max(0, offset - 2), offset) === '--') return name;
+                if (!plainToo && !unmistakable(name)) {
+                    const next = maps.className(name);
+                    if (next !== name) seen('class (not renamed, check)', name, next);
+                    return name;
+                }
                 const next = maps.className(name);
                 if (next !== name) seen('class', name, next);
                 return next;
@@ -127,15 +190,38 @@ export function rewrite(text, extension, maps, what, seen = () => {}) {
             // Selectors and quoted class names; never property names or Sass identifiers.
             out = out.replace(/\.(?=[a-z])[\w-]+/g, (match) => `.${renameIn(match.slice(1))}`);
             out = out.replace(/(['"])([^'"\n]*)\1/g, (m, q, inner) => `${q}${renameIn(inner)}${q}`);
-        } else {
-            // Only inside string and template literals. A literal that is one bare word
-            // ('markdown') is as likely a value as a class (an editor's content type): it is a
-            // class only right after `className=` / `className:`.
-            out = out.replace(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g, (m, q, inner, offset, whole) =>
-                /^[a-z]+$/.test(inner) &&
-                !/className\s*[=:]\s*\{?\s*$/.test(whole.slice(Math.max(0, offset - 40), offset))
-                    ? m
-                    : `${q}${renameIn(inner)}${q}`,
+        } else if (extension !== '.md') {
+            // Only inside string and template literals, and only where the literal is a class:
+            // prose, paths, query parameters and file names share words with class names.
+            out = out.replace(
+                /(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g,
+                (m, q, inner, offset, whole) => {
+                    // A path, a URL or a MIME type ('/me/filter-shortcuts', 'text/markdown').
+                    if (inner.includes('/')) return m;
+                    const before = whole.slice(Math.max(0, offset - 400), offset);
+                    const {masked, unmask} = maskInterpolations(inner);
+                    // A selector ('.sheet-group > .row'): a name after a dot, in a selector call;
+                    // elsewhere a dotted word may be a file name or an extension ('.markdown').
+                    if (/[.#[\]>]/.test(masked)) {
+                        const selector = SELECTOR_CALL.test(before);
+                        const renamed = masked.replace(
+                            /\.([a-z][\w-]*)/g,
+                            (all, name) => `.${renameIn(name, selector)}`,
+                        );
+                        return `${q}${unmask(renamed)}${q}`;
+                    }
+                    // Outside a class context a plain word is left as written and listed by --report.
+                    const context = inClassContext(before);
+                    // A quoted word inside `${…}` of a class template (`${on ? 'open' : ''}`).
+                    const unmaskClasses = (literal) =>
+                        unmask(literal).replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, (part) =>
+                            part.replace(
+                                /(['"])([^'"\n]*)\1/g,
+                                (all, quote, word) => `${quote}${renameIn(word, context)}${quote}`,
+                            ),
+                        );
+                    return `${q}${unmaskClasses(renameIn(masked, context))}${q}`;
+                },
             );
         }
     }
@@ -170,7 +256,7 @@ function* walk(target) {
 }
 
 const USAGE =
-    'usage: apply.mjs [--tokens] [--classes] [--names] [--modules] [--dry] [--report] <path>...';
+    'usage: apply.mjs [--tokens] [--classes] [--names] [--modules] [--dry] [--report] [--exclude=<path>]... <path>...';
 
 function selectedMaps(flags) {
     const all = !['--tokens', '--classes', '--names', '--modules'].some((f) => flags.has(f));
@@ -196,8 +282,15 @@ function printReport(renames) {
 }
 
 function main(argv) {
-    const flags = new Set(argv.filter((arg) => arg.startsWith('--')));
+    const excludes = argv
+        .filter((arg) => arg.startsWith('--exclude='))
+        .map((arg) => path.resolve(arg.slice('--exclude='.length)));
+    const flags = new Set(
+        argv.filter((arg) => arg.startsWith('--') && !arg.startsWith('--exclude=')),
+    );
     const targets = argv.filter((arg) => !arg.startsWith('--'));
+    const excluded = (file) =>
+        excludes.some((root) => file === root || file.startsWith(`${root}${path.sep}`));
     if (targets.length === 0) {
         console.error(USAGE);
         return 2;
@@ -217,8 +310,9 @@ function main(argv) {
     for (const target of targets) {
         for (const file of walk(target)) {
             const extension = path.extname(file);
-            if (!TEXT_EXTENSIONS.has(extension)) continue;
+            if (!TEXT_EXTENSIONS.has(extension) || excluded(path.resolve(file))) continue;
             const text = fs.readFileSync(file, 'utf8');
+            if (text.includes(IGNORE_MARKER)) continue;
             const next = rewrite(text, extension, maps, what, seen);
             if (next === text) continue;
             changed += 1;

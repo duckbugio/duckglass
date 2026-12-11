@@ -1,3 +1,4 @@
+import {useFieldLabelId} from './fieldLabel';
 import {
     type ChangeEvent,
     type InputHTMLAttributes,
@@ -35,25 +36,29 @@ function clearInput(input: HTMLInputElement | null) {
     input.focus();
 }
 
-function inputAccessibility(
+function useInputAccessibility(
     props: Pick<
         InputHTMLAttributes<HTMLInputElement>,
         'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'
     >,
     label: ReactNode,
     error: ReactNode,
-    fieldId: string,
 ) {
-    return {
+    const fieldId = useId();
+    // Without a label of its own, the row the field stands in (a `SettingsRow`) names it.
+    const rowLabel = useFieldLabelId();
+    const fallbackName = label ? fieldId : rowLabel;
+    const accessibility = {
         'aria-labelledby':
             props['aria-labelledby'] ??
-            (label && props['aria-label'] === undefined ? fieldId : undefined),
+            (props['aria-label'] === undefined ? fallbackName : undefined),
         'aria-describedby':
             [props['aria-describedby'], error ? `${fieldId}-error` : undefined]
                 .filter(Boolean)
                 .join(' ') || undefined,
         'aria-invalid': props['aria-invalid'] ?? (error ? true : undefined),
     };
+    return {fieldId, accessibility};
 }
 
 export const TextInput = ({
@@ -74,7 +79,7 @@ export const TextInput = ({
     error,
     ...props
 }: TextInputProps) => {
-    const fieldId = useId();
+    const field = useInputAccessibility({...controlProps, ...props}, label, error);
     const Field = label ? 'label' : 'div';
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? '');
@@ -92,7 +97,7 @@ export const TextInput = ({
             data-disabled={disabled ? true : undefined}
         >
             {label ? (
-                <span className="dg-field__label" id={fieldId}>
+                <span className="dg-field__label" id={field.fieldId}>
                     {label}
                 </span>
             ) : null}
@@ -101,7 +106,7 @@ export const TextInput = ({
                 <input
                     {...controlProps}
                     {...props}
-                    {...inputAccessibility({...controlProps, ...props}, label, error, fieldId)}
+                    {...field.accessibility}
                     ref={(input) => {
                         inputRef.current = input;
                         if (typeof controlRef === 'function') controlRef(input);
@@ -131,7 +136,7 @@ export const TextInput = ({
                 {endContent ? <span className="dg-field__end">{endContent}</span> : null}
             </span>
             {error ? (
-                <span className="dg-field__error" id={`${fieldId}-error`} role="alert">
+                <span className="dg-field__error" id={`${field.fieldId}-error`} role="alert">
                     {error}
                 </span>
             ) : null}
@@ -163,11 +168,11 @@ export const TextArea = ({
     rows,
     ...props
 }: TextAreaProps) => {
-    const fieldId = useId();
+    const {fieldId, accessibility} = useInputAccessibility(props, label, undefined);
     const control = (
         <textarea
             {...props}
-            {...inputAccessibility(props, label, undefined, fieldId)}
+            {...accessibility}
             ref={controlRef}
             rows={rows ?? minRows}
             className={joinClassNames('dg-textarea', className)}
