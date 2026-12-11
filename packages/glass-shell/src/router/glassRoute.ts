@@ -19,10 +19,13 @@ export type GlassMatch = {
 export type GlassLayout = 'shell' | 'standalone' | 'immersive';
 
 /**
- * A layer the route renders in instead of replacing the page: `settings` shows the route in a
- * compact sheet over the page that opened it (a `SettingsButton`), which keeps its chrome.
+ * A layer the route renders in instead of replacing the page, which stays mounted under it and
+ * keeps its chrome: `settings` shows the route in a compact sheet over the page that opened it
+ * (a `SettingsButton`); `detail` in a full sheet over a list that opened one of its records
+ * (`SettingsOpenerContext`), the page owning its scroll and setting the header
+ * (`LayerHeaderContext`).
  */
-export type GlassRouteLayer = 'settings';
+export type GlassRouteLayer = 'settings' | 'detail';
 
 export type GlassRouteHandle<SectionId extends string = string> = {
     /**

@@ -9,6 +9,9 @@ import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
 import {
     DetailSheet,
     HeaderTitleContext,
+    LayerCloseContext,
+    type LayerHeader,
+    LayerHeaderContext,
     type OpenSettings,
     SettingsBackgroundContext,
     SettingsLayerContext,
@@ -17,6 +20,7 @@ import {
 import {
     type ReactNode,
     Suspense,
+    createContext,
     useCallback,
     useContext,
     useEffect,
@@ -33,6 +37,7 @@ import {
 } from 'react-router';
 import {matchGlassRoute, resolveScreen} from '../manifest/screen';
 import type {GlassManifest} from '../manifest/types';
+import type {GlassRouteLayer} from './glassRoute';
 import {SheetNavigationContext} from './sheetNavigation';
 
 /** History state key of an entry shown as a settings layer over another page. */
@@ -67,19 +72,24 @@ export const readSettingsEntry = (location: Pick<Location, 'state'>): SettingsEn
     return isEntry(entry) ? entry : null;
 };
 
-/** Whether a location is a settings-layer route (`glassRoute({layer: 'settings'})`). */
+/** The layer a location's route opens in (`glassRoute({layer})`), if any. */
+export const layerOf = (
+    routes: RouteObject[],
+    location: Partial<Pick<Location, 'pathname' | 'search'>> | string,
+): GlassRouteLayer | undefined => {
+    const {handle, match} = matchGlassRoute(routes, location);
+    return typeof handle?.layer === 'function' ? handle.layer(match) : handle?.layer;
+};
+
+/** Whether a location is a layer route (`glassRoute({layer: 'settings' | 'detail'})`). */
 export const isLayerRoute = (
     routes: RouteObject[],
     location: Partial<Pick<Location, 'pathname' | 'search'>> | string,
-) => {
-    const {handle, match} = matchGlassRoute(routes, location);
-    const layer = typeof handle?.layer === 'function' ? handle.layer(match) : handle?.layer;
-    return layer === 'settings';
-};
+) => layerOf(routes, location) !== undefined;
 
 /**
- * The layer entry of a location: only a settings-layer route is shown as a layer; history
- * state on any other entry (a stale or foreign one) is ignored.
+ * The layer entry of a location: only a layer route is shown as a layer; history state on any
+ * other entry (a stale or foreign one) is ignored.
  */
 export const layerEntryOf = (routes: RouteObject[], location: Location): SettingsEntry | null =>
     isLayerRoute(routes, location) ? readSettingsEntry(location) : null;
@@ -103,20 +113,20 @@ export const settingsLayerNavigationOptions = (
         ? {...options, replace: true, state: withSettingsEntry(options?.state, entry)}
         : options;
 
+type LayerNavigation = (href: string, options?: NavigateOptions) => NavigateOptions | undefined;
+
+const LayerNavigationContext = createContext<LayerNavigation | null>(null);
+
+const unchanged: LayerNavigation = (_href, options) => options;
+
 /**
- * For an app's own React Router navigation inside a settings layer (`setSearchParams` on a tab,
- * a link to the layer's next step): the options that keep it in the layer. Outside one they are
- * returned unchanged. The kit's own navigation (`useNavigation`) needs none of this.
+ * For an app's own React Router navigation (`setSearchParams` on a tab, a link): the options for
+ * going to `href`. Inside a layer, to another layer route, they keep it in the layer; anywhere
+ * else, and outside a layer, they are returned unchanged. The kit's own navigation
+ * (`useNavigation`) needs none of this.
  */
-export function useSettingsLayerNavigation() {
-    const {state} = useLocation();
-    return useCallback(
-        (options?: NavigateOptions): NavigateOptions | undefined => {
-            const entry = readSettingsEntry({state});
-            return entry ? settingsLayerNavigationOptions(entry, true, options) : options;
-        },
-        [state],
-    );
+export function useSettingsLayerNavigation(): LayerNavigation {
+    return useContext(LayerNavigationContext) ?? unchanged;
 }
 
 const place = ({pathname, search, hash, state}: Location): Place => ({
@@ -163,9 +173,11 @@ function SettingsNavigation({
         [parent, transform],
     );
     return (
-        <SheetNavigationContext value={composed}>
-            <NavigationProvider value={navigation}>{children}</NavigationProvider>
-        </SheetNavigationContext>
+        <LayerNavigationContext value={transform}>
+            <SheetNavigationContext value={composed}>
+                <NavigationProvider value={navigation}>{children}</NavigationProvider>
+            </SheetNavigationContext>
+        </LayerNavigationContext>
     );
 }
 
@@ -202,19 +214,29 @@ function useLayerEntry(manifest: GlassManifest, routes: RouteObject[], location:
     const layer = isLayerRoute(routes, location);
     const stamped = layer ? readSettingsEntry(location) : null;
     const [remembered, setRemembered] = useState<SettingsEntry | null>(null);
+    const parent = useMemo(() => {
+        if (!layer || stamped) return null;
+        const {backHref} = resolveScreen(manifest, routes, location);
+        return backHref ? parsePath(backHref) : null;
+    }, [layer, stamped, manifest, routes, location]);
+    // A plain link inside the open layer keeps it; a layer route of another page (a push or a
+    // universal link while one is open) opens over its own page instead.
+    const kept =
+        remembered && (!parent || parent.pathname === remembered.background.pathname)
+            ? remembered
+            : null;
     const cold = useMemo(() => {
-        if (!layer || stamped || remembered) return null;
+        if (!layer || stamped || kept || !parent) return null;
+        const {pathname = '/', search = '', hash = ''} = parent;
         const screen = resolveScreen(manifest, routes, location);
-        if (!screen.backHref) return null;
-        const {pathname = '/', search = '', hash = ''} = parsePath(screen.backHref);
         return {
             background: {pathname, search, hash, state: null},
             label: screen.title,
             replaceOnClose: true,
             root: hrefOf(location),
         } satisfies SettingsEntry;
-    }, [layer, stamped, remembered, manifest, routes, location]);
-    const entry = stamped ?? (layer ? (remembered ?? cold) : null);
+    }, [layer, stamped, kept, parent, manifest, routes, location]);
+    const entry = stamped ?? (layer ? (kept ?? cold) : null);
     useEffect(() => {
         setRemembered(entry);
         // Re-stamp an entry that lost its state, so Back and a reload keep the layer.
@@ -227,10 +249,81 @@ function useLayerEntry(manifest: GlassManifest, routes: RouteObject[], location:
     return entry;
 }
 
+type Shown = {entry: SettingsEntry; location: Location};
+
 /**
- * The app's routes, with settings opened as a layer: a `SettingsButton` (through
- * `SettingsOpenerContext`) shows a settings-layer route in a sheet over the current page, which
- * stays mounted and keeps its chrome. A button whose href is not a layer route navigates.
+ * The layer's sheet: compact for settings (with nested steps), full for a detail record. The
+ * shown page may set its header (`LayerHeaderContext`) and close it (`LayerCloseContext`).
+ */
+function LayerSheet({
+    manifest,
+    routes,
+    shown,
+    open,
+    isLayer,
+    close,
+    back,
+    onExited,
+    fallback,
+}: {
+    manifest: GlassManifest;
+    routes: RouteObject[];
+    shown: Shown;
+    open: boolean;
+    isLayer: (href: string) => boolean;
+    close: () => void;
+    back: () => void;
+    onExited: () => void;
+    fallback: ReactNode;
+}) {
+    const detail = layerOf(routes, shown.location) === 'detail';
+    // A detail layer moves from record to record in place; a settings layer has nested steps.
+    const step = useNestedStep(manifest, routes, detail ? null : shown);
+    // The header the shown page sets; another page starts from its route's title.
+    const href = hrefOf(shown.location);
+    const [header, setHeader] = useState<{href: string; value: LayerHeader} | null>(null);
+    const setLayerHeader = useCallback(
+        (value: LayerHeader | null) => setHeader(value ? {href, value} : null),
+        [href],
+    );
+    const own = header?.href === href ? header.value : null;
+    const title = own?.title ?? step ?? shown.entry.label;
+    return (
+        <SettingsNavigation entry={shown.entry} isLayer={isLayer}>
+            <MobileHeaderProviders>
+                <SettingsLayerContext value={{label: title}}>
+                    <HeaderTitleContext value={title}>
+                        <LayerCloseContext value={close}>
+                            <LayerHeaderContext value={setLayerHeader}>
+                                <DetailSheet
+                                    open={open}
+                                    size={detail ? undefined : 'compact'}
+                                    scroll={!detail}
+                                    title={title}
+                                    subtitle={own?.subtitle}
+                                    headerActions={own?.actions}
+                                    backButton={step !== null}
+                                    onBack={step === null ? undefined : back}
+                                    onClose={close}
+                                    onExited={onExited}
+                                >
+                                    <Suspense fallback={fallback}>
+                                        <LayerRoutes routes={routes} location={shown.location} />
+                                    </Suspense>
+                                </DetailSheet>
+                            </LayerHeaderContext>
+                        </LayerCloseContext>
+                    </HeaderTitleContext>
+                </SettingsLayerContext>
+            </MobileHeaderProviders>
+        </SettingsNavigation>
+    );
+}
+
+/**
+ * The app's routes, with settings and records opened as layers: a `SettingsButton` (through
+ * `SettingsOpenerContext`) shows a layer route in a sheet over the current page, which stays
+ * mounted and keeps its chrome. A button whose href is not a layer route navigates.
  */
 export function SettingsRoutes({
     manifest,
@@ -245,7 +338,7 @@ export function SettingsRoutes({
     const navigate = useNavigate();
     const entry = useLayerEntry(manifest, routes, location);
     // The layer keeps its last route while it slides away.
-    const [leaving, setLeaving] = useState<{entry: SettingsEntry; location: Location} | null>(null);
+    const [leaving, setLeaving] = useState<Shown | null>(null);
     useEffect(() => {
         if (entry) setLeaving({entry, location});
     }, [entry, location]);
@@ -277,37 +370,26 @@ export function SettingsRoutes({
             navigate(hrefOf(entry.background), {replace: true, state: entry.background.state});
         else navigate(-1);
     }, [entry, navigate]);
-    const primary = useRoutes(routes, entry ? entry.background : location);
-    const step = useNestedStep(manifest, routes, shown);
     const back = useCallback(() => {
         if (!entry?.root) return;
         navigate(entry.root, {replace: true, state: withSettingsEntry(null, entry)});
     }, [entry, navigate]);
+    const primary = useRoutes(routes, entry ? entry.background : location);
     return (
         <SettingsOpenerContext value={open}>
             <SettingsBackgroundContext value={Boolean(entry)}>{primary}</SettingsBackgroundContext>
             {shown ? (
-                <SettingsNavigation entry={shown.entry} isLayer={isLayer}>
-                    <MobileHeaderProviders>
-                        <SettingsLayerContext value={{label: step ?? shown.entry.label}}>
-                            <HeaderTitleContext value={step ?? shown.entry.label}>
-                                <DetailSheet
-                                    open={Boolean(entry)}
-                                    size="compact"
-                                    title={step ?? shown.entry.label}
-                                    backButton={step !== null}
-                                    onBack={step === null ? undefined : back}
-                                    onClose={close}
-                                    onExited={() => setLeaving(null)}
-                                >
-                                    <Suspense fallback={fallback}>
-                                        <LayerRoutes routes={routes} location={shown.location} />
-                                    </Suspense>
-                                </DetailSheet>
-                            </HeaderTitleContext>
-                        </SettingsLayerContext>
-                    </MobileHeaderProviders>
-                </SettingsNavigation>
+                <LayerSheet
+                    manifest={manifest}
+                    routes={routes}
+                    shown={shown}
+                    open={Boolean(entry)}
+                    isLayer={isLayer}
+                    close={close}
+                    back={back}
+                    onExited={() => setLeaving(null)}
+                    fallback={fallback}
+                />
             ) : null}
         </SettingsOpenerContext>
     );

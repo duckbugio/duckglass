@@ -146,7 +146,11 @@ export function createGlassApp({
             const container = typeof target === 'string' ? document.querySelector(target) : target;
             if (!container) throw new Error(`createGlassApp: no element matches ${String(target)}`);
             await language;
-            createRoot(container).render(
+            // React's recoverable errors (a hydration or render retry that succeeded) reach the
+            // same reporter as the failures.
+            createRoot(container, {
+                onRecoverableError: (error) => config.onError?.(error),
+            }).render(
                 <StrictMode>
                     <ThemeSync />
                     <ToasterProvider toaster={defaultToaster}>

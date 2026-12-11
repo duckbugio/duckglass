@@ -1,8 +1,14 @@
-import {fireEvent, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {useNavigation} from '@duckbugio/glass-ui';
-import {useSearchParams} from 'react-router';
-import {SettingsBackgroundContext, SettingsButton} from '@duckbugio/glass-ui/page';
-import {useContext} from 'react';
+import {
+    LayerCloseContext,
+    LayerHeaderContext,
+    SettingsBackgroundContext,
+    SettingsButton,
+    SettingsOpenerContext,
+} from '@duckbugio/glass-ui/page';
+import {useContext, useEffect} from 'react';
+import {useParams, useSearchParams} from 'react-router';
 import {afterEach, expect, it} from 'vitest';
 import {type GlassRouteObject, glassRoute, useSettingsLayerNavigation, useSheet} from '../src';
 import {readSettingsEntry, withSettingsEntry} from '../src/router/settingsLayer';
@@ -15,10 +21,19 @@ afterEach(resetData);
 
 const Gear = () => null;
 
+let boardMounts = 0;
+
 function Board() {
+    const open = useContext(SettingsOpenerContext);
+    useEffect(() => {
+        boardMounts += 1;
+    }, []);
     return (
         <div>
             <p>Board page</p>
+            <button type="button" onClick={() => open?.('/board/cards/7', 'Card')}>
+                Card 7
+            </button>
             <SettingsButton label="Board settings" icon={Gear} href="/board/settings/columns" />
             <SettingsButton
                 label="Board help"
@@ -71,9 +86,39 @@ function Notes() {
             <SettingsButton label="Notes settings" icon={Gear} href="/notes?tab=settings" />
             <button
                 type="button"
-                onClick={() => setParams({tab: 'settings', pane: 'advanced'}, layerNavigation())}
+                onClick={() =>
+                    setParams(
+                        {tab: 'settings', pane: 'advanced'},
+                        layerNavigation('/notes?tab=settings&pane=advanced'),
+                    )
+                }
             >
                 Advanced
+            </button>
+            <button
+                type="button"
+                onClick={() => setParams({tab: 'list'}, layerNavigation('/notes?tab=list'))}
+            >
+                Back to list
+            </button>
+        </div>
+    );
+}
+
+/** A record shown in a detail layer: it names the layer once loaded and can close it. */
+function Card() {
+    const {id} = useParams();
+    const setHeader = useContext(LayerHeaderContext);
+    const close = useContext(LayerCloseContext);
+    useEffect(() => {
+        setHeader?.({title: `Card ${id}`, subtitle: 'In progress'});
+        return () => setHeader?.(null);
+    }, [id, setHeader]);
+    return (
+        <div>
+            <p>Card body {id}</p>
+            <button type="button" onClick={() => close?.()}>
+                Archive
             </button>
         </div>
     );
@@ -98,6 +143,11 @@ const routes: GlassRouteObject[] = [
     },
     {path: 'board', element: <Board />, handle: glassRoute({section: 'invoices'})},
     {path: 'board/help', element: <p>Help page</p>, handle: glassRoute({section: 'invoices'})},
+    {
+        path: 'board/cards/:id',
+        element: <Card />,
+        handle: glassRoute({section: 'invoices', layer: 'detail', parent: () => '/board'}),
+    },
     {path: 'board/settings/columns', element: <BoardSettings section="columns" />, handle: layer},
     {path: 'board/settings/labels', element: <BoardSettings section="labels" />, handle: layer},
 ];
@@ -271,4 +321,49 @@ it('opens a cold link to a tab layer over the page its parent names', async () =
     fireEvent.click(screen.getByRole('button', {name: 'Close', hidden: true}));
     await waitFor(() => expect(router.state.location.search).toBe('?tab=list'));
     expect(router.state.historyAction).toBe('REPLACE');
+});
+
+it('leaves a tab layer with a plain push when its own navigation goes outside the layer', async () => {
+    const {router} = renderApp('/notes?tab=list', {routes});
+    fireEvent.click(await screen.findByLabelText('Notes settings'));
+    expect(await screen.findByText('Notes tab settings')).toBeInTheDocument();
+    const buttons = screen.getAllByRole('button', {name: 'Back to list', hidden: true});
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=list'));
+    expect(router.state.historyAction).toBe('PUSH');
+    expect(readSettingsEntry(router.state.location)).toBeNull();
+});
+
+it('opens a layer route of another page over that page, not over the open layer', async () => {
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByLabelText('Board settings'));
+    expect(await screen.findByText('Settings section columns')).toBeInTheDocument();
+    await act(() => router.navigate('/notes?tab=settings'));
+    await waitFor(() =>
+        expect(readSettingsEntry(router.state.location)?.background).toMatchObject({
+            pathname: '/notes',
+            search: '?tab=list',
+        }),
+    );
+    expect(await screen.findByText('Notes tab list (covered)')).toBeInTheDocument();
+});
+
+it('shows a record in a detail layer over its list, which stays mounted', async () => {
+    boardMounts = 0;
+    const {router} = renderApp('/board', {routes});
+    fireEvent.click(await screen.findByRole('button', {name: 'Card 7'}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/board/cards/7'));
+    expect(await screen.findByRole('dialog', {name: 'Card 7', hidden: true})).toBeInTheDocument();
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(screen.getByText('Board page')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Archive', hidden: true}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/board'));
+    expect(boardMounts).toBe(1);
+});
+
+it('opens a cold link to a detail record over the list its parent names', async () => {
+    const {router} = renderApp('/board/cards/9', {routes});
+    expect(await screen.findByText('Card body 9')).toBeInTheDocument();
+    expect(await screen.findByText('Board page')).toBeInTheDocument();
+    expect(readSettingsEntry(router.state.location)?.background.pathname).toBe('/board');
 });

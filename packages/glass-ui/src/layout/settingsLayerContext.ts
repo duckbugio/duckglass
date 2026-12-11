@@ -1,4 +1,4 @@
-import {createContext} from 'react';
+import {type ReactNode, createContext} from 'react';
 import type {NavigateOptions} from '../navigation/NavigationContext';
 
 /**
@@ -22,3 +22,18 @@ export const SettingsOpenerContext = createContext<OpenSettings | null>(null);
  * live URL, so it must not write the URL (sync its query, redirect) until the layer closes.
  */
 export const SettingsBackgroundContext = createContext(false);
+
+/** What the page shown in a layer puts in the layer's header line. */
+export type LayerHeader = {title?: string; subtitle?: ReactNode; actions?: ReactNode};
+
+/**
+ * Inside a layer (`glassRoute({layer})`): sets the layer's header from the page it shows (a
+ * record names the layer and puts its "…" there once it has loaded); `null` restores the
+ * route's title. Null outside a layer, where the page draws its own header.
+ */
+export const LayerHeaderContext = createContext<((header: LayerHeader | null) => void) | null>(
+    null,
+);
+
+/** Inside a layer: closes it (after a delete, say), as its close button does. */
+export const LayerCloseContext = createContext<(() => void) | null>(null);

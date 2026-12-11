@@ -11,7 +11,7 @@ export {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './app/
 export {SHELL_CANVAS_CLASS, canvasColors} from './app/canvas';
 export {TONES, toneProperties} from './app/tones';
 export {type DefinedManifest, defineManifest} from './manifest/define';
-export {useManifest, useScreen} from './app/context';
+export {useCoveredLocation, useManifest, useScreen} from './app/context';
 export type {
     AccountSlot,
     GlassManifest,

@@ -75,7 +75,10 @@ export type GlassRootConfig = {
      * the router from outside.
      */
     inRouter?: ComponentType<{children: ReactNode}>;
-    /** Every render error of a route (the route error page shows it) and of the app's providers. */
+    /**
+     * Every render error of a route (the route error page shows it) and of the app's providers,
+     * and React's recoverable errors.
+     */
     onError?: (error: unknown) => void;
 };
 
@@ -276,7 +279,13 @@ function GlassLayout({routes, startup}: {routes: RouteObject[]; startup?: GlassS
     const sessionPending = useSessionPending();
     const homeHref = useHomeHref();
 
-    if (screen.layout === 'standalone') return <Outlet />;
+    // A standalone page's chunk loads under the same indicator as the shell's routes.
+    if (screen.layout === 'standalone')
+        return (
+            <Suspense fallback={<RouteLoadingFallback indicator={startup?.indicator} />}>
+                <Outlet />
+            </Suspense>
+        );
     if (sessionPending)
         return sessionPending === true ? (
             <RouteLoadingFallback indicator={startup?.indicator} />

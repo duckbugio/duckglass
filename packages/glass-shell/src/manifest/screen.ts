@@ -57,6 +57,19 @@ const placeOf = (location: Partial<Place> | string): Place => {
  * `section`, `layout` and `layer` fall back to the nearest ancestor's; `sheets` collect every
  * ancestor's. `title` and `parent` are the deepest route's alone.
  */
+/** The deepest layer a match has: a route whose `layer` gives none for it falls back to its ancestors'. */
+function mergeLayers(handles: GlassRouteHandle[]): GlassRouteHandle['layer'] {
+    const layers = handles.flatMap(({layer}) => (layer === undefined ? [] : [layer]));
+    if (layers.every((layer) => typeof layer !== 'function')) return layers.at(-1);
+    return (match) => {
+        for (const layer of layers.toReversed()) {
+            const value = typeof layer === 'function' ? layer(match) : layer;
+            if (value !== undefined) return value;
+        }
+        return undefined;
+    };
+}
+
 function mergeHandles(handles: GlassRouteHandle[]): GlassRouteHandle {
     const own = handles.at(-1) as GlassRouteHandle;
     const sheets = handles.flatMap((handle) => handle.sheets ?? []);
@@ -64,7 +77,7 @@ function mergeHandles(handles: GlassRouteHandle[]): GlassRouteHandle {
         ...own,
         section: handles.findLast((handle) => handle.section !== undefined)?.section,
         layout: handles.findLast((handle) => handle.layout !== undefined)?.layout,
-        layer: handles.findLast((handle) => handle.layer !== undefined)?.layer,
+        layer: mergeLayers(handles),
         ...(sheets.length ? {sheets} : {}),
     };
 }

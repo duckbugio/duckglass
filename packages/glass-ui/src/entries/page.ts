@@ -25,8 +25,11 @@ export {
     useNativeChromeScope,
 } from '../page/NativeGlassScope';
 export {
+    type LayerHeader,
     type OpenSettings,
     type SettingsLayer,
+    LayerCloseContext,
+    LayerHeaderContext,
     SettingsBackgroundContext,
     SettingsLayerContext,
     SettingsOpenerContext,

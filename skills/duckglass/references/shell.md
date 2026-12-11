@@ -87,7 +87,8 @@ export const routes: GlassRouteObject[] = [
 | `parent(match)` | Makes the route nested: Back and the edge swipe go there and reveal that screen underneath. Returning `null` makes this match a root. No other file knows about Back |
 | `layout: 'standalone'` | No chrome: sign-in, a result page, an invitation |
 | `layout: 'immersive'` | A screen that is one surface of its own (a conversation thread): header and Back stay on every device, the phone's dock goes, the page fills the content area and owns its scroll down to the bottom edge, clearing the safe area itself. Child routes inherit it |
-| `layer: 'settings'` | The route opens as a compact layer over the page that opened it (below). A function of the match (`layer: (match) => …`) makes it a layer only for some addresses, such as `?tab=settings` of one page |
+| `layer: 'settings'` | The route opens as a compact layer over the page that opened it (below). A function of the match (`layer: (match) => …`) makes it a layer only for some addresses, such as `?tab=settings` of one page; a child route whose function gives nothing falls back to its ancestors' |
+| `layer: 'detail'` | A record of a list (an error, a card) opens as a full layer over the list, which stays mounted with its scroll (below) |
 | `sheets` | The sheets this route accepts |
 
 - A route **without** `parent` is a root: Menu, no Back. **With** it: Back, no Menu.
@@ -176,13 +177,35 @@ Settings that belong to a page open over it:
 The gear opens the route as a compact layer; links inside stay in the layer; one Back
 or close leaves it. A cold link opens it over `parent`.
 
-- Code inside the layer that navigates itself (`setSearchParams`, `navigate`) passes the
-  options through `useSettingsLayerNavigation()` (from `@duckbugio/glass-shell`) so it
-  stays in the layer: `setParams(next, layerNavigation())`.
+- Code that navigates itself (`setSearchParams`, `navigate`) passes the options through
+  `useSettingsLayerNavigation()` (from `@duckbugio/glass-shell`) with the target href:
+  `setParams(next, layerNavigation(href))`. Inside a layer, to another layer route, it stays
+  in the layer; anywhere else it is a plain navigation.
 - A page that opens a layer on a query of its own address (`?tab=settings`) renders twice:
   under the layer and inside it. `useContext(SettingsBackgroundContext)` (from
   `@duckbugio/glass-ui/page`) is `true` for the copy underneath, which skips work only the
   visible copy needs.
+
+## Detail layer
+
+A list opens one of its records over itself; the record's page names the layer:
+
+```tsx
+{path: 'board/cards/:id', element: <CardPage />,
+ handle: manifest.route({section: 'board', layer: 'detail', parent: () => '/board'})}
+// in the list
+const open = useContext(SettingsOpenerContext);
+open?.(`/board/cards/${card.id}`, t('board.card'));
+// in the record
+const setHeader = useContext(LayerHeaderContext); // null when the record is not in a layer
+useEffect(() => {
+    setHeader?.({title: card.title, subtitle, actions: <CardMenu />});
+    return () => setHeader?.(null);
+}, [setHeader, card]);
+```
+
+The record owns its scroll in the layer. `LayerCloseContext` closes it (after a delete). A
+cold link opens the record over `parent`; a link to another record stays in the layer.
 
 ## Startup and sign-in
 
