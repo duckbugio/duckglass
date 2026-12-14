@@ -2740,7 +2740,9 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         [self.picker close]; self.picker.closed = nil; self.picker = nil;
         self.pickerItemID = nil; self.pickerModel = nil;
         self.search.changed = nil; self.search.focused = nil; [self.search blur];
+#if !TARGET_OS_OSX
         self.searchKeyboardDriven = NO; self.searchKeyboardRaised = NO;
+#endif
         self.search.nativeEditRevision = 0;
         self.latestMove = nil;
     }
