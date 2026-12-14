@@ -639,6 +639,12 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         border-radius: var(--dg-radius-pill);
     }
 
+    /* Collapsed, it stays a circle whatever the stylesheet order: a field's hover and focus
+       widening elsewhere never stretches the dock's (a `:not(#…)` every field passes lifts it). */
+    .dg-search-field:not([data-search-expanded]):not(#dg-search-collapsed) {
+        width: var(--dg-mobile-dock-height);
+    }
+
     /* Collapsed, the search is a tab of the dock: its glyph has the tabs' size (D-NAV-01). */
     .dg-search-field:not([data-search-expanded]) .dg-search-field__icon {
         flex-basis: 24px;

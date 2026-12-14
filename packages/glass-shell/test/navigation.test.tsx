@@ -139,6 +139,34 @@ describe('desktop chrome derived from the manifest', () => {
         expect(container.querySelector('.dg-toolbar__lead')).toBeNull();
     });
 
+    for (const phone of [false, true]) {
+        it(`gives a split screen Back ${phone ? 'on a phone' : 'nowhere on a desktop'}`, async () => {
+            const routes = [
+                ...billingRoutes,
+                {
+                    path: 'account/board',
+                    element: (
+                        <Page>
+                            <p>Board</p>
+                        </Page>
+                    ),
+                    handle: billing.route({
+                        section: ACCOUNT_ID,
+                        title: () => 'Board',
+                        parent: () => '/account',
+                        split: true,
+                    }),
+                },
+            ];
+            const {container} = renderApp('/account/board', {routes, phone});
+            await screen.findByText('Board', {selector: 'p'});
+            expect(container.querySelector('.dg-desktop-heading, .dg-toolbar__lead')).toBeNull();
+            expect(container.querySelector('a[href="/account"][aria-label="Back"]') !== null).toBe(
+                phone,
+            );
+        });
+    }
+
     it('draws no heading over a list or under a settings layer', async () => {
         const {container} = renderApp('/invoices/settings');
         await screen.findByText('#1040 · Ada Lovelace');

@@ -57,7 +57,7 @@ const placeOf = (location: Partial<Place> | string): Place => {
 /**
  * Merges the handles of a match chain, root first: the deepest route's own fields win;
  * `section`, `layout` and `layer` fall back to the nearest ancestor's; `sheets` collect every
- * ancestor's. `title` and `parent` are the deepest route's alone.
+ * ancestor's. `title`, `parent` and `split` are the deepest route's alone.
  */
 /** The deepest layer a match has: a route whose `layer` gives none for it falls back to its ancestors'. */
 function mergeLayers(handles: GlassRouteHandle[]): GlassRouteHandle['layer'] {

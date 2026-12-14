@@ -139,9 +139,9 @@ gives the same steps against a duckglass checkout.
   the blueprint and the template's reference screen. A record or editor is a
   `defineSheet` sheet (`wide` for content, `compact` for forms and short records); two
   to six fields are a `Dialog`; a decision is a `ConfirmDialog`. A nested page is a
-  route with `parent`, and `split: true` when its parent stays on screen beside it on a
-  desktop (a hub's section, a list beside its record). Settings beside a page are a route with `layer: 'settings'`
-  opened by `SettingsButton href`.
+  route with `parent`, and `split: true` when its parent stays on screen beside it on
+  a desktop (a hub's section, a list beside its record). Settings beside a page are a
+  route with `layer: 'settings'` opened by `SettingsButton href`.
 - **Filter.** Add a `FilterFacet` to the section's one facet list passed to
   `<Filters facets onClear>`. Nothing else: the shell places it per device.
 - **Action.** Add it to the entity's items builder, in its group; open the row menu and

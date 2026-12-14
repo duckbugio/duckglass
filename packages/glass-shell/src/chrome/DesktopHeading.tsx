@@ -4,8 +4,8 @@ import {type ReactNode, useMemo} from 'react';
 import {useCoveredLocation, useScreen} from '../app/context';
 
 /**
- * Back to the route's `parent` and the route's title on a screen below its section's root, where
- * the phone shows them in its navigation bar; null on a root and on a `split` screen. The screen is the covered page, so
+ * Back to the route's `parent` and the route's title on a screen below its section's root,
+ * where the phone shows them in its navigation bar; null on a root and on a `split` screen. The screen is the covered page, so
  * a settings layer or a sheet over a list leaves the list as it was.
  */
 function useDesktopLead(): PageLead | null {
