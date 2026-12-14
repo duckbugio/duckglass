@@ -19,6 +19,31 @@ const sameInsets = (a: OverlayInsets, b: OverlayInsets) =>
     a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left;
 
 /**
+ * The element's box without the translations on it and its ancestors up to the body, where
+ * the overlay sits. A tab swipe slides the content, and a Back swipe or the drawer the whole
+ * shell, with a transform no resize observer reports: a rect read mid-slide would stay
+ * shifted until the next resize. The shell only translates; a scale would need more than this.
+ */
+function layoutRect(element: HTMLElement) {
+    const rect = element.getBoundingClientRect();
+    let x = 0;
+    let y = 0;
+    const view = element.ownerDocument.defaultView;
+    if (!view?.DOMMatrixReadOnly) return rect;
+    const body = element.ownerDocument.body;
+    for (let node: Element | null = element; node && node !== body; node = node.parentElement) {
+        const transform = view.getComputedStyle(node).transform;
+        if (!transform || transform === 'none') continue;
+        const matrix = new view.DOMMatrixReadOnly(transform);
+        x += matrix.e;
+        y += matrix.f;
+    }
+    // A spring's fractional offsets would leave float noise and a needless re-render.
+    const round = (value: number) => Math.round(value * 100) / 100;
+    return new DOMRect(round(rect.x - x), round(rect.y - y), rect.width, rect.height);
+}
+
+/**
  * The layer of floating app UI (a call pill, a mini player): above the page and the dock, below
  * the drawer, sheets and dialogs. It covers the viewport and lets presses through; the app's
  * component places itself from the content rect and the chrome's insets, so it needs neither
@@ -41,8 +66,8 @@ export function OverlayHost({
         let frame = 0;
         const measure = () => {
             frame = 0;
-            const rect = area.getBoundingClientRect();
-            const free = clear.getBoundingClientRect();
+            const rect = layoutRect(area);
+            const free = layoutRect(clear);
             const insets = {
                 top: Math.max(0, free.top - rect.top),
                 right: Math.max(0, rect.right - free.right),

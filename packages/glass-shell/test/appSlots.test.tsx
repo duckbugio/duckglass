@@ -209,6 +209,60 @@ describe('app content in the shell', () => {
         expect((errors[0] as Error).message).toBe('page broke');
     });
 
+    it('measures the overlay band where the content rests, not where a slide has moved it', async () => {
+        // jsdom lays nothing out: a translated element reads as moved by its translation.
+        class Matrix {
+            e: number;
+            f = 0;
+            constructor(value: string) {
+                this.e = Number(/translateX\((-?\d+)px\)/.exec(value)?.[1] ?? 0);
+            }
+        }
+        const moved = (node: Element) =>
+            [...document.querySelectorAll<HTMLElement>('[style*="translateX"]')]
+                .filter((element) => element.contains(node))
+                .reduce((sum, element) => sum + new Matrix(element.style.transform).e, 0);
+        const style = window.getComputedStyle.bind(window);
+        vi.stubGlobal('DOMMatrixReadOnly', Matrix);
+        vi.spyOn(window, 'getComputedStyle').mockImplementation((node) => {
+            const computed = style(node);
+            const transform = (node as HTMLElement).style.transform || 'none';
+            return new Proxy(computed, {
+                get: (target, key): unknown =>
+                    key === 'transform' ? transform : Reflect.get(target, key),
+            });
+        });
+        const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+        measured.mockImplementation(function (this: HTMLElement) {
+            return new DOMRect(moved(this), 0, 390, 844);
+        });
+        try {
+            const seen: {left: number; right: number; inset: number}[] = [];
+            const manifest = defineManifest({
+                ...billing,
+                overlay: ({content, insets}) => {
+                    seen.push({left: content.left, right: content.right, inset: insets.right});
+                    return <div data-testid="pill" />;
+                },
+            });
+            const view = renderApp('/invoices', {manifest});
+            await screen.findByTestId('pill');
+            // A tab swipe slides only the content; the chrome's probe stays where it is.
+            const content = view.container.querySelector<HTMLElement>('.dg-app-shell__content');
+            if (!content) throw new Error('The shell has no content area');
+            content.style.transform = 'translateX(-66px)';
+            const before = measured.mock.calls.length;
+            window.dispatchEvent(new Event('resize'));
+            await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+            // Measured again, and the band is still the one at rest.
+            expect(measured.mock.calls.length).toBeGreaterThan(before);
+            expect(seen.at(-1)).toEqual({left: 0, right: 390, inset: 0});
+        } finally {
+            vi.unstubAllGlobals();
+            vi.restoreAllMocks();
+        }
+    });
+
     it('draws the overlay over signed-in screens with the content rect and chrome insets', async () => {
         const manifest = defineManifest({
             ...billing,
