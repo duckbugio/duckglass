@@ -131,6 +131,36 @@ describe('pre-paint tags', () => {
         expect(() => prePaintTags({warning: 'orange'})).toThrow(/theme.warning/);
     });
 
+    it("puts the app's token values before the first paint, dark over light", () => {
+        const [style] = prePaintTags({
+            tokens: {'filter-rail-accent': '#8839ed', 'text-accent': '#6f32d2'},
+            tokensDark: {'text-accent': '#b28cff'},
+        });
+        expect(style.children).toContain(
+            ':root:root,.dg-root.dg-root,[data-theme=light][data-theme=light]{--dg-filter-rail-accent:#8839ed;--dg-text-accent:#6f32d2;}',
+        );
+        expect(style.children).toContain(
+            '.dg-root.dg-root_theme_dark,[data-theme=dark][data-theme=dark]{--dg-filter-rail-accent:#8839ed;--dg-text-accent:#b28cff;}',
+        );
+        expect(prePaintTags()[0].children).not.toContain(':root:root');
+    });
+
+    it('rejects a token that is not a kit colour an app may set', () => {
+        expect(() => prePaintTags({tokens: {'filter-rail-accent': 'purple'}})).toThrow(
+            /theme.tokens.filter-rail-accent/,
+        );
+        for (const name of [
+            '--dg-text-accent',
+            'accent',
+            'accent-tone',
+            'success-dark',
+            'safe-top',
+            'Text',
+        ])
+            expect(() => prePaintTags({tokens: {[name]: '#8839ed'}})).toThrow(/not a kit colour/);
+        expect(() => prePaintTags({tokens: {'text-accent': '#8839ed80'}})).not.toThrow();
+    });
+
     it('runs the theme script against storage and the device scheme', () => {
         const [, script] = prePaintTags();
         const run = (stored: string | null, dark: boolean) => {

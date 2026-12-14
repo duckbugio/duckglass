@@ -61,3 +61,57 @@ describe('status colours', () => {
         expect(toneProperties(theme)).toEqual(preset.toneProperties(theme));
     });
 });
+
+describe('token values', () => {
+    const theme = {
+        tokens: {'filter-rail-accent': '#8839ed'},
+        tokensDark: {'text-accent': '#b28cff'},
+    };
+    const style = () => document.head.querySelector('style[data-glass=tokens]');
+
+    it('puts them in one style that follows the theme', () => {
+        applyAccent(theme);
+        applyAccent(theme);
+        expect(document.head.querySelectorAll('style[data-glass=tokens]')).toHaveLength(1);
+        expect(style()?.textContent).toContain('--dg-filter-rail-accent:#8839ed;');
+        applyAccent(undefined);
+        expect(style()).toBeNull();
+    });
+
+    it('outranks the kit in both appearances', () => {
+        applyAccent(theme);
+        const kit = document.createElement('style');
+        kit.textContent =
+            '.dg-root{--dg-filter-rail-accent:#000}.dg-root_theme_dark{--dg-text-accent:#000}';
+        document.head.append(kit);
+        const root = document.documentElement;
+        root.className = 'dg-root dg-root_theme_dark';
+        const value = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+        expect(value('--dg-filter-rail-accent')).toBe('#8839ed');
+        expect(value('--dg-text-accent')).toBe('#b28cff');
+        kit.remove();
+        root.className = '';
+        applyAccent(undefined);
+    });
+
+    it('refuses what the preset refuses, since the values land in a style sheet', async () => {
+        const {tokenCss} = await import('../src');
+        const preset = await import('../../glass-config/src/theme');
+        for (const tokens of [
+            {x: 'red}body{display:none'},
+            {'accent-tone': '#8839ed'},
+            {'safe-top': '#8839ed'},
+            {'--dg-x': '#8839ed'},
+        ] as Record<string, string>[]) {
+            expect(() => tokenCss({tokens})).toThrow();
+            expect(() => preset.assertTheme({tokens})).toThrow();
+        }
+    });
+
+    it('matches the preset', async () => {
+        const {tokenCss} = await import('../src');
+        const preset = await import('../../glass-config/src/theme');
+        expect(tokenCss(theme)).toBe(preset.tokenCss(theme));
+        expect(tokenCss()).toBe(preset.tokenCss());
+    });
+});

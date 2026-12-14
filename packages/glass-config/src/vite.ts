@@ -1,7 +1,13 @@
 import {resolve as resolvePath} from 'node:path';
 import type {Plugin as PostcssPlugin} from 'postcss';
 import type {HtmlTagDescriptor, Plugin, UserConfig} from 'vite';
-import {type GlassThemeInput, assertTheme, canvasColors, toneProperties} from './theme.js';
+import {
+    type GlassThemeInput,
+    assertTheme,
+    canvasColors,
+    tokenCss,
+    toneProperties,
+} from './theme.js';
 
 export {type GlassThemeInput, TONES, canvasColors, toneProperties} from './theme.js';
 
@@ -89,6 +95,7 @@ export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
         accent ? `:root{${accent}}` : '',
         `html.${CANVAS_CLASS}{background:${canvas.light};color-scheme:light}`,
         `html.${CANVAS_CLASS}.dg-root_theme_dark{background:${canvas.dark};color-scheme:dark}`,
+        tokenCss(theme),
         `html.${CANVAS_CLASS} body{background:transparent}`,
         'body{margin:0}',
         // Without script (or before it runs) the device scheme decides.

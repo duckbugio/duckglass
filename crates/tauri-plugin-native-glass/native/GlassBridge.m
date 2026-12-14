@@ -2393,7 +2393,11 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         // UIKit appends integrated Search and shares its background with adjacent image actions.
         // Inserting the search placement item into this explicit group hides its companion.
         BOOL vertical = NGHasVerticalBar(self.host.traitCollection);
-        UIMenu *menu = vertical ? button.menu : nil;
+        // An action that shares Search's glass group carries its action menu on the bar item, so
+        // UIKit morphs the menu out of the group and back: a menu on a custom view's button opens
+        // from a plain platter the bar does not know, which settles as a rounded rectangle before
+        // the group's capsule. Actions outside that group stay custom views (one glass each).
+        UIMenu *menu = button.menu;
         BOOL systemAction = (vertical || (searchButton && [glassGroup isEqual:searchItem[@"glassGroup"]])) &&
             (menu || ![model[@"picker"] isKindOfClass:NSDictionary.class]) && ![model[@"indicators"] count] &&
             ![model[@"selected"] isKindOfClass:NSNumber.class] && ![model[@"prominent"] boolValue] &&
@@ -2422,6 +2426,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         if (!item) continue;
         if (systemAction) {
             if (item.menu != menu) {
+                if (@available(iOS 16.0, *)) item.preferredMenuElementOrder = UIContextMenuConfigurationElementOrderFixed;
                 item.menu = menu;
                 item.target = menu ? nil : self.targets[itemID];
                 item.action = menu ? NULL : @selector(activate:);
@@ -2724,6 +2729,12 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
             [button removeTarget:target action:@selector(activate:) forControlEvents:UIControlEventTouchUpInside];
             [button addTarget:target action:@selector(activate:) forControlEvents:UIControlEventTouchUpInside];
         }
+        // A bar item's menu has no public dismissal: a new item for the next route takes the old
+        // one out of the bar, and UIKit closes the menu it was showing.
+        for (NSString *itemID in self.headerItems.allKeys) {
+            UIBarButtonItem *item = self.headerItems[itemID];
+            if (!item.customView && item.menu) [self.headerItems removeObjectForKey:itemID];
+        }
 #endif
         self.host.allowsInteraction = NO;
         [self.picker close]; self.picker.closed = nil; self.picker = nil;
@@ -2913,6 +2924,9 @@ char *native_glass_call(void *view, const char *request, void *context, NGAction
                 for (NSDictionary *item in surface.configuration[@"items"]) if ([item[@"id"] isEqual:value[@"itemId"]] && [item[@"picker"] isKindOfClass:NSDictionary.class]) hasPicker = YES;
                 if (!button || surface.host.hidden || !surface.host.allowsInteraction || !button.enabled || !hasPicker) return NGJSON(@{@"error": @"Native picker target is unavailable"});
 #if !TARGET_OS_OSX
+                UIBarButtonItem *barItem = surface.headerItems[value[@"itemId"]];
+                // UIKit opens a bar item's menu only from a touch or the keyboard: there is no call.
+                if (barItem.menu && !barItem.customView) return NGJSON(@{@"error": @"Native picker opens from its header item"});
                 if (@available(iOS 17.4, *)) {
                     if (button.menu) {
                         [surface activate:value[@"itemId"]];

@@ -950,6 +950,14 @@ the `glass doctor` command (section 8).
   `createGlassApp({theme: {accent}})` sets it before first paint and passes the same
   colour to the native tint. An app never forks or overrides kit CSS; it may only define
   fill colours for its own entities from `--dg-fill-*`, never new text colours.
+- **Brand literals** where the derivation is not the brand's colour go in the theme's
+  `tokens` (both appearances) and `tokensDark`, keyed without `--dg-`:
+  `{"tokens": {"filter-rail-accent": "#8839ed"}}`. Values are `#rrggbb[aa]`; the accent,
+  status colours and shell measurements have their own keys or none. The Vite preset puts
+  them in `<head>` before the first paint and `createGlassApp` keeps a `<style data-glass=tokens>`
+  current, both with doubled selectors that outrank the kit's one-class token rules on the
+  root and on local `[data-theme]` surfaces. `glass doctor` fails on a name that is not a colour token
+  the installed kit declares at theme level. Declaring a kit token in CSS stays a lint error (`glass/no-kit-tokens`).
 - **Light and dark**: `theme: 'system' | 'light' | 'dark'` in `/appearance`; the class
   sits on `<html>` and is copied into every native sheet document. Reduce Transparency
   falls back to solid surfaces; Reduce Motion is honoured by the shared motion drivers.

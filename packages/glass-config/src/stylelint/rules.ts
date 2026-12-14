@@ -217,14 +217,15 @@ const tokenMessage = (name: string, declared: boolean): string | undefined => {
     if (!declared && SHELL_TOKEN.test(name))
         return `Unexpected "${name}": a shell measurement; page content never reads it, the shell already placed the page`;
     if (declared && /^--dg-/i.test(name) && !BRAND_TOKENS.has(name.toLowerCase()))
-        return `Unexpected "${name}": an app sets only --dg-accent and --dg-accent-dark; the kit derives every other --dg-* token`;
+        return `Unexpected "${name}": an app sets only --dg-accent and --dg-accent-dark in CSS; give its own value for another kit token in theme.json "tokens"`;
     return undefined;
 };
 
 /**
  * Custom properties of the kit: no Gravity (`--g-*`) or former DuckBug (`--db-*`) tokens, no reads
  * of shell measurements (`--dg-safe-*`, `--dg-nav-*`, `--dg-native-*`), and no declarations of
- * `--dg-*` other than the brand input `--dg-accent[-dark]`.
+ * `--dg-*` other than the brand input `--dg-accent[-dark]`: other token values go in the theme's
+ * `tokens`, which the kit validates and applies before the first paint.
  */
 export const noKitTokens = defineRule(
     'no-kit-tokens',

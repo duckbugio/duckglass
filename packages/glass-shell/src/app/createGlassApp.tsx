@@ -18,7 +18,7 @@ import {createRoot} from 'react-dom/client';
 import {RouterProvider, createBrowserRouter} from 'react-router';
 import {type GlassRootConfig, type GlassStartup, createGlassRoutes} from './GlassLayout';
 import {storedLanguage} from './language';
-import {toneProperties} from './tones';
+import {tokenCss, toneProperties} from './tones';
 
 export type GlassTheme = {
     /** The brand colour (`--dg-accent`): the kit derives its ramp, and native controls take it. */
@@ -42,6 +42,14 @@ export type GlassTheme = {
      * A string, so a `theme.json` import fits; `glass doctor` and the Vite preset reject others.
      */
     divider?: string;
+    /**
+     * The app's own values for the kit's colour tokens, keyed without `--dg-`
+     * (`{"filter-rail-accent": "#8839ed"}`), where the kit's derivation from the accent is not the
+     * brand's colour. One value serves both appearances; `tokensDark` replaces it on dark
+     * surfaces. The only way an app sets a kit token: CSS that declares one is a lint error.
+     */
+    tokens?: Record<string, string>;
+    tokensDark?: Record<string, string>;
 };
 
 export type GlassIntlOptions = IntlOptions<string> & {
@@ -70,7 +78,7 @@ const PassThrough = ({children}: {children: ReactNode}) => children;
 
 /**
  * The accent goes to the kit's tokens before first paint and to the native controls and window
- * tint (with its dark counterpart).
+ * tint (with its dark counterpart); the app's own token values go into a `<style>` in `<head>`.
  */
 export function applyAccent(theme: GlassTheme | undefined, root = document.documentElement) {
     if (theme?.accent) root.style.setProperty('--dg-accent', theme.accent);
@@ -79,7 +87,24 @@ export function applyAccent(theme: GlassTheme | undefined, root = document.docum
         root.style.setProperty(name, value);
     if (theme?.divider === 'plain') root.setAttribute('data-dg-divider', 'plain');
     else root.removeAttribute('data-dg-divider');
+    applyTokens(theme, root.ownerDocument);
     setTint(theme?.accent, theme?.accentDark);
+}
+
+/** The app's token values in one `<style>` of the document's head, kept current. */
+function applyTokens(theme: GlassTheme | undefined, document: Document) {
+    const css = tokenCss(theme);
+    let style = document.head.querySelector<HTMLStyleElement>('style[data-glass=tokens]');
+    if (!css) {
+        style?.remove();
+        return;
+    }
+    if (!style) {
+        style = document.createElement('style');
+        style.setAttribute('data-glass', 'tokens');
+        document.head.append(style);
+    }
+    if (style.textContent !== css) style.textContent = css;
 }
 
 /** The resolved theme on `<html>` and on the macOS window. */

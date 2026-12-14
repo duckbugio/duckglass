@@ -395,6 +395,19 @@ describe('glass doctor', () => {
         expect(failing()).toEqual(['accent-color', 'launch-background']);
     });
 
+    it('fails on a theme token the installed kit does not declare', () => {
+        write(
+            'node_modules/@duckbugio/glass-ui/dist/styles.css',
+            ':root,.dg-root{--dg-filter-rail-accent:var(--dg-x);--dg-x:color-mix(in srgb,red,blue);--dg-radius:12px}.dg-toast{--dg-toast-bg:#fff}',
+        );
+        write('src/theme.json', json({...theme, tokens: {'filter-rail-accent': '#8839ed'}}));
+        expect(failing()).toEqual([]);
+        for (const name of ['filter-accent', 'radius', 'toast-bg']) {
+            write('src/theme.json', json({...theme, tokensDark: {[name]: '#8839ed'}}));
+            expect(failing()).toEqual(['theme-tokens']);
+        }
+    });
+
     it('fails on kit classes, styles, extra scripts or content in index.html', () => {
         for (const html of [
             INDEX.replace('<html lang="en">', '<html class="dg-root">'),

@@ -29,16 +29,68 @@ const skip = (id: string, message: string): DoctorCheck => ({id, ok: true, skipp
 
 export type {DoctorCheck} from './doctorApp.js';
 
-/** The installed `package.json` of `name`, looked up from `root` the way Node resolves it. */
-function installed(root: string, name: string): PackageJson | null {
+/** The folder `name` is installed in, looked up from `root` the way Node resolves it. */
+function installedDir(root: string, name: string): string | null {
     let dir = resolve(root);
     for (;;) {
-        const found = readJson<PackageJson>(join(dir, 'node_modules', name, 'package.json'));
-        if (found) return found;
+        const found = join(dir, 'node_modules', name);
+        if (existsSync(join(found, 'package.json'))) return found;
         const parent = dirname(dir);
         if (parent === dir) return null;
         dir = parent;
     }
+}
+
+/** The installed `package.json` of `name`, looked up from `root` the way Node resolves it. */
+function installed(root: string, name: string): PackageJson | null {
+    const dir = installedDir(root, name);
+    return dir ? readJson<PackageJson>(join(dir, 'package.json')) : null;
+}
+
+const THEME_SELECTOR = /^(:root|\.dg-root(_theme_(light|dark))?|\[data-theme=(light|dark)\])$/;
+const BRAND_RAMP = /^(accent|success|danger|warning|info)(-[\w-]+)?$/;
+const COLOUR_VALUE = /^(#|rgba?\(|hsla?\(|oklch\(|color-mix\(|light-dark\(|transparent$)/i;
+
+/**
+ * The tokens an app may give a value for: colour tokens the kit declares at theme level (the root
+ * and local `data-theme` surfaces). A token a component redeclares on its own element, or one that
+ * is a size, would take the app's value nowhere or break layout.
+ */
+export function themeColourTokens(css: string): Set<string> {
+    const values = new Map<string, string>();
+    for (const [, selectors = '', body = ''] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!selectors.split(',').every((selector) => THEME_SELECTOR.test(selector.trim())))
+            continue;
+        for (const [, name = '', value = ''] of body.matchAll(/--dg-([\w-]+)\s*:\s*([^;]+)/g))
+            if (!values.has(name)) values.set(name, value.trim());
+    }
+    const colour = (name: string, seen = new Set<string>()): boolean => {
+        const value = values.get(name);
+        if (!value || seen.has(name)) return false;
+        if (COLOUR_VALUE.test(value)) return true;
+        const reference = /^var\(--dg-([\w-]+)\)$/.exec(value)?.[1];
+        if (!reference) return false;
+        // The brand and status ramps are colours whatever rule declares them.
+        return BRAND_RAMP.test(reference) || colour(reference, seen.add(name));
+    };
+    return new Set([...values.keys()].filter((name) => colour(name)));
+}
+
+/** Every token the theme sets is a colour the installed kit declares at theme level. */
+function checkThemeTokens(root: string, theme: ReturnType<typeof readTheme>): DoctorCheck {
+    const names = [...Object.keys(theme?.tokens ?? {}), ...Object.keys(theme?.tokensDark ?? {})];
+    if (!names.length) return pass('theme-tokens', 'the theme sets no kit tokens');
+    const dir = installedDir(root, '@duckbugio/glass-ui');
+    const css = dir ? read(join(dir, 'dist/styles.css')) : null;
+    if (!css) return skip('theme-tokens', '@duckbugio/glass-ui is not installed');
+    const known = themeColourTokens(css);
+    const unknown = [...new Set(names)].filter((name) => !known.has(name));
+    return unknown.length
+        ? fail(
+              'theme-tokens',
+              `the theme sets tokens that are not kit colour tokens of the theme: ${unknown.map((name) => `--dg-${name}`).join(', ')}`,
+          )
+        : pass('theme-tokens', 'every theme token is a kit colour token');
 }
 
 /** `[[package]]` entries of a Cargo.lock: name, version and source. */
@@ -320,6 +372,7 @@ export function doctor(
         checkWindow(root),
         checkTransparency(root),
         ...checkIos(root, theme),
+        checkThemeTokens(root, theme),
         checkIndexHtml(root),
         checkForeignUi(app),
         checkEntry(root),

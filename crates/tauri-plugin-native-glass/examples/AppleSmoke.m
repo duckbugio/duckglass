@@ -241,6 +241,36 @@ static void checkIntegratedHeaderSearch(WKWebView *webview, NSDictionary *viewpo
     });
 }
 
+static void checkHeaderMenu(WKWebView *webview, NSDictionary *viewport) {
+    NSDictionary *search = @{@"id":@"search", @"title":@"Search", @"symbol":@"magnifyingglass",
+        @"glassGroup":@"actions", @"search":@{@"value":@"", @"revision":@0}};
+    NSDictionary *picker = @{@"dismissOnAction":@YES, @"searchable":@NO, @"items":@[
+        @{@"id":@"project", @"title":@"New project", @"symbol":@"folder", @"selectionMode":@"action"},
+        @{@"id":@"group", @"title":@"New group", @"symbol":@"folder.badge.plus", @"selectionMode":@"action"}]};
+    NSDictionary *add = @{@"id":@"add", @"title":@"Create", @"symbol":@"plus", @"glassGroup":@"actions", @"picker":picker};
+    NSDictionary *model = @{@"id":@"menu-header", @"presentation":@"header",
+        @"frame":@{@"x":@16, @"y":@80, @"width":@([viewport[@"width"] doubleValue] - 32), @"height":@56}, @"viewport":viewport,
+        @"visible":@YES, @"generation":@1, @"header":@{@"title":@"Projects"}, @"items":@[search, add]};
+    NSCAssert(![call(webview, @"set", model) containsString:@"error"], @"Header with a menu action accepted");
+    [webview.superview layoutIfNeeded];
+    UINavigationItem *item = navigationBar(webview.superview).topItem;
+    UIBarButtonItem *create = item.trailingItemGroups.firstObject.barButtonItems.firstObject;
+    NSCAssert(UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone ||
+        (create && !create.customView && create.menu.children.count && !create.action),
+        @"UIKit's bar item carries the action menu, so the menu morphs out of the bar's own glass");
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
+        NSCAssert([call(webview, @"openPicker", @{@"id":@"menu-header", @"itemId":@"add"}) containsString:@"error"],
+            @"A bar item's menu cannot be opened by a call, and the call says so");
+        NSMutableDictionary *next = [model mutableCopy]; next[@"generation"] = @2;
+        call(webview, @"set", next);
+        [webview.superview layoutIfNeeded];
+        UIBarButtonItem *replaced = navigationBar(webview.superview).topItem.trailingItemGroups.firstObject.barButtonItems.firstObject;
+        NSCAssert(replaced != create && replaced.menu && !replaced.customView,
+            @"A new route replaces the bar item, which takes down a menu the old one was showing");
+    }
+    printf("HEADER MENU PASS\n"); fflush(stdout); exit(0);
+}
+
 static void checkSemanticHeaderMorph(WKWebView *webview, NSDictionary *viewport) {
     if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
         checkIntegratedHeaderSearch(webview, viewport, "SEMANTIC HEADER MORPH PASS", NO);
@@ -1107,6 +1137,7 @@ static void checkButtonForeground(WKWebView *webview, UIView *root, NSDictionary
 #if !TARGET_OS_OSX
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-dock-focus-height"]) { checkDockFocusHeight(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-semantic-header-morph"]) { checkSemanticHeaderMorph(webView, viewport); return; }
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-header-menu"]) { checkHeaderMenu(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-ipad-tab-bar"]) { checkTabletTabBar(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-header-search-swap"]) { checkHeaderSearchSwap(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-header-handoff"]) { checkHeaderHandoff(webView, viewport); return; }

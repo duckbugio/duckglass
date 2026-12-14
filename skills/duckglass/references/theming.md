@@ -34,10 +34,27 @@ thins the hairline out at both ends; `plain` draws it flat from end to end
 (`theme: {accent: '#305c41', divider: 'plain'}`). The whole app takes one; it is not
 chosen per list.
 
+Where a derived token is not the brand's colour (the active filter tint, accent text), the
+app gives its own value in `tokens`, keyed without `--dg-`, with `tokensDark` over it on dark
+surfaces:
+
+```json
+{"accent": "#9555f6", "tokens": {"filter-rail-accent": "#8839ed"}, "tokensDark": {"text-accent": "#b28cff"}}
+```
+
+Values are `#rrggbb` or `#rrggbbaa`. The accent, the status colours and the shell
+measurements (`safe-*`, `nav-*`, `native-*`) cannot be set this way. The Vite preset applies
+them before the first paint and `createGlassApp` keeps them current, over the kit's rules on
+the root and on local `data-theme` surfaces (toasts, menus); `glass doctor` fails on a name that is
+not a colour token the installed kit declares at theme level (a component's own token or a
+size would take the value nowhere), so a rename in the kit shows up instead of doing nothing. Keep
+the list short: each entry is a colour the accent no longer moves.
+
 Those are the **only** brand settings. An app:
 
-- never declares or overrides a `--dg-*` token (stylelint `glass/no-kit-tokens` allows
-  only `--dg-accent` and `--dg-accent-dark`, and the shell sets those and the status colours: use `theme`);
+- never declares or overrides a `--dg-*` token in CSS (stylelint `glass/no-kit-tokens` allows
+  only `--dg-accent` and `--dg-accent-dark`, and the shell sets those and the status colours:
+  use `theme`, and `theme.tokens` for any other kit token);
 - never styles a `dg-*` class or copies kit CSS (stylelint `glass/no-kit-selectors`);
 - never writes a colour literal: no hex, `rgb()`, `hsl()`, `oklch()` (stylelint
   `glass/no-raw-colors`; ESLint `glass/no-chrome-styles` for inline styles);
