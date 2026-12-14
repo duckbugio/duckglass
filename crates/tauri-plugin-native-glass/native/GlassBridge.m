@@ -1469,6 +1469,8 @@ static BOOL NGHasVerticalBar(UITraitCollection *traits) {
     if (@available(iOS 27.1, *)) return traits.verticalBarEdge != UIVerticalBarEdgeUnspecified;
     return NO;
 }
+// Room above and below a filter rail for a pressed pill and its shadow.
+static const CGFloat NGRailOverhang = 32;
 /** Scrolled pills dissolve before a foldable's bar instead of ending in a cut. */
 static void NGFadeTowardVerticalBar(UIView *view) {
     BOOL leading = NO, fades = NO;
@@ -1479,7 +1481,7 @@ static void NGFadeTowardVerticalBar(UIView *view) {
     }
     if (!fades) { view.layer.mask = nil; return; }
     // Taller than the rail, so the pills keep their shadows.
-    CGRect frame = CGRectInset(view.bounds, 0, -32);
+    CGRect frame = CGRectInset(view.bounds, 0, -NGRailOverhang);
     CAGradientLayer *mask = [view.layer.mask isKindOfClass:CAGradientLayer.class] ? (CAGradientLayer *)view.layer.mask : [CAGradientLayer layer];
     [CATransaction begin]; [CATransaction setDisableActions:YES];
     mask.frame = frame;
@@ -2546,20 +2548,21 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
     [self applyButtons:buttons sx:1 sy:1 headerMaterials:headerMaterials animateMaterials:animateHeader];
     if (!header) {
         if (!self.filterRail) { self.filterRail = [UIScrollView new]; self.filterRail.showsHorizontalScrollIndicator = NO; self.filterRail.scrollsToTop = NO; self.filterRail.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; [self.host addSubview:self.filterRail]; }
-        self.filterRail.frame = self.host.bounds;
         NSNumber *measuredInset = configuration[@"filterRailInset"];
+        // The inset rail clips beside its neighbours with the pill's own rounding. A rail as
+        // wide as its host clips only along its length, so scrolled pills stay with the page
+        // as it slides aside, and keeps room for a pressed pill to swell past its height.
+        BOOL besideNeighbours = pad && !measuredInset;
+        self.filterRail.frame = besideNeighbours ? self.host.bounds : CGRectInset(self.host.bounds, 0, -NGRailOverhang);
+        self.filterRail.layer.cornerRadius = besideNeighbours ? height / 2 : 0;
+        self.filterRail.clipsToBounds = YES;
         CGFloat inset = measuredInset
             ? MIN(CGRectGetWidth(self.filterRail.bounds) / 2, measuredInset.doubleValue * scale) : pad ? 0 : 12;
-        // The inset rail clips beside its neighbours with the pill's own rounding. A rail as
-        // wide as its host clips nothing: a pressed pill swells past the rail's height.
-        BOOL besideNeighbours = pad && !measuredInset;
-        self.filterRail.layer.cornerRadius = besideNeighbours ? height / 2 : 0;
-        self.filterRail.clipsToBounds = besideNeighbours;
         x = inset;
         for (NSDictionary *item in models) {
             UIButton *button = self.buttons[item[@"id"]];
             CGFloat width = MAX(44, ceil([button sizeThatFits:CGSizeMake(CGFLOAT_MAX, height)].width));
-            button.frame = CGRectMake(x, (self.host.bounds.size.height-height)/2, width, height); x += width + 8;
+            button.frame = CGRectMake(x, (self.filterRail.bounds.size.height-height)/2, width, height); x += width + 8;
             if (button.superview != self.filterRail) [self.filterRail addSubview:button];
         }
         CGFloat contentWidth = models.count ? x - 8 + inset : 0;

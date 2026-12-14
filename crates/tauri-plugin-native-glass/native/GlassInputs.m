@@ -190,6 +190,19 @@ static const CGFloat NGGlassSearchFieldInset = 8;
 - (void)layoutSearchControls;
 #endif
 @end
+#if !TARGET_OS_OSX
+// UIKit's search field draws its prompt in the secondary label colour; a plain text field's
+// placeholder colour is far paler, and on glass over dark content it nearly vanishes.
+// Only the glass field takes it: the system search fields and plain inputs keep their own.
+static void NGSetSearchPlaceholder(UITextField *field, NSString *placeholder, BOOL glass) {
+    placeholder = placeholder ?: @"";
+    if (!glass) { if (![field.placeholder isEqualToString:placeholder]) field.placeholder = placeholder; return; }
+    if ([field.attributedPlaceholder.string isEqualToString:placeholder]) return;
+    field.attributedPlaceholder = [[NSAttributedString alloc] initWithString:placeholder
+        attributes:@{NSForegroundColorAttributeName: UIColor.secondaryLabelColor}];
+}
+#endif
+
 @implementation NGSearch
 - (instancetype)initWithGlass:(BOOL)glass {
     if (!(self = [super init])) return nil;
@@ -321,7 +334,7 @@ static const CGFloat NGGlassSearchFieldInset = 8;
 #else
     if (self.view != self.field) {
         self.editingView.layer.cornerRadius = radius;
-        self.field.placeholder = CGRectGetWidth(frame) <= CGRectGetHeight(frame) ? @"" : self.modelPlaceholder;
+        NGSetSearchPlaceholder(self.field, CGRectGetWidth(frame) <= CGRectGetHeight(frame) ? @"" : self.modelPlaceholder, YES);
     }
     [self.view layoutIfNeeded];
     [self.field layoutIfNeeded];
@@ -392,7 +405,7 @@ static const CGFloat NGGlassSearchFieldInset = 8;
     NSString *title = cancelLabel.length ? cancelLabel : NSLocalizedString(@"Cancel", nil);
     if (self.cancelButton && ![self.cancelButton.accessibilityLabel isEqualToString:title]) self.cancelButton.accessibilityLabel = title;
     NSString *placeholder = self.view != self.field && CGRectGetWidth(self.view.bounds) <= CGRectGetHeight(self.view.bounds) ? @"" : self.modelPlaceholder;
-    if (![self.field.placeholder isEqualToString:placeholder]) self.field.placeholder = placeholder;
+    NGSetSearchPlaceholder(self.field, placeholder, self.view != self.field);
 #endif
     if (versioned && revision < self.nativeEditRevision) return;
     if (versioned) self.nativeEditRevision = revision;

@@ -661,6 +661,8 @@ static void checkSemanticSurfaces(WKWebView *webview, NSDictionary *viewport) {
     rail[@"dark"] = @YES; call(webview,@"set",rail);
     assertSameColor(titleColor(selectedFilter), UIColor.whiteColor, selectedFilter.traitCollection);
     NSCAssert(fabs(scroll.contentOffset.x - 100) < 0.1, @"Rail offset survives updates");
+    BOOL besideNeighbours = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad && scroll.layer.cornerRadius > 0;
+    NSCAssert(scroll.clipsToBounds && (besideNeighbours || CGRectGetHeight(scroll.bounds) > CGRectGetHeight(scroll.superview.bounds)), @"Rail clips scrolled pills along its length and leaves room for a pressed pill");
     before = actions; [filter sendActionsForControlEvents:UIControlEventTouchUpInside]; NSCAssert(actions == before + 1, @"Rail action delivered");
     NSMutableDictionary *segmented = [@{@"id":@"semantic-segments",@"presentation":@"segmented",@"frame":@{@"x":@0,@"y":@190,@"width":@(width),@"height":@52},@"viewport":viewport,@"visible":@YES,@"generation":@1,@"items":@[
         @{@"id":@"logs",@"title":@"Logs",@"symbol":@"doc.text",@"badgeText":@"0",@"selected":@YES},
