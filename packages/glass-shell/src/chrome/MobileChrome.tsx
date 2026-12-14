@@ -60,7 +60,7 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                     onClose={() => menuGesture.finish(false)}
                 />
             )}
-            {!passive && target && <RouteBackUnderlay href={target} />}
+            {!passive && target && !screen.ownsBackUnderlay && <RouteBackUnderlay href={target} />}
         </>
     );
 };

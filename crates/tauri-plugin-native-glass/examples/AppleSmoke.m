@@ -148,20 +148,27 @@ static void checkDockFocusHeight(WKWebView *webview, NSDictionary *viewport) {
     NSMutableDictionary *model = [@{@"id":@"dock-focus-height",@"presentation":@"search",@"frame":@{@"x":@(width-80),@"y":@(height-100),@"width":@64,@"height":@64},@"viewport":viewport,@"visible":@YES,@"generation":@1,@"items":@[@{@"id":@"search",@"title":@"Search",@"symbol":@"magnifyingglass",@"search":@{@"value":@""}}]} mutableCopy];
     call(webview,@"set",model); UIButton *button = nativeButton(webview.superview,@"Search");
     UIView *host = button.superview.superview; [button sendActionsForControlEvents:UIControlEventTouchUpInside];
-    NSCAssert(searchField(host).isFirstResponder && fabs(host.frame.size.height-48)<0.1, @"Focused dock field is at most 48pt before keyboard geometry");
+    NSCAssert(searchField(host).isFirstResponder && CGRectGetWidth(host.frame) == CGRectGetHeight(host.frame) && searchField(host).placeholder.length == 0, @"A focused dock circle stays a circle, with no text inside, until the field grows");
+    CGRect circle = host.frame;
     model[@"frame"] = @{@"x":@16,@"y":@(height-100),@"width":@(width-32),@"height":@64}; call(webview,@"set",model);
-    NSCAssert(fabs(host.frame.size.height-48)<0.1, @"Web updates cannot grow focused dock field while hardware keyboard is used");
-    NSDictionary *movement = @{@"id":@"dock-focus-height",@"generation":@1,@"sequence":@1,@"frame":model[@"frame"],@"viewport":viewport};
-    NSData *data = [NSJSONSerialization dataWithJSONObject:movement options:0 error:nil];
-    NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]; native_glass_move((__bridge void *)webview,json.UTF8String);
-    NSCAssert(fabs(host.frame.size.height-48)<0.1, @"Movement retains the focused dock height");
-    NSDictionary *shown = @{UIKeyboardFrameEndUserInfoKey:[NSValue valueWithCGRect:CGRectMake(0,height-300,width,300)],UIKeyboardAnimationDurationUserInfoKey:@0,UIKeyboardAnimationCurveUserInfoKey:@0};
-    [NSNotificationCenter.defaultCenter postNotificationName:UIKeyboardWillChangeFrameNotification object:nil userInfo:shown];
-    NSDictionary *hidden = @{UIKeyboardFrameEndUserInfoKey:[NSValue valueWithCGRect:CGRectMake(0,height,width,300)],UIKeyboardAnimationDurationUserInfoKey:@0,UIKeyboardAnimationCurveUserInfoKey:@0};
-    [NSNotificationCenter.defaultCenter postNotificationName:UIKeyboardWillChangeFrameNotification object:nil userInfo:hidden];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-        NSCAssert(searchField(host).isFirstResponder && fabs(host.frame.size.height-48)<0.1, @"Keyboard dismissal keeps focused dock field at 48pt");
-        printf("DOCK FOCUS HEIGHT PASS\n"); fflush(stdout); exit(0);
+    NSCAssert(CGRectEqualToRect(host.frame, circle), @"The web's expanded anchor cannot snap the circle before the keyboard morph");
+    // No software keyboard rises (a hardware keyboard): focus hands the frame back to the web.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        NSCAssert(fabs(host.frame.size.height-48)<0.1 && host.frame.size.width > circle.size.width * 3, @"Without a keyboard the field grows to its anchor, at most 48pt high");
+        call(webview,@"set",model);
+        NSCAssert(fabs(host.frame.size.height-48)<0.1, @"Web updates cannot grow focused dock field while hardware keyboard is used");
+        NSDictionary *movement = @{@"id":@"dock-focus-height",@"generation":@1,@"sequence":@1,@"frame":model[@"frame"],@"viewport":viewport};
+        NSData *data = [NSJSONSerialization dataWithJSONObject:movement options:0 error:nil];
+        NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]; native_glass_move((__bridge void *)webview,json.UTF8String);
+        NSCAssert(fabs(host.frame.size.height-48)<0.1, @"Movement retains the focused dock height");
+        NSDictionary *shown = @{UIKeyboardFrameEndUserInfoKey:[NSValue valueWithCGRect:CGRectMake(0,height-300,width,300)],UIKeyboardAnimationDurationUserInfoKey:@0,UIKeyboardAnimationCurveUserInfoKey:@0};
+        [NSNotificationCenter.defaultCenter postNotificationName:UIKeyboardWillChangeFrameNotification object:nil userInfo:shown];
+        NSDictionary *hidden = @{UIKeyboardFrameEndUserInfoKey:[NSValue valueWithCGRect:CGRectMake(0,height,width,300)],UIKeyboardAnimationDurationUserInfoKey:@0,UIKeyboardAnimationCurveUserInfoKey:@0};
+        [NSNotificationCenter.defaultCenter postNotificationName:UIKeyboardWillChangeFrameNotification object:nil userInfo:hidden];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+            NSCAssert(searchField(host).isFirstResponder && fabs(host.frame.size.height-48)<0.1, @"Keyboard dismissal keeps focused dock field at 48pt");
+            printf("DOCK FOCUS HEIGHT PASS\n"); fflush(stdout); exit(0);
+        });
     });
 }
 
@@ -704,7 +711,9 @@ static void checkSearchDismissal(WKWebView *webview, NSDictionary *viewport) {
     // the keyboard when native starts closing. Native must keep control until it settles.
     model[@"frame"] = @{@"x":@16,@"y":@(height/2),@"width":@(width-32),@"height":@48};
     [surface apply:model];
-    NSCAssert(host.frame.size.width > rest.size.width * 3, @"Hardware keyboard focus still expands the field");
+    NSCAssert(CGRectEqualToRect(host.frame, rest), @"Focus holds the circle for the keyboard morph");
+    // The keyboard raised the field: closing starts from the expanded frame.
+    host.frame = CGRectMake(16, height / 2, width - 32, 48);
     [search setValue:@NO forKey:@"hasFocus"];
     focusChanged(NO);
     [surface setValue:@YES forKey:@"searchKeyboardDriven"];

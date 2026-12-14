@@ -128,7 +128,7 @@ html.dg-shell-canvas {
 }
 
 // Scroll ownership, decided once: the content area scrolls, unless the page brings its own
-// frame (a `Page`/`RailLayout`, an island settings frame) or marks itself
+// frame (a `Page`/`RailLayout`, an island settings frame on a desktop) or marks itself
 // `data-dg-fixed-content` (a board, a thread, a bounded split view), which scroll inside.
 
 .dg-app-shell__content:not(
@@ -1124,10 +1124,10 @@ html.dg-shell-canvas {
         overflow: hidden;
     }
 
+    // An island settings frame scrolls inside itself on a desktop only: on a phone it is a
+    // plain document (PageContainer), so the content area scrolls it.
     .dg-app-shell--mobile
-        .dg-app-shell__content:not(
-            :has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
-        ) {
+        .dg-app-shell__content:not(:has(.dg-rail-layout, [data-dg-fixed-content])) {
         --dg-document-scroll-bottom: calc(
             var(--dg-mobile-dock-inset) + var(--dg-search-keyboard-overlap, 0px)
         );
@@ -1149,9 +1149,7 @@ html.dg-shell-canvas {
 
     // Document pages reserve chrome in their own scroll box, never again in nested panels.
     .dg-app-shell--mobile
-        .dg-app-shell__content:not(
-            :has(.dg-rail-layout, .dg-page-container_island, [data-dg-fixed-content])
-        )
+        .dg-app-shell__content:not(:has(.dg-rail-layout, [data-dg-fixed-content]))
         > * {
         --dg-scroll-dock-inset: 0px;
     }

@@ -46,6 +46,11 @@ export type GlassRouteHandle<SectionId extends string = string> = {
      * beside its open record), so Back and the screen's heading are the phone's alone there.
      */
     split?: boolean | ((match: GlassMatch) => boolean);
+    /**
+     * The page draws its own Back underlay (a light copy of its parent under the swipe), so the
+     * shell draws none: two underlays would claim the same native controls of the parent.
+     */
+    ownsBackUnderlay?: boolean;
     layout?: GlassLayout;
     /**
      * The route opens as a layer over the current page (inherited by child routes). A function

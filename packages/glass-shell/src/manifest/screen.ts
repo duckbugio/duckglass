@@ -43,6 +43,8 @@ export type Screen = {
     root: boolean;
     /** The parent shows beside the screen on a desktop: no Back or heading there. */
     split: boolean;
+    /** The page draws its own Back underlay; the shell draws none. */
+    ownsBackUnderlay: boolean;
     layout: GlassLayout;
     /** The sheets this screen accepts: its route's and its ancestors'. */
     sheets: SheetDef[];
@@ -57,7 +59,8 @@ const placeOf = (location: Partial<Place> | string): Place => {
 /**
  * Merges the handles of a match chain, root first: the deepest route's own fields win;
  * `section`, `layout` and `layer` fall back to the nearest ancestor's; `sheets` collect every
- * ancestor's. `title`, `parent` and `split` are the deepest route's alone.
+ * ancestor's. `title`, `parent`, `split` and `ownsBackUnderlay` are the deepest
+ * route's alone.
  */
 /** The deepest layer a match has: a route whose `layer` gives none for it falls back to its ancestors'. */
 function mergeLayers(handles: GlassRouteHandle[]): GlassRouteHandle['layer'] {
@@ -149,6 +152,11 @@ function titleOf(
     return handle?.title?.(match) ?? owner?.title() ?? manifest.app.name;
 }
 
+/** Whether the route stands beside its parent on a desktop (`split`, a flag or per match). */
+function isSplit(handle: GlassRouteHandle | null, match: GlassMatch) {
+    return typeof handle?.split === 'function' ? handle.split(match) : Boolean(handle?.split);
+}
+
 /** Resolves a location against the manifest and the routes: section, title, Back, sheets. */
 export function resolveScreen(
     manifest: GlassManifest,
@@ -170,7 +178,8 @@ export function resolveScreen(
         title,
         backHref,
         root: backHref === null,
-        split: typeof handle?.split === 'function' ? handle.split(match) : Boolean(handle?.split),
+        split: isSplit(handle, match),
+        ownsBackUnderlay: Boolean(handle?.ownsBackUnderlay),
         layout: handle?.layout ?? 'shell',
         sheets: sheetsOf(handle),
     };

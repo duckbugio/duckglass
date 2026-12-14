@@ -1,7 +1,9 @@
 // Ported from DuckBug's WorkspaceRouteBackUnderlay.test.tsx: the screen a Back swipe uncovers is
 // the destination route itself, with its own title, and never outlives the screen it covers.
-import {act, waitFor, within} from '@testing-library/react';
+import {act, screen, waitFor, within} from '@testing-library/react';
+import {Page} from '@duckbugio/glass-ui/page';
 import {afterEach, assert, beforeEach, expect, it, vi} from 'vitest';
+import {manifest as billing, routes as billingRoutes} from '../fixtures/billing/app';
 import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {native} from './harness';
@@ -40,6 +42,30 @@ it.each([
     assert(preview);
     await waitFor(() => expect(titleIn(preview)).toEqual([back]));
     expect(titleIn(preview)).not.toContain(live);
+});
+
+it('leaves the Back underlay to a page that draws its own', async () => {
+    const route = (path: string, title: string, ownsBackUnderlay: boolean) => ({
+        path,
+        element: (
+            <Page>
+                <p>{title}</p>
+            </Page>
+        ),
+        handle: billing.route({title: () => title, parent: () => '/settings', ownsBackUnderlay}),
+    });
+    const routes = [
+        ...billingRoutes,
+        route('settings/shell-underlay', 'Shell underlay', false),
+        route('settings/own-underlay', 'Own underlay', true),
+    ];
+    const shell = renderApp('/settings/shell-underlay', {routes, phone: true});
+    await screen.findByText('Shell underlay', {selector: 'p'});
+    await waitFor(() => expect(underlay()).not.toBeNull());
+    shell.unmount();
+    renderApp('/settings/own-underlay', {routes, phone: true});
+    await screen.findByText('Own underlay', {selector: 'p'});
+    expect(underlay()).toBeNull();
 });
 
 it('removes the previous-screen preview as soon as its route becomes live', async () => {

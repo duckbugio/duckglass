@@ -410,6 +410,14 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 // While its field edits, a search rides the keyboard: native owns its frame, not the web.
 @property(nonatomic) BOOL searchKeyboardDriven;
 @property(nonatomic) CGRect searchRestFrame;
+/** Counts keyboard geometry the dock search followed: focus waits for the first one. */
+@property(nonatomic) NSUInteger searchKeyboardChanges;
+/** The keyboard the dock search last followed stood raised. */
+@property(nonatomic) BOOL searchKeyboardRaised;
+/** Counts dock search focus sessions: a later focus re-arms the wait for the keyboard. */
+@property(nonatomic) NSUInteger searchFocusSessions;
+/** Grows the field to its web anchor when no software keyboard rose after focus. */
+@property(nonatomic, strong) UIViewPropertyAnimator *searchReleaseAnimator;
 @property(nonatomic, strong) UIViewPropertyAnimator *searchHeaderAnimator;
 @property(nonatomic) CGRect semanticSearchRestFrame;
 @property(nonatomic) CGRect semanticSearchExpandedFrame;
@@ -417,6 +425,7 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 @property(nonatomic) BOOL semanticSearchHidingChrome;
 @property(nonatomic, copy) NSString *semanticSearchGroup;
 - (void)placeHeaderSearch:(CGRect)frame;
+- (void)releaseUnraisedSearch:(CGRect)held changes:(NSUInteger)changes session:(NSUInteger)session;
 - (void)updateTabBarMinimizedAnimated:(BOOL)animated;
 - (void)followKeyboard:(NSNotification *)note;
 - (void)fadeTabBarForKeyboard:(NSNotification *)note;
@@ -1239,6 +1248,9 @@ static void NGAlongKeyboard(NSNotification *note, void (^animations)(void), void
 }
 static const CGFloat NGRaisedSearchHeight = 48;
 static CGRect NGFocusedDockFrame(CGRect frame) {
+    // A resting circle stays a circle: the keyboard grows it into the raised field. Clamping only
+    // its height turned a dock-sized circle into a pill that showed the placeholder inside it.
+    if (CGRectGetWidth(frame) <= CGRectGetHeight(frame)) return frame;
     CGFloat height = MIN(frame.size.height, NGRaisedSearchHeight);
     frame.origin.y += frame.size.height - height; frame.size.height = height;
     return frame;
@@ -1275,6 +1287,9 @@ static CGRect NGFocusedDockFrame(CGRect frame) {
     } else if (self.searchKeyboardDriven) {
         target = self.search.field.isFirstResponder ? NGFocusedDockFrame([self hostFrame:self.configuration]) : self.searchRestFrame;
     } else return;
+    self.searchKeyboardChanges += 1;
+    self.searchKeyboardRaised = raised;
+    if (self.searchReleaseAnimator.state == UIViewAnimatingStateActive) [self.searchReleaseAnimator stopAnimation:YES];
     BOOL returning = !raised;
     NGSearch *search = self.search;
     NGAlongKeyboard(note, ^{
@@ -1290,6 +1305,33 @@ static CGRect NGFocusedDockFrame(CGRect frame) {
             if (!CGRectEqualToRect(web, self.host.frame)) { self.host.frame = web; [search layoutInFrame:self.host.bounds]; }
         }
     });
+}
+/**
+ * No software keyboard rose after focus (a hardware keyboard, or the field lost focus at once):
+ * focus gives the frame back to the web and grows the field to its anchor without a snap.
+ */
+- (void)releaseUnraisedSearch:(CGRect)held changes:(NSUInteger)changes session:(NSUInteger)session {
+    if (self.searchFocusSessions != session || self.searchKeyboardChanges != changes || !self.searchKeyboardDriven || self.searchKeyboardRaised) return;
+    // Ownership always returns; whether the field grows depends on where it still stands.
+    self.searchKeyboardDriven = NO;
+    if (!self.configuration || !self.search || !CGRectEqualToRect(self.host.frame, held)) return;
+    CGRect target = [self hostFrame:self.configuration];
+    if (self.search.field.isFirstResponder) target = NGFocusedDockFrame(target);
+    if (CGRectEqualToRect(target, self.host.frame)) return;
+    NGSearch *search = self.search;
+    if (UIAccessibilityIsReduceMotionEnabled()) {
+        self.host.frame = target; [search layoutInFrame:self.host.bounds];
+        return;
+    }
+    if (self.searchReleaseAnimator.state == UIViewAnimatingStateActive) [self.searchReleaseAnimator stopAnimation:YES];
+    UIViewPropertyAnimator *animator = [[UIViewPropertyAnimator alloc] initWithDuration:0.32 dampingRatio:1 animations:^{
+        self.host.frame = target;
+        [search morphInFrame:self.host.bounds];
+    }];
+    __weak NGSurface *weakSelf = self;
+    [animator addCompletion:^(UIViewAnimatingPosition position) { [search layoutInFrame:weakSelf.host.bounds]; }];
+    self.searchReleaseAnimator = animator;
+    [animator startAnimation];
 }
 /** Header layout measures the destination once; UIKit owns every intermediate frame. */
 - (void)placeHeaderSearch:(CGRect)frame {
@@ -2010,11 +2052,28 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     self.search.focused = ^(BOOL focused) {
 #if !TARGET_OS_OSX
         // Capture the resting geometry before notifying React, which expands the anchor.
-        if (focused && !weakSelf.searchKeyboardDriven && ![weakSelf.configuration[@"searchInHeader"] boolValue]) {
+        BOOL dock = ![weakSelf.configuration[@"searchInHeader"] boolValue];
+        BOOL phoneDock = dock && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone && ![weakSelf.configuration[@"semanticHeader"] boolValue];
+        if (focused && !weakSelf.searchKeyboardDriven && dock) {
             weakSelf.searchRestFrame = weakSelf.host.frame;
-            if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone && ![weakSelf.configuration[@"semanticHeader"] boolValue]) {
+            if (phoneDock) {
                 weakSelf.host.frame = NGFocusedDockFrame(weakSelf.host.frame); [weakSelf.search layoutInFrame:weakSelf.host.bounds];
+                // The keyboard morph owns the frame from the tap: the web's expanded anchor, which
+                // React reports before the keyboard arrives, would snap the circle to a full-width
+                // pill and lay the field out at its final size while the glass still rises.
+                weakSelf.searchKeyboardDriven = YES;
+                weakSelf.searchKeyboardRaised = NO;
             }
+        }
+        // Each focus waits for its own keyboard; one that never rises hands the frame back.
+        if (focused && phoneDock && weakSelf.searchKeyboardDriven && !weakSelf.searchKeyboardRaised) {
+            NSUInteger session = ++weakSelf.searchFocusSessions;
+            CGRect held = weakSelf.host.frame;
+            NSUInteger changes = weakSelf.searchKeyboardChanges;
+            // Long enough for the first keyboard after launch on a device.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [weakSelf releaseUnraisedSearch:held changes:changes session:session];
+            });
         }
 #endif
         [weakSelf emitInput:@"searchFocusChange" item:itemID values:@{@"focused": @(focused)}];
@@ -2041,7 +2100,8 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     [self.search apply:[item[@"search"] isKindOfClass:NSDictionary.class] ? item[@"search"] : @{}];
 #if !TARGET_OS_OSX
     if (!semantic && persistent) [self placeHeaderSearch:[self hostFrame:configuration]];
-    if (!semantic && self.searchHeaderAnimator.state != UIViewAnimatingStateActive) [self.search layoutInFrame:self.host.bounds];
+    // While the keyboard morph owns the field, its completion lays the field out at the final size.
+    if (!semantic && !self.searchKeyboardDriven && self.searchHeaderAnimator.state != UIViewAnimatingStateActive && self.searchReleaseAnimator.state != UIViewAnimatingStateActive) [self.search layoutInFrame:self.host.bounds];
 #else
     [self.search layoutInFrame:self.host.bounds];
 #endif
@@ -2669,6 +2729,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         [self.picker close]; self.picker.closed = nil; self.picker = nil;
         self.pickerItemID = nil; self.pickerModel = nil;
         self.search.changed = nil; self.search.focused = nil; [self.search blur];
+        self.searchKeyboardDriven = NO; self.searchKeyboardRaised = NO;
         self.search.nativeEditRevision = 0;
         self.latestMove = nil;
     }

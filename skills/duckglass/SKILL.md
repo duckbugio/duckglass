@@ -140,7 +140,12 @@ gives the same steps against a duckglass checkout.
   `defineSheet` sheet (`wide` for content, `compact` for forms and short records); two
   to six fields are a `Dialog`; a decision is a `ConfirmDialog`. A nested page is a
   route with `parent`, and `split: true` when its parent stays on screen beside it on
-  a desktop (a hub's section, a list beside its record). Settings beside a page are a
+  a desktop (a hub's section, a list beside its record). A page that draws its own
+  light copy of the parent under the Back swipe (a chat thread over its list) sets
+  `ownsBackUnderlay: true`, so the shell draws none: two underlays would claim the same
+  native controls, and the parent's buttons would vanish until the swipe ends. Such a
+  page runs its push entrance with `enterOverBackUnderlay` and waits on
+  `navigationSettled`, both from `@duckbugio/glass-shell`. Settings beside a page are a
   route with `layer: 'settings'` opened by `SettingsButton href`.
 - **Filter.** Add a `FilterFacet` to the section's one facet list passed to
   `<Filters facets onClear>`. Nothing else: the shell places it per device.

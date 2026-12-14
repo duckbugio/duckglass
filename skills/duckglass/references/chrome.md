@@ -36,6 +36,7 @@ Exactly one, chosen by the shell from the route:
 | A root (no `parent` in its handle) | Menu (reveals the drawer) on compact layouts; nothing where the sidebar is visible |
 | A nested route (`parent`) | Back to that parent |
 | A nested route whose parent stands beside it on a desktop (`split`: a settings hub's section, a list beside its record) | Back on compact layouts; nothing where the parent is visible |
+| A nested route that draws its own Back underlay (`ownsBackUnderlay`: a chat thread over its list) | Back as any nested route; the shell's underlay is skipped so the page's own one keeps the parent's native controls |
 | A page under an open sheet | Unchanged: the list keeps Menu, its title, highlight and scroll |
 
 Never Menu beside Back. Never a Back button, a close button or a title bar drawn by a
