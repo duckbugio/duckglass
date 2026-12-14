@@ -53,6 +53,31 @@ describe('route handles', () => {
         expect(notesScreen.sheets.map(({param}) => param)).toEqual(['invoice', 'note']);
     });
 
+    it('keeps Back on a split screen but tells the desktop its parent stands beside it', () => {
+        const routes = createGlassRoutes({
+            manifest: billing,
+            routes: [
+                {
+                    path: 'invoices',
+                    handle: glassRoute({section: 'invoices'}),
+                    children: [
+                        {
+                            path: ':id',
+                            handle: glassRoute({
+                                parent: () => '/invoices',
+                                split: ({params}) => params.id !== 'solo',
+                            }),
+                        },
+                    ],
+                },
+            ],
+        })[0].children as Parameters<typeof resolveScreen>[1];
+        const beside = resolveScreen(billing, routes, '/invoices/7');
+        expect(beside).toMatchObject({backHref: '/invoices', root: false, split: true});
+        expect(resolveScreen(billing, routes, '/invoices/solo').split).toBe(false);
+        expect(resolveScreen(billing, routes, '/invoices').split).toBe(false);
+    });
+
     it('refuses data-router fields, which the shell would silently ignore', () => {
         // Typed apps cannot write these; plain JavaScript and casts still can.
         const withLoader: GlassRouteObject[] = [

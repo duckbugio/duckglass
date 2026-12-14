@@ -41,6 +41,8 @@ export type Screen = {
     /** Where Back goes; null on a root. */
     backHref: string | null;
     root: boolean;
+    /** The parent shows beside the screen on a desktop: no Back or heading there. */
+    split: boolean;
     layout: GlassLayout;
     /** The sheets this screen accepts: its route's and its ancestors'. */
     sheets: SheetDef[];
@@ -168,6 +170,7 @@ export function resolveScreen(
         title,
         backHref,
         root: backHref === null,
+        split: typeof handle?.split === 'function' ? handle.split(match) : Boolean(handle?.split),
         layout: handle?.layout ?? 'shell',
         sheets: sheetsOf(handle),
     };

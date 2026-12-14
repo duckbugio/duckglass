@@ -625,9 +625,18 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
         pointer-events: auto;
     }
 
+    /* The circle takes the dock's height: UIKit mirrors this frame and morphs from it. */
     .dg-search-field {
+        --dg-search-size: var(--dg-mobile-dock-search-height);
+
+        position: relative;
+        width: var(--dg-mobile-dock-height);
+        min-width: var(--dg-mobile-dock-height);
+        height: var(--dg-mobile-dock-search-height);
+        margin: 0;
         justify-content: center;
         padding-inline: 0;
+        border-radius: var(--dg-radius-pill);
     }
 
     /* Collapsed, the search is a tab of the dock: its glyph has the tabs' size (D-NAV-01). */

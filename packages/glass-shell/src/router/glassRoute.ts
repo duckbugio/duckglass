@@ -41,6 +41,11 @@ export type GlassRouteHandle<SectionId extends string = string> = {
      * nothing) makes the screen a root for that match: a settings hub whose sections go back to it.
      */
     parent?: (match: GlassMatch) => string | null | undefined;
+    /**
+     * The parent stands beside this screen on a desktop (a settings hub's section list, a list
+     * beside its open record), so Back and the screen's heading are the phone's alone there.
+     */
+    split?: boolean | ((match: GlassMatch) => boolean);
     layout?: GlassLayout;
     /**
      * The route opens as a layer over the current page (inherited by child routes). A function

@@ -5,15 +5,15 @@ import {useCoveredLocation, useScreen} from '../app/context';
 
 /**
  * Back to the route's `parent` and the route's title on a screen below its section's root, where
- * the phone shows them in its navigation bar; null on a root. The screen is the covered page, so
+ * the phone shows them in its navigation bar; null on a root and on a `split` screen. The screen is the covered page, so
  * a settings layer or a sheet over a list leaves the list as it was.
  */
 function useDesktopLead(): PageLead | null {
     const covered = useCoveredLocation();
-    const {root, backHref, layout, title} = useScreen(covered ?? undefined);
+    const {root, split, backHref, layout, title} = useScreen(covered ?? undefined);
     return useMemo(
-        () => (root || !backHref || layout === 'standalone' ? null : {backHref, title}),
-        [root, backHref, layout, title],
+        () => (root || split || !backHref || layout === 'standalone' ? null : {backHref, title}),
+        [root, split, backHref, layout, title],
     );
 }
 
