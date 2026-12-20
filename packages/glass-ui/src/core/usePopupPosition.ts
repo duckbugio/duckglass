@@ -158,12 +158,33 @@ export const usePopupPosition = (
     return position;
 };
 
+const pressIsOutside = (
+    target: Node,
+    popups: Iterable<RefObject<HTMLElement | null>>,
+    anchor: Element | null | undefined,
+) => {
+    if (anchor?.contains(target)) return false;
+    for (const popup of popups) if (popup.current?.contains(target)) return false;
+    return true;
+};
+
+const withinBoundary = (target: Node, boundaryId: string | undefined) => {
+    if (!boundaryId) return false;
+    const element = target.nodeType === 1 ? (target as Element) : target.parentElement;
+    return (
+        element?.closest<HTMLElement>('[data-hover-boundary-id]')?.dataset.hoverBoundaryId ===
+        boundaryId
+    );
+};
+
 export const usePopupOutsideClick = (
     open: boolean,
     anchor: PopupAnchor | null | undefined,
     popupRef: RefObject<HTMLDivElement | null>,
     onClose: (restoreFocus?: boolean) => void,
     interactionBoundaryId?: string,
+    /** Popups opened from inside this one: a press in them is not outside. */
+    nestedPopups?: ReadonlySet<RefObject<HTMLElement | null>>,
 ) => {
     const presentationDocument = usePresentationDocument();
     const element = popupAnchorElement(anchor);
@@ -172,22 +193,12 @@ export const usePopupOutsideClick = (
         if (!open) return undefined;
         const handlePointerDown = (event: PointerEvent) => {
             const target = event.target as Node | null;
-            if (!target?.nodeType) return;
-            if (isNotificationTarget(target)) return;
-            if (popupRef.current?.contains(target)) return;
-            if (element?.contains(target)) return;
-            const targetElement =
-                target.nodeType === 1 ? (target as Element) : target.parentElement;
-            if (
-                interactionBoundaryId &&
-                targetElement?.closest<HTMLElement>('[data-hover-boundary-id]')?.dataset
-                    .hoverBoundaryId === interactionBoundaryId
-            ) {
-                return;
-            }
+            if (!target?.nodeType || isNotificationTarget(target)) return;
+            if (!pressIsOutside(target, [popupRef, ...(nestedPopups ?? [])], element)) return;
+            if (withinBoundary(target, interactionBoundaryId)) return;
             onClose(false);
         };
         owner.addEventListener('pointerdown', handlePointerDown, true);
         return () => owner.removeEventListener('pointerdown', handlePointerDown, true);
-    }, [element, owner, interactionBoundaryId, onClose, open, popupRef]);
+    }, [element, owner, interactionBoundaryId, nestedPopups, onClose, open, popupRef]);
 };

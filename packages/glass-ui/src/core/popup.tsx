@@ -1,5 +1,14 @@
 import {useLiquidGlassMaterial} from '../lib/useLiquidGlassMaterial';
-import {type PropsWithChildren, type RefObject, useCallback, useEffect, useRef} from 'react';
+import {
+    type PropsWithChildren,
+    type RefObject,
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import {createPortal} from 'react-dom';
 import {useOverlayLayer} from './useOverlayLayer';
 import {restoreControlFocus} from '../native/restoreControlFocus';
@@ -27,6 +36,28 @@ type PopupProps = PropsWithChildren<{
     restoreFocus?: boolean;
     focusAnchorRef?: RefObject<HTMLElement | null>;
 }>;
+
+type PopupRegistry = Set<RefObject<HTMLElement | null>>;
+
+/**
+ * Every popup a popup opens, at any depth. A select inside a popover renders its list in
+ * its own portal; a press there belongs to the popover and must not close it.
+ */
+const NestedPopupsContext = createContext<readonly PopupRegistry[]>([]);
+
+const useNestedPopupRegistry = (open: boolean, popupRef: RefObject<HTMLElement | null>) => {
+    const ancestors = useContext(NestedPopupsContext);
+    const [own] = useState<PopupRegistry>(() => new Set());
+    const [chain] = useState(() => [...ancestors, own]);
+    useEffect(() => {
+        if (!open) return undefined;
+        for (const registry of ancestors) registry.add(popupRef);
+        return () => {
+            for (const registry of ancestors) registry.delete(popupRef);
+        };
+    }, [ancestors, open, popupRef]);
+    return {own, chain};
+};
 
 const popupFocusAnchor = (
     ref: PopupProps['focusAnchorRef'],
@@ -87,7 +118,8 @@ export const Popup = ({
         restoreFocus: () => restoreFocus && controlledRestore.current,
         returnFocusTarget: focusAnchor,
     });
-    usePopupOutsideClick(open, anchor, popupRef, close, interactionBoundaryId);
+    const nested = useNestedPopupRegistry(open, popupRef);
+    usePopupOutsideClick(open, anchor, popupRef, close, interactionBoundaryId, nested.own);
     if (!open || typeof document === 'undefined') return null;
     return createPortal(
         <div
@@ -98,7 +130,7 @@ export const Popup = ({
             style={allowOverflow ? {...style, overflowX: 'visible', overflowY: 'visible'} : style}
             role="presentation"
         >
-            {children}
+            <NestedPopupsContext value={nested.chain}>{children}</NestedPopupsContext>
         </div>,
         owner.body,
     );
