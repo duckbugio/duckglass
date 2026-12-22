@@ -56,4 +56,5 @@ export {type LanguageSetting, languageName, useLanguage} from './app/language';
 export {StandalonePage, type StandalonePageProps} from './chrome/StandalonePage';
 export type {OverlayInsets, OverlayProps} from './chrome/Overlay';
 /** For a page that draws its own Back underlay (`ownsBackUnderlay`): its push entrance. */
+export {isScreenBehind, scrollBehind} from './chrome/screenStack';
 export {enterOverBackUnderlay, navigationSettled} from './gestures/useInteractiveMobileBack';

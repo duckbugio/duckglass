@@ -18,34 +18,10 @@ import {MobileChrome} from './MobileChrome';
 import {Sidebar} from './Sidebar';
 import {WindowTitle} from './WindowTitle';
 import {ShellNativeGlassScope} from './nativeScope';
+import {restoreScroll, screenViewport} from './restoreScroll';
+import {noteScreen, scrollMark, setScrollMark} from './screenStack';
 import {useSidebarWidth} from './sidebarState';
 import '../styles/index.scss';
-
-type ScrollMark = {main: number; viewport: number};
-
-const scrollMarks = new Map<string, ScrollMark>();
-
-function screenViewport(main: HTMLElement) {
-    return main.querySelector<HTMLElement>('.dg-scroll-area__viewport');
-}
-
-/** Puts a screen back where it was, again for a moment while its data arrives and it grows. */
-function restoreScroll(main: HTMLElement, mark: ScrollMark) {
-    let frames = 0;
-    let frame = 0;
-    const apply = () => {
-        main.scrollTo({top: mark.main});
-        const viewport = screenViewport(main);
-        viewport?.scrollTo({top: mark.viewport});
-        const settled =
-            Math.abs(main.scrollTop - mark.main) < 1 &&
-            (!viewport || Math.abs(viewport.scrollTop - mark.viewport) < 1);
-        frames += 1;
-        if (!settled && frames < 60) frame = requestAnimationFrame(apply);
-    };
-    apply();
-    return () => cancelAnimationFrame(frame);
-}
 
 /**
  * A new screen on a phone starts at its top; Back returns to where the screen was left,
@@ -56,6 +32,8 @@ function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement
     const location = useLocation();
     const navigation = useNavigationType();
     const last = useRef<{screen: string; key: string} | null>(null);
+    // While rendering: the screen drawn under this one asks where it was left in the same pass.
+    noteScreen(location, navigation);
     useLayoutEffect(() => {
         if (!isMobile) {
             last.current = null;
@@ -66,7 +44,7 @@ function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement
         const previous = last.current;
         last.current = {screen, key: location.key};
         if (!element || !previous || previous.screen === screen) return undefined;
-        const mark = navigation === 'POP' ? scrollMarks.get(location.key) : undefined;
+        const mark = navigation === 'POP' ? scrollMark(location.key) : undefined;
         if (mark) return restoreScroll(element, mark);
         if (element.scrollTop) element.scrollTo({top: 0});
         return undefined;
@@ -80,7 +58,7 @@ function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement
             const element = content.current;
             const target = isElement(event.target) ? event.target : null;
             if (!element || !target || !element.contains(target)) return;
-            scrollMarks.set(key, {
+            setScrollMark(key, {
                 main: element.scrollTop,
                 viewport: screenViewport(element)?.scrollTop ?? 0,
             });

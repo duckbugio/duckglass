@@ -1585,6 +1585,9 @@ html.dg-shell-canvas {
 
 .dg-back-chrome__content {
     box-sizing: border-box;
+    // Scrolled by the shell to where the screen was left.
+    height: 100%;
+    overflow: hidden;
     padding: var(--dg-mobile-header-inset) var(--dg-safe-right) 0 var(--dg-safe-left);
 }
 

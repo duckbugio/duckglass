@@ -1,5 +1,5 @@
 import {type CSSProperties, type RefObject, useEffect, useLayoutEffect, useState} from 'react';
-import {isNotificationTarget} from './useOverlayLayer';
+import {isInModalAbove, isNotificationTarget} from './useOverlayLayer';
 import {usePresentationDocument} from '../native/NativePresentation';
 
 export type PopupAnchor = Pick<HTMLElement, 'getBoundingClientRect'>;
@@ -196,6 +196,7 @@ export const usePopupOutsideClick = (
             if (!target?.nodeType || isNotificationTarget(target)) return;
             if (!pressIsOutside(target, [popupRef, ...(nestedPopups ?? [])], element)) return;
             if (withinBoundary(target, interactionBoundaryId)) return;
+            if (isInModalAbove(popupRef.current, target)) return;
             onClose(false);
         };
         owner.addEventListener('pointerdown', handlePointerDown, true);

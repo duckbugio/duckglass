@@ -9,6 +9,7 @@ import {MobileHeader} from './MobileHeader';
 import {MobileMenu} from './MobileMenu';
 import {MobileNavigation} from './MobileNavigation';
 import {RouteBackUnderlay} from './RouteBackUnderlay';
+import {isScreenBehind} from './screenStack';
 import {useMobileMenuMotion} from './useMobileMenuMotion';
 
 /** The header title: the entity a page names (`useHeaderTitle`), else its route's title. */
@@ -44,7 +45,10 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                 backHref={backHref}
                 showBackButton={!screen.root}
                 onBack={() => {
-                    if (backHref) navigate(backHref);
+                    if (!backHref) return;
+                    // A step back keeps the parent as it was left; a deep link opens it anew.
+                    if (isScreenBehind(backHref)) navigate(-1);
+                    else navigate(backHref);
                 }}
                 passive={passive}
                 onOpenMenu={withMenu ? () => menuGesture.finish(true) : undefined}

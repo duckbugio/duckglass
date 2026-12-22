@@ -24,7 +24,6 @@ import {
     dimsNativeControl,
     getNativeOverlayPresentation,
     getOverlayDepth,
-    getOverlayRevision,
     obscuresNativeControl,
     releaseNativeOverlayActivity,
     setNativeOverlayActivity,
@@ -32,7 +31,17 @@ import {
 } from '../core/useOverlayLayer';
 
 const subscribeInactive = () => () => {};
-const inactiveSnapshot = () => 0;
+const inactiveSnapshot = () => '';
+
+/** What the open layers do to one control, as a value React can compare. */
+const overlayPolicy = (anchor: HTMLElement | null, navigation: boolean) =>
+    [
+        obscuresNativeControl(anchor, navigation) && 'obscured',
+        blocksNativeControl(anchor, navigation) && 'blocked',
+        dimsNativeControl(anchor) && 'dimmed',
+    ]
+        .filter(Boolean)
+        .join(' ');
 
 /**
  * Overlay revisions reach every surface; only one whose policy changed is updated, so an
@@ -46,27 +55,23 @@ function useNativeOverlayPolicy(
     // Under the startup splash the page is hidden: its native controls wait for the reveal
     // instead of standing over the splash.
     const starting = useAppStarting();
-    const revision = useSyncExternalStore(
+    const navigation = options.presentation === 'tabBar';
+    // The snapshot is the policy itself: a sheet in motion asks every frame, and only a control
+    // whose answer changed renders.
+    const readPolicy = () =>
+        getOverlayDepth() > 0 ? overlayPolicy(anchor.current, navigation) : '';
+    const policy = useSyncExternalStore(
         supported ? subscribeOverlayDepth : subscribeInactive,
-        supported ? getOverlayRevision : inactiveSnapshot,
+        supported ? readPolicy : inactiveSnapshot,
         inactiveSnapshot,
     );
-    return useMemo(() => {
-        const navigation = options.presentation === 'tabBar';
-        const layered = supported && getOverlayDepth() > 0;
-        const blocked =
-            options.blocked === true ||
-            starting ||
-            (layered && obscuresNativeControl(anchor.current, navigation));
-        return {
-            blocked,
-            interactive:
-                options.interactive !== false &&
-                (!layered || !blocksNativeControl(anchor.current, navigation)),
-            // Under a half sheet's dim the glass stays, dimmed with the page behind it.
-            dimmed: layered && !blocked && dimsNativeControl(anchor.current),
-        };
-    }, [options, revision, anchor, supported, starting]);
+    const blocked = options.blocked === true || starting || policy.includes('obscured');
+    return {
+        blocked,
+        interactive: options.interactive !== false && !policy.includes('blocked'),
+        // Under a half sheet's dim the glass stays, dimmed with the page behind it.
+        dimmed: !blocked && policy.includes('dimmed'),
+    };
 }
 
 /** Native siblings cannot be covered by a web portal. Keep one shared overlay policy. */

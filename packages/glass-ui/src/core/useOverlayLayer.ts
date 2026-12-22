@@ -18,10 +18,8 @@ import type {Layer, OverlayOptions} from './overlayTypes';
 export type {NativeBackground} from './overlayTypes';
 const layers: Layer[] = [];
 const pendingPresentations = new Set<symbol>();
-let overlayRevision = 0;
 const depthSubscribers = new Set<() => void>();
 export const getOverlayDepth = () => layers.filter((layer) => !layer.notification).length;
-export const getOverlayRevision = () => overlayRevision;
 export const hasPendingOverlay = () => pendingPresentations.size > 0;
 export const hasModalOverlay = (trackingMenu = false) =>
     layers.some(
@@ -36,6 +34,14 @@ export const isOutsideActiveOverlay = (element: Element) => {
 };
 export const isNotificationTarget = (target: Node) =>
     layers.some((layer) => layer.notification && layer.ref?.current?.contains(target));
+/** The press is in a modal opened over this surface: it belongs there, not outside the surface. */
+export const isInModalAbove = (surface: HTMLElement | null, target: Node) => {
+    const own = layers.findIndex((layer) => layer.ref?.current === surface);
+    return layers.some(
+        (layer, index) =>
+            own >= 0 && index > own && layer.modal && layer.ref?.current?.contains(target),
+    );
+};
 const nativeOwner = (anchor: HTMLElement | null) =>
     layers.findLast((layer) => !layer.passive && layer.ref?.current?.contains(anchor));
 
@@ -204,7 +210,6 @@ export const subscribeOverlayDepth = (callback: () => void) => {
     };
 };
 const publishDepth = () => {
-    overlayRevision += 1;
     depthSubscribers.forEach((callback) => callback());
 };
 /** Reserve navigation while a modal acquires its document, without changing glass appearance. */

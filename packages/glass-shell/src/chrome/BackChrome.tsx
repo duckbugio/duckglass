@@ -5,6 +5,7 @@ import {MenuButton} from './MenuButton';
 import {MobileNavigation} from './MobileNavigation';
 import {MobileTopBar} from './MobileTopBar';
 import {ShellNativeGlassScope} from './nativeScope';
+import {useScrollBehind} from './restoreScroll';
 
 const ignore = () => undefined;
 
@@ -20,6 +21,7 @@ export function BackChrome({title, children}: {title: string; children: ReactNod
     const screen = useScreen();
     const withMenu = useManifest().phoneMenu !== false;
     const destination = lead?.backHref ?? screen.backHref ?? undefined;
+    const content = useScrollBehind(destination);
     return (
         <ShellNativeGlassScope href={destination}>
             <div className="dg-mobile-shell dg-back-chrome" data-native-glass-layout-root>
@@ -31,7 +33,9 @@ export function BackChrome({title, children}: {title: string; children: ReactNod
                         onBack={ignore}
                     />
                 </header>
-                <div className="dg-back-chrome__content">{children}</div>
+                <div ref={content} className="dg-back-chrome__content">
+                    {children}
+                </div>
                 <MobileNavigation />
             </div>
         </ShellNativeGlassScope>

@@ -30,7 +30,6 @@ vi.mock('@duckbugio/glass-native/react', () => ({
 }));
 vi.mock('../core/useOverlayLayer', () => ({
     getOverlayDepth: () => state.depth,
-    getOverlayRevision: () => state.revision,
     getNativeOverlayPresentation: () => ({}),
     subscribeOverlayDepth: (callback: () => void) => {
         state.subscribe();
@@ -131,6 +130,18 @@ describe('native surface eligibility subscription', () => {
         view.rerender(<Probe enabled={false} />);
         expect(state.subscribers.size).toBe(0);
         expect(state.release).toHaveBeenCalled();
+    });
+
+    it('renders only when what the layers do to the control changes', () => {
+        state.depth = 1;
+        state.blocked = true;
+        render(<Probe />);
+        const renders = state.navigation.mock.calls.length;
+        for (let frame = 0; frame < 5; frame++) notify();
+        expect(state.navigation).toHaveBeenCalledTimes(renders);
+        state.blocked = false;
+        notify();
+        expect(state.navigation.mock.lastCall?.[1]).toMatchObject({interactive: true});
     });
 
     it('retains navigation backgrounds without a web mirror and still obscures ordinary dialogs', () => {

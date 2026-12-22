@@ -1334,6 +1334,31 @@ describe('native navigation acknowledgement and ownership', () => {
         first.remove();
         clip.remove();
     });
+    it('hands a control over in one frame and takes it away with the page that owned it', async () => {
+        bridge.invoke.mockResolvedValue({...capabilities, moves: true});
+        const anchor = document.createElement('div');
+        anchor.dataset.nativeGlassItem = options.items[0].id;
+        anchor.getBoundingClientRect = () => new DOMRect(10, 20, 44, 44);
+        document.body.append(anchor);
+        const onActiveChange = vi.fn();
+        const button = {...options, presentation: 'buttons' as const, onActiveChange};
+        const controller = mountNavigation(anchor, button);
+        await waitFor(() => expect(onActiveChange).toHaveBeenLastCalledWith(true));
+        expect(anchor).toHaveAttribute('data-native-control-paint');
+
+        anchor.remove();
+        await controller.dispose();
+        const sent = bridge.invoke.mock.calls.map(([command]) => String(command).split('|')[1]);
+        const removed = sent.lastIndexOf('remove_navigation');
+        const hidden = sent.lastIndexOf('move_navigation');
+        expect(hidden).toBeGreaterThan(-1);
+        expect(hidden).toBeLessThan(removed);
+        expect(bridge.invoke.mock.calls[hidden]?.[1]).toMatchObject({
+            movement: {clip: {x: 0, y: 0, width: 0, height: 0}},
+        });
+        expect(anchor).not.toHaveAttribute('data-native-control-paint');
+    });
+
     it('removes the old native surface when bridge reconfiguration fails', async () => {
         const anchor = document.createElement('nav');
         anchor.innerHTML = '<a data-native-glass-item="home">Home</a>';

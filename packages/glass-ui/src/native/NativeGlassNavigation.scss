@@ -7,6 +7,15 @@
     visibility: hidden;
 }
 
+// The native control is being drawn: the web one gives up its paint and keeps the pointer.
+
+// Repeated to outrank a control's own opacity and transition.
+
+[data-native-control-paint][data-native-control-paint][data-native-control-paint] {
+    opacity: 0;
+    transition: none;
+}
+
 [data-native-glass-obscured] {
     --dg-ui-toolbar-control-radius: 999px;
     --dg-toolbar-control-radius: 999px;

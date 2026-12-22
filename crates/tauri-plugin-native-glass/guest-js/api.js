@@ -398,6 +398,31 @@ export const onLayout = (callback) => subscribe('layout', callback);
 const CLIP_REGION = '[data-native-clip]';
 const isClipRegion = (element) => element?.nodeType === 1 && element.matches(CLIP_REGION);
 
+/**
+ * Styles and boxes of the ancestors the surfaces share, read once while one frame moves them all.
+ * Nothing writes to the page during that pass, so a reading holds until it ends.
+ */
+let ancestorReadings;
+const readAncestor = (element, view) => {
+    const known = ancestorReadings?.get(element);
+    if (known) return known;
+    const {display, visibility, overflowX, overflowY} = view.getComputedStyle(element);
+    let rect;
+    const reading = {
+        display,
+        visibility,
+        overflowX,
+        overflowY,
+        get rect() {
+            return (rect ??= element.getBoundingClientRect());
+        },
+    };
+    ancestorReadings?.set(element, reading);
+    return reading;
+};
+
+const clips = (overflow) => ['hidden', 'auto', 'scroll', 'clip'].includes(overflow);
+
 const clippedByAncestor = (anchor, bounds) => {
     const view = anchor.ownerDocument.defaultView;
     // The native window already clips the viewport edge; preserve partially visible controls there.
@@ -409,20 +434,18 @@ const clippedByAncestor = (anchor, bounds) => {
     };
     if (visible.right <= visible.left || visible.bottom <= visible.top) return false;
     for (let parent = anchor.parentElement; parent; parent = parent.parentElement) {
-        const style = view.getComputedStyle(parent);
+        const style = readAncestor(parent, view);
         if (style.display === 'none' || style.visibility === 'hidden') return true;
         // A clip region masks its native controls instead of hiding them.
         if (isClipRegion(parent)) continue;
-        const clips = (overflow) => ['hidden', 'auto', 'scroll', 'clip'].includes(overflow);
-        const rect = parent.getBoundingClientRect();
         if (
             clips(style.overflowX) &&
-            (visible.left < rect.left - 1 || visible.right > rect.right + 1)
+            (visible.left < style.rect.left - 1 || visible.right > style.rect.right + 1)
         )
             return true;
         if (
             clips(style.overflowY) &&
-            (visible.top < rect.top - 1 || visible.bottom > rect.bottom + 1)
+            (visible.top < style.rect.top - 1 || visible.bottom > style.rect.bottom + 1)
         )
             return true;
     }
@@ -681,7 +704,12 @@ const resolveTint = (anchor, token, style, getComputedStyle) => {
 
 /** Advance external clipping and dimming on the same clock as the element they follow. */
 export const syncNavigationPresentation = () => {
-    for (const entry of mountedSurfaces.values()) entry.syncPresentation?.();
+    ancestorReadings = new Map();
+    try {
+        for (const entry of mountedSurfaces.values()) entry.syncPresentation?.();
+    } finally {
+        ancestorReadings = undefined;
+    }
 };
 
 /** One serialized, coalescing controller per surface. No runtime or React dependency in its contract. */
@@ -796,17 +824,16 @@ export function mountNavigation(anchor, initialOptions) {
     // UIKit can draw its chrome before the webview receives the IPC acknowledgement.
     // Keep measuring the DOM chrome while only the native host paints.
     const paintOwner = String(generation);
-    // The filter rail and the segments hand over the same way: the web pills hide in the frame
-    // the native ones first draw, not a few frames later when the acknowledgement re-renders.
+    // Every control hands over the same way: the web one hides in the frame the native one first
+    // draws, not a few frames later when the acknowledgement re-renders.
     const paintAttributes = {
         tabBar: 'nativeTabPaint',
         header: 'nativeHeaderPaint',
         filterRail: 'nativeRailPaint',
         segmented: 'nativeSegmentsPaint',
     };
-    const paintAttribute = paintAttributes[options.presentation];
+    const paintAttribute = paintAttributes[options.presentation] ?? 'nativeControlPaint';
     const reserveChromePaint = (reserved) => {
-        if (!paintAttribute) return;
         if (reserved) anchor.dataset[paintAttribute] = paintOwner;
         else if (anchor.dataset[paintAttribute] === paintOwner)
             delete anchor.dataset[paintAttribute];
@@ -944,6 +971,26 @@ export function mountNavigation(anchor, initialOptions) {
         }
         if (preview.dataset.nativeHeaderPaint === paintOwner)
             delete preview.dataset.nativeHeaderPaint;
+    };
+    /**
+     * The page took this control away with its screen. The native one goes in the same frame, not
+     * after the removal has waited its turn; a successor in this commit keeps it instead.
+     */
+    const hideWithPage = () => {
+        if (!moves || !entry.model || !entry.visible || anchor.isConnected) return;
+        // The header stays for the screen below, the tab bar leaves with its own animation.
+        if (['header', 'tabBar'].includes(options.presentation)) return;
+        const {frame: box, translation, viewport, dimProgress} = entry.model;
+        moveNavigation({
+            id: surfaceId,
+            generation: entry.model.generation,
+            presentationId: presentationIdFor(document),
+            frame: box,
+            translation,
+            viewport,
+            dimProgress,
+            clip: {x: 0, y: 0, width: 0, height: 0},
+        }).catch(() => undefined);
     };
     /** Movement and backdrop changes reuse the applied controls on the current frame. */
     const moveNow = () => {
@@ -1124,7 +1171,7 @@ export function mountNavigation(anchor, initialOptions) {
                                 return {bottomInset: 0};
                             sent = true;
                             entry.showingNativeChrome =
-                                Boolean(paintAttribute) && navigation.visible;
+                                navigation.visible;
                             if (entry.showingNativeChrome) reserveChromePaint(true);
                             try {
                                 const result = await setNavigation(navigation);
@@ -1198,6 +1245,8 @@ export function mountNavigation(anchor, initialOptions) {
         // this owner before MutationObserver delivers its final transform change.
         if (!canMove()) return;
         if (!moveNow()) schedule();
+        // The frame's own translation is applied: its record must not measure the page again.
+        else onMutations(mutation.takeRecords().filter((record) => !translatesAncestor(record)));
     };
     const invalidateArtwork = () => {
         artworkRevision++;
@@ -1294,7 +1343,7 @@ export function mountNavigation(anchor, initialOptions) {
             record.target.getAttribute('style'),
             isClipRegion(record.target),
         );
-    const mutation = new MutationObserver((records) => {
+    const onMutations = (records) => {
         const painted = records.filter(
             (record) =>
                 !(
@@ -1314,7 +1363,8 @@ export function mountNavigation(anchor, initialOptions) {
         // Pure translation has already checked size and visibility; it needs no model flush.
         // Inert-only changes still update input policy through the full path.
         if (!positioned || visual.length !== painted.length) schedule();
-    });
+    };
+    const mutation = new MutationObserver(onMutations);
     mutation.observe(anchor, {
         subtree:
             options.presentation !== 'header' &&
@@ -1517,6 +1567,10 @@ export function mountNavigation(anchor, initialOptions) {
             window.visualViewport?.removeEventListener('scroll', schedule);
             publish(false);
             releaseSubscriptions();
+            // A successor of the same commit takes the entry over before this runs.
+            queueMicrotask(() => {
+                if (entry.owner === token) hideWithPage();
+            });
             await queue.catch(() => undefined);
             releaseSubscriptions();
             await retainHeaderInBackPreview();

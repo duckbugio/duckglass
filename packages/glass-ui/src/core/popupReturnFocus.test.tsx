@@ -2,7 +2,7 @@ import {useRef, useState} from 'react';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it} from 'vitest';
-import {Popup} from './overlays';
+import {Dialog, Popup} from './overlays';
 import {dismissNativeOutsideOverlays} from './useOverlayLayer';
 
 function Example() {
@@ -127,4 +127,32 @@ it('restores the original opener when Escape closes the remaining upper portal',
     fireEvent.keyDown(input, {key: 'Escape'});
     rerender(<NestedPopups outer={false} inner={false} />);
     expect(opener).toHaveFocus();
+});
+
+function PopupWithDialog() {
+    const [open, setOpen] = useState(false);
+    const [dialog, setDialog] = useState(false);
+    const opener = useRef<HTMLButtonElement>(null);
+    return (
+        <>
+            <button ref={opener} onClick={() => setOpen(true)}>
+                Opener
+            </button>
+            <Popup open={open} anchorRef={opener} onClose={() => setOpen(false)}>
+                <button onClick={() => setDialog(true)}>Open dialog</button>
+                <Dialog open={dialog} onClose={() => setDialog(false)}>
+                    <button>Inside the dialog</button>
+                </Dialog>
+            </Popup>
+        </>
+    );
+}
+
+it('keeps a popup whose row opened a dialog while the dialog is pressed', async () => {
+    const user = userEvent.setup();
+    render(<PopupWithDialog />);
+    await user.click(screen.getByRole('button', {name: 'Opener'}));
+    await user.click(await screen.findByRole('button', {name: 'Open dialog'}));
+    await user.click(await screen.findByRole('button', {name: 'Inside the dialog'}));
+    expect(screen.getByRole('button', {name: 'Inside the dialog'})).toBeInTheDocument();
 });

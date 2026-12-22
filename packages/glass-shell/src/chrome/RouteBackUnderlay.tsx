@@ -12,6 +12,7 @@ import {BackRouteContext, BackRouteLocation} from '../router/backRoute';
 import {EmptyStateProvider} from './EmptyStateProvider';
 import {MobileChrome} from './MobileChrome';
 import {ShellNativeGlassScope} from './nativeScope';
+import {useScrollBehind} from './restoreScroll';
 
 /**
  * The parent screen drawn under the current one: the Back swipe uncovers it, with its own
@@ -32,7 +33,7 @@ export function RouteBackUnderlay({href}: {href: string}) {
                 <EmptyStateProvider>
                     <ShellNativeGlassScope>
                         <MobileHeaderProviders>
-                            <BackScreen>{backRoute.renderRoute()}</BackScreen>
+                            <BackScreen href={href}>{backRoute.renderRoute()}</BackScreen>
                         </MobileHeaderProviders>
                     </ShellNativeGlassScope>
                 </EmptyStateProvider>
@@ -41,7 +42,8 @@ export function RouteBackUnderlay({href}: {href: string}) {
     );
 }
 
-function BackScreen({children}: {children: ReactNode}) {
+function BackScreen({href, children}: {href: string; children: ReactNode}) {
+    const content = useScrollBehind(href);
     const slot = useActiveMobileHeaderSlot();
     const immersive = useScreen().layout === 'immersive' ? ' dg-app-shell--immersive' : '';
     return (
@@ -55,7 +57,9 @@ function BackScreen({children}: {children: ReactNode}) {
             data-native-glass-layout-root
         >
             <MobileChrome passive />
-            <div className="dg-app-shell__content">{children}</div>
+            <div ref={content} className="dg-app-shell__content">
+                {children}
+            </div>
         </div>
     );
 }

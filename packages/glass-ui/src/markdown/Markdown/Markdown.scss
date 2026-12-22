@@ -89,6 +89,12 @@
         font-family: var(--dg-font-family-monospace);
     }
 
+    /* The copy button's own strip: a border does not scroll, so a long line ends before it. */
+    .dg-markdown-pre-container > pre {
+        padding-inline-end: 0;
+        border-inline-end: 54px solid transparent;
+    }
+
     .dg-markdown-copy-button-container {
         z-index: 1;
         position: absolute;
