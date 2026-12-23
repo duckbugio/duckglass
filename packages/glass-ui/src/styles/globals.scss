@@ -328,6 +328,16 @@ html {
     --dg-accent-550: color-mix(in sRGB, var(--dg-accent-tone) 87%, #000);
     --dg-accent-550-solid: color-mix(in sRGB, var(--dg-accent-tone) 87%, #000);
     --dg-text-accent-heavy: var(--dg-accent-700-solid);
+
+    // Tiles behind row icons: one set for both themes, each at least 3:1 under a white icon.
+    --dg-icon-tile-blue: #0a72ef;
+    --dg-icon-tile-gray: #6e6e78;
+    --dg-icon-tile-green: #1f9a40;
+    --dg-icon-tile-orange: #d96c00;
+    --dg-icon-tile-pink: #d6336c;
+    --dg-icon-tile-purple: #8a4fd0;
+    --dg-icon-tile-teal: #0b8a98;
+
     --dg-accent-solid: var(--dg-accent-550-solid);
     --dg-accent-line: var(--dg-accent-600-solid);
     --dg-radius-button: var(--dg-radius-sm);

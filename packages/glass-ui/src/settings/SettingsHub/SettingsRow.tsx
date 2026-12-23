@@ -5,6 +5,9 @@ import {Icon} from '../../core';
 import {FieldLabelContext} from '../../core/fieldLabel';
 import {isElement, isHTMLTag} from '../../lib/dom/guards';
 
+/** The tile behind a row's leading icon, as in the system's Settings. */
+export type SettingsRowIconTone = 'blue' | 'gray' | 'green' | 'orange' | 'pink' | 'purple' | 'teal';
+
 export type SettingsRowProps = {
     /** @default false */
     active?: boolean;
@@ -16,6 +19,11 @@ export type SettingsRowProps = {
     onClick?: (event: ReactMouseEvent) => void;
     /** The row's leading icon (a `GlassIcon`): what a hub row opens, what an action row does. */
     icon?: IconSource;
+    /**
+     * Draws the icon white on a coloured tile. The colour tells rows apart and never says a state;
+     * every row of one list has a tile, or none has.
+     */
+    iconTone?: SettingsRowIconTone;
     left: ReactNode;
     right?: ReactNode;
     /** Shows the system chevron on the right, as a row that opens a page on iOS; on by default. */
@@ -39,16 +47,29 @@ const accessoryContent = (right: ReactNode) =>
         right
     );
 
+const RowIcon = ({icon, tone}: {icon: IconSource; tone?: SettingsRowIconTone}) =>
+    tone ? (
+        <span className="dg-settings-row__tile" data-tone={tone}>
+            <Icon data={icon} size={18} />
+        </span>
+    ) : (
+        <Icon data={icon} size={22} />
+    );
+
 const RowContent = ({
     icon,
+    iconTone,
     left,
     right,
     chevron,
     labelId,
-}: Pick<SettingsRowProps, 'icon' | 'left' | 'right'> & {chevron: boolean; labelId?: string}) => (
+}: Pick<SettingsRowProps, 'icon' | 'iconTone' | 'left' | 'right'> & {
+    chevron: boolean;
+    labelId?: string;
+}) => (
     <>
         <span className="dg-settings-row__main">
-            {icon ? <Icon data={icon} size={22} /> : null}
+            {icon ? <RowIcon icon={icon} tone={iconTone} /> : null}
             {labelId ? <span id={labelId}>{left}</span> : left}
         </span>
         {right ? (
@@ -136,6 +157,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
     onClick,
     icon,
+    iconTone,
     left,
     right,
     showChevron = true,
@@ -151,6 +173,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     const content = (
         <RowContent
             icon={icon}
+            iconTone={iconTone}
             left={left}
             labelId={interactive ? undefined : labelId}
             {...accessoryOf({right, pressed, chevron: showChevron && !disabled && interactive})}

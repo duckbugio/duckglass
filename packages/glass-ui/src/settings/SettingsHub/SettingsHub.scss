@@ -165,6 +165,38 @@
         }
     }
 
+    // A tile takes a little more than the bare icon, and the name starts closer to it.
+    &__tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        color: #fff;
+        background: var(--dg-icon-tile-gray);
+
+        .dg-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        @each $tone in blue, green, orange, pink, purple, teal {
+            &[data-tone='#{$tone}'] {
+                background: var(--dg-icon-tile-#{$tone});
+            }
+        }
+    }
+
+    &:has(> .dg-settings-row__main > .dg-settings-row__tile) {
+        --dg-settings-row-inset: calc(var(--dg-space-4) + 28px + var(--dg-space-3));
+
+        > .dg-settings-row__main {
+            gap: var(--dg-space-3);
+        }
+    }
+
     // A value on the right reads at the row's size, quieter than its name.
     &__accessory {
         display: inline-flex;
@@ -370,7 +402,9 @@
 
 :is(.dg-settings-group__card, .dg-switch-group__rows)
     > *
-    + .dg-settings-row:not(:has(> .dg-settings-row__main > .dg-icon))::before {
+    + .dg-settings-row:not(
+        :has(> .dg-settings-row__main > :is(.dg-icon, .dg-settings-row__tile))
+    )::before {
     left: 16px;
 }
 

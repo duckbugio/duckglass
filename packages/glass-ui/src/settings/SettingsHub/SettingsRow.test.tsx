@@ -34,6 +34,16 @@ describe('SettingsRow', () => {
         expect(container.querySelector('.dg-settings-row__chevron')).toBeNull();
     });
 
+    it('draws the icon on a tile of the asked tone', () => {
+        const {container} = render(
+            <SettingsRow icon={Gear} iconTone="blue" left="Profile" onClick={() => undefined} />,
+        );
+        const tile = container.querySelector('.dg-settings-row__main > .dg-settings-row__tile');
+        expect(tile).toHaveAttribute('data-tone', 'blue');
+        expect(tile?.firstElementChild).toHaveClass('dg-icon');
+        expect(screen.getByRole('button', {name: 'Profile'})).toBeInTheDocument();
+    });
+
     it('draws no icon box without an icon', () => {
         const {container} = render(<SettingsRow left="Language" />);
         expect(container.querySelector('.dg-icon')).toBeNull();
