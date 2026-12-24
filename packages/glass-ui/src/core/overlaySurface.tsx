@@ -12,6 +12,7 @@ import {
     NativeGlassHeaderSlotContext,
     NativeGlassScrollContext,
 } from '../native/NativeGlassScrollContent';
+import {NativeSemanticSurfaceContext} from '../native/nativeSemanticSurface';
 import {useNativePresentationSurface, usePresentationDocument} from '../native/NativePresentation';
 import {useLiquidGlassMaterial} from '../lib/useLiquidGlassMaterial';
 import {DialogTitleContext} from './dialogParts';
@@ -37,6 +38,18 @@ export type OverlaySurfaceProps = PropsWithChildren<{
     /** A modal layer (inert page, scroll lock, focus); false while a finger drags it in. */
     modal?: boolean;
 }>;
+
+/**
+ * A layer leaves the page it was opened from. Opened from a header button, its own controls (its
+ * close) are not that header's: registered there, they were never drawn.
+ */
+const OwnLayer = ({children}: PropsWithChildren) => (
+    <NativeGlassScrollContext value={false}>
+        <NativeGlassHeaderSlotContext value={undefined}>
+            <NativeSemanticSurfaceContext value={null}>{children}</NativeSemanticSurfaceContext>
+        </NativeGlassHeaderSlotContext>
+    </NativeGlassScrollContext>
+);
 
 /** Portal, focus, scroll lock and Escape shared by Dialog and Drawer; not a dialog by itself. */
 export const OverlaySurface = ({
@@ -81,39 +94,35 @@ export const OverlaySurface = ({
     }, [open]);
     if (!open || typeof document === 'undefined') return null;
     return createPortal(
-        <NativeGlassScrollContext value={false}>
-            <NativeGlassHeaderSlotContext value={undefined}>
+        <OwnLayer>
+            <div
+                className={joinClassNames('dg-modal', className)}
+                data-glass-material={glassMaterial || undefined}
+                style={style}
+                role="presentation"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget && !disableOutsideClick) close();
+                }}
+            >
                 <div
-                    className={joinClassNames('dg-modal', className)}
+                    className={joinClassNames('dg-modal__surface', contentClassName)}
                     data-glass-material={glassMaterial || undefined}
-                    style={style}
-                    role="presentation"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget && !disableOutsideClick) close();
-                    }}
+                    ref={surfaceRef}
+                    onFocusCapture={captureFocus}
+                    tabIndex={-1}
+                    data-overlay-initial-focus={focusSurface ? '' : undefined}
+                    data-native-glass-sheet={nativeMotion ? '' : undefined}
+                    role="dialog"
+                    aria-labelledby={typeof title !== 'string' && hasHeader ? titleId : undefined}
+                    aria-modal={modal ? 'true' : undefined}
+                    aria-label={typeof title === 'string' ? title : undefined}
                 >
-                    <div
-                        className={joinClassNames('dg-modal__surface', contentClassName)}
-                        data-glass-material={glassMaterial || undefined}
-                        ref={surfaceRef}
-                        onFocusCapture={captureFocus}
-                        tabIndex={-1}
-                        data-overlay-initial-focus={focusSurface ? '' : undefined}
-                        data-native-glass-sheet={nativeMotion ? '' : undefined}
-                        role="dialog"
-                        aria-labelledby={
-                            typeof title !== 'string' && hasHeader ? titleId : undefined
-                        }
-                        aria-modal={modal ? 'true' : undefined}
-                        aria-label={typeof title === 'string' ? title : undefined}
-                    >
-                        <DialogTitleContext.Provider value={{id: titleId, register: setHasHeader}}>
-                            {children}
-                        </DialogTitleContext.Provider>
-                    </div>
+                    <DialogTitleContext.Provider value={{id: titleId, register: setHasHeader}}>
+                        {children}
+                    </DialogTitleContext.Provider>
                 </div>
-            </NativeGlassHeaderSlotContext>
-        </NativeGlassScrollContext>,
+            </div>
+        </OwnLayer>,
         portalDocument.body,
     );
 };

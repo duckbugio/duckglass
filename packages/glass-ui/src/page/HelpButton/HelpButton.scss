@@ -22,10 +22,11 @@
     color: var(--dg-neutral-color);
 }
 
+// The dialog scrolls its body. A height of its own in viewport units would be a share of the native
+// sheet, which is sized to this content: the two shrank each other and cut the last lines.
+
 .dg-help-button__content {
     width: 100%;
-    max-height: 65dvh;
-    overflow-y: auto;
     color: var(--dg-text-primary);
     font-size: 14px;
     line-height: 1.6;
@@ -71,9 +72,19 @@
     > p:last-of-type {
         color: var(--dg-neutral-color);
     }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
 }
 
 @media (max-width: 768px) {
+    // Reading text on a phone is the system's body size.
+    .dg-help-button__content {
+        font-size: var(--dg-type-body);
+        line-height: 1.4;
+    }
+
     .dg-help-button {
         align-items: flex-start;
         gap: var(--dg-space-2);

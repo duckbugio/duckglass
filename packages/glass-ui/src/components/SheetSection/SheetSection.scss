@@ -250,13 +250,13 @@
 
 body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet {
     // The title and the header's buttons stay above the content passing under them.
-    .dg-dialog__header > h2,
+    .dg-dialog__header > :is(h2, .dg-dialog__titles),
     .dg-dialog__close,
     .dg-dialog__header-actions {
         z-index: 3;
     }
 
-    .dg-dialog__header > h2 {
+    .dg-dialog__header > :is(h2, .dg-dialog__titles) {
         position: relative;
     }
 

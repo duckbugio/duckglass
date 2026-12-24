@@ -1,9 +1,13 @@
-import {useRef, useState} from 'react';
+import {useContext, useRef, useState} from 'react';
 import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {expect, it} from 'vitest';
 import {Dialog, Popup} from './overlays';
 import {OverlaySurface} from './overlaySurface';
+import {
+    NativeSemanticSurfaceContext,
+    createNativeSemanticSurface,
+} from '../native/nativeSemanticSurface';
 
 function Example({project = false}: {project?: boolean}) {
     const [open, setOpen] = useState(false);
@@ -99,4 +103,16 @@ it('names a Dialog from its Header caption', () => {
         </Dialog>,
     );
     expect(screen.getByRole('dialog', {name: 'Delete item'})).toBeVisible();
+});
+
+it('leaves the native group of the header button that opened it', () => {
+    const Probe = () => (useContext(NativeSemanticSurfaceContext) ? 'header' : 'own');
+    render(
+        <NativeSemanticSurfaceContext value={createNativeSemanticSurface('header')}>
+            <Dialog open title="Guide" onClose={() => undefined}>
+                <Probe />
+            </Dialog>
+        </NativeSemanticSurfaceContext>,
+    );
+    expect(screen.getByRole('dialog')).toHaveTextContent('own');
 });

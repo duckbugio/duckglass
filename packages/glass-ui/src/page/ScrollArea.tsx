@@ -13,6 +13,7 @@ import {useOptionalLayoutMedia} from '../layout/layoutMediaContext';
 
 import {NativeGlassScrollContent} from '../native/NativeGlassScrollContent';
 import {type RefreshList, usePullToRefresh} from '../components/PullToRefresh';
+import {useScrollAreaUnderHeader} from '../components/SheetSection/useSheetUnderHeader';
 import {useHeaderExtent} from './useHeaderExtent';
 import './PageFrame.scss';
 
@@ -91,10 +92,13 @@ export const ScrollArea = ({
     const mobile = useOptionalLayoutMedia()?.isMobileLayout ?? false;
     const headerExtent = useHeaderExtent(overlayHeader, mobile);
     const {viewportRef, contentRef, edges} = useScrollEdges(mobile, externalViewport);
+    const areaRef = useRef<HTMLDivElement>(null);
+    useScrollAreaUnderHeader(areaRef);
     const {gestureProps, indicator, refreshing} = usePullToRefresh(onRefresh, viewportRef);
 
     return (
         <div
+            ref={areaRef}
             className={[
                 'dg-scroll-area',
                 headerExtent ? 'dg-scroll-area--under-header' : '',
