@@ -722,6 +722,18 @@ static void checkHeaderSearch(WKWebView *webview, NSDictionary *viewport) {
     });
 }
 
+/** A chat composer's field between two round buttons, to type into by hand. */
+static void demoTextArea(WKWebView *webview, NSDictionary *viewport) {
+    CGFloat width = webview.bounds.size.width, height = webview.bounds.size.height, bottom = height - 40;
+    call(webview, @"set", @{@"id":@"field", @"presentation":@"textArea", @"keyboardGap":@8, @"viewport":viewport, @"visible":@YES,
+        @"frame":@{@"x":@62,@"y":@(bottom-40),@"width":@(width-124),@"height":@40},
+        @"items":@[@{@"id":@"text",@"title":@"Message",@"symbol":@"",@"textArea":@{@"value":@"",@"revision":@0,
+            @"placeholder":@"Message",@"minHeight":@40,@"maxHeight":@220,@"accessorySymbol":@"mic",@"acceptsFiles":@YES}}]});
+    call(webview, @"set", @{@"id":@"plus", @"presentation":@"buttons", @"keyboardGap":@8, @"viewport":viewport, @"visible":@YES, @"compact":@YES,
+        @"frame":@{@"x":@16,@"y":@(bottom-40),@"width":@40,@"height":@40},
+        @"items":@[@{@"id":@"add",@"title":@"Add",@"symbol":@"plus",@"frame":@{@"x":@0,@"y":@0,@"width":@40,@"height":@40}}]});
+}
+
 static void checkSearchDismissal(WKWebView *webview, NSDictionary *viewport) {
     NSObject<NGSmokeSearchSurface> *surface = [NSClassFromString(@"NGSurface") new];
     [surface setValue:webview forKey:@"webview"];
@@ -1155,6 +1167,7 @@ static void checkButtonForeground(WKWebView *webview, UIView *root, NSDictionary
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-semantic-surfaces"]) { checkSemanticSurfaces(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-header-search"]) { checkHeaderSearch(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-search-dismissal"]) { checkSearchDismissal(webView, viewport); return; }
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--demo-text-area"]) { demoTextArea(webView, viewport); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-menu-preview"]) { checkMenuPreview(webView); return; }
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--check-edge-adapter"]) { checkEdgeAdapter(webView, viewport); return; }
 #endif

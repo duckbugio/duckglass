@@ -21,6 +21,7 @@ seems to need it has found a kit gap. Report it; do not bridge it in a page.
 | Tab bar and docked search on iPhone | System tab bar with our artwork | HTML dock |
 | Filter strip (iPhone), filter rail (iPad) | One native strip | HTML pills |
 | Toolbar controls on macOS and iPad (`SearchField`, `CreateButton`, `ActionsMenu`, `SettingsButton`) | Glass controls | HTML controls |
+| A growing text field over the keyboard on iPhone (`useNativeTextArea`, `useNativeKeyboardKeeper` from `@duckbugio/glass-ui/native`) | `UITextView` on Liquid Glass that rides the keyboard with the controls beside it | Your own `<textarea>` |
 | Record sheets, `Dialog`, `FilterSheet` on iOS and iPadOS | UIKit page sheet: detents, grabber, system dimming | Bottom sheet or centred dialog |
 | Action menus (`presentation="actions"`), the row long press | System menu; context menu with a lifted row | Anchored popup; the kit's sheet |
 | `Button native`, `SheetTabs`, segmented controls | System control | HTML control |

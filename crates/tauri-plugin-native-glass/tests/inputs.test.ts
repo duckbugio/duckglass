@@ -1007,3 +1007,67 @@ it('asks the system date picker for a day in the app locale, anchored to its fie
     });
     await expect(pickDate({locale: 'ru'})).resolves.toEqual({type: 'cancelled'});
 });
+it('mounts a composer field over its focused element, with its keyboard gap, and routes its events', async () => {
+    bridge.invoke.mockResolvedValue({
+        available: true,
+        platform: 'ios',
+        liquidGlass: true,
+        textArea: true,
+    });
+    const composer = document.createElement('div');
+    composer.dataset.nativeKeyboardGap = '8';
+    const anchor = setup();
+    document.body.append(composer);
+    composer.append(anchor);
+    anchor.focus();
+    const heard = vi.fn(),
+        onActiveChange = vi.fn();
+    const textArea = {value: '', revision: 0, minHeight: 40, maxHeight: 150};
+    controllers.push(
+        mountNavigation(anchor, {
+            id: 'composer',
+            presentation: 'textArea',
+            items: [{id: 'field', title: 'Message', symbol: '', textArea}],
+            onAction: vi.fn(),
+            onActiveChange,
+            onTextChange: heard,
+            onTextSelection: heard,
+            onTextFocusChange: heard,
+            onTextHeight: heard,
+            onTextPaste: heard,
+            onTextGhostPress: heard,
+        }),
+    );
+    await vi.waitFor(() => expect(onActiveChange).toHaveBeenLastCalledWith(true));
+    expect(setCalls().at(-1)?.[1].navigation).toMatchObject({
+        presentation: 'textArea',
+        keyboardGap: 8,
+        items: [{textArea}],
+    });
+    const types = [
+        'textFocusChange',
+        'textChange',
+        'textSelection',
+        'textHeight',
+        'textPaste',
+        'textGhostPress',
+    ];
+    for (const type of types) emit({type, surfaceId: 'composer', itemId: 'field', focused: true});
+    expect(heard.mock.calls.map(([event]) => event.type)).toEqual(types);
+});
+it('leaves the composer field to the page where the shell cannot draw it', async () => {
+    const onActiveChange = vi.fn();
+    controllers.push(
+        mountNavigation(setup(), {
+            id: 'composer',
+            presentation: 'textArea',
+            items: [{id: 'field', title: 'Message', symbol: ''}],
+            onAction: vi.fn(),
+            onActiveChange,
+        }),
+    );
+    await nextFrame();
+    await nextFrame();
+    expect(setCalls()).toHaveLength(0);
+    expect(onActiveChange).not.toHaveBeenCalledWith(true);
+});

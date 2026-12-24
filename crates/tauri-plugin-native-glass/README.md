@@ -4,7 +4,7 @@ An independent Tauri 2 plugin with a framework-neutral JavaScript client and an
 optional React adapter. It presents **standard Apple controls** above an opaque
 WKWebView. It imports no application routes, stores, CSS, networking or credentials.
 
-Three semantic surfaces are supported:
+The main semantic surfaces are:
 
 - `buttons`: separate `UIButtonConfiguration.glassButtonConfiguration` controls
   on iOS/iPadOS and bordered `NSButton` controls with `NSBezelStyleGlass` on macOS.
@@ -12,6 +12,8 @@ Three semantic surfaces are supported:
   labels, badges, selection, animation, shape, intrinsic height and safe-area layout.
 - `search`: a real `NSSearchField` / `UISearchTextField` inside public native glass.
   Editing, caret, selection, clear action and keyboard focus stay native.
+- `textArea` (iOS): a growing `UITextView` on Liquid Glass, for a chat composer. It grows from
+  its bottom edge between `minHeight` and `maxHeight`, then scrolls inside.
 
 Button items may also carry a `picker` model. This opens a real system popover
 containing a native searchable table; single choice closes it and multiple choice
@@ -168,6 +170,24 @@ The bridge ignores text updates older than its current native edit revision.
 Intentional programmatic changes use a newer revision; unchanged values retain
 the editor and caret. Omitting revision retains unversioned behavior for local
 search models, such as the picker’s internal field.
+
+### A growing text field
+
+A `textArea` surface has one item with a `textArea` model: `value` and `revision` as for search,
+`placeholder`, `minHeight`, `maxHeight`, an optional trailing `accessorySymbol`, `ghost` words
+drawn after the text at an offset, `acceptsFiles`, `disabled` and `concealed`.
+
+- `onTextChange`, `onTextSelection`, `onTextFocusChange` and `onTextHeight` report the editor;
+  `onTextPaste` hands over pasted files (at most 4, 16 MiB together); `onTextGhostPress` a tap on
+  the ghost words. `focusNavigationItem(surfaceId, itemId)` focuses it.
+- The accessory is a drawn symbol only: touches on it pass through to the page's control beneath.
+- `disabled` refuses edits and `concealed` hides the field; both keep the keyboard.
+- `data-native-keyboard-gap="8"` on an ancestor makes the field, and every native surface inside,
+  ride the keyboard at that distance on UIKit's own curve. WebKit resizes its viewport only after
+  the keyboard has stopped, so the page gets a `native-glass:keyboard` event on `window` with
+  `{overlap, duration}` as it starts; `useCompactViewport` of `@duckbugio/glass-ui` follows it.
+- WebKit ends native editing at a tap on the page. `useNativeKeyboardKeeper` keeps the keyboard
+  for the buttons around the field.
 
 All input events use the calling webview's scoped `native-glass://input` event.
 Mounted controllers validate ownership and suppress edits while blocked. Close and

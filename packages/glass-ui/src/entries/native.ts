@@ -1,6 +1,8 @@
 // @duckbugio/glass-ui/native: native-glass hooks, for kit authors and rare app needs.
 export {useNativeGlassSurface} from '../native/useNativeGlassSurface';
 export {useNativeGlassControl} from '../native/useNativeGlassControl';
+export {useNativeTextArea, type NativeTextAreaOptions} from '../native/useNativeTextArea';
+export {useNativeKeyboardKeeper} from '../native/useNativeKeyboardKeeper';
 export {useNativeGlassActive} from '../native/useNativeGlassActive';
 export {useNativeGlassId} from '../native/useNativeGlassId';
 export {useNativeGlassNavigate} from '../native/useNativeGlassNavigate';

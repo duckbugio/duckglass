@@ -88,7 +88,8 @@ unsafe extern "C" fn action<R: Runtime>(context: *mut c_void, payload: *const c_
                     Some("hover") => "native-glass://hover",
                     Some(
                         "pickerChange" | "pickerQuery" | "pickerOpenChange" | "searchChange"
-                        | "searchFocusChange" | "edgeSwipe" | "drag",
+                        | "searchFocusChange" | "textChange" | "textSelection" | "textFocusChange"
+                        | "textHeight" | "textPaste" | "textGhostPress" | "edgeSwipe" | "drag",
                     ) => "native-glass://input",
                     _ => "native-glass://action",
                 };

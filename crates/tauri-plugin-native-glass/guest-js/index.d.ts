@@ -33,6 +33,8 @@ export interface NavigationItem {
     /** Adjacent related header actions share one material while retaining separate targets. */
     glassGroup?: string;
     picker?: Picker;
+    /** The multiline field of a `textArea` surface; offsets count UTF-16 units. */
+    textArea?: TextAreaModel;
     search?: {
         value: string;
         revision?: number;
@@ -82,6 +84,41 @@ export type PickerQuery = InputTarget & {query: string};
 export type PickerOpenChange = InputTarget & {open: boolean};
 export type SearchChange = InputTarget & {value: string; revision: number; submitted?: boolean};
 export type SearchFocusChange = InputTarget & {focused: boolean};
+/** Words being dictated: drawn dimmed at an offset, never part of the value. */
+export interface TextGhost {
+    text: string;
+    at: number;
+    /** The words are being finished: they pulse. */
+    pulsing?: boolean;
+}
+export interface TextAreaModel {
+    value: string;
+    /** Echo a native edit's `revision` with its value; a newer one replaces the text. */
+    revision: number;
+    placeholder?: string;
+    /** The height of one line, and the height past which the text scrolls, in CSS pixels. */
+    minHeight: number;
+    maxHeight: number;
+    /** Where the caret goes when this value replaces the text; it stays put without one. */
+    caret?: number;
+    /**
+     * SF Symbol at the trailing end. Touches there pass through the field to the page's own
+     * control under it, so a hold or a drag keeps its web gesture.
+     */
+    accessorySymbol?: string;
+    ghost?: TextGhost;
+    /** Offer Paste for images; they arrive in `onTextPaste`. */
+    acceptsFiles?: boolean;
+    /** Out of sight and reach, still editing: the keyboard stays up. */
+    concealed?: boolean;
+}
+export type TextChange = InputTarget & {value: string; revision: number; start: number};
+export type TextSelection = InputTarget & {start: number; end: number};
+export type TextFocusChange = InputTarget & {focused: boolean};
+/** The field's own height for its text: native has grown to it already. */
+export type TextHeight = InputTarget & {height: number};
+/** Pasted images, base64 encoded. */
+export type TextPaste = InputTarget & {files: {type: string; data: string}[]};
 export type EdgeSwipe = InputTarget & {
     type: 'edgeSwipe';
     epoch: string;
@@ -100,7 +137,13 @@ export type InputEvent =
     | (PickerQuery & {type: 'pickerQuery'})
     | (PickerOpenChange & {type: 'pickerOpenChange'})
     | (SearchChange & {type: 'searchChange'})
-    | (SearchFocusChange & {type: 'searchFocusChange'});
+    | (SearchFocusChange & {type: 'searchFocusChange'})
+    | (TextChange & {type: 'textChange'})
+    | (TextSelection & {type: 'textSelection'})
+    | (TextFocusChange & {type: 'textFocusChange'})
+    | (TextHeight & {type: 'textHeight'})
+    | (TextPaste & {type: 'textPaste'})
+    | (InputTarget & {type: 'textGhostPress'});
 export interface NativeItem extends NavigationItem {
     frame?: Rect;
 }
@@ -128,7 +171,14 @@ export interface Navigation {
     generation?: number;
     id: string;
     presentation?:
-        'buttons' | 'tabBar' | 'search' | 'textInput' | 'header' | 'filterRail' | 'segmented';
+        | 'buttons'
+        | 'tabBar'
+        | 'search'
+        | 'textInput'
+        | 'textArea'
+        | 'header'
+        | 'filterRail'
+        | 'segmented';
     frame: Rect;
     viewport: Rect;
     items: NativeItem[];
@@ -145,6 +195,8 @@ export interface Navigation {
     trailingInset?: number;
     /** Resting horizontal content inset of a phone filter rail, in CSS pixels. */
     filterRailInset?: number;
+    /** From the control's bottom edge to a raised keyboard (`data-native-keyboard-gap`). */
+    keyboardGap?: number;
     /** Keep an editing search in the navigation header. */
     searchInHeader?: boolean;
     /** Preserve system appearance while passing background input through to the webview. */
@@ -189,6 +241,8 @@ export interface Capabilities {
     filterRail?: boolean;
     segmented?: boolean;
     textInput?: boolean;
+    /** The bridge draws a multiline field (`presentation: 'textArea'`). */
+    textArea?: boolean;
     /** The bridge presents system alerts and action sheets (`presentSheet`). */
     sheets?: boolean;
     /** The bridge presents the system share sheet (`share`). */
@@ -374,7 +428,14 @@ export function onAction(callback: (action: NavigationAction) => void): Promise<
 export interface MountOptions {
     id: string;
     presentation?:
-        'buttons' | 'tabBar' | 'search' | 'textInput' | 'header' | 'filterRail' | 'segmented';
+        | 'buttons'
+        | 'tabBar'
+        | 'search'
+        | 'textInput'
+        | 'textArea'
+        | 'header'
+        | 'filterRail'
+        | 'segmented';
     items: NavigationItem[];
     header?: Header;
     getItemImage?: (
@@ -406,6 +467,13 @@ export interface MountOptions {
     onPickerOpenChange?: (event: PickerOpenChange) => void;
     onSearchChange?: (event: SearchChange) => void;
     onSearchFocusChange?: (event: SearchFocusChange) => void;
+    onTextChange?: (event: TextChange) => void;
+    onTextSelection?: (event: TextSelection) => void;
+    onTextFocusChange?: (event: TextFocusChange) => void;
+    onTextHeight?: (event: TextHeight) => void;
+    onTextPaste?: (event: TextPaste) => void;
+    /** A tap on the words being dictated. */
+    onTextGhostPress?: (event: InputTarget) => void;
 }
 export interface NavigationController {
     update(options: MountOptions): void;

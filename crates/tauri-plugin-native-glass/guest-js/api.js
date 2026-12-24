@@ -395,6 +395,13 @@ export const onLayout = (callback) => subscribe('layout', callback);
  * wholly outside the region stays mounted, so a reveal (a screen uncovered by a navigation pop)
  * only moves the mask, frame by frame.
  */
+const focusEvents = new Set(['searchFocusChange', 'textFocusChange']);
+/** Controls inside `data-native-keyboard-gap` ride a composer's keyboard at that distance. */
+const keyboardGapOf = (anchor) => {
+    const value = anchor.closest('[data-native-keyboard-gap]')?.dataset.nativeKeyboardGap;
+    const gap = Number.parseFloat(value ?? '');
+    return Number.isFinite(gap) && gap >= 0 ? gap : undefined;
+};
 const CLIP_REGION = '[data-native-clip]';
 const isClipRegion = (element) => element?.nodeType === 1 && element.matches(CLIP_REGION);
 
@@ -663,8 +670,7 @@ export const parseSrgb = (input) => {
             16,
         );
     if (/^#[\da-f]{6}([\da-f]{2})?$/.test(value)) return parseInt(value.slice(1, 7), 16);
-    const match =
-        /^rgba?\(([^)]*)\)$/.exec(value) ?? /^color\(\s*srgb\s+([^)]*)\)$/.exec(value);
+    const match = /^rgba?\(([^)]*)\)$/.exec(value) ?? /^color\(\s*srgb\s+([^)]*)\)$/.exec(value);
     if (!match) return undefined;
     const scale = value.startsWith('color(') ? 1 : 255;
     const parts = match[1]
@@ -850,6 +856,7 @@ export function mountNavigation(anchor, initialOptions) {
             (isInteractive() &&
                 options.presentation !== 'search' &&
                 options.presentation !== 'textInput' &&
+                options.presentation !== 'textArea' &&
                 anchor.contains(document.activeElement)) ||
             zoomed ||
             !anchor.isConnected ||
@@ -884,9 +891,12 @@ export function mountNavigation(anchor, initialOptions) {
                 ...(options.presentation === 'header'
                     ? position
                     : {clip: position.clip, dimProgress: position.dimProgress}),
-                items: entry.model.items.map((item) =>
-                    item.search ? {...item, search: {...item.search, revision: 0}} : item,
-                ),
+                items: entry.model.items.map((item) => {
+                    if (item.search) return {...item, search: {...item.search, revision: 0}};
+                    return item.textArea
+                        ? {...item, textArea: {...item.textArea, revision: 0}}
+                        : item;
+                }),
             };
             await setNavigation(handoff);
             entry.model = handoff;
@@ -1121,6 +1131,7 @@ export function mountNavigation(anchor, initialOptions) {
                     minimized: options.minimized,
                     trailingInset: options.trailingInset,
                     filterRailInset: filterRailInset > 0 ? filterRailInset : undefined,
+                    keyboardGap: keyboardGapOf(anchor),
                     searchInHeader: anchor.hasAttribute('data-native-search-in-header'),
                     interactive: isInteractive(),
                     dimmed: options.dimmed === true,
@@ -1170,8 +1181,7 @@ export function mountNavigation(anchor, initialOptions) {
                             )
                                 return {bottomInset: 0};
                             sent = true;
-                            entry.showingNativeChrome =
-                                navigation.visible;
+                            entry.showingNativeChrome = navigation.visible;
                             if (entry.showingNativeChrome) reserveChromePaint(true);
                             try {
                                 const result = await setNavigation(navigation);
@@ -1423,6 +1433,7 @@ export function mountNavigation(anchor, initialOptions) {
                 (options.presentation === 'filterRail' && !capabilities.filterRail) ||
                 (options.presentation === 'segmented' && !capabilities.segmented) ||
                 (options.presentation === 'textInput' && !capabilities.textInput) ||
+                (options.presentation === 'textArea' && !capabilities.textArea) ||
                 (options.presentation === 'tabBar' && capabilities.platform !== 'ios')
             ) {
                 unavailable = true;
@@ -1484,7 +1495,7 @@ export function mountNavigation(anchor, initialOptions) {
                         return;
                     const closing =
                         (event.type === 'pickerOpenChange' && !event.open) ||
-                        (event.type === 'searchFocusChange' && !event.focused);
+                        (focusEvents.has(event.type) && !event.focused);
                     const inputKey = `${event.type}:${event.itemId}`;
                     if (
                         !options.items.some((item) => item.id === event.itemId) &&
@@ -1496,7 +1507,7 @@ export function mountNavigation(anchor, initialOptions) {
                     if (closing) activeInputs.delete(inputKey);
                     else if (
                         (event.type === 'pickerOpenChange' && event.open) ||
-                        (event.type === 'searchFocusChange' && event.focused)
+                        (focusEvents.has(event.type) && event.focused)
                     )
                         activeInputs.add(inputKey);
                     const handlers = {
@@ -1505,6 +1516,12 @@ export function mountNavigation(anchor, initialOptions) {
                         pickerOpenChange: options.onPickerOpenChange,
                         searchChange: options.onSearchChange,
                         searchFocusChange: options.onSearchFocusChange,
+                        textChange: options.onTextChange,
+                        textSelection: options.onTextSelection,
+                        textFocusChange: options.onTextFocusChange,
+                        textHeight: options.onTextHeight,
+                        textPaste: options.onTextPaste,
+                        textGhostPress: options.onTextGhostPress,
                     };
                     handlers[event.type]?.(event);
                 }),

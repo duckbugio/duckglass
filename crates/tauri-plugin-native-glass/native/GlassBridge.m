@@ -338,7 +338,7 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 #endif
 
 @class NGSurface;
-@class NGSearch, NGPicker;
+@class NGSearch, NGPicker, NGTextArea;
 @interface NGTarget : NSObject
 @property(nonatomic, weak) NGSurface *surface;
 @property(nonatomic, copy) NSString *itemID;
@@ -379,6 +379,15 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 @property(nonatomic, copy) NSDictionary *configuration;
 @property(nonatomic, strong) NSMutableArray *observers;
 @property(nonatomic, strong) NGSearch *search;
+#if !TARGET_OS_OSX
+@property(nonatomic, strong) NGTextArea *textArea;
+/** A composer's control stands on the keyboard before the page has heard of it. */
+@property(nonatomic) BOOL ridesKeyboard;
+@property(nonatomic) CGFloat rideBottom;
+/** How far the keyboard lifted the field that leads the ride. */
+@property(nonatomic) CGFloat rideLift;
+@property(nonatomic) NSUInteger rideSession;
+#endif
 @property(nonatomic, copy) NSString *headerSearchID;
 @property(nonatomic) void *segmentsHost;
 @property(nonatomic, strong) NGView *segmentsView;
@@ -664,7 +673,7 @@ static NSDictionary *NGCapabilities(void) {
              @"platform": @"macos", @"phone": @NO, @"header": @NO, @"filterRail": @NO, @"segmented": @(available)
 #else
              @"platform": @"ios", @"phone": @(UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone),
-             @"sheets": @YES, @"nativeSheets": @(available), @"header": @(available), @"filterRail": @(available), @"segmented": @(available), @"textInput": @(available)
+             @"sheets": @YES, @"nativeSheets": @(available), @"header": @(available), @"filterRail": @(available), @"segmented": @(available), @"textInput": @(available), @"textArea": @(available)
 #endif
     };
 }
@@ -853,6 +862,7 @@ static NSAttributedString *NGButtonTitle(NSString *title, UIFont *font, BOOL ena
 }
 #endif
 #include "GlassInputs.m"
+#include "GlassTextArea.m"
 
 static NGImage *NGControlImage(NSDictionary *item, CGFloat size) {
     if (![item[@"image"] isKindOfClass:NSString.class]) return nil;
@@ -991,6 +1001,7 @@ static void NGSegmentAction(void *context, const char *itemID) {
             // WillChangeFrame covers both opening and closing. WillShow/WillHide describe the
             // same transition; starting it twice interrupts the first animation.
             if ([presentation isEqualToString:@"search"] && frameChange) [surface followKeyboard:note];
+            if (frameChange) [surface rideKeyboard:note];
             if (frameChange) return;
             if (keyboard) {
                 BOOL visible = [note.name isEqualToString:UIKeyboardWillShowNotification];
@@ -1033,6 +1044,10 @@ static void NGSegmentAction(void *context, const char *itemID) {
 #endif
     [self.picker close]; self.picker.closed = nil; self.picker = nil;
     self.search.changed = nil; self.search.focused = nil; [self.search blur];
+#if !TARGET_OS_OSX
+    self.textArea.changed = nil; self.textArea.selected = nil; self.textArea.pasted = nil; self.textArea.heightChanged = nil; self.textArea.ghostTapped = nil;
+    self.textArea.focused = nil; [self.textArea blur];
+#endif
     if (self.segmentsHost) ng_segments_invalidate(self.segmentsHost);
 #if !TARGET_OS_OSX
     UIViewController *segmentsController = self.segmentsHost ? (__bridge UIViewController *)ng_segments_controller(self.segmentsHost) : nil;
@@ -2148,6 +2163,135 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     if (!self.search.field.enabled) [self.search blur];
 }
 #endif
+#if !TARGET_OS_OSX
+/** Surfaces a composer's keyboard carries: those whose anchor stands in `data-native-keyboard-gap`. */
+static NSHashTable<NGSurface *> *NGKeyboardRiders(void) {
+    static NSHashTable *riders; static dispatch_once_t once;
+    dispatch_once(&once, ^{ riders = [NSHashTable weakObjectsHashTable]; });
+    return riders;
+}
+/**
+ * The editing field goes up and down with the keyboard on its own curve, `keyboardGap` above it,
+ * and takes the controls around it along by the same distance. The page lays itself out for the
+ * keyboard some frames later; its geometry takes over once it names the same places.
+ */
+- (void)rideKeyboard:(NSNotification *)note {
+    // An iPad's keyboard may float or stand beside the window: the page's own geometry is right there.
+    if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return;
+    NSNumber *gap = self.configuration[@"keyboardGap"];
+    UIView *container = self.webview.superview;
+    if (!self.textArea || ![gap isKindOfClass:NSNumber.class] || !container.window) return;
+    CGRect end = [note.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
+    CGRect keyboard = [container convertRect:end fromCoordinateSpace:container.window.screen.coordinateSpace];
+    BOOL raised = !CGRectIsEmpty(keyboard) && CGRectGetMinY(keyboard) < CGRectGetMaxY(container.bounds);
+    // Hidden, or the keyboard is another field's now: the page alone places the composer again.
+    if (self.host.hidden || (raised && !self.textArea.editing)) { [self leaveKeyboard]; return; }
+    if (!raised && self.rideLift <= 0) return;
+    CGFloat bottom = CGRectGetMaxY(self.host.frame), rest = bottom + self.rideLift;
+    CGFloat target = raised ? MIN(rest, CGRectGetMinY(keyboard) - gap.doubleValue) : rest;
+    if (target >= rest && self.rideLift <= 0) return;
+    self.rideLift = rest - target;
+    // WebKit tells the page of the keyboard once it has stopped: the page is told now, to go along.
+    CGRect web = [self.webview convertRect:self.webview.bounds toView:container];
+    CGFloat overlap = raised ? MAX(0, CGRectGetMaxY(web) - CGRectGetMinY(keyboard)) : 0;
+    NSTimeInterval duration = UIAccessibilityIsReduceMotionEnabled() ? 0 : [note.userInfo[UIKeyboardAnimationDurationUserInfoKey] doubleValue];
+    [self.webview evaluateJavaScript:[NSString stringWithFormat:@"window.dispatchEvent(new CustomEvent('native-glass:keyboard',{detail:{overlap:%f,duration:%f}}))",
+        overlap, duration] completionHandler:nil];
+    NSMutableArray<NGSurface *> *riders = [NSMutableArray new];
+    NSMutableArray<NSValue *> *frames = [NSMutableArray new];
+    NSMutableArray<NSNumber *> *sessions = [NSMutableArray new];
+    for (NGSurface *rider in NGKeyboardRiders()) {
+        if (rider.webview != self.webview || !rider.configuration || rider.host.hidden) continue;
+        CGRect frame = CGRectOffset(rider.host.frame, 0, target - bottom);
+        rider.ridesKeyboard = YES; rider.rideBottom = CGRectGetMaxY(frame); rider.rideSession += 1;
+        [riders addObject:rider]; [frames addObject:[NSValue valueWithCGRect:frame]]; [sessions addObject:@(rider.rideSession)];
+    }
+    NGAlongKeyboard(note, ^{
+        [riders enumerateObjectsUsingBlock:^(NGSurface *rider, NSUInteger index, __unused BOOL *stop) { rider.host.frame = frames[index].CGRectValue; }];
+    }, ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            // Under a keyboard that still stands the controls would be out of reach: they stay above it.
+            if (self.rideLift > 0) return;
+            [riders enumerateObjectsUsingBlock:^(NGSurface *rider, NSUInteger index, __unused BOOL *stop) { [rider endRide:sessions[index].unsignedIntegerValue]; }];
+        });
+    });
+}
+- (void)leaveKeyboard {
+    if (self.rideLift <= 0) return;
+    self.rideLift = 0;
+    for (NGSurface *rider in NGKeyboardRiders()) if (rider.webview == self.webview) rider.ridesKeyboard = NO;
+}
+/** The page never named the ridden place: its layout wins, without a jump. */
+- (void)endRide:(NSUInteger)session {
+    if (self.rideSession != session || !self.ridesKeyboard) return;
+    self.ridesKeyboard = NO;
+    if (!self.configuration) return;
+    CGRect web = [self hostFrame:self.configuration];
+    [UIView animateWithDuration:UIAccessibilityIsReduceMotionEnabled() ? 0 : 0.2 animations:^{ self.host.frame = web; }];
+}
+/** While the control rides, the page still says where it stands across; only its height waits. */
+- (CGRect)riddenFrame:(CGRect)web {
+    if (!self.ridesKeyboard) return web;
+    if (fabs(CGRectGetMaxY(web) - self.rideBottom) < 1.5) { self.ridesKeyboard = NO; return web; }
+    web.origin.y = self.rideBottom - CGRectGetHeight(web);
+    return web;
+}
+/** The page gives the field's bottom edge and width; its height is the text's own. */
+- (CGRect)textAreaFrame:(CGRect)frame {
+    CGFloat height = self.textArea.height > 0 ? self.textArea.height : CGRectGetHeight(frame);
+    return CGRectMake(CGRectGetMinX(frame), CGRectGetMaxY(frame) - height, CGRectGetWidth(frame), height);
+}
+/** Grows or shrinks from the bottom edge on one spring: glass, text and accessory together. */
+- (void)growTextArea {
+    CGRect frame = self.host.frame;
+    CGFloat height = self.textArea.height;
+    frame.origin.y = CGRectGetMaxY(frame) - height; frame.size.height = height;
+    void (^layout)(void) = ^{ self.host.frame = frame; [self.textArea layoutInFrame:self.host.bounds]; };
+    if (@available(iOS 17.0, *)) {
+        if (!UIAccessibilityIsReduceMotionEnabled() && self.host.window) {
+            [UIView animateWithSpringDuration:0.4 bounce:0 initialSpringVelocity:0 delay:0
+                options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:layout completion:nil];
+            return;
+        }
+    }
+    layout();
+}
+- (void)applyTextArea:(NSDictionary *)configuration {
+    NSDictionary *item = [configuration[@"items"] firstObject];
+    if (!item) return;
+    NSString *itemID = item[@"id"];
+    BOOL created = !self.textArea;
+    if (created) {
+        self.textArea = [NGTextArea new];
+        [self.host addSubview:self.textArea.view];
+    }
+    NGTextArea *area = self.textArea;
+    __weak NGSurface *weakSelf = self;
+    area.changed = ^(NSString *value) {
+        [weakSelf emitInput:@"textChange" item:itemID values:@{@"value": value, @"revision": @(weakSelf.textArea.nativeEditRevision),
+            @"start": @(weakSelf.textArea.field.selectedRange.location)}];
+    };
+    area.selected = ^(NSRange range) {
+        [weakSelf emitInput:@"textSelection" item:itemID values:@{@"start": @(range.location), @"end": @(NSMaxRange(range))}];
+    };
+    area.focused = ^(BOOL focused) { [weakSelf emitInput:@"textFocusChange" item:itemID values:@{@"focused": @(focused)}]; };
+    area.ghostTapped = ^{ [weakSelf emitInput:@"textGhostPress" item:itemID values:@{}]; };
+    area.pasted = ^(NSArray *files) { [weakSelf emitInput:@"textPaste" item:itemID values:@{@"files": files}]; };
+    void (^reportHeight)(void) = ^{ [weakSelf emitInput:@"textHeight" item:itemID values:@{@"height": @(weakSelf.textArea.height)}]; };
+    area.heightChanged = ^{ [weakSelf growTextArea]; reportHeight(); };
+    NSMutableDictionary *model = [[item[@"textArea"] isKindOfClass:NSDictionary.class] ? item[@"textArea"] : @{} mutableCopy];
+    model[@"label"] = item[@"title"] ?: @""; model[@"disabled"] = item[@"disabled"] ?: @NO;
+    [area apply:model];
+    CGFloat height = [area heightForWidth:CGRectGetWidth(self.host.bounds)];
+    BOOL grows = fabs(height - area.height) >= 0.5;
+    BOOL animated = grows && !created && area.height > 0;
+    area.height = height;
+    if (animated) [self growTextArea];
+    else { self.host.frame = [self hostFrame:configuration]; [area layoutInFrame:self.host.bounds]; }
+    if (grows) reportHeight();
+    if (!self.host.allowsInteraction || self.host.hidden) [area blur];
+}
+#endif
 /** Bounds the host to its clip region, or to the webview's superview when it has none. */
 - (void)placeClip:(NSDictionary *)configuration {
     NGView *container = self.webview.superview;
@@ -2188,6 +2332,8 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         ![configuration[@"searchInHeader"] boolValue] && !self.search.hasFocus &&
         !CGRectIsEmpty(self.searchRestFrame) && self.searchRestFrame.size.width <= self.searchRestFrame.size.height &&
         frame.size.width > frame.size.height) return self.searchRestFrame;
+    if (self.textArea) frame = [self textAreaFrame:frame];
+    frame = [self riddenFrame:frame];
 #endif
     return frame;
 }
@@ -2747,9 +2893,18 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         self.searchKeyboardDriven = NO; self.searchKeyboardRaised = NO;
 #endif
         self.search.nativeEditRevision = 0;
+#if !TARGET_OS_OSX
+        // The next screen's field owns its own text: no late event, height or revision crosses over.
+        self.textArea.changed = nil; self.textArea.selected = nil; self.textArea.pasted = nil; self.textArea.heightChanged = nil; self.textArea.ghostTapped = nil;
+        [self.textArea blur]; self.textArea.focused = nil;
+        self.ridesKeyboard = NO; self.rideLift = 0; self.rideSession += 1; self.textArea.nativeEditRevision = 0;
+#endif
         self.latestMove = nil;
     }
     self.configuration = configuration;
+#if !TARGET_OS_OSX
+    if (configuration[@"keyboardGap"]) [NGKeyboardRiders() addObject:self]; else [NGKeyboardRiders() removeObject:self];
+#endif
     CGRect viewport = NGRect(configuration[@"viewport"]);
     CGRect cssRect = NGRect(configuration[@"frame"]);
     CGFloat sx = self.webview.bounds.size.width / viewport.size.width;
@@ -2780,6 +2935,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
     if (self.host.hidden || !self.host.allowsInteraction) { [self.picker close]; [self.search blur]; }
     if ([configuration[@"presentation"] isEqualToString:@"search"]) { [self applySearch:configuration]; [self applyDim:configuration]; return; }
 #if !TARGET_OS_OSX
+    if ([configuration[@"presentation"] isEqualToString:@"textArea"]) { [self applyTextArea:configuration]; [self applyDim:configuration]; return; }
     if ([configuration[@"presentation"] isEqualToString:@"textInput"]) { [self applyTextInput:configuration]; [self applyDim:configuration]; return; }
 #endif
     if ([configuration[@"presentation"] isEqualToString:@"segmented"]) {
@@ -2832,6 +2988,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
     }
     for (UIVisualEffectView *group in self.actionGroups.allValues) NGSetVeil(group.contentView, alpha, !progress);
     if (self.search) NGSetVeil(self.search.view, alpha, !progress);
+    if (self.textArea) NGSetVeil(self.textArea.glass.contentView, alpha, !progress);
     if (self.segmentsView) NGSetVeil(self.segmentsView, alpha, !progress);
     self.navigationBar.topItem.titleView.alpha = 1 - 0.32 * alpha;
 #endif
@@ -2911,6 +3068,12 @@ char *native_glass_call(void *view, const char *request, void *context, NGAction
 #endif
                     return NGJSON(@{@"requested": @YES});
                 }
+#if !TARGET_OS_OSX
+                if (surface.textArea && [surface.configuration[@"items"][0][@"id"] isEqual:value[@"itemId"]] && !surface.host.hidden && surface.host.allowsInteraction && !surface.textArea.locked) {
+                    [surface.textArea focus];
+                    return NGJSON(@{@"requested": @YES});
+                }
+#endif
                 NGButton *button = surface.buttons[value[@"itemId"]];
                 if (!button || surface.host.hidden || !surface.host.allowsInteraction || !button.enabled) return NGJSON(@{@"error": @"Native focus target is unavailable"});
 #if TARGET_OS_OSX

@@ -49,6 +49,8 @@ pub struct NavigationItem {
     pub font_weight: Option<u16>,
     pub picker: Option<Picker>,
     pub search: Option<Search>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text_area: Option<TextArea>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -144,6 +146,56 @@ pub struct Search {
     pub max_length: Option<usize>,
 }
 
+/// A chat composer's multiline field. Offsets count UTF-16 units, as JavaScript and UIKit do.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TextArea {
+    pub value: String,
+    pub revision: u64,
+    pub placeholder: Option<String>,
+    /// The height of one line and the height past which the text scrolls, in CSS pixels.
+    pub min_height: f64,
+    pub max_height: f64,
+    /// Where the caret goes with this value; it stays where it is without one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub caret: Option<u64>,
+    /// An SF Symbol drawn at the trailing end; touches there reach the page's control under it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub accessory_symbol: Option<String>,
+    /// Words being dictated: drawn at an offset, never part of the value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ghost: Option<Ghost>,
+    #[serde(default)]
+    pub accepts_files: bool,
+    /// Out of sight and reach, still editing: the keyboard stays up.
+    #[serde(default)]
+    pub concealed: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Ghost {
+    pub text: String,
+    pub at: u64,
+    #[serde(default)]
+    pub pulsing: bool,
+}
+
+impl TextArea {
+    fn valid(&self) -> bool {
+        let line = 1.0..=1_000.0;
+        self.value.len() <= 1024 * 1024
+            && self.placeholder.as_ref().is_none_or(|v| v.len() <= 512)
+            && self
+                .accessory_symbol
+                .as_ref()
+                .is_none_or(|v| v.len() <= 128)
+            && self.ghost.as_ref().is_none_or(|v| v.text.len() <= 65536)
+            && line.contains(&self.min_height)
+            && line.contains(&self.max_height)
+            && self.min_height <= self.max_height
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Presentation {
@@ -152,6 +204,7 @@ pub enum Presentation {
     TabBar,
     Search,
     TextInput,
+    TextArea,
     Header,
     FilterRail,
     Segmented,
@@ -227,6 +280,9 @@ pub struct Navigation {
     /// Resting horizontal content inset of a phone filter rail, in CSS pixels.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter_rail_inset: Option<f64>,
+    /// From the control's bottom edge to a raised keyboard: the control rides it natively.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyboard_gap: Option<f64>,
     #[serde(default)]
     pub search_in_header: bool,
     #[serde(default = "default_true")]
@@ -589,6 +645,9 @@ impl Navigation {
             || !self
                 .filter_rail_inset
                 .is_none_or(|value| (0.0..=100_000.0).contains(&value))
+            || !self
+                .keyboard_gap
+                .is_none_or(|value| (0.0..=1_000.0).contains(&value))
             || self.items.len() > 32
         {
             return Err("Invalid native navigation geometry or surface ID".into());
@@ -604,6 +663,15 @@ impl Navigation {
         ) && (self.items.len() != 1 || self.items[0].search.is_none())
         {
             return Err("A native input surface requires exactly one text item".into());
+        }
+        if matches!(self.presentation, Presentation::TextArea)
+            && (self.items.len() != 1
+                || !self.items[0]
+                    .text_area
+                    .as_ref()
+                    .is_some_and(TextArea::valid))
+        {
+            return Err("Invalid native text area".into());
         }
         if matches!(self.presentation, Presentation::Header)
             && self.header.as_ref().is_none_or(|h| {
@@ -1786,6 +1854,29 @@ mod tests {
         assert!(value.validate().is_err());
         value.items[0].picker.as_mut().unwrap().items[1].id = "b".into();
         value.items[0].picker.as_mut().unwrap().query = Some("x".repeat(16385));
+        assert!(value.validate().is_err());
+    }
+
+    #[test]
+    fn validates_a_native_text_area() {
+        let mut value = navigation();
+        value.presentation = Presentation::TextArea;
+        value.keyboard_gap = Some(8.0);
+        assert!(value.validate().is_err());
+        value.items[0].text_area = serde_json::from_value(serde_json::json!({
+            "value": "Hello", "revision": 3, "minHeight": 40, "maxHeight": 220,
+            "accessorySymbol": "mic", "ghost": {"text": " world", "at": 5}
+        }))
+        .unwrap();
+        assert!(value.validate().is_ok());
+        let encoded = serde_json::to_value(&value).unwrap();
+        assert_eq!(encoded["presentation"], "textArea");
+        assert_eq!(encoded["items"][0]["textArea"]["ghost"]["at"], 5);
+        assert_eq!(encoded["keyboardGap"], 8.0);
+        value.items[0].text_area.as_mut().unwrap().max_height = 20.0;
+        assert!(value.validate().is_err());
+        value.items[0].text_area.as_mut().unwrap().max_height = 220.0;
+        value.keyboard_gap = Some(f64::NAN);
         assert!(value.validate().is_err());
     }
 

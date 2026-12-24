@@ -103,3 +103,51 @@ it('keeps a child sheet above its own keyboard despite opener theme updates and 
     hook.unmount();
     iframe.remove();
 });
+
+it('goes with a keyboard a native field announces and outlasts the lagging viewport', () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'performance']});
+    const viewport = Object.assign(new EventTarget(), {height: 874, scale: 1});
+    vi.stubGlobal('visualViewport', viewport);
+    vi.stubGlobal('innerHeight', 874);
+    let callback: FrameRequestCallback | undefined;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((next) => {
+        callback = next;
+        return 1;
+    });
+    const view = renderHook(() => useCompactViewport(true));
+    const height = () =>
+        Number.parseFloat(document.documentElement.style.getPropertyValue('--dg-visible-height'));
+    const frameAt = (ms: number) => {
+        vi.advanceTimersByTime(ms);
+        act(() => callback?.(performance.now()));
+    };
+    const announce = (overlap: number) =>
+        window.dispatchEvent(
+            new CustomEvent('native-glass:keyboard', {detail: {overlap, duration: 0.4}}),
+        );
+    announce(328);
+    frameAt(100);
+    expect(height()).toBeLessThan(874);
+    expect(height()).toBeGreaterThan(546);
+    frameAt(300);
+    expect(height()).toBe(546);
+    // WebKit still reports the full height: the announced one stands until it agrees.
+    act(() => viewport.dispatchEvent(new Event('resize')));
+    frameAt(0);
+    expect(height()).toBe(546);
+    viewport.height = 546;
+    act(() => viewport.dispatchEvent(new Event('resize')));
+    frameAt(0);
+    viewport.height = 500;
+    act(() => viewport.dispatchEvent(new Event('resize')));
+    frameAt(0);
+    expect(height()).toBe(500);
+    // An announcement the page never confirms gives way to what the page reports.
+    announce(0);
+    frameAt(400);
+    expect(height()).toBe(874);
+    vi.advanceTimersByTime(1_000);
+    expect(height()).toBe(500);
+    view.unmount();
+    vi.useRealTimers();
+});

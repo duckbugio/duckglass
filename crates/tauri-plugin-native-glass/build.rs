@@ -23,6 +23,7 @@ fn main() {
     println!("cargo:rerun-if-changed=native/GlassBridge.m");
     println!("cargo:rerun-if-changed=native/GlassSegments.swift");
     println!("cargo:rerun-if-changed=native/GlassInputs.m");
+    println!("cargo:rerun-if-changed=native/GlassTextArea.m");
     println!("cargo:rerun-if-changed=native/GlassTabAnimation.m");
     println!("cargo:rerun-if-changed=native/GlassSheets.m");
     println!("cargo:rerun-if-changed=native/GlassShare.m");
