@@ -8,15 +8,22 @@ export function FilterPopover({
     onClose,
     onOpenChange,
     onSheetExited,
+    onSheetBack,
     children,
     ...props
-}: ComponentProps<typeof Popup> & {title: string; onSheetExited?: () => void}) {
+}: ComponentProps<typeof Popup> & {
+    title: string;
+    onSheetExited?: () => void;
+    /** Given on a page opened inside the sheet. A popup has no header: its content has the Back. */
+    onSheetBack?: () => void;
+}) {
     const sheet = useFilterSheet();
     return sheet ? (
         <FilterSheet
             open={open}
             title={title}
             onExited={onSheetExited}
+            onBack={onSheetBack}
             onClose={() => {
                 onOpenChange?.(false);
                 onClose?.();

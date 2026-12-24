@@ -16,7 +16,7 @@ export const DialogTitleContext = createContext<
 import {Button} from './controls';
 import {joinClassNames} from './primitives';
 import {icons} from '@duckbugio/glass-icons';
-import {ArrowLeft, ChevronDown, X} from '../lib/icons';
+import {ArrowLeft, ChevronDown, ChevronLeft, X} from '../lib/icons';
 import {IconButton} from './Button';
 import {DialogSheetContext} from './dialogSheetContext';
 import {markScrolledUnderHeader} from './sheetScrollEdge';
@@ -39,7 +39,9 @@ export function DialogLeadingControl({
     onClose: () => void;
 }) {
     const minimize = typeof closeLabel === 'object' && !backButton;
-    let Icon = backButton ? ArrowLeft : X;
+    // A sheet goes back as any iOS page does, by a chevron.
+    const Back = sheet ? ChevronLeft : ArrowLeft;
+    let Icon = backButton ? Back : X;
     if (minimize) Icon = ChevronDown;
     // The system control draws the matching SF Symbol: chevron.left for Back.
     const symbol = backButton && !minimize ? icons.chevronLeft : Icon.glassIcon;
@@ -52,7 +54,7 @@ export function DialogLeadingControl({
             disabled={disabled}
             onClick={onClose}
         >
-            <Icon size={18} aria-hidden="true" />
+            <Icon size={Icon === ChevronLeft ? 22 : 18} aria-hidden="true" />
         </IconButton>
     );
 }

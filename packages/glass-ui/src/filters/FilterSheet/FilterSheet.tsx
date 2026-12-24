@@ -63,6 +63,7 @@ export function FilterSheet({
     open,
     title,
     onClear,
+    onBack,
     onClose,
     onExited,
     children,
@@ -71,6 +72,8 @@ export function FilterSheet({
     title: string;
     /** Given while the filter has something to clear. */
     onClear?: () => void;
+    /** Given on a page opened inside the sheet: Back stands at the leading edge, close trails. */
+    onBack?: () => void;
     onClose: () => void;
     onExited?: () => void;
     children: ReactNode;
@@ -80,6 +83,8 @@ export function FilterSheet({
             <Dialog
                 open={open}
                 title={title}
+                backButton={Boolean(onBack)}
+                onBack={onBack}
                 onClose={onClose}
                 onExited={onExited}
                 size="s"

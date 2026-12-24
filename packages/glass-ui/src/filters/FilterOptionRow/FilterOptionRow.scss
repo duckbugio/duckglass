@@ -83,3 +83,50 @@
         padding-top: var(--dg-space-1);
     }
 }
+
+// Options in a settings group are its rows: the group is their card, hairlines divide them.
+
+.dg-switch-group__rows > :is(.dg-filter-menu-option, .dg-filter-menu-option-line) {
+    position: relative;
+
+    &:not(:first-child)::before {
+        position: absolute;
+        inset: 0 var(--dg-space-4) auto;
+        height: 1px;
+        background: var(--dg-divider);
+        content: '';
+    }
+}
+
+.dg-filter-menu-option-line {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--dg-space-1);
+
+    > .dg-filter-menu-option {
+        flex: 1;
+        min-width: 0;
+    }
+
+    > .dg-ui-icon-button {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        color: var(--dg-fill-accent);
+    }
+}
+
+.dg-switch-group__rows > .dg-filter-menu-option,
+.dg-filter-menu-option-line > .dg-filter-menu-option {
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: var(--dg-space-2) var(--dg-space-4);
+    border-radius: 0;
+    color: var(--dg-text-primary);
+    font-size: 14px;
+}
+
+.dg-modal--sheet .dg-switch-group__rows > .dg-filter-menu-option,
+.dg-modal--sheet .dg-filter-menu-option-line > .dg-filter-menu-option {
+    font-size: 17px;
+}

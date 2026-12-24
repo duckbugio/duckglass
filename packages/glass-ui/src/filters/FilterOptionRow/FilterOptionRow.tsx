@@ -35,6 +35,8 @@ type Props = {
     /** The other options have marks, so a reset leads with one too. */
     marked?: boolean;
     onChange: (checked: boolean) => void;
+    /** A second control of the row (its details), after the choice and outside its label. */
+    accessory?: ReactNode;
 };
 
 export const FilterOptionRow: FC<Props> = ({
@@ -44,17 +46,9 @@ export const FilterOptionRow: FC<Props> = ({
     name,
     marked,
     onChange,
-}) => (
-    <>
-        {option.groupStart || option.separatorBefore ? (
-            <FilterOptionSeparator className="dg-filter-menu__divider" label={option.groupStart} />
-        ) : null}
-        {option.groupLabel ? (
-            <div className="dg-filter-menu__group-label">
-                <FilterOptionSeparator label={option.groupLabel} />
-                <span aria-hidden="true">{option.groupLabel}</span>
-            </div>
-        ) : null}
+    accessory,
+}) => {
+    const choice = (
         <label
             className="dg-filter-menu-option"
             data-checked={checked ? 'true' : undefined}
@@ -80,5 +74,29 @@ export const FilterOptionRow: FC<Props> = ({
             <span className="dg-filter-menu-option__content">{option.content}</span>
             <FilterOptionMark />
         </label>
-    </>
-);
+    );
+    return (
+        <>
+            {option.groupStart || option.separatorBefore ? (
+                <FilterOptionSeparator
+                    className="dg-filter-menu__divider"
+                    label={option.groupStart}
+                />
+            ) : null}
+            {option.groupLabel ? (
+                <div className="dg-filter-menu__group-label">
+                    <FilterOptionSeparator label={option.groupLabel} />
+                    <span aria-hidden="true">{option.groupLabel}</span>
+                </div>
+            ) : null}
+            {accessory ? (
+                <div className="dg-filter-menu-option-line">
+                    {choice}
+                    {accessory}
+                </div>
+            ) : (
+                choice
+            )}
+        </>
+    );
+};
