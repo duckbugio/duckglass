@@ -165,6 +165,15 @@
         }
     }
 
+    // The label of a row without an action lays out as the row itself: an icon beside the text.
+    &__label:has(> :is(svg, .dg-icon, .dg-skeleton):first-child, > .dg-settings-row__value) {
+        display: inherit;
+        flex: 1;
+        align-items: center;
+        gap: inherit;
+        min-width: 0;
+    }
+
     // A tile takes a little more than the bare icon, and the name starts closer to it.
     &__tile {
         display: inline-flex;

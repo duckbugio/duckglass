@@ -70,7 +70,13 @@ const RowContent = ({
     <>
         <span className="dg-settings-row__main">
             {icon ? <RowIcon icon={icon} tone={iconTone} /> : null}
-            {labelId ? <span id={labelId}>{left}</span> : left}
+            {labelId ? (
+                <span id={labelId} className="dg-settings-row__label">
+                    {left}
+                </span>
+            ) : (
+                left
+            )}
         </span>
         {right ? (
             <span className="dg-settings-row__accessory">

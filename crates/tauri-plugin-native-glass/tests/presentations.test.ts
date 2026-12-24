@@ -512,3 +512,25 @@ it('waits for an in-flight native sheet show and dismissal before closing its do
     await closing;
     expect(closeChild).toHaveBeenCalledOnce();
 });
+
+it('shows a sheet opened from one that is closing only after that one has left', async () => {
+    const sheet = {mode: 'large' as const, expandable: false, dismissible: true, controlled: false};
+    const first = await acquirePresentation({sheet});
+    await first.show();
+    const next = await acquire();
+    const closing = first.close();
+    const shown = next.show();
+    const showCalls = () =>
+        bridge.invoke.mock.calls.filter(([name]) => name.endsWith('show_presentation')).length;
+    await vi.waitFor(() =>
+        expect(bridge.invoke).toHaveBeenCalledWith('plugin:native-glass|close_presentation', {
+            id: first.id,
+        }),
+    );
+    expect(showCalls()).toBe(1);
+    window.dispatchEvent(
+        new CustomEvent('native-glass:presentation-dismissed', {detail: {id: first.id}}),
+    );
+    await Promise.all([closing, shown]);
+    expect(showCalls()).toBe(2);
+});

@@ -3,6 +3,13 @@ import {invoke, isTauri} from '@tauri-apps/api/core';
 const presentations = new WeakMap();
 const themeAttributes = new WeakMap();
 let nextPresentation = 0;
+// UIKit refuses a sheet while another one is leaving: a sheet opened from it shows after it.
+const leaving = new Set();
+const othersLeft = () =>
+    Promise.race([
+        Promise.allSettled(leaving),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+    ]);
 export const presentationIdFor = (document) => presentations.get(document);
 
 /**
@@ -85,7 +92,9 @@ export const acquirePresentation = async (options = {}) => {
             .finally(() => {
                 origin.removeEventListener('native-glass:presentation-closed', onNativeClose);
                 child?.close();
+                leaving.delete(closing);
             });
+        leaving.add(closing);
         return closing;
     };
     const onPageHide = () => {
@@ -201,9 +210,11 @@ export const acquirePresentation = async (options = {}) => {
             id,
             document: target,
             show: () =>
-                (showing = command('show_presentation').then(() => {
+                (showing = (async () => {
+                    if (leaving.size) await othersLeft();
+                    await command('show_presentation');
                     shown = true;
-                })),
+                })()),
             /** @type {import('./index').Presentation['update']} */
             update: ({
                 frame,

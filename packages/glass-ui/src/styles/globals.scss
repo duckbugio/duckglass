@@ -811,6 +811,7 @@ body[data-native-presentation] form {
 
 body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet {
     --dg-layer-top-inset: 0px;
+    --dg-sheet-group-bg: var(--dg-surface-solid);
     --dg-native-sheet-toolbar-inset: 18px;
     /* UIKit resizes the webview to the measured content. Keep that measurement independent
        of the visual viewport, which can report the previous detent during the resize. */
