@@ -206,6 +206,8 @@ describe('app content in the shell', () => {
             expect(node).not.toBeNull();
             return node as HTMLElement;
         });
+        // The tab bar's account tab opens the person's settings: it shows the person.
+        expect(document.querySelector('.dg-mobile-nav')).toHaveTextContent('GH');
         const [workspace, person] = menu.querySelectorAll<HTMLElement>(
             '.dg-mobile-menu__footer button',
         );

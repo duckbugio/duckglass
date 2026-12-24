@@ -60,10 +60,14 @@ export function useNavItems(): NavItem[] {
     return navItems(manifest, nav);
 }
 
-/** The account entry as a navigation item (the dock closes the first group with it). */
+/**
+ * The account entry as a navigation item (the dock closes the first group with it). It opens the
+ * person's settings, so where a workspace stands for the account it shows the person.
+ */
 export function useAccountItem(): NavItem | null {
     const {account, groups} = useManifest();
-    const {avatar} = useNavStateOf();
+    const {avatar: owner, person} = useNavStateOf();
+    const avatar = person ?? owner;
     if (!account || !avatar) return null;
     return {
         id: ACCOUNT_ID,
