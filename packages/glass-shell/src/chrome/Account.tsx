@@ -1,7 +1,6 @@
 import {icons} from '@duckbugio/glass-icons';
 import {Avatar, type MenuItem, Pressable, SvgIcon} from '@duckbugio/glass-ui';
 import {useOverlayLayer} from '@duckbugio/glass-ui/internal';
-import {DetailSheet} from '@duckbugio/glass-ui/page';
 import {
     type ComponentType,
     type FC,
@@ -15,10 +14,9 @@ import {
 import {useNavigate} from 'react-router';
 import {useManifest, useNavStateOf} from '../app/context';
 import {useSpaLinkProps} from '../router/links';
-import {t} from '../intl';
 
 /** The account's picture or initials, or the manifest's account icon in an app without pictures. */
-function AccountMark({
+export function AccountMark({
     avatar,
     size,
     className,
@@ -41,14 +39,14 @@ function AccountMark({
 }
 
 /** The account popup of the desktop sidebar: a non-modal layer closed by Escape or outside. */
-const useAccountMenu = (modal: boolean) => {
+const useAccountMenu = () => {
     const menuRef = useRef<HTMLDivElement>(null);
     const menuPanelRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const keyboardOpenRef = useRef(false);
     const [menuOpen, setMenuOpen] = useState(false);
     useOverlayLayer({
-        open: menuOpen && !modal,
+        open: menuOpen,
         ref: menuPanelRef,
         anchor: triggerRef.current,
         onClose: (restoreFocus) => {
@@ -57,13 +55,13 @@ const useAccountMenu = (modal: boolean) => {
         },
     });
     useEffect(() => {
-        if (!menuOpen || modal) return undefined;
+        if (!menuOpen) return undefined;
         const closeOnPointerDown = (event: PointerEvent) => {
             if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
         };
         document.addEventListener('pointerdown', closeOnPointerDown);
         return () => document.removeEventListener('pointerdown', closeOnPointerDown);
-    }, [menuOpen, modal]);
+    }, [menuOpen]);
     useEffect(() => {
         if (!menuOpen || !keyboardOpenRef.current) return undefined;
         const frame = window.requestAnimationFrame(() => {
@@ -98,17 +96,19 @@ const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     }
 };
 
-type Identity = {title: string; subtitle?: string; avatar: {src?: string; name: string}};
+export type Identity = {title: string; subtitle?: string; avatar: {src?: string; name: string}};
 
-const AccountMenu: FC<{
+export const AccountMenu: FC<{
     identity: Identity;
     path: string;
     items: MenuItem[];
     content?: ComponentType<{close: () => void}>;
     open: boolean;
     panelRef?: RefObject<HTMLDivElement | null>;
+    /** The picture on the account card: larger in the phone's sheet. */
+    avatarSize?: number;
     onClose: () => void;
-}> = ({identity, path, items, content: Content, open, panelRef, onClose}) => {
+}> = ({identity, path, items, content: Content, open, panelRef, avatarSize = 40, onClose}) => {
     const link = useSpaLinkProps();
     return (
         <div
@@ -124,7 +124,7 @@ const AccountMenu: FC<{
                 role="menuitem"
                 {...link(path, {onNavigate: onClose})}
             >
-                <AccountMark avatar={identity.avatar} size={40} />
+                <AccountMark avatar={identity.avatar} size={avatarSize} />
                 <span className="dg-shell-account-card__text">
                     <span className="dg-shell-account-card__title">{identity.title}</span>
                     {identity.subtitle ? (
@@ -172,16 +172,13 @@ const AccountMenu: FC<{
 };
 
 /**
- * The account slot: the identity at the foot of the sidebar (and of the phone's drawer, where it
- * opens as a compact sheet) with the account card and the app's menu.
+ * The account slot: the identity at the foot of the sidebar with the account card and
+ * the app's menu. The phone's menu has its own (`MobileAccount`).
  */
-export const AccountEntry: FC<{collapsed: boolean; modal?: boolean}> = ({
-    collapsed,
-    modal = false,
-}) => {
+export const AccountEntry: FC<{collapsed: boolean}> = ({collapsed}) => {
     const account = useManifest().account;
     if (!account) return null;
-    return <AccountIdentity collapsed={collapsed} modal={modal} account={account} />;
+    return <AccountIdentity collapsed={collapsed} account={account} />;
 };
 
 const IdentityTooltip = ({title}: {title: string}) => (
@@ -192,23 +189,17 @@ const IdentityTooltip = ({title}: {title: string}) => (
 
 function AccountIdentity({
     collapsed,
-    modal,
     account,
 }: {
     collapsed: boolean;
-    modal: boolean;
     account: NonNullable<ReturnType<typeof useManifest>['account']>;
 }) {
     const navigate = useNavigate();
     const nav = useNavStateOf();
     const avatar = nav.avatar ?? {name: ''};
-    const identity: Identity = {
-        title: avatar.name,
-        subtitle: nav.subtitle,
-        avatar,
-    };
+    const identity: Identity = {title: avatar.name, subtitle: nav.subtitle, avatar};
     const items = account.useMenu?.() ?? [];
-    const menu = useAccountMenu(modal);
+    const menu = useAccountMenu();
     const label = identity.subtitle ? `${identity.title}, ${identity.subtitle}` : identity.title;
     const close = () => menu.setMenuOpen(false);
     return (
@@ -222,13 +213,13 @@ function AccountIdentity({
                 aria-expanded={menu.menuOpen}
                 aria-haspopup="menu"
                 onClick={(event) => {
-                    if (items.length || account.menu || modal) menu.toggleMenu(event);
+                    if (items.length || account.menu) menu.toggleMenu(event);
                     else navigate(account.path);
                 }}
             >
                 <AccountMark
                     className="dg-shell-profile__avatar"
-                    size={modal ? 34 : 28}
+                    size={28}
                     avatar={identity.avatar}
                 />
                 <span className="dg-shell-profile__meta">
@@ -237,35 +228,15 @@ function AccountIdentity({
                 </span>
             </Pressable>
             {collapsed ? <IdentityTooltip title={identity.title} /> : null}
-            {modal ? (
-                <DetailSheet
-                    size="compact"
-                    open={menu.menuOpen}
-                    title={t('account')}
-                    onClose={close}
-                >
-                    <div className="dg-profile-layer">
-                        <AccountMenu
-                            identity={identity}
-                            path={account.path}
-                            items={items}
-                            content={account.menu}
-                            open
-                            onClose={close}
-                        />
-                    </div>
-                </DetailSheet>
-            ) : (
-                <AccountMenu
-                    identity={identity}
-                    path={account.path}
-                    items={items}
-                    content={account.menu}
-                    open={menu.menuOpen}
-                    panelRef={menu.menuPanelRef}
-                    onClose={close}
-                />
-            )}
+            <AccountMenu
+                identity={identity}
+                path={account.path}
+                items={items}
+                content={account.menu}
+                open={menu.menuOpen}
+                panelRef={menu.menuPanelRef}
+                onClose={close}
+            />
         </div>
     );
 }

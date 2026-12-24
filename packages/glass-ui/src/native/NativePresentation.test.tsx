@@ -522,3 +522,40 @@ it('reacquires a native sheet reopened before its prior dismissal completes', as
     await waitFor(() => expect(successor.show).toHaveBeenCalled());
     expect(successor.close).not.toHaveBeenCalled();
 });
+
+it('does not open a swiped-away sheet again while its owner is still closing', async () => {
+    sdk.getCapabilities.mockResolvedValue({
+        presentations: true,
+        nativeSheets: true,
+        platform: 'ios',
+    });
+    const onDismiss = vi.fn();
+    const sheet = {mode: 'large' as const, expandable: false, dismissible: true, controlled: false};
+    const owner = (open: boolean) => (
+        <NativePresentation open={open} sheet={sheet} onDismiss={onDismiss}>
+            {open && <Surface title="Roadmap" />}
+        </NativePresentation>
+    );
+    const {rerender} = render(owner(true));
+    await waitFor(() => expect(lease.update).toHaveBeenCalled());
+    await act(async () => completeUpdate());
+    await waitFor(() => expect(lease.show).toHaveBeenCalled());
+    act(() => {
+        window.dispatchEvent(
+            new CustomEvent('native-glass:presentation-closed', {
+                detail: {id: lease.id, userDismissed: true},
+            }),
+        );
+    });
+    await act(async () => {
+        await Promise.resolve();
+    });
+    expect(onDismiss).toHaveBeenCalledOnce();
+    expect(sdk.acquirePresentation).toHaveBeenCalledOnce();
+    expect(hasPendingOverlay()).toBe(false);
+
+    sdk.acquirePresentation.mockResolvedValue(nextLease('again'));
+    rerender(owner(false));
+    rerender(owner(true));
+    await waitFor(() => expect(sdk.acquirePresentation).toHaveBeenCalledTimes(2));
+});

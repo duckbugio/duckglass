@@ -48,3 +48,36 @@ it('previews the padded table row rather than its nested content', () => {
         row,
     );
 });
+
+it('lifts only the pressed part of a wide row, and nothing beside it', () => {
+    const {container} = render(
+        <div data-row-actions>
+            <p className="bubble">
+                <span>Words</span>
+            </p>
+            <RowActionsMenu
+                label="Actions"
+                previewSelector=".bubble"
+                items={[{text: 'Copy', action: vi.fn()}]}
+            />
+        </div>,
+    );
+    const row = container.querySelector('[data-row-actions]');
+    const bubble = container.querySelector('.bubble');
+    const words = container.querySelector('.bubble span');
+    if (!row || !bubble || !words) throw new Error('Expected a row with a bubble');
+    const bounds = {x: 90, y: 100, width: 300, height: 60};
+    vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({x: 0, y: 100, width: 402, height: 60}),
+    );
+    vi.spyOn(bubble, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect(bounds));
+    fireEvent.touchStart(row, {touches: [{clientX: 20, clientY: 130}]});
+    expect(native.prepare).not.toHaveBeenCalled();
+    fireEvent.touchStart(words, {touches: [{clientX: 200, clientY: 130}]});
+    expect(native.prepare).toHaveBeenCalledWith(
+        expect.objectContaining({anchor: bounds}),
+        expect.any(Function),
+        document,
+        bubble,
+    );
+});

@@ -1,3 +1,4 @@
+import {isElement} from '../../lib/dom/guards';
 import {useCallback, useEffect, useRef} from 'react';
 import type {RefObject} from 'react';
 import type {PrepareDropdownMenuGesture} from '../../core/DropdownMenu';
@@ -15,6 +16,13 @@ const visibleRowBounds = (row: HTMLElement) => {
         : null;
 };
 
+/** The part of the row under the finger that lifts; none beside it, as beside a chat bubble. */
+const previewOf = (row: HTMLElement, target: EventTarget | null | undefined, selector?: string) => {
+    if (!selector || !row.querySelector(selector)) return row;
+    const part = isElement(target) ? target.closest<HTMLElement>(selector) : null;
+    return part && row.contains(part) ? part : null;
+};
+
 type RowEvent = {currentTarget: HTMLElement; preventDefault: () => void};
 type TouchPoints = {length: number; 0?: {clientX: number; clientY: number}};
 
@@ -22,6 +30,7 @@ export const useRowLongPress = (
     canManage: boolean,
     menuGestureRef: RefObject<PrepareDropdownMenuGesture | null>,
     openMenu: (row: HTMLElement) => void,
+    previewSelector?: string,
 ) => {
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const start = useRef({x: 0, y: 0});
@@ -58,7 +67,11 @@ export const useRowLongPress = (
             suppressClick.current = true;
             openMenu(event.currentTarget);
         },
-        touchStart: (event: {touches: TouchPoints; currentTarget: HTMLElement}) => {
+        touchStart: (event: {
+            touches: TouchPoints;
+            currentTarget: HTMLElement;
+            target?: EventTarget | null;
+        }) => {
             cancel();
             usedNativeGesture.current = false;
             suppressClick.current = false;
@@ -67,10 +80,11 @@ export const useRowLongPress = (
             start.current = {x: touch.clientX, y: touch.clientY};
             const row = event.currentTarget;
             const prepare = menuGestureRef.current;
-            const bounds = prepare && visibleRowBounds(row);
-            if (prepare && bounds) {
+            const source = previewOf(row, event.target, previewSelector);
+            const bounds = prepare && source && visibleRowBounds(source);
+            if (prepare && (bounds || !source)) {
                 usedNativeGesture.current = true;
-                disarm.current = prepare(bounds, row);
+                if (bounds) disarm.current = prepare(bounds, source);
                 return;
             }
             timer.current = setTimeout(() => {

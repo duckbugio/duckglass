@@ -6,7 +6,11 @@ import type {Location} from 'react-router';
 import type {OverlayProps} from '../chrome/Overlay';
 
 /** A group of sections: one run of the sidebar, one dock on a phone. */
-export type NavGroup = {id: string; title?: () => string};
+export type NavGroup = {
+    id: string;
+    /** Heads the group in the phone's menu; the sidebar and the dock show none. */
+    title?: () => string;
+};
 
 /** What an `IconAnimation.render` component receives. */
 export type IconAnimationProps = {
@@ -95,6 +99,17 @@ export type AccountSlot = {
      * the popup closes on the press that opens it and takes the component along.
      */
     menu?: ComponentType<{close: () => void}>;
+    /**
+     * For an account whose picture and name are a workspace's (an organisation): the phone's menu
+     * then shows the two apart. The workspace is a capsule at the leading edge that opens `menu`
+     * in a sheet called `title`; the person is a round picture at the trailing one, with the
+     * account card and the `useMenu` items. Needs `menu`.
+     */
+    workspace?: {
+        title: () => string;
+        /** Hook; the person's own picture (or the initials of `name`). */
+        usePerson: () => {src?: string; name: string};
+    };
 };
 
 export type SignedOut = {

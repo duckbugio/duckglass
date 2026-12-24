@@ -11,5 +11,6 @@ export const ru: Dictionary = {
     expandSidebar: 'Открыть боковую панель',
     menu: 'Меню',
     openMenu: 'Открыть меню навигации',
+    closeMenu: 'Закрыть меню',
     scrollToTop: 'Прокрутить вверх',
 };

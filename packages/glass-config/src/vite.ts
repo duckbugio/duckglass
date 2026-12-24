@@ -11,10 +11,26 @@ import {
 
 export {type GlassThemeInput, TONES, canvasColors, toneProperties} from './theme.js';
 
+/**
+ * The launch screen's picture on the page itself, from the first paint until the app renders into
+ * `#root`: the launch screen, the page and the startup splash then read as one still picture.
+ */
+export type GlassSplash = {
+    /** The picture as SVG text, drawn in the middle of the screen. */
+    svg: string;
+    /** The same for the dark theme; `svg` by default. */
+    svgDark?: string;
+    /** Its size on the launch screen, in CSS pixels. */
+    width: number;
+    height: number;
+};
+
 /** Options of the `glass()` Vite preset. */
 export type GlassViteOptions = {
     /** The app's accent, the same object `createGlassApp({theme})` takes. */
     theme?: GlassThemeInput;
+    /** The launch screen's picture, kept on the page until the app renders. None by default. */
+    splash?: GlassSplash;
     /**
      * Multiply every text size by `--dg-text-scale` (Dynamic Type on iPad, whose WebKit ignores
      * `-webkit-text-size-adjust`). `'ios'` (default): only in the iOS bundle
@@ -77,13 +93,29 @@ export const textScale = (): PostcssPlugin => ({
     },
 });
 
+const svgUrl = (svg: string) =>
+    `url("data:image/svg+xml,${encodeURIComponent(svg.trim()).replace(/'/g, '%27')}")`;
+
+/** A picture of the empty `#root`: it goes with the app's first render, and needs no markup. */
+const splashCss = ({svg, svgDark, width, height}: GlassSplash) =>
+    [
+        `#root:empty::before{content:"";position:fixed;inset:0;pointer-events:none;`,
+        `background:${svgUrl(svg)} center/${width}px ${height}px no-repeat}`,
+        svgDark
+            ? `html.dg-root_theme_dark #root:empty::before{background-image:${svgUrl(svgDark)}}`
+            : '',
+    ].join('');
+
 /**
  * The style and script the preset puts in `<head>` (after `<meta charset>`, before `<body>`): the
  * shell's canvas in both themes and the theme class resolved from the stored preference, before
  * the first paint. So the first frame is already the colour the shell paints (the native window
  * and launch screen use the same pair through `glass native`).
  */
-export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
+export function prePaintTags(
+    theme: GlassThemeInput = {},
+    splash?: GlassSplash,
+): HtmlTagDescriptor[] {
     assertTheme(theme);
     const canvas = canvasColors(theme);
     const accent = [
@@ -100,6 +132,7 @@ export function prePaintTags(theme: GlassThemeInput = {}): HtmlTagDescriptor[] {
         'body{margin:0}',
         // Without script (or before it runs) the device scheme decides.
         `@media (prefers-color-scheme:dark){html:not(.dg-root_theme_light){background:${canvas.dark}}}`,
+        splash ? splashCss(splash) : '',
     ].join('');
     const script = [
         '(function(){var d=document.documentElement,p=null;',
@@ -172,7 +205,10 @@ export function glass(options: GlassViteOptions = {}): Plugin[] {
         {name: 'glass:config', config: (user) => glassConfig(options, user)},
         {
             name: 'glass:pre-paint',
-            transformIndexHtml: {order: 'pre', handler: () => prePaintTags(options.theme)},
+            transformIndexHtml: {
+                order: 'pre',
+                handler: () => prePaintTags(options.theme, options.splash),
+            },
         },
     ];
 }

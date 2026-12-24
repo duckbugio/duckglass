@@ -35,6 +35,31 @@ html.dg-shell-canvas {
     }
 }
 
+// A phone's canvas is lit from above by a faint glow of the accent, so it does not read as flat
+// grey or black. It lies over the page, not under it: the header's veil would cut a glow behind it.
+
+@media (max-width: 768px) {
+    .dg-app-shell::after {
+        --dg-glow: 9%;
+
+        content: '';
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+            130% 60% at 50% 8%,
+            color-mix(in sRGB, var(--dg-accent-tone) var(--dg-glow), transparent),
+            color-mix(in sRGB, var(--dg-accent-tone) calc(var(--dg-glow) / 2), transparent) 50%,
+            transparent
+        );
+    }
+
+    .dg-root_theme_dark .dg-app-shell::after {
+        --dg-glow: 13%;
+    }
+}
+
 .dg-app-shell {
     --dg-page-gutter: 20px;
     --dg-content-bottom-gap: 16px;
@@ -682,9 +707,11 @@ html.dg-shell-canvas {
 }
 
 .dg-profile-layer {
-    padding: var(--dg-space-3);
-
-    .dg-detail-sheet & .dg-shell-profile-menu {
+    // The sheet's own body scrolls and keeps the margins; a box here would cut a button's shadow.
+    .dg-dialog & .dg-shell-profile-menu {
+        overflow: visible;
+        // Even an empty blur is drawn within the box and would cut the shadow too.
+        filter: none;
         position: static;
         width: 100%;
         min-width: 0;
@@ -701,6 +728,27 @@ html.dg-shell-canvas {
     @media (max-width: 768px) {
         .dg-shell-profile-menu :is(a, button) > span {
             font-size: inherit;
+        }
+    }
+
+    // The sheet stands on a phone: iOS text styles and touch rows, not the popup's 13 px.
+    .dg-shell-profile-menu__item {
+        min-height: 52px;
+        gap: var(--dg-space-3);
+        font-size: var(--dg-type-body);
+    }
+
+    .dg-shell-account-card {
+        min-height: 76px;
+
+        &__title {
+            font-size: calc(var(--dg-type-body) * 1.18);
+            line-height: 1.25;
+        }
+
+        &__subtitle {
+            font-size: var(--dg-type-subhead);
+            line-height: 1.3;
         }
     }
 }
@@ -1241,41 +1289,14 @@ html.dg-shell-canvas {
         pointer-events: none;
     }
 
-    // On the iOS shell the title and the controls are native glass above this layer, so the
-    // layer is a light tint whose fade runs over the whole header (D-092): the status area,
-    // the title row and, where a section has one, its filter row.
+    // On the iOS shell the controls and the chips are native glass above this layer and the title
+    // is native text, so it is one veil for every header, with or without a subtitle, a filter
+    // row or a foldable's side bar: whole behind the title row, gone just below it.
 
-    html.dg-native-shell_ios .dg-mobile-header::before {
-        inset-block-end: -42px;
-        @include scrollEdge.header-glass;
-    }
-
+    html.dg-native-shell_ios .dg-mobile-header::before,
     html.dg-native-shell_ios .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
-        inset-block-end: -58px;
-        @include scrollEdge.header-glass;
-    }
-
-    html.dg-native-shell_ios
-        .dg-app-shell--mobile:has(.dg-toolbar .dg-filter-bar, .dg-toolbar .dg-filters)
-        .dg-mobile-header::before {
-        inset-block-end: -70px;
-        @include scrollEdge.header-glass;
-    }
-
-    // Page views above the strip: the tint runs past their row too (36pt and its 8pt gap).
-    html.dg-native-shell_ios
-        .dg-app-shell--mobile:has(.dg-toolbar-stack[data-tabs-layout='row'])
-        .dg-mobile-header::before {
-        inset-block-end: -114px;
-        @include scrollEdge.header-glass;
-    }
-
-    // Beside a foldable's bar the header has no status area: the same tint over its shorter
-    // height.
-
-    html.dg-native-shell_ios[data-side-bar] .dg-app-shell--mobile .dg-mobile-header::before {
         inset-block-end: -30px;
-        @include scrollEdge.header-glass(50px);
+        @include scrollEdge.header-glass;
     }
 
     .dg-mobile-nav {
@@ -1314,29 +1335,78 @@ html.dg-shell-canvas {
         --dg-mobile-dock-inset: 0px;
     }
 
+    // The menu comes over the page: the page stays where it is, blurs and sinks into the canvas,
+    // and the sections slide in on it with no panel of their own. useMobileMenuMotion writes
+    // the progress on this layer frame by frame; without it the menu rests open.
     .dg-drawer-backdrop--left:has(.dg-mobile-menu) {
-        // The revealed workspace sits above navigation, below ordinary modal layers.
-        z-index: 1198;
+        z-index: 1199;
         --dg-layer-top-inset: var(--dg-window-header-height, 0px);
         border-radius: 0;
         padding: 0;
-        background: var(--dg-surface-solid);
+
+        &::before,
+        &::after {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            height: auto;
+            content: '';
+            pointer-events: none;
+            mask: none;
+            transition: none;
+        }
 
         &::before {
-            display: none;
+            background: none;
+            backdrop-filter: blur(calc(14px * var(--dg-menu-progress, 1)));
+            opacity: 1;
+        }
+
+        // Two soft spots of the accent keep the glass alive over an empty page.
+        &::after {
+            --dg-menu-glow: color-mix(in sRGB, var(--dg-accent-tone) 17%, transparent);
+            --dg-menu-glow-cool: color-mix(
+                in sRGB,
+                color-mix(in sRGB, var(--dg-accent-tone) 45%, #3b9eff) 17%,
+                transparent
+            );
+
+            background:
+                radial-gradient(
+                    ellipse 78% 36% at 96% 24%,
+                    var(--dg-menu-glow),
+                    color-mix(in sRGB, var(--dg-menu-glow) 38%, transparent) 48%,
+                    transparent
+                ),
+                radial-gradient(
+                    ellipse 84% 34% at 12% 80%,
+                    var(--dg-menu-glow-cool),
+                    color-mix(in sRGB, var(--dg-menu-glow-cool) 38%, transparent) 48%,
+                    transparent
+                ),
+                linear-gradient(
+                    90deg,
+                    color-mix(in sRGB, var(--dg-shell-canvas) 74%, transparent),
+                    color-mix(in sRGB, var(--dg-shell-canvas) 30%, transparent)
+                );
+            opacity: var(--dg-menu-progress, 1);
         }
 
         .dg-drawer-surface {
             padding: 0;
-            width: min(360px, 80vw);
+            width: 100%;
             border: 0;
             border-radius: 0;
+            background: transparent;
+            box-shadow: none;
             transform: none;
             transition: none;
         }
 
         .dg-drawer {
             padding-bottom: 0;
+            background: transparent;
+            box-shadow: none;
         }
 
         &.dg-drawer-backdrop--open .dg-drawer-surface {
@@ -1344,41 +1414,31 @@ html.dg-shell-canvas {
         }
     }
 
-    // Reveal the menu behind the workspace, as in LO's back drawer.
-    // useMobileMenuMotion owns the shell transform frame by frame. A stylesheet transition
-    // would run in the compositor and leave native glass controls trailing behind the page.
-    .dg-app-shell--mobile {
-        transform-origin: left center;
-    }
-
     // Marked on the shell itself from the first frame of the reveal: a `body:has()` rule
     // restyled the whole document as the menu mounted and stalled those first frames.
     .dg-app-shell--mobile[data-menu-reveal] {
-        position: relative;
-        z-index: 1199;
+        isolation: isolate;
         pointer-events: none;
-        border-radius: 34px;
-        overflow: hidden;
-        // Negative spread keeps the shadow at the leading edge, away from the status area.
-        box-shadow: -10px 0 18px -10px rgb(0 0 0 / 0.14);
-    }
 
-    .dg-root_theme_dark .dg-app-shell--mobile[data-menu-reveal] {
-        box-shadow: -10px 0 18px -10px rgb(0 0 0 / 0.32);
-    }
-
-    .dg-mobile-menu,
-    .dg-mobile-menu__revealed {
-        --dg-menu-bottom: max(
-            8px,
-            calc(var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px)) - 13px)
-        );
+        // The page's system controls have gone: their web counterparts stand in under the blur, so
+        // the whole page is seen through it.
+        &[data-menu-reveal='covered']
+            :is([data-native-glass-active='true'], [data-native-tab-paint]) {
+            visibility: visible;
+            animation: dg-menu-stand-in 160ms ease-out;
+        }
     }
 
     .dg-mobile-menu {
-        --dg-canvas: var(--dg-surface-solid);
-        --dg-menu-header-height: calc(
-            var(--dg-mobile-header-height, 56px) + max(12px, env(safe-area-inset-top, 0px))
+        --dg-menu-bottom: max(
+            12px,
+            calc(var(--dg-visible-safe-bottom, env(safe-area-inset-bottom, 0px)) - 6px)
+        );
+        --dg-menu-header-top: calc(
+            env(safe-area-inset-top, 0px) + var(--dg-mobile-header-top-offset, 0px)
+        );
+        --dg-menu-top: calc(
+            var(--dg-menu-header-top) + var(--dg-mobile-header-min-height, 56px) + 8px
         );
         --dg-menu-footer-height: calc(52px + var(--dg-menu-bottom));
 
@@ -1387,19 +1447,30 @@ html.dg-shell-canvas {
         box-sizing: border-box;
         height: 100%;
         min-height: 0;
-        background: var(--dg-canvas);
-        /* The reveal driver writes progress on the drawer layer every frame,
-           and a menu mounting mid-motion takes the pose of that frame before
-           its first paint. Without the variable the menu rests open. */
-        transform: scale(calc(0.97 + 0.03 * var(--dg-menu-progress, 1)));
-        transform-origin: left center;
-        opacity: calc(0.7 + 0.3 * var(--dg-menu-progress, 1));
 
         > .dg-mobile-menu__content {
-            --dg-scroll-top: calc(var(--dg-menu-header-height) + 8px);
-            --dg-scroll-bottom: calc(var(--dg-menu-footer-height) + 12px);
+            transform: translateX(calc(min(160px, 40vw) * (var(--dg-menu-progress, 1) - 1)));
+            opacity: calc(1.35 * var(--dg-menu-progress, 1) - 0.35);
+
+            --dg-scroll-top: var(--dg-menu-top);
+            --dg-scroll-bottom: calc(var(--dg-menu-footer-height) + 36px);
             --dg-scroll-dock-inset: 0px;
-            --dg-page-inset: 12px;
+            --dg-page-inset: 16px;
+
+            // With no bar to run under, the list dissolves at both ends. The steps ease the fade:
+            // a straight one ends in a visible line across a row.
+            mask-image: linear-gradient(
+                to bottom,
+                transparent calc(var(--dg-menu-top) - 44px),
+                rgb(0 0 0 / 0.08) calc(var(--dg-menu-top) - 32px),
+                rgb(0 0 0 / 0.4) calc(var(--dg-menu-top) - 18px),
+                #000 var(--dg-menu-top),
+                #000 calc(100% - var(--dg-menu-footer-height) - 36px),
+                rgb(0 0 0 / 0.62) calc(100% - var(--dg-menu-footer-height) - 8px),
+                rgb(0 0 0 / 0.22) calc(100% - var(--dg-menu-footer-height) + 20px),
+                rgb(0 0 0 / 0.06) calc(100% - var(--dg-menu-bottom) - 8px),
+                transparent 100%
+            );
 
             &::before,
             &::after {
@@ -1412,122 +1483,147 @@ html.dg-shell-canvas {
         }
 
         .dg-shell-nav {
+            gap: 2px;
             margin-top: 0;
             overflow: visible;
         }
 
         .dg-shell-nav__item {
-            flex-shrink: 0;
             min-height: 48px;
+            font-size: 17px;
+            border-radius: 14px;
         }
 
+        .dg-shell-nav__label {
+            left: 46px;
+        }
+
+        // A count is read at arm's length: the phone's 13px, not the sidebar's 10px.
+        .dg-shell-nav__badge {
+            right: 12px;
+            min-width: 28px;
+            height: 24px;
+            font-size: var(--dg-type-footnote);
+            font-weight: 600;
+        }
+
+        .dg-shell-nav__item:has(.dg-shell-nav__badge) .dg-shell-nav__label {
+            right: 52px;
+        }
+
+        // The open section and a pressed row share one translucent fill, as the tab bar's
+        // selection does: the sidebar's opaque one is lost on the blurred page. A finger that
+        // drags the menu presses no row.
+        .dg-shell-nav__item:is(.dg-shell-nav__item--active, :active) {
+            background: color-mix(in sRGB, var(--dg-text-primary) 11%, transparent);
+        }
+
+        [style*='--dg-menu-progress']
+            &
+            .dg-shell-nav__item:active:not(.dg-shell-nav__item--active) {
+            background: transparent;
+        }
+
+        // Groups stand apart by space, not by a line.
         .dg-shell-nav__divider {
+            height: 16px;
+            margin: 0;
+            background: none;
+        }
+
+        .dg-shell-nav__group {
             flex-shrink: 0;
+            margin: 0;
+            padding: 0 10px 6px;
+            color: var(--dg-text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
         }
     }
 
-    .dg-mobile-menu .dg-shell-profile {
-        flex: 1;
-        margin: 0;
-        padding: 0;
+    // A capsule of its own over the list, as the dock's controls stand over a page.
+    .dg-mobile-menu .dg-shell-profile__identity {
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
+        flex: 0 1 auto;
+        min-height: 48px;
+        padding-block: 0;
+        padding-inline: 8px 16px;
+        column-gap: 10px;
+        color: var(--dg-text-primary);
+        pointer-events: auto;
+        font-size: 17px;
+        font-weight: 500;
+        border-radius: var(--dg-radius-pill);
+        background: color-mix(in sRGB, var(--dg-surface-solid) 72%, transparent);
+        box-shadow: inset 0 0 0 1px var(--dg-line);
+        backdrop-filter: blur(18px);
     }
 
-    .dg-mobile-menu .dg-shell-profile__identity {
-        grid-template-columns: max-content minmax(0, 1fr);
-        min-height: 52px;
+    .dg-mobile-menu .dg-shell-profile__identity--round {
+        grid-template-columns: max-content;
+        flex: none;
+        justify-content: center;
+        width: 48px;
+        padding: 0;
+        border-radius: 50%;
     }
 
     .dg-mobile-menu .dg-shell-profile__meta strong {
-        font-size: var(--dg-type-subhead);
+        color: inherit;
+        font-size: inherit;
+        font-weight: inherit;
     }
 
-    .dg-mobile-menu .dg-shell-profile__meta span {
-        font-size: var(--dg-type-caption);
+    .dg-mobile-menu__header {
+        position: absolute;
+        z-index: 5;
+        top: var(--dg-menu-header-top);
+        right: var(--dg-mobile-header-right-offset);
+        left: var(--dg-mobile-header-left-offset);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: var(--dg-mobile-header-min-height, 56px);
+        opacity: calc((var(--dg-menu-progress, 1) - 0.45) / 0.55);
+        pointer-events: none;
     }
 
-    .dg-mobile-menu .dg-shell-profile-menu {
-        position: static;
-        order: -1;
-        display: none;
-        width: 100%;
-        max-height: none;
-        overflow: visible;
-        transform: none;
+    // An iOS large title, on the line of the rows' icons.
+    .dg-mobile-menu__title {
+        overflow: hidden;
+        min-width: 0;
+        margin: 0;
+        padding-left: 10px;
+        color: var(--dg-text-primary);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .dg-mobile-menu .dg-shell-profile-menu--open {
-        display: grid;
-    }
-
-    .dg-mobile-menu__head,
     .dg-mobile-menu__footer {
         position: absolute;
         z-index: 5;
         inset-inline: 0;
+        bottom: 0;
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         box-sizing: border-box;
-
-        &::before {
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            content: '';
-            pointer-events: none;
-        }
-    }
-
-    .dg-mobile-menu__head {
-        top: 0;
-        height: var(--dg-menu-header-height);
-        padding: max(12px, env(safe-area-inset-top, 0px)) 24px 0;
-        font-size: 20px;
-
-        &::before {
-            @include scrollEdge.header;
-        }
-
-        > strong {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
-    .dg-mobile-menu__footer {
-        bottom: 0;
         height: var(--dg-menu-footer-height);
-        padding: 0 var(--dg-space-3) var(--dg-menu-bottom);
-        gap: var(--dg-space-2);
-
-        &::before {
-            inset-block-start: -20px;
-            @include scrollEdge.bar(top);
-        }
-    }
-
-    // Native controls draw over the workspace that still covers a part of the menu, so they
-    // are masked to what it has already uncovered.
-    .dg-mobile-menu__revealed {
-        position: absolute;
-        z-index: 2;
-        inset: 0 auto 0 0;
-        width: 100%;
+        opacity: calc((var(--dg-menu-progress, 1) - 0.45) / 0.55);
         pointer-events: none;
-    }
 
-    .dg-mobile-menu__compose {
-        position: absolute;
-        bottom: calc(var(--dg-menu-bottom) + 4px);
-        left: calc(min(360px, 80vw) - 56px);
-        border-radius: 50%;
-        pointer-events: auto;
-    }
-
-    // Its place in the row of the profile.
-    .dg-mobile-menu[data-compose] .dg-mobile-menu__footer {
-        padding-inline-end: 64px;
+        // The person stands at the trailing edge, with or without a workspace beside them.
+        > :last-of-type {
+            margin-left: auto;
+        }
+        padding: 0 16px var(--dg-menu-bottom);
     }
 }
 
@@ -1728,4 +1824,10 @@ html:has(.dg-app-shell--mobile) {
         var(--dg-safe-left, 0px);
     visibility: hidden;
     pointer-events: none;
+}
+
+@keyframes dg-menu-stand-in {
+    from {
+        opacity: 0;
+    }
 }

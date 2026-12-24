@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '@duckbugio/glass-native/scroll-edge.scss' as scroll-edge;
 
 // App tokens only; the web material and its falloff belong to the glass package.
@@ -34,21 +35,33 @@
 // A header over scrolling content: nearly opaque behind the title, then an eased fade
 // long enough not to read as a line.
 
-// A header whose title and controls stand on their own glass (the native shells), as a
-// messenger's top edge: the canvas only tints what scrolls under it, and the eased
-// fade runs over the whole header (status area, title row, filter row), so there is no band
-// and no lower edge. 78% of the canvas with a 12 px blur holds through the status area, then
-// falls by the eased curve to nothing just below the title row, clear of the first content: a dark code block or a coloured
-// bubble under the title must leave it readable, a shorter fall shows as an edge on it, and
-// text that scrolls behind the title is blurred and dimmed, not erased.
+// A header whose controls stand on their own glass and whose title is bare text (the native
+// shells), as the system's soft scroll edge: a light veil with a blur, whole behind the clock
+// and the title so the title stays readable, then an eased fall to nothing below the header.
 
-@mixin header-glass($fade: 84px) {
+@mixin header-glass($fade: 60px) {
     @include scroll-edge.material(
-        color-mix(in sRGB, var(--dg-canvas) 78%, transparent),
+        color-mix(in sRGB, var(--dg-canvas) 64%, transparent),
         bottom,
-        $blur: 12px,
+        $blur: 14px,
         $fade: $fade
     );
+}
+
+// The same veil as a mask on the content itself, for a surface that is not the page's canvas (a
+// native sheet): 36% of the content shows through it, then the eased curve back to all of it.
+
+@function veil-mask($height, $fade) {
+    $stops: (0, 0.027, 0.053, 0.136, 0.286, 0.483, 0.689, 0.847, 0.941, 0.983, 1);
+    $gradient: ();
+
+    @for $i from 1 through list.length($stops) {
+        $alpha: 0.36 + 0.64 * list.nth($stops, $i);
+        $at: calc(#{$height} - #{$fade} * #{1 - ($i - 1) * 0.1});
+        $gradient: list.append($gradient, rgb(0 0 0 / #{$alpha}) $at, comma);
+    }
+
+    @return linear-gradient(to bottom, $gradient);
 }
 
 @mixin header($fade: 48px) {

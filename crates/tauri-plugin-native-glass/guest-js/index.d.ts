@@ -205,6 +205,8 @@ export interface Navigation {
     dimmed?: boolean;
     /** Progress of a dim driven by the host's animation, from 0 to 1. */
     dimProgress?: number;
+    /** How far a `data-native-fade` page has let its controls go, from 0 to 1. */
+    fade?: number;
     /** Accumulated CSS translation; iOS tab bars use a full-webview native host. */
     translation?: {x: number; y: number};
     /** Viewport rectangle of the enclosing `data-native-clip` region the host is masked to. */
@@ -225,6 +227,8 @@ export interface Movement {
     /** The current clip region mask; omitted once the surface is out of every region. */
     clip?: Rect;
     dimProgress?: number;
+    /** How far a `data-native-fade` page has let its controls go, from 0 to 1. */
+    fade?: number;
     sequence?: number;
 }
 export interface Capabilities {
@@ -337,6 +341,8 @@ export interface Sheet {
     anchor?: Pick<Rect, 'x' | 'y' | 'width' | 'height'>;
     /** Internal correlation ID for a menu armed for the current touch. */
     gestureId?: number;
+    /** Internal corners of the lifted source: top left, top right, bottom right, bottom left. */
+    previewRadii?: number[];
 }
 /** Resolves after pending native updates in the given document, or across all documents if omitted. */
 export function whenNativeIdle(ownerDocument?: Document): Promise<void>;

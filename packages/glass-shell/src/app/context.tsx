@@ -17,6 +17,8 @@ export type NavState = {
     sections: {visible: boolean; badge: number | undefined; href: string}[];
     avatar: {src?: string; name: string} | null;
     subtitle?: string;
+    /** The person apart from the workspace `avatar` stands for (`AccountSlot.workspace`). */
+    person?: {src?: string; name: string} | null;
 };
 
 export type ShellConfig = {manifest: GlassManifest; routes: RouteObject[]};
@@ -49,10 +51,12 @@ export function NavStateProvider({children}: {children: ReactNode}) {
     }));
     const useAvatar = manifest.account?.useAvatar ?? noAvatar;
     const useSubtitle = manifest.account?.useSubtitle ?? noSubtitle;
+    const usePerson = manifest.account?.workspace?.usePerson ?? noAvatar;
     const avatar = useAvatar();
+    const person = usePerson();
     const subtitle = useSubtitle();
     // One object while the results stay the same, so the chrome does not re-render for nothing.
-    const key = JSON.stringify({sections, avatar, subtitle});
+    const key = JSON.stringify({sections, avatar, subtitle, person});
     const value = useMemo(() => JSON.parse(key) as NavState, [key]);
     return <NavStateContext value={value}>{children}</NavStateContext>;
 }

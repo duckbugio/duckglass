@@ -17,6 +17,10 @@ type Options = {
     label: string;
     tooltip?: string;
     symbol: string;
+    /** The side of the control's own artwork, in points. */
+    iconSize?: number;
+    /** The artwork is a picture (an avatar) and keeps its colors. */
+    picture?: boolean;
     compact?: boolean;
     hideTitle?: boolean;
     disclosure?: boolean;
@@ -52,6 +56,8 @@ export function useNativeGlassControl(anchor: RefObject<HTMLElement | null>, opt
                     hideTitle: options.hideTitle,
                     tooltip: options.tooltip,
                     symbol: options.symbol,
+                    iconSize: options.iconSize,
+                    imageTemplate: options.picture ? false : undefined,
                     disabled: options.disabled,
                     prominent: options.prominent,
                     disclosure: options.disclosure,
@@ -80,6 +86,8 @@ export function useNativeGlassControl(anchor: RefObject<HTMLElement | null>, opt
             options.label,
             options.tooltip,
             options.symbol,
+            options.iconSize,
+            options.picture,
             options.compact,
             options.hideTitle,
             options.disabled,

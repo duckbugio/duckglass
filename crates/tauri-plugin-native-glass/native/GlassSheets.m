@@ -94,6 +94,7 @@ static UIMenu *NGSheetMenu(NSDictionary *value, void (^select)(NSString *)) {
 @interface NGMenuGesture : NGSheetAnswer
 @property(nonatomic) unsigned long long identifier;
 @property(nonatomic) CGRect source;
+@property(nonatomic, copy) NSArray<NSNumber *> *radii;
 @property(nonatomic, strong) UIImage *image;
 @property(nonatomic, strong) UIImageView *preview;
 @property(nonatomic, strong) UIMenu *menu;
@@ -103,6 +104,22 @@ static UIMenu *NGSheetMenu(NSDictionary *value, void (^select)(NSString *)) {
 @end
 
 static char NGMenuInteractionKey;
+
+// The source's own outline (a bubble has four different corners), else a card's.
+static UIBezierPath *NGMenuPreviewPath(CGRect bounds, NSArray<NSNumber *> *radii) {
+    if (radii.count != 4) return [UIBezierPath bezierPathWithRoundedRect:bounds cornerRadius:12];
+    CGFloat limit = MIN(CGRectGetWidth(bounds), CGRectGetHeight(bounds)) / 2;
+    CGFloat left = CGRectGetMinX(bounds), right = CGRectGetMaxX(bounds), top = CGRectGetMinY(bounds), bottom = CGRectGetMaxY(bounds);
+    CGFloat topLeft = MIN(radii[0].doubleValue, limit), topRight = MIN(radii[1].doubleValue, limit);
+    CGFloat bottomRight = MIN(radii[2].doubleValue, limit), bottomLeft = MIN(radii[3].doubleValue, limit);
+    UIBezierPath *path = [UIBezierPath bezierPath];
+    [path addArcWithCenter:CGPointMake(left + topLeft, top + topLeft) radius:topLeft startAngle:M_PI endAngle:3 * M_PI_2 clockwise:YES];
+    [path addArcWithCenter:CGPointMake(right - topRight, top + topRight) radius:topRight startAngle:3 * M_PI_2 endAngle:2 * M_PI clockwise:YES];
+    [path addArcWithCenter:CGPointMake(right - bottomRight, bottom - bottomRight) radius:bottomRight startAngle:0 endAngle:M_PI_2 clockwise:YES];
+    [path addArcWithCenter:CGPointMake(left + bottomLeft, bottom - bottomLeft) radius:bottomLeft startAngle:M_PI_2 endAngle:M_PI clockwise:YES];
+    [path closePath];
+    return path;
+}
 
 @interface NGMenuInteraction : NSObject <UIContextMenuInteractionDelegate>
 @property(nonatomic, weak) WKWebView *webview;
@@ -149,7 +166,7 @@ static char NGMenuInteractionKey;
     UIImageView *preview = gesture.preview;
     UIPreviewParameters *parameters = [UIPreviewParameters new];
     parameters.backgroundColor = UIColor.clearColor;
-    parameters.visiblePath = [UIBezierPath bezierPathWithRoundedRect:preview.bounds cornerRadius:12];
+    parameters.visiblePath = NGMenuPreviewPath(preview.bounds, gesture.radii);
     UIPreviewTarget *target = [[UIPreviewTarget alloc] initWithContainer:webview center:CGPointMake(CGRectGetMidX(gesture.source), CGRectGetMidY(gesture.source))];
     return [[UITargetedPreview alloc] initWithView:preview parameters:parameters target:target];
 }
@@ -243,6 +260,7 @@ static void NGPrepareMenuGesture(WKWebView *webview, NSDictionary *value, CGRect
     NGMenuGesture *gesture = [NGMenuGesture new];
     gesture.identifier = identifier;
     gesture.source = source;
+    gesture.radii = [value[@"previewRadii"] isKindOfClass:NSArray.class] ? value[@"previewRadii"] : nil;
     gesture.answer = answer;
     __weak NGMenuGesture *weakGesture = gesture;
     gesture.menu = NGSheetMenu(value, ^(NSString *selection) { weakGesture.selectedID = selection; });

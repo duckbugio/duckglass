@@ -76,9 +76,9 @@ peers of the `/markdown` entry. Removed during extraction: Gravity packages, `ef
 
   ```toml
   [dependencies]
-  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.35" }
+  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.36" }
   [patch.crates-io]
-  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.35" }
+  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.36" }
   ```
 
 - Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the
@@ -356,7 +356,7 @@ type GlassManifest = {
     signedOut?: {useSignedOut: () => boolean; redirect: (returnTo: string) => string};
     sidebarFooter?: ComponentType<{collapsed: boolean}>;   // rare desktop extras
 };
-type NavGroup = {id: string; title?: () => string};
+type NavGroup = {id: string; title?: () => string};  // title: heads the group in the phone's menu
 type SectionDef = {
     id: string;
     group: string;
@@ -374,6 +374,7 @@ type AccountSlot = {
     useAvatar: () => {src?: string; name: string};   // hook; the name heads the sidebar card
     path: string;                        // the account's settings hub
     useMenu?: () => MenuItem[];          // hook; desktop sidebar popup
+    workspace?: {title: () => string; usePerson: () => {src?: string; name: string}};  // phone menu: workspace and person apart
 };
 ```
 

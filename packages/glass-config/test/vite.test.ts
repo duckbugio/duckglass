@@ -145,6 +145,22 @@ describe('pre-paint tags', () => {
         expect(prePaintTags()[0].children).not.toContain(':root:root');
     });
 
+    it('keeps the launch picture on the page until the app renders', () => {
+        const [style] = prePaintTags(undefined, {
+            svg: '<svg id="light"/>',
+            svgDark: '<svg id="dark"/>',
+            width: 77,
+            height: 50,
+        });
+        const css = style.children as string;
+        expect(css).toContain('#root:empty::before{');
+        expect(css).toContain('center/77px 50px no-repeat');
+        expect(css).toContain('html.dg-root_theme_dark #root:empty::before{');
+        // Nothing in the picture can close the style element it stands in.
+        expect(css).not.toContain('<');
+        expect(prePaintTags()[0].children).not.toContain('#root');
+    });
+
     it('rejects a token that is not a kit colour an app may set', () => {
         expect(() => prePaintTags({tokens: {'filter-rail-accent': 'purple'}})).toThrow(
             /theme.tokens.filter-rail-accent/,

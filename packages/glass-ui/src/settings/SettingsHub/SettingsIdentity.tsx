@@ -11,6 +11,9 @@ type Props = Pick<AvatarProps, 'kind' | 'entityId' | 'name'> & {
     icon?: IconSource;
 };
 
+/** The picture heads the whole page, as the account does in iOS Settings. */
+const PICTURE = 96;
+
 /** An e-mail used as the name wraps after "@", not in the middle of the domain. */
 const breakAfterAt = (name: string) => {
     const at = name.indexOf('@');
@@ -35,10 +38,10 @@ export const SettingsIdentity = ({
     <div className="dg-settings-identity">
         {icon ? (
             <span className="dg-settings-identity__icon" aria-hidden="true">
-                <Icon data={icon} size={64} />
+                <Icon data={icon} size={PICTURE} />
             </span>
         ) : (
-            <Avatar kind={kind} entityId={entityId} name={name} size={64} />
+            <Avatar kind={kind} entityId={entityId} name={name} size={PICTURE} />
         )}
         <strong>{breakAfterAt(name)}</strong>
         {subtitle ? <span>{subtitle}</span> : null}

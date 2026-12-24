@@ -69,7 +69,7 @@ type NativeSheetOptions = {
 const useSheetEvents = (
     nativeSheet: boolean,
     current: {current: Presentation | null},
-    dismiss: {current: (() => void) | undefined},
+    dismiss: (closed: boolean) => void,
     dispose: () => void,
     setPresentation: (value: Presentation | null | undefined) => void,
     setNativeSheet: (value: boolean) => void,
@@ -83,14 +83,14 @@ const useSheetEvents = (
             dispose();
             setPresentation(undefined);
             setNativeSheet(false);
-            if (wasSheet) dismiss.current?.();
+            if (wasSheet) dismiss(true);
         };
         const requestDismiss = (event: Event) => {
             if (
                 nativeSheet &&
                 (event as CustomEvent<{id: string}>).detail.id === current.current?.id
             )
-                dismiss.current?.();
+                dismiss(false);
         };
         window.addEventListener('native-glass:presentation-closed', closed);
         window.addEventListener('native-glass:sheet-dismiss-requested', requestDismiss);
@@ -101,20 +101,37 @@ const useSheetEvents = (
     }, [nativeSheet]);
 };
 
+/**
+ * The person swiped the sheet away. An owner that closes later than this commit (a route change
+ * is a transition) is still `open` here and must not get a second sheet.
+ */
+const useDismissedSheet = (open: boolean, onDismiss?: () => void) => {
+    const [dismissed, setDismissed] = useState(false);
+    useEffect(() => {
+        if (!open) setDismissed(false);
+    }, [open]);
+    const request = useRef(onDismiss);
+    request.current = onDismiss;
+    const dismiss = (closed: boolean) => {
+        if (closed) setDismissed(true);
+        request.current?.();
+    };
+    return {dismissed, dismiss};
+};
+
 const usePresentationLease = (
     open: boolean,
     sheet?: NativeSheetOptions,
     onDismiss?: () => void,
 ) => {
     const [nativeSheet, setNativeSheet] = useState(false);
-    const dismiss = useRef(onDismiss);
-    dismiss.current = onDismiss;
+    const {dismissed, dismiss} = useDismissedSheet(open, onDismiss);
     const [presentation, setPresentation] = useState<Presentation | null | undefined>(() =>
         isTauri() ? undefined : null,
     );
     const current = useRef<Presentation | null>(null);
     const stopSideBar = useRef<() => void>(undefined);
-    usePendingPresentation(open, presentation === undefined);
+    usePendingPresentation(open && !dismissed, presentation === undefined);
     const dispose = () => {
         const lease = current.current;
         if (!lease) return;
@@ -126,7 +143,7 @@ const usePresentationLease = (
         lease.close().catch(() => undefined);
     };
     useEffect(() => {
-        if (!open || presentation !== undefined) return undefined;
+        if (!open || dismissed || presentation !== undefined) return undefined;
         let cancelled = false;
         getCapabilities()
             .then(async (capabilities) => {
@@ -156,7 +173,7 @@ const usePresentationLease = (
         return () => {
             cancelled = true;
         };
-    }, [open, presentation]);
+    }, [open, dismissed, presentation]);
     useEffect(() => {
         if (open || !nativeSheet || !current.current) return;
         const lease = current.current;

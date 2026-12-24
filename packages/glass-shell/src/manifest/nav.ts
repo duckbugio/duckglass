@@ -15,6 +15,8 @@ export type NavItem = {
     /** The first item of every group after the first. */
     separatorBefore?: boolean;
     group: string;
+    /** On the first item of a group with a title. */
+    groupTitle?: string;
     /** The account entry: drawn with its avatar. */
     avatar?: {src?: string; name: string};
 };
@@ -43,6 +45,7 @@ export function navItems(manifest: GlassManifest, nav: NavState): NavItem[] {
                 badge,
                 separatorBefore: first && items.length > 0 ? true : undefined,
                 group: group.id,
+                groupTitle: first ? group.title?.() : undefined,
             });
             first = false;
         });

@@ -11,5 +11,6 @@ export const es: Dictionary = {
     expandSidebar: 'Abrir panel lateral',
     menu: 'Menú',
     openMenu: 'Abrir menú de navegación',
+    closeMenu: 'Cerrar menú',
     scrollToTop: 'Desplazar hacia arriba',
 };

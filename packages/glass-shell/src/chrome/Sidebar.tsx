@@ -39,9 +39,11 @@ export const SectionNav: FC<{
     items: NavItemData[];
     activeId: string | null;
     collapsed: boolean;
+    /** Heads each titled group with its name. */
+    titled?: boolean;
     badgeOrderById?: Map<string, BadgeMotionOrder>;
     onNavigate?: () => void;
-}> = ({items, activeId, collapsed, badgeOrderById, onNavigate}) => {
+}> = ({items, activeId, collapsed, titled, badgeOrderById, onNavigate}) => {
     const {pathname, search} = useLocation();
     const nav = useRef<HTMLElement>(null);
     useEffect(() => revealActiveNavItem(nav.current), [pathname, search, collapsed]);
@@ -52,6 +54,9 @@ export const SectionNav: FC<{
                 <Fragment key={item.id}>
                     {item.separatorBefore ? (
                         <span className="dg-shell-nav__divider" aria-hidden="true" />
+                    ) : null}
+                    {titled && item.groupTitle ? (
+                        <h3 className="dg-shell-nav__group">{item.groupTitle}</h3>
                     ) : null}
                     <NavItem
                         item={item}

@@ -279,6 +279,17 @@ it('routes a child menu and its later cancellation to the same presentation', as
     });
 });
 
+it('sends the corners of the lifted source with its menu', () => {
+    const source = document.createElement('div');
+    source.style.borderRadius = '18px 18px 4px 18px';
+    document.body.append(source);
+    prepareMenuGesture({actions: [], cancelTitle: 'Cancel'}, vi.fn(), document, source);
+    expect(bridge.invoke.mock.calls.at(-1)?.[1].sheet).toMatchObject({
+        previewRadii: [18, 18, 4, 18],
+    });
+    source.remove();
+});
+
 it('keeps late focus, menu and mounted navigation calls on their retired presentation', async () => {
     const presentation = await acquire();
     const anchor = child.document.createElement('button');

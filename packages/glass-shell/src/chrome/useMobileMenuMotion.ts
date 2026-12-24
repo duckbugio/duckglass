@@ -3,47 +3,56 @@ import {declareMotionProperties, syncNavigationPresentation} from '@duckbugio/gl
 import {hapticSelection} from '@duckbugio/glass-ui/haptics';
 import {createSurfaceDriver} from '@duckbugio/glass-ui/internal';
 
-const OPEN_TRANSFORM = 'translateX(min(360px, 80vw))';
+/** The distance a finger travels from closed to open. */
 const menuWidth = () => Math.min(360, innerWidth * 0.8);
 const shellElement = () => document.querySelector<HTMLElement>('.dg-app-shell--mobile');
 const menuElement = () => document.querySelector<HTMLElement>('.dg-mobile-menu');
 
 /**
- * Mark the shell above the menu from the first frame. A `body:has(.dg-mobile-menu)`
- * rule restyled the whole document as the menu
- * mounted, and held the page still for frames while its native controls already moved. The page
- * stops taking input from that frame on, so a tap during the reveal reaches the drawer's backdrop.
+ * Marks the shell under the menu from the first frame. A `body:has(.dg-mobile-menu)` rule
+ * restyled the whole document as the menu mounted and stalled those frames. The page stops taking
+ * input from that frame on, so a tap during the reveal reaches the drawer's backdrop. Its native
+ * controls stand above every web layer: they fade as the menu comes (`data-native-fade`).
  */
 const REVEAL = 'data-menu-reveal';
-const markShell = (shell: HTMLElement | null) => {
-    if (shell && !shell.hasAttribute(REVEAL)) shell.setAttribute(REVEAL, '');
+/** Where the page's native controls have gone and the menu's own begin to come. */
+const HANDOVER = 0.45;
+const coverShell = (progress: number) => {
+    const shell = shellElement();
+    if (!shell) return;
+    const fade = Math.min(1, progress / HANDOVER);
+    // Their web counterparts stand in under the blur only once the native ones have gone: the
+    // two are never seen together.
+    const reveal = fade === 1 ? 'covered' : '';
+    if (shell.getAttribute(REVEAL) !== reveal) shell.setAttribute(REVEAL, reveal);
+    shell.dataset.nativeFade = String(fade);
 };
 const progressOf = (offset: number) => Math.min(1, Math.max(0, offset / menuWidth()));
 const MENU_PROGRESS = '--dg-menu-progress';
-// Native glass of the menu is masked along with it, frame by frame.
 declareMotionProperties(MENU_PROGRESS);
 /** The pose of the current frame; null while the menu rests in its stylesheet pose. */
 let menuProgress: number | null = null;
 const menuLayer = (menu: HTMLElement) => menu.closest<HTMLElement>('.dg-drawer-backdrop') ?? menu;
 const writeMenuPose = (menu: HTMLElement | null) => {
+    // Native controls take this frame's fade: the page's leave, the menu's own come in place.
+    const edges = menu?.querySelectorAll<HTMLElement>(
+        '.dg-mobile-menu__header, .dg-mobile-menu__footer',
+    );
+    edges?.forEach((edge) => {
+        const {dataset} = edge;
+        if (menuProgress === null) delete dataset.nativeFade;
+        else dataset.nativeFade = String(Math.min(1, (1 - menuProgress) / (1 - HANDOVER)));
+    });
+    syncNavigationPresentation();
     if (!menu) return;
     const layer = menuLayer(menu);
-    const revealed = layer.querySelector<HTMLElement>('[data-native-clip]');
-    if (menuProgress === null) {
-        layer.style.removeProperty(MENU_PROGRESS);
-        revealed?.style.removeProperty('width');
-    } else {
-        layer.style.setProperty(MENU_PROGRESS, String(menuProgress));
-        revealed?.style.setProperty('width', `${menuProgress * menuWidth()}px`);
-    }
-    // The mask of native glass moves with the page that uncovers it.
-    syncNavigationPresentation();
+    if (menuProgress === null) layer.style.removeProperty(MENU_PROGRESS);
+    else layer.style.setProperty(MENU_PROGRESS, String(menuProgress));
 };
 /**
  * The menu settles in from a progress variable on its own layer. On the root
- * it would restyle the whole document on every frame of the reveal, and native
- * glass would wait for that before following the page. The menu mounts in a
- * portal while the page is already moving: its ref applies the current frame
+ * it would restyle the whole document on every frame of the reveal. The menu mounts in a
+ * portal while the reveal is already under way: its ref applies the current frame
  * before the first paint, so it never shows the open pose first.
  */
 export const syncMobileMenuPose = (menu: HTMLElement | null) => writeMenuPose(menu);
@@ -55,36 +64,31 @@ const clearMenu = () => {
     menuProgress = null;
     writeMenuPose(menuElement());
 };
-/** One frame of the reveal: the workspace moves right and the menu behind it settles in. */
+/** One frame of the reveal: the page stays in place and gives way to the menu over it. */
 const paint = (offset: number) => {
     const progress = progressOf(offset);
-    const shell = shellElement();
-    markShell(shell);
-    shell?.style.setProperty('transform', `translateX(${offset}px)`);
+    coverShell(progress);
     paintMenu(progress);
 };
 const clear = () => {
     const shell = shellElement();
     shell?.removeAttribute(REVEAL);
-    shell?.style.removeProperty('transform');
+    delete shell?.dataset.nativeFade;
     clearMenu();
 };
-/** The open rest pose stays responsive to rotation; the menu returns to its stylesheet pose. */
+/** The open rest pose is the stylesheet's own. */
 const holdOpen = () => {
-    const shell = shellElement();
-    markShell(shell);
-    shell?.style.setProperty('transform', OPEN_TRANSFORM);
+    coverShell(1);
     clearMenu();
 };
 
 /**
  * The global menu reveal. Tap, release and interruption all run on the requestAnimationFrame
- * clock of the finger, so native glass controls inside the workspace never trail the page.
- * Rest poses stay inline on the shell: no stylesheet transition ever moves native anchors.
+ * clock of the finger, so the page's native controls fade in step with the menu.
  */
 export const useMobileMenuMotion = () => {
     // `open` is the user's intent (gesture direction, aria-expanded); `present` keeps the
-    // drawer mounted until the workspace has fully returned over it. `modal` makes it a modal
+    // drawer mounted until it has fully gone. `modal` makes it a modal
     // layer (inert background, scroll lock, focus) once it rests open, and keeps it so until it
     // leaves: switched on under a moving finger, that restyle of the whole page stalled frames.
     const [open, setOpen] = useState(false);
@@ -144,8 +148,8 @@ export const useMobileMenuMotion = () => {
         driver.track(next, openRef.current ? width : 0, width);
     };
 
-    // Keep the page over the menu through the closing frame. React removes the portal in the
-    // commit for present=false; only then may the shell give up its covering layer.
+    // React removes the portal in the commit for present=false; only then may the page take input
+    // again.
     useLayoutEffect(() => {
         if (!present) driver.restore();
     }, [driver, present]);

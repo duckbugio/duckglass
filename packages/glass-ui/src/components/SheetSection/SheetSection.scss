@@ -266,29 +266,34 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
     }
 
     [data-sheet-under-header] {
-        // Hidden behind the close button and the title, as under a page's nearly opaque
-        // bar; then the eased falloff across the header's last stretch and the tabs.
-        --dg-sheet-hidden: max(0px, calc(var(--dg-sheet-overlap, 0px) - 16px));
-        --dg-sheet-fade: max(32px, calc(var(--dg-sheet-top-extent, 0px) - var(--dg-sheet-hidden)));
+        // The page header's edge (`scrollEdge.header-glass`) without its colour: 36% of the content
+        // and a blur behind the title, then an eased return to nothing 30px below the header.
+        --dg-sheet-fade: 60px;
+        --dg-sheet-veil: calc(var(--dg-sheet-top-extent, 0px) + 30px);
 
-        $top: linear-gradient(
-            to bottom,
-            transparent var(--dg-sheet-hidden),
-            rgb(0 0 0 / 0.027) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.1),
-            rgb(0 0 0 / 0.053) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.2),
-            rgb(0 0 0 / 0.136) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.3),
-            rgb(0 0 0 / 0.286) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.4),
-            rgb(0 0 0 / 0.483) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.5),
-            rgb(0 0 0 / 0.689) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.6),
-            rgb(0 0 0 / 0.847) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.7),
-            rgb(0 0 0 / 0.941) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.8),
-            rgb(0 0 0 / 0.983) calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade) * 0.9),
-            #000 calc(var(--dg-sheet-hidden) + var(--dg-sheet-fade))
-        );
+        $top: scrollEdge.veil-mask(var(--dg-sheet-veil), var(--dg-sheet-fade));
         $bottom: scrollEdge.mask(bottom, var(--dg-sheet-footer-height, 22px));
 
         position: relative;
         margin-top: calc(var(--dg-sheet-overlap, 0px) * -1);
+
+        &::before {
+            content: '';
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            inset-inline: 0;
+            height: var(--dg-sheet-veil);
+            pointer-events: none;
+            backdrop-filter: blur(14px);
+            mask-image: scrollEdge.mask(bottom, var(--dg-sheet-fade));
+            opacity: 0;
+        }
+
+        &:has(.dg-scroll-area--fade-top)::before,
+        &[data-under-header]::before {
+            opacity: 1;
+        }
 
         > .dg-sheet-tabs {
             position: absolute;
@@ -302,13 +307,40 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
             scroll-padding-top: var(--dg-sheet-top-extent, 0px);
         }
 
-        .dg-scroll-area--fade-top {
+        .dg-scroll-area--fade-top,
+        &[data-under-header] > .dg-detail-sheet__body {
             mask-image: $top;
         }
 
         .dg-scroll-area--fade-top.dg-scroll-area--fade-bottom {
             mask-image: $top, $bottom;
             mask-composite: intersect;
+        }
+
+        // A layer that scrolls its own body: the spacer is the header's height, so a layer's own
+        // padding stays as it is. A scroll area inside such a body lies below the header.
+        &.dg-detail-sheet {
+            height: calc(100% + var(--dg-sheet-overlap, 0px));
+
+            > .dg-detail-sheet__body {
+                scroll-padding-top: var(--dg-sheet-top-extent, 0px);
+
+                &::before {
+                    content: '';
+                    display: block;
+                    flex: none;
+                    height: var(--dg-sheet-top-extent, 0px);
+                }
+            }
+
+            .dg-scroll-area__viewport {
+                padding-top: 0;
+                scroll-padding-top: 0;
+            }
+
+            .dg-scroll-area--fade-top {
+                mask-image: scrollEdge.mask(bottom, 22px);
+            }
         }
     }
 }

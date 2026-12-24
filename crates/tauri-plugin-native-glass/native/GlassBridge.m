@@ -416,6 +416,8 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
 @property(nonatomic) BOOL tabMinimized;
 @property(nonatomic) CGFloat verticalScale;
 @property(nonatomic, strong) NSLayoutConstraint *tabTrailing;
+@property(nonatomic, strong) NSLayoutConstraint *tabLeading;
+@property(nonatomic) CGFloat tabSearchRoom;
 // While its field edits, a search rides the keyboard: native owns its frame, not the web.
 @property(nonatomic) BOOL searchKeyboardDriven;
 @property(nonatomic) CGRect searchRestFrame;
@@ -517,6 +519,60 @@ void native_glass_paint_canvas(void *view) {
     webview.scrollView.backgroundColor = canvas;
     webview.superview.backgroundColor = canvas;
     webview.window.backgroundColor = canvas;
+}
+
+// iOS drops the launch screen at the app's first frame, about a second before a web view paints
+// its page, and the gap shows an empty window. The same launch screen stands over the web view
+// from its creation until the page has painted. Once per launch: a later reload has no cover.
+static UIView *NGLaunchCover;
+static void NGDropLaunchCover(void) {
+    UIView *cover = NGLaunchCover;
+    if (!cover) return;
+    NGLaunchCover = nil;
+    [UIView animateWithDuration:0.15 animations:^{ cover.alpha = 0; } completion:^(BOOL finished) {
+        (void)finished;
+        [cover removeFromSuperview];
+    }];
+}
+// iOS keeps its picture of the launch screen across app updates, so a changed launch screen would
+// show the old one for good. The first launch of a new version drops it; the next draws it anew.
+static void NGRefreshLaunchSnapshots(void) {
+    NSString *key = @"native-glass.launch-version";
+    NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    if (!version || [version isEqual:[defaults stringForKey:key]]) return;
+    [defaults setObject:version forKey:key];
+    NSURL *library = [NSFileManager.defaultManager URLsForDirectory:NSLibraryDirectory inDomains:NSUserDomainMask].firstObject;
+    [NSFileManager.defaultManager removeItemAtURL:[library URLByAppendingPathComponent:@"SplashBoard"] error:nil];
+}
+void native_glass_cover_launch(void *view) {
+    static BOOL covered;
+    WKWebView *webview = (__bridge WKWebView *)view;
+    NSString *name = [NSBundle.mainBundle objectForInfoDictionaryKey:@"UILaunchStoryboardName"];
+    if (covered || !webview.superview || !name.length) return;
+    covered = YES;
+    NGRefreshLaunchSnapshots();
+    if (![NSBundle.mainBundle URLForResource:name withExtension:@"storyboardc"]) return;
+    UIView *cover = [[UIStoryboard storyboardWithName:name bundle:nil] instantiateInitialViewController].view;
+    if (!cover) return;
+    cover.userInteractionEnabled = NO;
+    cover.accessibilityElementsHidden = YES;
+    cover.frame = webview.superview.bounds;
+    cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    // Above the native controls too, which join the same parent later.
+    cover.layer.zPosition = 10000;
+    [webview.superview addSubview:cover];
+    NGLaunchCover = cover;
+    // A page that never finishes loading still shows what it has.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 6 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ NGDropLaunchCover(); });
+}
+/** The page has loaded: the cover goes once two frames of it are drawn. */
+void native_glass_uncover_launch(void *view) {
+    if (!NGLaunchCover) return;
+    WKWebView *webview = (__bridge WKWebView *)view;
+    [webview callAsyncJavaScript:@"await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))"
+                       arguments:nil inFrame:nil inContentWorld:WKContentWorld.pageWorld
+               completionHandler:^(id result, NSError *error) { (void)result; (void)error; NGDropLaunchCover(); }];
 }
 
 void native_glass_install_status_bar_scroll(void *view) {
@@ -1423,6 +1479,14 @@ static CGRect NGFocusedDockFrame(CGRect frame) {
     }
     return best;
 }
+/** Moves the whole bar towards the leading edge; its width, and so its platter, stays the same. */
+- (void)placeTabBarShifted:(CGFloat)shift {
+    if (fabs(self.tabLeading.constant + shift) >= 0.5) self.tabLeading.constant = -shift;
+    CGFloat trailing = -self.tabSearchRoom - shift;
+    if (fabs(self.tabTrailing.constant - trailing) >= 0.5) self.tabTrailing.constant = trailing;
+}
+// The margin UIKit keeps beside a full platter.
+static const CGFloat NGTabPlatterMargin = 21;
 - (void)measureTabBar {
     if (self.tabController || NGHasVerticalBar(self.host.traitCollection)) {
         // The strip is a side inset of the page; only the home indicator takes room at the bottom.
@@ -1438,7 +1502,12 @@ static CGRect NGFocusedDockFrame(CGRect frame) {
     CGRect platter = [self tabPlatterFrame];
     CGFloat platterHeight = CGRectIsNull(platter) ? 0 : CGRectGetHeight(platter) / self.verticalScale;
     CGFloat platterBottom = CGRectIsNull(platter) ? 0 : MAX(0, CGRectGetHeight(self.tabBar.bounds) - CGRectGetMaxY(platter)) / self.verticalScale;
-    CGFloat platterLeft = CGRectIsNull(platter) ? 0 : CGRectGetMinX(platter) / self.verticalScale;
+    // Beside a docked search the tabs stand at the leading edge, as the system's own bar with a
+    // search tab; a plain UITabBar centres a short row in the room that is left.
+    CGFloat shift = self.tabSearchRoom > 0 && !CGRectIsNull(platter)
+        ? MAX(0, CGRectGetMinX(platter) - self.host.safeAreaInsets.left - NGTabPlatterMargin) : 0;
+    [self placeTabBarShifted:shift];
+    CGFloat platterLeft = CGRectIsNull(platter) ? 0 : (CGRectGetMinX(platter) - shift) / self.verticalScale;
     CGFloat platterWidth = CGRectIsNull(platter) ? 0 : CGRectGetWidth(platter) / self.verticalScale;
     if (fabs(inset - self.bottomInset) < 0.5 && fabs(platterHeight - self.platterHeight) < 0.5 &&
         fabs(platterBottom - self.platterBottom) < 0.5 && fabs(platterLeft - self.platterLeft) < 0.5 &&
@@ -1508,11 +1577,13 @@ static void NGFadeTowardVerticalBar(UIView *view) {
     view.layer.mask = mask;
     [CATransaction commit];
 }
+// A page under a web layer (the phone's menu) lets its controls go with the layer's progress.
 // UIKit lays the vertical bar out against the window: a page sliding aside fades it in place.
-- (void)fadeVerticalBar:(NSDictionary *)configuration {
+- (void)fadeHost:(NSDictionary *)configuration {
     BOOL bar = [configuration[@"presentation"] isEqual:@"tabBar"] || self.headerNavigationController;
     BOOL vertical = bar && NGHasVerticalBar(self.host.traitCollection);
     CGFloat alpha = vertical ? 1 - MIN(1, fabs([configuration[@"translation"][@"x"] doubleValue]) / 80) : 1;
+    alpha *= 1 - [configuration[@"fade"] doubleValue];
     if (self.host.alpha != alpha) self.host.alpha = alpha;
 }
 // UIKit gives a foldable's strip to a tab bar controller as it lays it out, and lays out an
@@ -1561,7 +1632,7 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
 - (void)releaseTabHosting {
     [self.tabAnimator stopAnimation:YES]; self.tabAnimator = nil;
     [self.tabBar removeFromSuperview];
-    self.tabBar = nil; self.tabTrailing = nil;
+    self.tabBar = nil; self.tabTrailing = nil; self.tabLeading = nil;
     self.host.tabBar = nil;
     self.host.barView = nil;
     UITabBarController *controller = self.tabController;
@@ -1628,8 +1699,9 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
         self.host.tabBar = self.tabBar;
         [self.host addSubview:self.tabBar];
         self.tabTrailing = [self.tabBar.trailingAnchor constraintEqualToAnchor:self.host.trailingAnchor];
+        self.tabLeading = [self.tabBar.leadingAnchor constraintEqualToAnchor:self.host.leadingAnchor];
         [NSLayoutConstraint activateConstraints:@[
-            [self.tabBar.leadingAnchor constraintEqualToAnchor:self.host.leadingAnchor],
+            self.tabLeading,
             self.tabTrailing,
             [self.tabBar.bottomAnchor constraintEqualToAnchor:self.host.bottomAnchor],
         ]];
@@ -1646,7 +1718,8 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     // A search docked beside the bar (the iOS 26 search tab) keeps the trailing
     // edge free; the web reports that room in CSS pixels.
     CGFloat trailing = [configuration[@"trailingInset"] isKindOfClass:NSNumber.class] ? [configuration[@"trailingInset"] doubleValue] * scale : 0;
-    if (fabs(self.tabTrailing.constant + trailing) >= 0.5) self.tabTrailing.constant = -trailing;
+    self.tabSearchRoom = trailing;
+    [self placeTabBarShifted:trailing > 0 ? -self.tabLeading.constant : 0];
     NSMutableArray<UITabBarItem *> *tabs = [NSMutableArray new];
     NSMutableSet *remaining = [NSMutableSet setWithArray:self.tabItems.allKeys];
     NSString *selectedID = [configuration[@"selectedId"] isKindOfClass:NSString.class] ? configuration[@"selectedId"] : nil;
@@ -1680,6 +1753,7 @@ static void NGRehostVerticalTabs(NGSurface *leaving) {
     if (!self.tabController && self.tabBar.selectedItem != selected) self.tabBar.selectedItem = selected;
     [self.host.superview layoutIfNeeded]; [self.host layoutIfNeeded];
     [self measureTabBar];
+    [self.host layoutIfNeeded];
     self.tabMinimized = [configuration[@"minimized"] boolValue];
     [self updateTabBarMinimizedAnimated:existing];
 }
@@ -2350,6 +2424,8 @@ static NSHashTable<NGSurface *> *NGKeyboardRiders(void) {
     BOOL dimChanged = ![(configuration[@"dimProgress"] ?: NSNull.null) isEqual:(position[@"dimProgress"] ?: NSNull.null)];
     if (position[@"dimProgress"]) configuration[@"dimProgress"] = position[@"dimProgress"];
     else [configuration removeObjectForKey:@"dimProgress"];
+    if (position[@"fade"]) configuration[@"fade"] = position[@"fade"];
+    else [configuration removeObjectForKey:@"fade"];
     CGRect viewport = NGRect(configuration[@"viewport"]);
     CGRect cssRect = NGRect(configuration[@"frame"]);
     if (viewport.size.width <= 0 || viewport.size.height <= 0) return;
@@ -2361,7 +2437,7 @@ static NSHashTable<NGSurface *> *NGKeyboardRiders(void) {
     self.configuration = configuration;
     [self placeClip:configuration];
 #if !TARGET_OS_OSX
-    [self fadeVerticalBar:configuration];
+    [self fadeHost:configuration];
     if (tabs && [self showsVerticalTabs] != (self.tabController != nil) && NGHasVerticalBar(self.host.traitCollection)) { [self apply:configuration]; return; }
     if (tabs) { [self placeTabHost:configuration]; return; }
     if (dimChanged) [self applyDim:configuration];
@@ -2968,7 +3044,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         [self applyDim:configuration]; return;
     }
 #if !TARGET_OS_OSX
-    [self fadeVerticalBar:configuration];
+    [self fadeHost:configuration];
     if ([configuration[@"presentation"] isEqualToString:@"tabBar"]) { [self applyTabBar:configuration scale:sy]; return; }
     if ([configuration[@"presentation"] isEqualToString:@"header"] || [configuration[@"presentation"] isEqualToString:@"filterRail"]) { [self applyIntrinsic:configuration header:[configuration[@"presentation"] isEqualToString:@"header"] wasVisible:wasVisible]; [self applyDim:configuration]; return; }
 #endif

@@ -2,7 +2,8 @@
 @use '../../../glass-ui/src/styles/list/controls' as workspace-controls;
 @use '../../../glass-ui/src/styles/scrollEdge';
 
-.dg-mobile-shell {
+.dg-mobile-shell,
+.dg-mobile-menu {
     --dg-mobile-header-min-height: var(--dg-mobile-header-height, 56px);
     --dg-mobile-header-left-offset: max(var(--dg-mobile-screen-padding, 16px), var(--dg-safe-left));
     --dg-mobile-header-right-offset: max(
@@ -44,15 +45,22 @@ html.dg-native-shell_ios .dg-mobile-shell {
     );
 }
 
+/* The menu's own control stands where UIKit's navigation bar draws the page's buttons. */
+
+html.dg-native-shell_ios .dg-mobile-menu {
+    --dg-mobile-header-min-height: 56px;
+    --dg-mobile-header-control-size: 44px;
+}
+
 @media (min-width: 600px) {
-    html.dg-native-shell_ios .dg-mobile-shell {
+    html.dg-native-shell_ios :is(.dg-mobile-shell, .dg-mobile-menu) {
         --dg-mobile-screen-padding: 20px;
     }
 }
 
 /* Closed foldable: UIKit's 20pt page margin, and the bar centred on the camera. */
 
-html.dg-native-shell_ios[data-side-bar] .dg-mobile-shell {
+html.dg-native-shell_ios[data-side-bar] :is(.dg-mobile-shell, .dg-mobile-menu) {
     --dg-mobile-screen-padding: 20px;
     --dg-mobile-header-top-offset: 8px;
 }
@@ -381,7 +389,8 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
 }
 
 @media (max-width: 390px) {
-    .dg-mobile-shell {
+    .dg-mobile-shell,
+    .dg-mobile-menu {
         --dg-mobile-dock-control-size: var(--dg-mobile-control-height, 48px);
         --dg-mobile-dock-padding: 5px;
         --dg-mobile-header-min-height: 52px;

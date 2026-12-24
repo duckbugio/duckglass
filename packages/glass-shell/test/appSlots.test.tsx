@@ -184,6 +184,64 @@ describe('app content in the shell', () => {
         expect(menu).toHaveTextContent('Sign out');
     });
 
+    it('shows the workspace and the person apart in the phone menu', async () => {
+        const manifest = defineManifest({
+            ...billing,
+            account: {
+                ...(billing.account as NonNullable<typeof billing.account>),
+                useAvatar: () => ({name: 'Acme'}),
+                menu: () => <p>Switch organisation</p>,
+                workspace: {
+                    title: () => 'Organisations',
+                    usePerson: () => ({name: 'Grace Hopper'}),
+                },
+            },
+        });
+        renderApp('/invoices', {manifest, phone: true});
+        fireEvent.click(
+            (await screen.findAllByRole('button', {name: 'Open navigation menu', hidden: true}))[0],
+        );
+        const menu = await waitFor(() => {
+            const node = document.querySelector<HTMLElement>('.dg-mobile-menu');
+            expect(node).not.toBeNull();
+            return node as HTMLElement;
+        });
+        const [workspace, person] = menu.querySelectorAll<HTMLElement>(
+            '.dg-mobile-menu__footer button',
+        );
+        expect(workspace).toHaveTextContent('Acme');
+        expect(person).toHaveAccessibleName(/^Grace Hopper/);
+        fireEvent.click(workspace);
+        expect(await screen.findByText('Switch organisation')).toBeInTheDocument();
+        expect(screen.queryByText('Sign out')).toBeNull();
+        fireEvent.click(person);
+        expect(await screen.findByText('Sign out')).toBeInTheDocument();
+    });
+
+    it('heads the groups of the phone menu that have a title', async () => {
+        const [first, ...rest] = billing.groups;
+        const manifest = defineManifest({
+            ...billing,
+            groups: [{...first, title: () => 'Money'}, ...rest],
+        });
+        renderApp('/invoices', {manifest, phone: true});
+        fireEvent.click(
+            (await screen.findAllByRole('button', {name: 'Open navigation menu', hidden: true}))[0],
+        );
+        const heading = await screen.findByRole('heading', {name: 'Money', hidden: true});
+        expect(heading.closest('.dg-mobile-menu')).not.toBeNull();
+        expect(document.querySelectorAll('.dg-shell-nav__group')).toHaveLength(1);
+    });
+
+    it('closes the phone menu with the button at its top', async () => {
+        renderApp('/invoices', {phone: true});
+        fireEvent.click(
+            (await screen.findAllByRole('button', {name: 'Open navigation menu', hidden: true}))[0],
+        );
+        fireEvent.click(await screen.findByRole('button', {name: 'Close menu', hidden: true}));
+        await waitFor(() => expect(document.querySelector('.dg-mobile-menu')).toBeNull());
+    });
+
     it('mounts in-router providers that can read the location', async () => {
         const seen: string[] = [];
         const Probe = ({children}: {children: ReactNode}) => {

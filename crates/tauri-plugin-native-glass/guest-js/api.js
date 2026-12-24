@@ -185,7 +185,7 @@ export const openPicker = (surfaceId, itemId) =>
  * @returns {Promise<string | null>}
  */
 export const presentSheet = (
-    {style = 'actionSheet', title, message, actions, cancelTitle, anchor, gestureId},
+    {style = 'actionSheet', title, message, actions, cancelTitle, anchor, gestureId, previewRadii},
     ownerDocument = document,
 ) => {
     const view = ownerDocument.defaultView;
@@ -221,6 +221,7 @@ export const presentSheet = (
             ),
             cancelTitle,
             ...(gestureId === undefined ? {} : {gestureId}),
+            ...(previewRadii ? {previewRadii} : {}),
             anchor: anchor
                 ? {x: anchor.x, y: anchor.y, width: anchor.width, height: anchor.height}
                 : null,
@@ -295,6 +296,19 @@ export const pickDate = ({value, locale, label, clearTitle, anchor}, ownerDocume
     });
 };
 
+// The lifted copy keeps the source's own corners, so a bubble rises without the page around it.
+const previewRadiiOf = (source) => {
+    const style = source?.ownerDocument.defaultView.getComputedStyle(source);
+    if (!style) return undefined;
+    const radii = [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+    ].map((radius) => (/^[\d.]+px/.test(radius) ? parseFloat(radius) : 0));
+    return radii.some((radius) => radius > 0) ? radii : undefined;
+};
+
 let nextMenuGesture = 0;
 export const prepareMenuGesture = (sheet, onChoice, ownerDocument = document, previewSource) => {
     const gestureId = ++nextMenuGesture;
@@ -319,7 +333,10 @@ export const prepareMenuGesture = (sheet, onChoice, ownerDocument = document, pr
         view.removeEventListener('native-glass:menu-preview', onPreview);
         restoreSource?.();
     };
-    void presentSheet({...sheet, style: 'menu', gestureId}, ownerDocument)
+    void presentSheet(
+        {...sheet, style: 'menu', gestureId, previewRadii: previewRadiiOf(previewSource)},
+        ownerDocument,
+    )
         .then((choice) => {
             cleanup();
             onChoice(choice);
@@ -474,6 +491,15 @@ const snapRect = (value) => ({
 const clipOf = (anchor) => {
     const region = anchor.parentElement?.closest(CLIP_REGION);
     return region ? snapRect(region.getBoundingClientRect()) : undefined;
+};
+
+/**
+ * How far the page has let its native controls go (`data-native-fade`, 0 shown to 1 gone): a
+ * layer drawn over the page cannot cover them. The page calls `syncNavigationPresentation`.
+ */
+const fadeOf = (anchor) => {
+    const fade = Number.parseFloat(anchor.closest('[data-native-fade]')?.dataset.nativeFade ?? '');
+    return Number.isFinite(fade) ? Math.min(1, Math.max(0, fade)) : undefined;
 };
 
 const intersectClips = (a, b) => {
@@ -890,7 +916,11 @@ export function mountNavigation(anchor, initialOptions) {
                 // A retained header follows the new screen while its own items register.
                 ...(options.presentation === 'header'
                     ? position
-                    : {clip: position.clip, dimProgress: position.dimProgress}),
+                    : {
+                          clip: position.clip,
+                          dimProgress: position.dimProgress,
+                          fade: position.fade,
+                      }),
                 items: entry.model.items.map((item) => {
                     if (item.search) return {...item, search: {...item.search, revision: 0}};
                     return item.textArea
@@ -911,6 +941,7 @@ export function mountNavigation(anchor, initialOptions) {
             frame: rect(bounds),
             clip: intersectClips(clipOf(element), clip),
             dimProgress,
+            fade: fadeOf(element),
             viewport: {
                 x: snap(window.visualViewport?.offsetLeft ?? 0),
                 y: snap(window.visualViewport?.offsetTop ?? 0),
@@ -919,7 +950,7 @@ export function mountNavigation(anchor, initialOptions) {
             },
         };
     };
-    const positionKeyOf = ({frame: box, translation, viewport, clip, dimProgress}) =>
+    const positionKeyOf = ({frame: box, translation, viewport, clip, dimProgress, fade}) =>
         JSON.stringify([
             box.x,
             box.y,
@@ -929,6 +960,7 @@ export function mountNavigation(anchor, initialOptions) {
             viewport.y,
             clip ? [clip.x, clip.y, clip.width, clip.height] : null,
             dimProgress,
+            fade,
         ]);
     const canMove = () =>
         moves &&
@@ -947,6 +979,7 @@ export function mountNavigation(anchor, initialOptions) {
             viewport: position.viewport,
             clip: position.clip,
             dimProgress: position.dimProgress,
+            fade: position.fade,
         };
         // A successor's handoff re-applies the host where it is now, not where it was last set.
         if (entry.model) entry.model = {...entry.model, ...movement};
@@ -1158,6 +1191,7 @@ export function mountNavigation(anchor, initialOptions) {
                         translation: undefined,
                         clip: undefined,
                         dimProgress: undefined,
+                        fade: undefined,
                         viewport: [navigation.viewport.width, navigation.viewport.height],
                     });
                 const positionKey = positionKeyOf(navigation);

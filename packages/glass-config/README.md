@@ -111,12 +111,13 @@ import theme from './src/theme.json';
 export default defineConfig({plugins: [react(), glass({theme})]});
 ```
 
-`glass({theme, textScale, port, dedupe})` dedupes the kit, React and the router to one copy,
+`glass({theme, splash, textScale, port, dedupe})` dedupes the kit, React and the router to one copy,
 builds for Safari 18 inside Tauri (`TAURI_ENV_PLATFORM`), serves on `port` (default 5173, the `devUrl` of `tauri dev`), adds the
 Dynamic Type step to the iOS bundle (`textScale: 'ios'`) and puts two tags in `<head>` before the
 first paint: `<style data-glass="canvas">` (the shell's canvas in both themes) and
 `<script data-glass="theme">` (the theme class from the stored preference). `canvasColors(theme)`
-returns the same pair.
+returns the same pair. `splash: {svg, svgDark, width, height}` also keeps the launch screen's picture
+on the page until the app renders, so the launch does not pass through an empty screen.
 
 ## glass doctor and glass native
 

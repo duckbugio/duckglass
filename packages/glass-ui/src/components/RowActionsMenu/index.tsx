@@ -16,6 +16,11 @@ type Props = {
     className?: string;
     disabled?: boolean;
     rowSelector?: string;
+    /**
+     * The parts of a row that lift on a long press on iOS, for a row wider than what it shows (a
+     * chat bubble). A press beside them opens nothing. A row without such a part lifts whole.
+     */
+    previewSelector?: string;
     compact?: boolean;
 };
 
@@ -35,7 +40,12 @@ function listenToRow(
     };
     const touch = (event: TouchEvent) => {
         gesture.cancel();
-        if (accepts(event.target)) gesture.touchStart({touches: event.touches, currentTarget: row});
+        if (accepts(event.target))
+            gesture.touchStart({
+                touches: event.touches,
+                currentTarget: row,
+                target: event.target,
+            });
     };
     const context = (event: MouseEvent) => {
         if (accepts(event.target))
@@ -81,13 +91,19 @@ export const RowActionsMenu = ({
     className,
     disabled,
     rowSelector = DEFAULT_ROW,
+    previewSelector,
     compact = false,
 }: Props) => {
     const trigger = useRef<HTMLButtonElement>(null);
     const prepareMenu = useRef<PrepareDropdownMenuGesture>(null);
     const narrow = useMediaQuery(getCompactMediaQuery());
     const mobile = narrow || compact;
-    const gesture = useRowLongPress(!disabled, prepareMenu, () => trigger.current?.click());
+    const gesture = useRowLongPress(
+        !disabled,
+        prepareMenu,
+        () => trigger.current?.click(),
+        previewSelector,
+    );
     useEffect(() => {
         if (!mobile || !trigger.current) return undefined;
         // Table cells own the visible padding/background; their nested content does not.

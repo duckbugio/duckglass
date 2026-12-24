@@ -654,6 +654,24 @@ it('moves a presentation mask and dim without replacing the native control', asy
     expect(config.getItemImage).toHaveBeenCalledOnce();
 });
 
+it('fades with its page without replacing the native control', async () => {
+    bridge.invoke.mockResolvedValue({...capabilities, moves: true});
+    const node = anchor();
+    const config = {...options('menu-fade'), getItemImage: vi.fn(), onActiveChange: vi.fn()};
+    mounted(node, config);
+    await vi.waitFor(() => expect(config.onActiveChange).toHaveBeenLastCalledWith(true));
+    const lastMove = () =>
+        bridge.invoke.mock.calls.filter(([name]) => name.endsWith('move_navigation')).at(-1)?.[1]
+            .movement;
+    node.parentElement!.dataset.nativeFade = '0.4';
+    syncNavigationPresentation();
+    expect(lastMove()).toMatchObject({fade: 0.4});
+    delete node.parentElement!.dataset.nativeFade;
+    syncNavigationPresentation();
+    expect(lastMove().fade).toBeUndefined();
+    expect(setCalls()).toHaveLength(1);
+});
+
 it('sends the final back-navigation position and clip before observers run', async () => {
     bridge.invoke.mockResolvedValue({...capabilities, moves: true});
     const node = anchor();

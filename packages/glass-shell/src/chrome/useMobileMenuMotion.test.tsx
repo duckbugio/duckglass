@@ -22,18 +22,18 @@ afterEach(() => {
     menu.remove();
 });
 
-const translation = () => Number(/translateX\(([-\d.]+)px\)/.exec(shell.style.transform)?.[1]);
 const menuProgress = () => menu.style.getPropertyValue('--dg-menu-progress');
-const OPEN_TRANSFORM = 'translateX(min(360px, 80vw))';
 // jsdom reports a 1024px viewport, so the reveal travels min(360, 80vw) = 360px.
 const WIDTH = 360;
+/** How far the menu has come, in the finger's own pixels. */
+const translation = () => Number(menuProgress()) * WIDTH;
 
-it('opens on the frame clock and rests on the responsive open pose with one haptic', () => {
+it('opens on the frame clock and rests open with one haptic', () => {
     const {result} = renderHook(() => useMobileMenuMotion());
     act(() => result.current.finish(true));
     expect(result.current.open).toBe(true);
     expect(result.current.present).toBe(true);
-    expect(translation()).toBe(0);
+    expect(shell.style.transform).toBe('');
     act(() => vi.advanceTimersByTime(64));
     expect(translation()).toBeGreaterThan(0);
     expect(translation()).toBeLessThan(WIDTH);
@@ -48,7 +48,7 @@ it('opens on the frame clock and rests on the responsive open pose with one hapt
     expect(late.style.getPropertyValue('--dg-menu-progress')).toBe(menuProgress());
     expect(haptics.hapticSelection).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1000));
-    expect(shell.style.transform).toBe(OPEN_TRANSFORM);
+    expect(shell).toHaveAttribute('data-native-fade', '1');
     expect(menuProgress()).toBe('');
     expect(haptics.hapticSelection).toHaveBeenCalledOnce();
     act(() => result.current.finish(true));
@@ -80,7 +80,7 @@ it('marks the shell from the first dragged frame and turns modal only once the m
     expect(shell).not.toHaveAttribute('data-menu-reveal');
 });
 
-it('keeps the drawer present until the workspace has fully returned', () => {
+it('keeps the drawer present until the menu has fully gone', () => {
     const {result} = renderHook(() => useMobileMenuMotion());
     act(() => result.current.finish(true));
     act(() => vi.advanceTimersByTime(1000));
@@ -92,7 +92,7 @@ it('keeps the drawer present until the workspace has fully returned', () => {
     expect(translation()).toBeGreaterThan(0);
     act(() => vi.advanceTimersByTime(1000));
     expect(result.current.present).toBe(false);
-    expect(shell.style.transform).toBe('');
+    expect(shell).not.toHaveAttribute('data-native-fade');
     expect(menuProgress()).toBe('');
 });
 
@@ -120,7 +120,7 @@ it('does not repeat a haptic when a cancelled closing swipe restores the open me
     act(() => result.current.finish(true));
     act(() => vi.advanceTimersByTime(1000));
     expect(haptics.hapticSelection).toHaveBeenCalledOnce();
-    expect(shell.style.transform).toBe(OPEN_TRANSFORM);
+    expect(shell).toHaveAttribute('data-native-fade', '1');
 });
 
 it('leaves a shell transform owned by another gesture', () => {
@@ -146,12 +146,12 @@ it('jumps to rest poses with reduced motion', () => {
     }));
     const {result} = renderHook(() => useMobileMenuMotion());
     act(() => result.current.finish(true));
-    expect(shell.style.transform).toBe(OPEN_TRANSFORM);
+    expect(shell).toHaveAttribute('data-native-fade', '1');
     expect(shell).toHaveAttribute('data-menu-reveal');
     expect(result.current.modal).toBe(true);
     expect(haptics.hapticSelection).toHaveBeenCalledOnce();
     act(() => result.current.finish(false));
-    expect(shell.style.transform).toBe('');
+    expect(shell).not.toHaveAttribute('data-native-fade');
     expect(shell).not.toHaveAttribute('data-menu-reveal');
     expect(result.current.present).toBe(false);
     matchMedia.mockRestore();
@@ -165,6 +165,9 @@ it('writes the reveal progress on the menu layer', () => {
     const {result} = renderHook(() => useMobileMenuMotion());
     act(() => result.current.progress(WIDTH / 2));
     expect(Number(layer.style.getPropertyValue('--dg-menu-progress'))).toBeCloseTo(0.5);
+    // The page's native controls have left by then.
+    expect(shell.dataset.nativeFade).toBe('1');
+    expect(shell).toHaveAttribute('data-menu-reveal', 'covered');
     // The menu inherits it: no second write under the moving page.
     expect(menu.style.getPropertyValue('--dg-menu-progress')).toBe('');
     act(() => result.current.finish(true));

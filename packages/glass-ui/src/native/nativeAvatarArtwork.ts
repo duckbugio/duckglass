@@ -1,6 +1,8 @@
 import {getAvatarStyleByInitials, getInitials} from '../lib/avatar/getInitials';
 
-const SIZE = 48;
+/** Drawn on a 48-unit grid; the pixels cover a 48 pt circle at 2x. */
+const SCALE = 2;
+const SIZE = 48 * SCALE;
 // Points inside the photo, inset or not: a photo cannot repeat the plain fill on all of them.
 const SAMPLES = [
     [24, 24],
@@ -12,7 +14,10 @@ const SAMPLES = [
 const samplePixels = (context: CanvasRenderingContext2D) => {
     if (typeof context.getImageData !== 'function') return null;
     const pixels = context.getImageData(0, 0, SIZE, SIZE).data;
-    return SAMPLES.map(([x, y]) => pixels.slice((y * SIZE + x) * 4, (y * SIZE + x) * 4 + 4).join());
+    return SAMPLES.map(([x, y]) => {
+        const start = (y * SIZE + x) * SCALE * 4;
+        return pixels.slice(start, start + 4).join();
+    });
 };
 
 /**
@@ -23,9 +28,10 @@ const samplePixels = (context: CanvasRenderingContext2D) => {
  */
 export function paintNativeAvatar(node: Element, image?: HTMLImageElement) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 48;
+    canvas.width = canvas.height = SIZE;
     const context = canvas.getContext('2d');
     if (!context) return undefined;
+    context.scale(SCALE, SCALE);
     const style = (node.ownerDocument.defaultView ?? window).getComputedStyle(node);
     const initials =
         node.textContent?.trim() || getInitials(node.getAttribute('aria-label') ?? '', 2);

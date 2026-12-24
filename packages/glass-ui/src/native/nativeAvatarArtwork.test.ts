@@ -7,15 +7,16 @@ import {readNativeControlArtwork} from './nativeControlArtwork';
 let landing: boolean[] = [];
 let painted = 0;
 const fakeContext = () => {
-    let pixels = new Uint8ClampedArray(48 * 48 * 4).fill(7);
+    let pixels = new Uint8ClampedArray(96 * 96 * 4).fill(7);
     return {
+        scale: vi.fn(),
         beginPath: vi.fn(),
         arc: vi.fn(),
         fill: vi.fn(),
         clip: vi.fn(),
         fillText: vi.fn(),
         drawImage: vi.fn(() => {
-            if (landing.shift()) pixels = new Uint8ClampedArray(48 * 48 * 4).fill(200);
+            if (landing.shift()) pixels = new Uint8ClampedArray(96 * 96 * 4).fill(200);
         }),
         getImageData: () => ({data: pixels}),
     };

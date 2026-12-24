@@ -72,6 +72,10 @@ extern "C" {
     #[cfg(target_os = "ios")]
     pub(crate) fn native_glass_install_status_bar_scroll(view: *mut c_void);
     #[cfg(target_os = "ios")]
+    pub(crate) fn native_glass_cover_launch(view: *mut c_void);
+    #[cfg(target_os = "ios")]
+    pub(crate) fn native_glass_uncover_launch(view: *mut c_void);
+    #[cfg(target_os = "ios")]
     pub(crate) fn native_glass_paint_canvas(view: *mut c_void);
 }
 

@@ -1,8 +1,9 @@
-import type {ReactNode} from 'react';
+import {type ReactNode, type UIEvent, useState} from 'react';
 import {Drawer} from '../../core';
 import type {NativeBackground} from '../../core/useOverlayLayer';
 import {NativeGlassScrollContent} from '../../native/NativeGlassScrollContent';
 import {SheetTitleContext} from '../../layout/sheetTitleContext';
+import {useSheetUnderHeader} from '../SheetSection/useSheetUnderHeader';
 import './DetailSheet.scss';
 
 /**
@@ -34,6 +35,12 @@ export type DetailSheetProps = {
     size?: DetailSheetSize;
 };
 
+/** Marks the layer while its own body is scrolled, so the header's edge appears (native sheet). */
+const markUnderHeader = ({target, currentTarget}: UIEvent<HTMLElement>) => {
+    if (target !== currentTarget) return;
+    currentTarget.parentElement?.toggleAttribute('data-under-header', currentTarget.scrollTop > 0);
+};
+
 /** Shared bottom layer for contextual content on phones and desktop. */
 export function DetailSheet({
     open,
@@ -51,6 +58,9 @@ export function DetailSheet({
     onBack,
     headerActions,
 }: DetailSheetProps) {
+    const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+    // A layer that scrolls its own content runs under the native sheet's header by itself.
+    useSheetUnderHeader(scroll ? layer : null);
     return (
         <Drawer
             open={open}
@@ -66,6 +76,7 @@ export function DetailSheet({
         >
             <SheetTitleContext value={title}>
                 <div
+                    ref={setLayer}
                     className={[
                         'dg-detail-sheet',
                         size === 'compact' && 'dg-detail-sheet--compact',
@@ -74,7 +85,11 @@ export function DetailSheet({
                         .filter(Boolean)
                         .join(' ')}
                 >
-                    <div className="dg-detail-sheet__body" data-scroll={scroll}>
+                    <div
+                        className="dg-detail-sheet__body"
+                        data-scroll={scroll}
+                        onScroll={markUnderHeader}
+                    >
                         {scroll ? (
                             <NativeGlassScrollContent>{children}</NativeGlassScrollContent>
                         ) : (

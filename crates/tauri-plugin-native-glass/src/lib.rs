@@ -294,6 +294,9 @@ pub struct Navigation {
     pub dimmed: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dim_progress: Option<f64>,
+    /// How far a `data-native-fade` page has let its controls go, from 0 to 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fade: Option<f64>,
     #[serde(default)]
     pub translation: Translation,
     /// Viewport rectangle the controls are masked to (a `data-native-clip` region), if any.
@@ -357,6 +360,9 @@ pub struct Sheet {
     /// The opening control's viewport rectangle in CSS pixels.
     pub anchor: Option<Rect>,
     pub gesture_id: Option<u64>,
+    /// Corners of the lifted source in CSS pixels, clockwise from the top left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preview_radii: Option<[f64; 4]>,
     pub viewport: Rect,
 }
 impl Sheet {
@@ -370,6 +376,11 @@ impl Sheet {
             || !self.viewport.valid()
             || self.viewport.width <= 0.0
             || !self.anchor.as_ref().is_none_or(Rect::valid)
+            || self.preview_radii.is_some_and(|radii| {
+                radii
+                    .iter()
+                    .any(|radius| !radius.is_finite() || *radius < 0.0)
+            })
             || self.gesture_id.is_some_and(|id| {
                 id == 0
                     || self.style != SheetStyle::Menu
@@ -422,6 +433,9 @@ pub struct Movement {
     pub clip: Option<Rect>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dim_progress: Option<f64>,
+    /// How far a `data-native-fade` page has let its controls go, from 0 to 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fade: Option<f64>,
 }
 impl Movement {
     fn validate(&self) -> Result<(), String> {
@@ -439,6 +453,7 @@ impl Movement {
             || !self
                 .dim_progress
                 .is_none_or(|value| (0.0..=1.0).contains(&value))
+            || !self.fade.is_none_or(|value| (0.0..=1.0).contains(&value))
         {
             return Err("Invalid native navigation movement".into());
         }
@@ -642,6 +657,7 @@ impl Navigation {
             || !self
                 .dim_progress
                 .is_none_or(|value| (0.0..=1.0).contains(&value))
+            || !self.fade.is_none_or(|value| (0.0..=1.0).contains(&value))
             || !self
                 .filter_rail_inset
                 .is_none_or(|value| (0.0..=100_000.0).contains(&value))
@@ -1271,6 +1287,17 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             frame_presentation,
             remove_navigation
         ])
+        .on_webview_ready(|webview| {
+            // The launch screen stays until the page paints; the window under it follows the
+            // appearance from the start.
+            #[cfg(target_os = "ios")]
+            let _ = webview.with_webview(|view| unsafe {
+                apple::native_glass_paint_canvas(view.inner());
+                apple::native_glass_cover_launch(view.inner());
+            });
+            #[cfg(not(target_os = "ios"))]
+            let _ = webview;
+        })
         .on_page_load(|webview, payload| {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
@@ -1290,6 +1317,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                 let _ = webview.with_webview(|view| unsafe {
                     apple::native_glass_paint_canvas(view.inner());
                     apple::native_glass_install_status_bar_scroll(view.inner());
+                    apple::native_glass_uncover_launch(view.inner());
                 });
             }
             #[cfg(not(any(target_os = "macos", target_os = "ios")))]
