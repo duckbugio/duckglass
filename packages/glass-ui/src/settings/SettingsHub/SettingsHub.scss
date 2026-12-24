@@ -244,8 +244,7 @@
 :is(.dg-settings-group__card, .dg-switch-group__rows) > * + .dg-settings-row::before {
     content: '';
     position: absolute;
-    left: var(--dg-settings-row-inset, 44px);
-    right: 0;
+    inset-inline: var(--dg-settings-row-inset, 44px) 16px;
     top: 0;
     height: 1px;
     background: var(--dg-divider);
@@ -405,7 +404,7 @@
     + .dg-settings-row:not(
         :has(> .dg-settings-row__main > :is(.dg-icon, .dg-settings-row__tile))
     )::before {
-    left: 16px;
+    inset-inline-start: 16px;
 }
 
 // The account icon of an app without profile pictures, in the avatar's place.

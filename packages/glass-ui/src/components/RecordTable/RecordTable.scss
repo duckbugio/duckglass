@@ -380,9 +380,11 @@
             border-radius: 0;
         }
 
-        // A row's divider starts at its text, as a phone list's does: past the inset and the mark.
+        // A row's divider starts at its text, as a phone list's does: past the inset and the mark,
+        // and ends at the page inset.
         .dg-table {
             --dg-table-row-divider-start: var(--dg-page-inset, 12px);
+            --dg-table-row-divider-end: var(--dg-page-inset, 12px);
 
             @include divider.table-rows;
         }

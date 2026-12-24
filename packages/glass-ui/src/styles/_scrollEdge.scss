@@ -37,17 +37,17 @@
 // A header whose title and controls stand on their own glass (the native shells), as a
 // messenger's top edge: the canvas only tints what scrolls under it, and the eased
 // fade runs over the whole header (status area, title row, filter row), so there is no band
-// and no lower edge. 78% of the canvas with a 12 px blur holds through the status area and
-// the title's upper half, then falls by the eased curve to nothing at the bottom: a dark code
-// block or a coloured bubble under the title must leave it readable, and
+// and no lower edge. 78% of the canvas with a 12 px blur holds through the status area, then
+// falls by the eased curve to nothing just below the title row, clear of the first content: a dark code block or a coloured
+// bubble under the title must leave it readable, a shorter fall shows as an edge on it, and
 // text that scrolls behind the title is blurred and dimmed, not erased.
 
-@mixin header-glass {
+@mixin header-glass($fade: 84px) {
     @include scroll-edge.material(
         color-mix(in sRGB, var(--dg-canvas) 78%, transparent),
         bottom,
         $blur: 12px,
-        $fade: 40%
+        $fade: $fade
     );
 }
 

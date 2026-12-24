@@ -93,7 +93,7 @@ unsafe extern "C" fn action<R: Runtime>(context: *mut c_void, payload: *const c_
                     ) => "native-glass://input",
                     _ => "native-glass://action",
                 };
-                // A synchronous movement can trigger a UIKit layout callback while Tauri still
+                // A movement or a call can trigger a UIKit layout callback while Tauri still
                 // holds the webview dispatcher lock. Deliver events after that IPC returns.
                 DispatchQueue::main().exec_async(move || {
                     let _ = sink.view.emit_to(
@@ -119,7 +119,6 @@ pub(crate) async fn call<R: Runtime>(
         CString::new(serde_json::json!({"operation": operation, "value": value}).to_string())
             .map_err(|e| e.to_string())?;
     let (send, mut receive) = tauri::async_runtime::channel(1);
-    // with_webview owns main-thread dispatch; no borrowed native pointer escapes it.
     let context_view = view.clone();
     let operation = operation.to_owned();
     let surface_id = value
@@ -127,7 +126,8 @@ pub(crate) async fn call<R: Runtime>(
         .and_then(|v| v.as_str())
         .unwrap_or_default()
         .to_owned();
-    view.with_webview(move |native| {
+    // No borrowed native pointer escapes with_webview.
+    let handle = move |native: tauri::webview::PlatformWebview| {
         let key = (context_view.label().to_owned(), surface_id);
         let state = context_view.state::<NavigationState<R>>();
         let sink = Arc::new(EventSink {
@@ -178,8 +178,13 @@ pub(crate) async fn call<R: Runtime>(
             }
         }
         let _ = send.try_send(result);
-    })
-    .map_err(|e| e.to_string())?;
+    };
+    // Tauri's iOS event loop rests while a finger scrolls the page, and a control that appears
+    // meanwhile would wait for the release. The main queue is served then too.
+    DispatchQueue::main().exec_async(move || {
+        // A failure drops the sender, which ends the wait below.
+        let _ = view.with_webview(handle);
+    });
     receive
         .recv()
         .await

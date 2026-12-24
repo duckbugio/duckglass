@@ -1185,6 +1185,10 @@ html.dg-shell-canvas {
     }
 
     .dg-mobile-header::before {
+        // The edge fades into the screen it stands on, so it takes the shell's colour: an app's
+        // own `--dg-canvas` would show as a band under the title.
+        --dg-canvas: var(--dg-shell-canvas);
+
         position: absolute;
         z-index: -1;
         inset: 0;
@@ -1223,6 +1227,8 @@ html.dg-shell-canvas {
         .dg-rail-layout__main:has(
             > .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters, .dg-page-tabs)
         )::before {
+        --dg-canvas: var(--dg-shell-canvas);
+
         position: absolute;
         z-index: 5;
         inset: 0 0 auto;
@@ -1240,19 +1246,19 @@ html.dg-shell-canvas {
     // the title row and, where a section has one, its filter row.
 
     html.dg-native-shell_ios .dg-mobile-header::before {
-        inset-block-end: -24px;
+        inset-block-end: -42px;
         @include scrollEdge.header-glass;
     }
 
     html.dg-native-shell_ios .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
-        inset-block-end: -40px;
+        inset-block-end: -58px;
         @include scrollEdge.header-glass;
     }
 
     html.dg-native-shell_ios
         .dg-app-shell--mobile:has(.dg-toolbar .dg-filter-bar, .dg-toolbar .dg-filters)
         .dg-mobile-header::before {
-        inset-block-end: -52px;
+        inset-block-end: -70px;
         @include scrollEdge.header-glass;
     }
 
@@ -1260,7 +1266,7 @@ html.dg-shell-canvas {
     html.dg-native-shell_ios
         .dg-app-shell--mobile:has(.dg-toolbar-stack[data-tabs-layout='row'])
         .dg-mobile-header::before {
-        inset-block-end: -96px;
+        inset-block-end: -114px;
         @include scrollEdge.header-glass;
     }
 
@@ -1268,7 +1274,8 @@ html.dg-shell-canvas {
     // height.
 
     html.dg-native-shell_ios[data-side-bar] .dg-app-shell--mobile .dg-mobile-header::before {
-        @include scrollEdge.header-glass;
+        inset-block-end: -30px;
+        @include scrollEdge.header-glass(50px);
     }
 
     .dg-mobile-nav {
@@ -1289,6 +1296,8 @@ html.dg-shell-canvas {
     // softened by the scroll edge, as under the header (D-092). The iOS dock is system glass
     // with its own edge.
     html:not(.dg-native-shell_ios) .dg-mobile-nav::before {
+        --dg-canvas: var(--dg-shell-canvas);
+
         position: absolute;
         z-index: -1;
         inset: -24px 0 0;

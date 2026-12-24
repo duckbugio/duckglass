@@ -51,6 +51,6 @@
     }
 
     tbody tr:not(:last-child) > td:last-child::after {
-        inset-inline-start: var(--dg-table-row-divider-start, 0px);
+        inset-inline: var(--dg-table-row-divider-start, 0px) var(--dg-table-row-divider-end, 0px);
     }
 }
