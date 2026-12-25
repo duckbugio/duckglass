@@ -89,8 +89,14 @@ const DropdownItems = ({
     </>
 );
 
-/** The native switcher of a menu; it draws the SF Symbol of `icon` (an ellipsis by default). */
-type NativeTrigger = {label: string; icon?: IconSource; text?: string; disabled?: boolean};
+/** The native switcher of a menu; it draws the SF Symbol of `icon` (an ellipsis by default), no chevron when `disclosure` is false. */
+type NativeTrigger = {
+    label: string;
+    icon?: IconSource;
+    text?: string;
+    disabled?: boolean;
+    disclosure?: boolean;
+};
 
 const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: NativeTrigger) => {
     const ref = useRef<HTMLSpanElement>(null);
@@ -99,7 +105,7 @@ const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: Nat
         text: '',
         disabled: false,
     });
-    const descriptor = trigger ?? fallbackDescriptor;
+    const descriptor: NativeTrigger = trigger ?? fallbackDescriptor;
     const source = useNativePickerSource(descriptor.label, false, undefined, !asSheet);
     useLayoutEffect(() => {
         const root = ref.current;
@@ -130,7 +136,7 @@ const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: Nat
         label: descriptor.label,
         symbol: iconSymbol(trigger?.icon, descriptor.text ? '' : 'ellipsis'),
         compact: !descriptor.text,
-        disclosure: Boolean(descriptor.text),
+        disclosure: descriptor.disclosure ?? Boolean(descriptor.text),
         disabled: descriptor.disabled,
         onActivate: activate,
         picker: source.picker
@@ -343,8 +349,7 @@ const useDropdownSheet = (
     presentation: DropdownMenuProps['presentation'],
     isContextMenu: boolean,
 ) => {
-    const mobile = useFilterSheet();
-    return mobile && presentation !== 'actions' && !isContextMenu;
+    return useFilterSheet() && presentation !== 'actions' && !isContextMenu;
 };
 
 export const DropdownMenu = ({

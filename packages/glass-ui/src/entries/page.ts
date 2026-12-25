@@ -14,6 +14,7 @@ export {useFindShortcut} from '../page/SearchField/useFindShortcut';
 export {useNativeSearch} from '../page/SearchField/useNativeSearch';
 export {CreateButton, type CreateButtonProps} from '../page/CreateButton';
 export {ActionsMenu, type ActionsMenuProps} from '../page/ActionsMenu';
+export {FloatingMenu, type FloatingMenuProps} from '../page/FloatingMenu/FloatingMenu';
 export {SettingsButton, type SettingsButtonProps} from '../page/SettingsButton';
 export {HeaderActionGroup} from '../page/HeaderActionGroup';
 export {HelpButton} from '../page/HelpButton/HelpButton';

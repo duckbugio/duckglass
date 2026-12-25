@@ -249,6 +249,8 @@ export interface Capabilities {
     textArea?: boolean;
     /** The bridge presents system alerts and action sheets (`presentSheet`). */
     sheets?: boolean;
+    /** The bridge takes a picture of the page (`capture`). */
+    capture?: boolean;
     /** The bridge presents the system share sheet (`share`). */
     share?: boolean;
     /** The bridge presents the system date picker in a given locale (`pickDate`). */
@@ -355,6 +357,8 @@ export function syncNavigationPresentation(): void;
 export function setTint(color: string | undefined, dark?: string): void;
 /** A computed CSS color (hex, rgb(), color(srgb …)) as a packed 24-bit sRGB integer. */
 export function parseSrgb(value: string): number | undefined;
+/** A JPEG (base64) of what the document's page shows now. */
+export function capture(ownerDocument?: Document): Promise<string>;
 /** A link for the system share sheet. */
 export type ShareRequest = {
     /** An http(s) address. */

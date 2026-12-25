@@ -3,7 +3,8 @@ import {isElement} from '../lib/dom/guards';
 
 /**
  * Marks the sheet while any of its scrollers is scrolled from the top: the header's hairline
- * shows then, as an iOS bar's scroll edge does; at rest there is none (build 1363).
+ * shows then, or a native sheet's content fades under it, as an iOS bar's scroll edge does;
+ * at rest there is none (build 1363).
  */
 export function markScrolledUnderHeader(event: UIEvent<HTMLElement>) {
     const sheet = event.currentTarget.closest('.dg-drawer, .dg-dialog');

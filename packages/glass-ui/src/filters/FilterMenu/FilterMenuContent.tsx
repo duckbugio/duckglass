@@ -5,11 +5,7 @@ import type {useHoverDisclosure} from '../../lib/useHoverDisclosure';
 import {t} from '../../intl';
 import {MonthGrid} from '../FilterMonths/MonthGrid';
 import {FilterOptionsSkeleton} from '../FilterSheet';
-import {
-    FilterOptionSeparator,
-    groupFilterOptions,
-    optionsHaveMarks,
-} from '../FilterSheet/filterOptions';
+import {FilterOptionSeparator, groupFilterOptions} from '../FilterSheet/filterOptions';
 import {type FilterOption, FilterOptionRow} from '../FilterOptionRow/FilterOptionRow';
 
 const FilterOptions: FC<{
@@ -21,14 +17,12 @@ const FilterOptions: FC<{
     onClose: () => void;
 }> = ({options, value, selectionMode, radioName, onChange, onClose}) => {
     const {resets, choices} = groupFilterOptions(options, selectionMode === 'single');
-    const marked = optionsHaveMarks(choices);
     const renderOption = (option: FilterOption) => (
         <FilterOptionRow
             key={option.value}
             option={option}
             checked={value.includes(option.value)}
             selectionMode={selectionMode}
-            marked={marked}
             name={selectionMode === 'single' ? radioName : undefined}
             onChange={(next) => {
                 if (selectionMode === 'single') {

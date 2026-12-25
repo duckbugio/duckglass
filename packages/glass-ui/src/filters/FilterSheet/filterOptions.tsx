@@ -1,5 +1,4 @@
-import type {ReactNode} from 'react';
-import {Check, List} from '../../lib/icons';
+import {Check} from '../../lib/icons';
 import {Icon} from '../../core/primitives';
 import type {IconSource} from '../../lib/icons';
 import './filterOptions.scss';
@@ -37,38 +36,11 @@ export function FilterOptionMark() {
     );
 }
 
-type IconOption = {content?: ReactNode; icon?: IconSource; color?: string};
+type IconOption = {icon?: IconSource; color?: string};
 
-/** Whether the choices tell themselves apart by a mark: an icon, a colour dot or an avatar. */
-export const optionsHaveMarks = (
-    options: readonly (IconOption & {value: string; reset?: boolean; participant?: unknown})[],
-) =>
-    options.some(
-        ({value, reset, icon, color, content, participant}) =>
-            value !== '' &&
-            !reset &&
-            Boolean(
-                icon ??
-                color ??
-                participant ??
-                (content !== undefined && typeof content !== 'string'),
-            ),
-    );
-
-/**
- * An option's own icon. The filter's icon is never repeated on every option, and "All" leads
- * with one only beside marked options, to keep their column.
- */
-export function FilterOptionIcon({
-    option,
-    reset,
-    marked,
-}: {
-    option: IconOption;
-    reset?: boolean;
-    marked?: boolean;
-}) {
-    const data = option.icon ?? (reset && marked ? List : undefined);
+/** An option's own icon; "All" clears the filter and has none, as a choice would. */
+export function FilterOptionIcon({option}: {option: IconOption}) {
+    const data = option.icon;
     if (!data) return null;
     return (
         <span className="dg-filter-option-icon" aria-hidden="true">

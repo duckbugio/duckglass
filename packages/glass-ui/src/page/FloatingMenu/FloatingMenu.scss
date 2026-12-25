@@ -1,0 +1,24 @@
+// The corner a thumb reaches, clear of the page's dock or the sheet's home indicator.
+
+.dg-floating-menu {
+    position: fixed;
+    z-index: 4;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(
+        var(--dg-native-sheet-bottom-inset, var(--dg-mobile-dock-inset, 0px)) + var(--dg-space-3)
+    );
+
+    &__button {
+        border-radius: var(--dg-radius-pill);
+        box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+    }
+
+    &[data-reading] &__button {
+        width: 44px;
+        padding-inline: 0;
+    }
+}
+
+.dg-scroll-area:has(~ .dg-floating-menu) .dg-scroll-area__content {
+    padding-bottom: 60px;
+}

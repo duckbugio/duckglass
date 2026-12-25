@@ -65,7 +65,8 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
     }
 
     &:has(.dg-detail-sheet__body[data-scroll='true']) .dg-dialog,
-    &:has(.dg-detail-sheet__body .dg-scroll-area) .dg-dialog {
+    &:has(.dg-detail-sheet__body .dg-scroll-area) .dg-dialog,
+    &:has([data-sheet-under-header] .dg-scroll-area) .dg-dialog {
         padding-block-end: 0;
     }
 
@@ -74,7 +75,7 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         padding-block-end: calc(var(--dg-native-sheet-bottom-inset, 0px) + 12px);
     }
 
-    .dg-detail-sheet__body .dg-scroll-area__viewport {
+    :is(.dg-detail-sheet__body, [data-sheet-under-header]) .dg-scroll-area__viewport {
         --dg-scroll-bottom: calc(var(--dg-native-sheet-bottom-inset, 0px) + 24px);
     }
 }
@@ -94,6 +95,17 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         .dg-scroll-area__viewport {
             --dg-scroll-top: var(--dg-sheet-content-gap);
         }
+    }
+}
+
+// The first group clears the header by the sheet's gap, whether the page opens with a card or
+// with a hub, which on a page brings that gap itself.
+
+.dg-detail-sheet .dg-page-container {
+    --dg-page-container-padding-top: var(--dg-space-4);
+
+    .dg-settings-hub {
+        padding-top: 0;
     }
 }
 

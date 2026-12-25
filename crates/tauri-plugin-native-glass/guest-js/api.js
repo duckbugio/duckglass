@@ -266,6 +266,19 @@ export const share = ({url, title, anchor}, ownerDocument = document) => {
 };
 
 /**
+ * A JPEG (base64) of what the document's own page shows now, without system bars and native
+ * controls over it; rejects where `getCapabilities().capture` is not true.
+ *
+ * @returns {Promise<string>}
+ */
+export const capture = (ownerDocument = document) => {
+    const presentationId = presentationIdFor(ownerDocument);
+    return invoke('plugin:native-glass|capture', {
+        capture: presentationId ? {presentationId} : {},
+    });
+};
+
+/**
  * Shows the system date picker for a date field in the app's locale (WebKit's own picker follows
  * the device's language), anchored under the field. Resolves with `{type: 'picked', value}` (a
  * `YYYY-MM-DD` day), `{type: 'cleared'}` or `{type: 'cancelled'}`; rejects where

@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allow native navigation, live presentations, system sheets, the share sheet, the date picker and capability discovery in the calling webview.
+Allow native navigation, live presentations, system sheets, the share sheet, a picture of the calling page, the date picker and capability discovery in the calling webview.
 
 #### This default permission set includes the following:
 
@@ -15,6 +15,7 @@ Allow native navigation, live presentations, system sheets, the share sheet, the
 - `allow-open-picker`
 - `allow-present-sheet`
 - `allow-share`
+- `allow-capture`
 - `allow-pick-date`
 - `allow-cancel-menu-gesture`
 - `allow-prepare-presentation`
@@ -80,6 +81,32 @@ Enables the capabilities command without any pre-configured scope.
 <td>
 
 Denies the capabilities command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:allow-capture`
+
+</td>
+<td>
+
+Enables the capture command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`native-glass:deny-capture`
+
+</td>
+<td>
+
+Denies the capture command without any pre-configured scope.
 
 </td>
 </tr>

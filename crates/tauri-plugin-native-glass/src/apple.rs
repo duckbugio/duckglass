@@ -61,6 +61,12 @@ extern "C" {
         context: *mut c_void,
         done: Action,
     );
+    fn native_glass_capture(
+        view: *mut c_void,
+        request: *const c_char,
+        context: *mut c_void,
+        done: Action,
+    );
     fn native_glass_pick_date(
         view: *mut c_void,
         request: *const c_char,
@@ -286,6 +292,24 @@ pub(crate) async fn share<R: Runtime>(
         .recv()
         .await
         .ok_or_else(|| "Native share sheet ended without an answer".to_owned())?
+}
+
+/// The page as a JPEG in base64.
+pub(crate) async fn capture<R: Runtime>(
+    view: Webview<R>,
+    value: serde_json::Value,
+) -> Result<String, String> {
+    let request = CString::new(value.to_string()).map_err(|e| e.to_string())?;
+    let (send, mut receive) = tauri::async_runtime::channel(1);
+    view.with_webview(move |native| {
+        let context = Box::into_raw(Box::new(send as ResultAnswer)) as *mut c_void;
+        unsafe { native_glass_capture(native.inner(), request.as_ptr(), context, result_done) };
+    })
+    .map_err(|e| e.to_string())?;
+    receive
+        .recv()
+        .await
+        .ok_or_else(|| "The page capture ended without an answer".to_owned())?
 }
 
 /// Presents the system date picker in the app's locale and waits until it closes: the chosen

@@ -141,10 +141,6 @@ it('runs a phone list and its scroll area to the screen edges', () => {
 
 it("fades a sheet's scroll area into the sheet, not the page canvas", () => {
     const {css} = compileString(`@use 'src/page/PageFrame';`, {loadPaths: [root], importers});
-    expect(css).toMatch(
-        /\.dg-modal__surface\)\s*\.dg-scroll-area\s*\{\s*--dg-scroll-edge-color:\s*var\(--dg-surface-solid\)/,
-    );
-    expect(css).toMatch(
-        /\.dg-scroll-area::after\s*\{[^}]*background:\s*var\(--dg-scroll-edge-color, var\(--dg-canvas\)\)/,
-    );
+    expect(css).toMatch(/\.dg-modal__surface\)\s*\.dg-scroll-area--fade-top\s*\{\s*mask-image:/);
+    expect(css).toMatch(/\.dg-modal__surface\)\s*\.dg-scroll-area::after\s*\{\s*content:\s*none/);
 });

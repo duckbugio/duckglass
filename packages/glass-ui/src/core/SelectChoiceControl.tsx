@@ -6,7 +6,6 @@ import {
     FilterOptionMark,
     FilterOptionSeparator,
     groupFilterOptions,
-    optionsHaveMarks,
 } from '../filters/FilterSheet/filterOptions';
 import {FilterOptionRow} from '../filters/FilterOptionRow/FilterOptionRow';
 import '../filters/FilterMenu/FilterMenu.scss';
@@ -76,7 +75,6 @@ function SelectPopupOptions<T extends string>({
 }) {
     const name = useId();
     const {resets, choices} = groupFilterOptions(options, !multiple);
-    const marked = optionsHaveMarks(choices);
     const renderOption = (option: SelectOption<T>, reset = false, separated = false) => (
         <FilterOptionRow
             key={option.value}
@@ -89,7 +87,6 @@ function SelectPopupOptions<T extends string>({
             checked={value.includes(option.value)}
             selectionMode={multiple ? 'multiple' : 'single'}
             name={multiple ? undefined : name}
-            marked={marked}
             onChange={() => onSelect(option.value)}
         />
     );

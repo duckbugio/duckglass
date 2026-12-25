@@ -24,6 +24,7 @@ export {paintNativeAvatar} from '../native/nativeAvatarArtwork';
 export * from '../native/nativeControlArtwork';
 export * from '../native/nativePickerArtwork';
 export {nativeTooltipTitle} from '../native/nativeTooltipTitle';
+export {capturePage} from '../native/capturePage';
 export {restoreControlFocus} from '../native/restoreControlFocus';
 export {
     NativePresentation,

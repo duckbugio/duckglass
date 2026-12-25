@@ -38,6 +38,8 @@ export type SectionDef<Id extends string = string> = {
     group: string;
     /** Called at render, so the language can change. */
     title: () => string;
+    /** One short word for the phone's dock, where the title is too long for a tab. */
+    shortTitle?: () => string;
     /**
      * Root route of the section. A real href, or a route pattern (`/orgs/:orgId/chats`) when
      * the section lives under runtime state: the pattern then decides which locations belong to

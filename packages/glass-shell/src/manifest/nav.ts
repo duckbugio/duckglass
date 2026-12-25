@@ -8,6 +8,8 @@ import type {GlassManifest, IconAnimation} from './types';
 export type NavItem = {
     id: string;
     title: string;
+    /** The dock's word for it, when the title is too long for a tab. */
+    shortTitle?: string;
     href: string;
     icon: GlassIcon;
     iconAnimation?: IconAnimation;
@@ -39,6 +41,7 @@ export function navItems(manifest: GlassManifest, nav: NavState): NavItem[] {
             items.push({
                 id: section.id,
                 title: section.title(),
+                shortTitle: section.shortTitle?.(),
                 href,
                 icon: section.icon,
                 iconAnimation: section.iconAnimation,

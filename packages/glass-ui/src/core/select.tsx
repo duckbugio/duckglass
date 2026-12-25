@@ -109,7 +109,8 @@ function SelectSearch({
 }) {
     return (
         <TextInput
-            label={label ?? t('search.placeholder')}
+            aria-label={label ?? t('search.placeholder')}
+            placeholder={label ?? t('search.placeholder')}
             value={value}
             disabled={disabled}
             hasClear

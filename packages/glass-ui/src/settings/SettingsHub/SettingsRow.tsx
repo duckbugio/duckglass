@@ -194,6 +194,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     pressed,
 }) => {
     const interactive = Boolean(href ?? onClick);
+    const current = active || undefined;
     const className = rowClassName(active, destructive);
     const labelId = useId();
     const left = withDetails(name, details);
@@ -213,6 +214,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
             <a
                 className={className}
                 href={href}
+                aria-current={current}
                 onClick={onClick}
                 target={newTab ? '_blank' : undefined}
                 rel={newTab ? 'noopener noreferrer' : undefined}
@@ -236,6 +238,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
             className={className}
             disabled={disabled}
             aria-pressed={pressed}
+            aria-current={current}
             onClick={onClick}
         >
             {content}

@@ -275,6 +275,12 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         position: relative;
         margin-top: calc(var(--dg-sheet-overlap, 0px) * -1);
 
+        // Pulled up under the header, it still ends at the sheet's bottom edge. A flexible body
+        // inside the layer grows by itself.
+        &:not(.dg-detail-sheet__body) {
+            height: calc(100% + var(--dg-sheet-overlap, 0px));
+        }
+
         &::before,
         &::after {
             content: '';
@@ -326,8 +332,6 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         // A layer that scrolls its own body: the spacer is the header's height, so a layer's own
         // padding stays as it is. A scroll area inside such a body lies below the header.
         &.dg-detail-sheet {
-            height: calc(100% + var(--dg-sheet-overlap, 0px));
-
             > .dg-detail-sheet__body {
                 scroll-padding-top: var(--dg-sheet-top-extent, 0px);
 

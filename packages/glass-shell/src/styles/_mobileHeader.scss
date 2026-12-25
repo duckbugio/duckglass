@@ -342,8 +342,8 @@ nav.dg-bottom-navigation .dg-bottom-navigation__item {
     box-sizing: border-box;
     min-width: 0;
     min-height: var(--dg-mobile-dock-control-size, 50px);
-    // The dock matches the native tab bar height, so its insets stay off the scale.
-    padding: 6px 4px;
+    // The icon and its label fit the native tab bar's height, so the insets stay off the scale.
+    padding: 2px 4px;
     color: var(--dg-text-secondary);
     font: inherit;
     text-decoration: none;
@@ -541,8 +541,20 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
     }
 }
 
+// The system tab bar's label: 10 px under the icon.
+
 .dg-bottom-navigation .dg-shell-nav__label {
-    display: none;
+    position: static;
+    max-width: 100%;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+}
+
+@media (max-width: 599px) {
+    .dg-bottom-navigation__scroller[data-compact] .dg-shell-nav__label {
+        display: none;
+    }
 }
 
 /* The sidebar centres its badge with translateY(-50%). Pinned to the top of a

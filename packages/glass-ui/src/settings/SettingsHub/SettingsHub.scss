@@ -220,8 +220,14 @@
     // With a value beside it the name keeps up to 60% and wraps there; the value takes the
     // rest and ellipsizes on one line, so a long value never runs over the name.
     &:has(> .dg-settings-row__accessory) > .dg-settings-row__main {
-        flex: 0 1 auto;
+        flex: 0 0 auto;
+        // Between words only: a name never splits a word ("Сбалансированны-й").
+        min-width: min-content;
         max-width: 60%;
+
+        .dg-settings-row__value {
+            overflow-wrap: break-word;
+        }
     }
 
     > .dg-settings-row__accessory {
@@ -384,6 +390,9 @@
 
 @media (max-width: app-vars.$app-layout-phone-max-width) {
     .dg-switch-group__rows,
+    :is(.dg-dialog, .dg-drawer)
+        .dg-settings-group:not(:is(.dg-settings-groups, .dg-settings-hub) *)
+        > .dg-settings-group__card,
     [data-settings-form] .dg-settings-group__card,
     .dg-dialog__body > .dg-settings-group .dg-settings-group__card {
         border-radius: var(--dg-radius-sm);
@@ -413,6 +422,19 @@
         font-size: inherit;
         text-align: end;
     }
+}
+
+// A day on a row (`right={<DatePicker …/>}`) is the row's value too.
+
+.dg-settings-row__accessory .dg-date-picker__field {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--dg-text-secondary);
+    font-size: inherit;
+    line-height: inherit;
+    text-align: end;
 }
 
 // A text field on a row (`right={<TextInput …/>}`) is the row's entry, as in an iOS form: no

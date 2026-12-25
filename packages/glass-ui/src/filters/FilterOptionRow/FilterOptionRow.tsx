@@ -33,7 +33,6 @@ type Props = {
     selectionMode?: 'multiple' | 'single';
     name?: string;
     /** The other options have marks, so a reset leads with one too. */
-    marked?: boolean;
     onChange: (checked: boolean) => void;
     /** A second control of the row (its details), after the choice and outside its label. */
     accessory?: ReactNode;
@@ -44,7 +43,6 @@ export const FilterOptionRow: FC<Props> = ({
     checked,
     selectionMode = 'multiple',
     name,
-    marked,
     onChange,
     accessory,
 }) => {
@@ -63,7 +61,7 @@ export const FilterOptionRow: FC<Props> = ({
                 // Choosing the current radio again still confirms and closes the menu.
                 onClick={selectionMode === 'single' && checked ? () => onChange(true) : undefined}
             />
-            <FilterOptionIcon option={option} reset={option.reset} marked={marked} />
+            <FilterOptionIcon option={option} />
             {option.color && !option.icon ? (
                 <i
                     className="dg-filter-menu-option__color"

@@ -1032,6 +1032,60 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         margin-bottom: calc(var(--dg-native-sheet-bottom-inset) * -1);
         padding-bottom: var(--dg-native-sheet-bottom-inset);
     }
+
+    // A titled dialog's body scrolls under the header and fades out across it by the page
+    // header's curve, as every other sheet's content does (`[data-sheet-under-header]`).
+    .dg-dialog:has(> .dg-dialog__header + .dg-dialog__body:not(.dg-contextual-body)):not(
+            :has([data-sheet-under-header])
+        ) {
+        --dg-dialog-header-extent: calc(var(--dg-native-sheet-toolbar-inset) + 44px);
+        --dg-dialog-veil: calc(var(--dg-dialog-header-extent) + 30px);
+
+        $top: scrollEdge.veil-mask(var(--dg-dialog-veil));
+        $bottom: scrollEdge.mask(bottom, var(--dg-space-4));
+
+        > .dg-dialog__back {
+            z-index: 3;
+        }
+
+        > .dg-dialog__body {
+            margin-top: calc(var(--dg-dialog-header-extent) * -1);
+            padding-top: calc(var(--dg-dialog-header-extent) + var(--dg-space-4));
+            scroll-padding-top: var(--dg-dialog-header-extent);
+        }
+
+        // Above actions of its own the content ends in a fade, not a cut.
+        > .dg-dialog__body:has(+ .dg-dialog__footer) {
+            mask-image: $bottom;
+        }
+
+        &[data-scrolled] > .dg-dialog__body {
+            mask-image: $top;
+
+            &:has(+ .dg-dialog__footer) {
+                mask-image: $top, $bottom;
+                mask-composite: intersect;
+            }
+        }
+
+        // The blur stands over the scroller, not in it.
+        &[data-scrolled]::before,
+        &[data-scrolled]::after {
+            content: '';
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            inset-inline: 0;
+            height: var(--dg-dialog-veil);
+            pointer-events: none;
+            @include scrollEdge.header-glass-blur;
+        }
+
+        &[data-scrolled]::after {
+            height: calc(var(--dg-dialog-header-extent) - 8px);
+            @include scrollEdge.header-glass-top;
+        }
+    }
 }
 
 /* Expanding a compact sheet must leave its measured content height intact. */

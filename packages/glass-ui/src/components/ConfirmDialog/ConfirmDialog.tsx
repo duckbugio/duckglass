@@ -1,6 +1,6 @@
 import {type ReactNode} from 'react';
 import {Dialog} from '../../core/overlays';
-import {Text} from '../../core/primitives';
+import {Alert, Text} from '../../core/primitives';
 import './ConfirmDialog.scss';
 
 export type ConfirmDialogProps = {
@@ -70,15 +70,9 @@ export const ConfirmDialog = ({
                     ) : null}
                     {children}
                     {error ? (
-                        <Text
-                            as="div"
-                            variant="body-2"
-                            color="danger"
-                            role="alert"
-                            style={{marginTop: message ? 8 : 0}}
-                        >
-                            {error}
-                        </Text>
+                        <div role="alert" style={{marginTop: message ? 12 : 0}}>
+                            <Alert theme="danger" message={error} />
+                        </div>
                     ) : null}
                 </Dialog.Body>
             ) : null}

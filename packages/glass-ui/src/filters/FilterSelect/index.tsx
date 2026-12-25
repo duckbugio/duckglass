@@ -23,7 +23,6 @@ import {
     FilterOptionMark,
     FilterOptionSeparator,
     groupFilterOptions,
-    optionsHaveMarks,
 } from '../FilterSheet/filterOptions';
 import {type SelectOption, renderFilterOptionContent} from '../../core/select';
 import {useNativePickerSource} from '../../native/useNativePickerSource';
@@ -79,20 +78,16 @@ const FilterReset = ({
 
 const SelectOptionRow = ({
     option,
-    reset,
     name,
     multiple,
     checked,
-    marked,
     onChoose,
     onClose,
 }: {
     option: SelectOption;
-    reset: boolean;
     name: string;
     multiple: boolean;
     checked: boolean;
-    marked?: boolean;
     onChoose: () => void;
     onClose: () => void;
 }) => (
@@ -105,9 +100,7 @@ const SelectOptionRow = ({
             onChange={onChoose}
             onClick={!multiple && checked ? onClose : undefined}
         />
-        {option.participant ? null : (
-            <FilterOptionIcon option={option} reset={reset} marked={marked} />
-        )}
+        {option.participant ? null : <FilterOptionIcon option={option} />}
         <span className="dg-filter-select__option-content">
             {renderFilterOptionContent(option)}
         </span>
@@ -144,16 +137,13 @@ const FilterOptions = ({
         if (!multiple) close();
     };
     const {resets, choices} = groupFilterOptions(visibleOptions, !multiple);
-    const marked = optionsHaveMarks(flatOptions);
-    const renderOption = (option: SelectOption, reset = false) => (
+    const renderOption = (option: SelectOption) => (
         <SelectOptionRow
             key={option.value}
             option={option}
-            reset={reset}
             name={id}
             multiple={Boolean(multiple)}
             checked={value.includes(option.value)}
-            marked={marked}
             onChoose={() => choose(option.value)}
             onClose={close}
         />
@@ -182,9 +172,9 @@ const FilterOptions = ({
                         {(query ? undefined : props.emptyContent) ?? t('filters.noOptions')}
                     </p>
                 ) : null}
-                {resets.map((option) => renderOption(option, true))}
+                {resets.map(renderOption)}
                 {resets.length > 0 && choices.length > 0 ? <FilterOptionSeparator /> : null}
-                {choices.map((option) => renderOption(option))}
+                {choices.map(renderOption)}
             </div>
             {props.footer}
         </div>

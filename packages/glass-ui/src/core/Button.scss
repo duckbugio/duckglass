@@ -341,3 +341,19 @@
 .dg-ui-button__icon {
     display: inline-flex;
 }
+
+/* On a phone a button is a capsule, and the second one is tinted: the raised toolbar surface
+   reads as a white box on the page and has no edge on a white card. */
+
+@media (max-width: 768px) {
+    .dg-ui-button {
+        border-radius: var(--dg-radius-pill);
+    }
+
+    .dg-ui-button--secondary {
+        color: var(--dg-text-accent);
+        background: color-mix(in sRGB, var(--dg-text-accent) 10%, transparent);
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+}

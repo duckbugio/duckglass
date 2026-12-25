@@ -29,29 +29,32 @@ export const BottomNavigation = ({
         () =>
             items.map((item) => ({
                 ...item,
+                title: item.shortTitle ?? item.title,
                 symbol: item.icon.symbol || 'circle',
                 imageTemplate: !item.avatar,
                 animation: item.avatar ? undefined : animations[item.id],
             })),
         [items, animations],
     );
+    // Five names do not fit beside the search button: the tabs keep their icons there.
+    const compact = items.length > 4 && Boolean(trailingInset);
     return (
         <NativeGlassNavigation
+            compact={compact}
             id={`${nativeScope ?? ''}dg-mobile-tabs`}
             items={nativeItems}
             selectedId={selectedId ?? undefined}
             onReselect={atTabRoot ? scrollMobilePageToTop : undefined}
-            compact
             trailingInset={trailingInset}
             hidden={searchExpanded}
             label={t('menu')}
             className="dg-bottom-navigation"
         >
-            <div className="dg-bottom-navigation__scroller">
+            <div className="dg-bottom-navigation__scroller" data-compact={compact || undefined}>
                 {items.map((item) => (
                     <NavItem
                         key={item.id}
-                        item={item}
+                        item={{...item, title: item.shortTitle ?? item.title}}
                         active={selectedId === item.id}
                         collapsed
                         onReselect={atTabRoot ? scrollMobilePageToTop : undefined}

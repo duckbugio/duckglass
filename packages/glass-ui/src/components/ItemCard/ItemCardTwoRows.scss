@@ -192,13 +192,18 @@
     }
 
     // Avatars (40px) lead every row of a list or none.
-    .dg-item-card-two-rows:has(.dg-item-card-two-rows__leading) + .dg-item-card-two-rows::before {
+    .dg-item-card-two-rows:has(.dg-item-card-two-rows__leading:not([data-mark]))
+        + .dg-item-card-two-rows::before {
         inset-inline-start: calc(16px + 40px + var(--dg-space-3));
     }
 
     .dg-item-card-two-rows__leading {
         justify-content: center;
         min-width: 40px;
+
+        &[data-mark] {
+            min-width: 0;
+        }
     }
 
     .dg-item-card-two-rows__title {

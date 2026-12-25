@@ -241,6 +241,10 @@
       "symbol": "square.and.arrow.up",
       "source": "lucide:share"
     },
+    "sparkles": {
+      "symbol": "sparkles",
+      "source": "lucide:sparkles"
+    },
     "sun": {
       "symbol": "sun.max",
       "source": "lucide:sun"

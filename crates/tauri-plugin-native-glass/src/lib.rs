@@ -859,6 +859,34 @@ async fn share<R: Runtime>(webview: Webview<R>, share: Share) -> Result<String, 
     }
 }
 
+/// Which page to capture: a native presentation's, or the calling webview's own.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Capture {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub presentation_id: Option<String>,
+}
+
+/// Resolves with a JPEG (base64) of what the app's own page shows now. Nothing outside the page
+/// is in it: no other app, no system bar, no native control over the page.
+#[tauri::command]
+async fn capture<R: Runtime>(webview: Webview<R>, capture: Capture) -> Result<String, String> {
+    validate_presentation_id(capture.presentation_id.as_deref())?;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        apple::capture(
+            webview,
+            serde_json::to_value(capture).map_err(|e| e.to_string())?,
+        )
+        .await
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        let _ = webview;
+        Err("Page capture is supported only on macOS and iOS".into())
+    }
+}
+
 /// Shows the system date picker (an inline UIDatePicker in a popover on iOS, a calendar
 /// NSDatePicker in a popover on macOS) in the app's locale and resolves with the chosen
 /// `YYYY-MM-DD`, `cleared` or `cancelled`.
@@ -1278,6 +1306,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             open_picker,
             present_sheet,
             share,
+            capture,
             pick_date,
             cancel_menu_gesture,
             prepare_presentation,

@@ -17,7 +17,7 @@ type ItemCardTwoRowsProps = {
     className?: string;
     leading?: React.ReactNode;
     title: React.ReactNode;
-    /** Optional content to the left of the title (e.g. status indicator) */
+    /** A small mark before the row (e.g. status indicator), without a `leading` picture. */
     titlePrefix?: React.ReactNode;
     badge?: React.ReactNode;
     /**
@@ -125,14 +125,12 @@ function TitleAndBadgeBlock({title, badge}: {title: React.ReactNode; badge?: Rea
 
 function ItemCardHeaderRow({
     title,
-    titlePrefix,
     badge,
     corner,
     actions,
     reserveActionsSpace,
 }: {
     title: React.ReactNode;
-    titlePrefix?: React.ReactNode;
     badge?: React.ReactNode;
     corner?: React.ReactNode;
     actions: React.ReactNode;
@@ -141,30 +139,6 @@ function ItemCardHeaderRow({
     return (
         <div className="dg-item-card-two-rows__header">
             <div className="dg-item-card-two-rows__title">
-                {titlePrefix === null || titlePrefix === undefined ? null : (
-                    <div
-                        style={{
-                            flexShrink: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            minWidth: 20,
-                            minHeight: 20,
-                        }}
-                    >
-                        <div
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                minWidth: 10,
-                                minHeight: 10,
-                            }}
-                        >
-                            {titlePrefix}
-                        </div>
-                    </div>
-                )}
                 <TitleAndBadgeBlock title={title} badge={badge} />
             </div>
             {corner === null || corner === undefined ? null : (
@@ -203,18 +177,24 @@ export function ItemCardTwoRows({
     children,
     onCardClick,
 }: ItemCardTwoRowsProps) {
+    // A mark leads both lines, so the details stand under the title, not under the mark.
+    const lead = leading ?? titlePrefix;
     return (
         <div className={['dg-item-card-two-rows', className].filter(Boolean).join(' ')}>
             <Card view="outlined" padding="none" className="dg-item-card-neon">
                 <ItemCardClickableArea onCardClick={onCardClick}>
-                    <div className={leading ? 'dg-item-card-two-rows__with-leading' : undefined}>
-                        {leading ? (
-                            <div className="dg-item-card-two-rows__leading">{leading}</div>
+                    <div className={lead ? 'dg-item-card-two-rows__with-leading' : undefined}>
+                        {lead ? (
+                            <div
+                                className="dg-item-card-two-rows__leading"
+                                data-mark={leading ? undefined : ''}
+                            >
+                                {lead}
+                            </div>
                         ) : null}
                         <div className="dg-item-card-two-rows__content">
                             <ItemCardHeaderRow
                                 title={title}
-                                titlePrefix={titlePrefix}
                                 badge={badge}
                                 corner={corner}
                                 actions={actions}

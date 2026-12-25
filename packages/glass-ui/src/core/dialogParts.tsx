@@ -124,7 +124,10 @@ export const DialogBody = ({
 >) => (
     <div
         className={joinClassNames('dg-dialog__body', className)}
-        onScroll={onScroll}
+        onScroll={(event) => {
+            markScrolledUnderHeader(event);
+            onScroll?.(event);
+        }}
         onScrollCapture={onScrollCapture}
     >
         {children}
