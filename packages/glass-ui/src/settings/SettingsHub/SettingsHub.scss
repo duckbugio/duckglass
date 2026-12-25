@@ -229,6 +229,21 @@
         min-width: 0;
     }
 
+    // Beside a value as text the two share the row by what they need: a name wraps only when
+    // the value really takes its place.
+    &:has(> .dg-settings-row__accessory > .dg-settings-row__text) {
+        display: grid;
+        grid-template-columns: auto auto;
+
+        &:has(> .dg-settings-row__chevron) {
+            grid-template-columns: auto auto 22px;
+        }
+
+        > .dg-settings-row__main {
+            max-width: none;
+        }
+    }
+
     // A value as text (a string, or the kit's `Text`) ellipsizes on one line.
     &__text,
     > .dg-settings-row__accessory > .dg-text {
@@ -236,6 +251,20 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    // The name with its quiet lines.
+    &__value {
+        display: grid;
+        gap: var(--dg-space-1);
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        small {
+            color: var(--dg-text-secondary);
+            font-size: 13px;
+            line-height: 18px;
+        }
     }
 
     &__check {
@@ -299,8 +328,11 @@
     margin-inline: auto;
     gap: var(--dg-space-6);
 
+    // The card of `.dg-settings-group`, beside which it stands.
     .dg-switch-group__rows {
+        border-radius: var(--dg-radius-sm);
         background: var(--dg-base-float, var(--dg-base-background));
+        box-shadow: 0 0 0 0.5px var(--dg-line-generic);
 
         // An action row among the switches reads at their size, as on a sheet.
         > :is(.dg-switch, .dg-settings-row) {
@@ -311,19 +343,6 @@
     .dg-settings-row {
         &__main {
             gap: var(--dg-space-3);
-        }
-
-        &__value {
-            display: grid;
-            gap: var(--dg-space-1);
-            min-width: 0;
-            overflow-wrap: anywhere;
-
-            small {
-                color: var(--dg-text-secondary);
-                font-size: 13px;
-                line-height: 18px;
-            }
         }
     }
 
@@ -357,6 +376,19 @@
 
     .dg-settings-row {
         background: transparent;
+    }
+}
+
+// On a phone a page and a sheet are the grouped background of the system: every group is the
+// same light card there, whichever component draws it.
+
+@media (max-width: app-vars.$app-layout-phone-max-width) {
+    .dg-switch-group__rows,
+    [data-settings-form] .dg-settings-group__card,
+    .dg-dialog__body > .dg-settings-group .dg-settings-group__card {
+        border-radius: var(--dg-radius-sm);
+        background: var(--dg-base-float, var(--dg-base-background));
+        box-shadow: 0 0 0 0.5px var(--dg-line-generic);
     }
 }
 

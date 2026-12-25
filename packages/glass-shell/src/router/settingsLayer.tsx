@@ -5,9 +5,10 @@ import {
     useAppStarting,
     useNavigation,
 } from '@duckbugio/glass-ui';
-import {MobileHeaderProviders} from '@duckbugio/glass-ui/internal';
+import {MobileHeaderProviders, useActiveMobileHeaderAction} from '@duckbugio/glass-ui/internal';
 import {
     DetailSheet,
+    HeaderActionButton,
     HeaderTitleContext,
     LayerCloseContext,
     type LayerHeader,
@@ -18,6 +19,7 @@ import {
     SettingsOpenerContext,
 } from '@duckbugio/glass-ui/page';
 import {
+    type ComponentProps,
     type ReactNode,
     Suspense,
     createContext,
@@ -249,6 +251,19 @@ function useLayerEntry(manifest: GlassManifest, routes: RouteObject[], location:
     return entry;
 }
 
+/** The sheet shows the action its page registers (`useHeaderAction`), as the phone header does. */
+function LayerDetailSheet({headerActions, ...props}: ComponentProps<typeof DetailSheet>) {
+    const action = useActiveMobileHeaderAction();
+    return (
+        <DetailSheet
+            {...props}
+            headerActions={
+                headerActions ?? (action ? <HeaderActionButton action={action} /> : null)
+            }
+        />
+    );
+}
+
 type Shown = {entry: SettingsEntry; location: Location};
 
 /**
@@ -295,7 +310,7 @@ function LayerSheet({
                     <HeaderTitleContext value={title}>
                         <LayerCloseContext value={close}>
                             <LayerHeaderContext value={setLayerHeader}>
-                                <DetailSheet
+                                <LayerDetailSheet
                                     open={open}
                                     size={detail ? undefined : 'compact'}
                                     scroll={!detail}
@@ -310,7 +325,7 @@ function LayerSheet({
                                     <Suspense fallback={fallback}>
                                         <LayerRoutes routes={routes} location={shown.location} />
                                     </Suspense>
-                                </DetailSheet>
+                                </LayerDetailSheet>
                             </LayerHeaderContext>
                         </LayerCloseContext>
                     </HeaderTitleContext>

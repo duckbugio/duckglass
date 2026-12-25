@@ -7,19 +7,23 @@
 }
 
 // Where the app's header already names the section (a phone, a settings sheet), its own
-// heading is dropped and the description is the page's lead line: it stands on the inset of
-// the group labels under it, with no rule between them (settings-hub, D-SET-06).
+// heading is dropped and the description is the section's footnote, under its groups, as the
+// system's Settings place it.
+
+.dg-section-header:not(:has(h2)) {
+    order: 1;
+    padding-inline: var(--dg-space-4);
+
+    .dg-text {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
 
 .dg-settings-section__header:not(:has(h2)) {
-    .dg-section-header {
-        padding-inline: var(--dg-space-4);
-    }
+    display: contents;
 
     + .dg-divider {
-        display: none;
-    }
-
-    &:empty {
         display: none;
     }
 }

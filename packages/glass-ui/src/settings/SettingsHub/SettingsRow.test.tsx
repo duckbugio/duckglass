@@ -44,6 +44,14 @@ describe('SettingsRow', () => {
         expect(screen.getByRole('button', {name: 'Profile'})).toBeInTheDocument();
     });
 
+    it('says its quiet lines under the name, beside the leading picture', () => {
+        const {container} = render(
+            <SettingsRow leading={<i />} left="Mac" details={['Work', 'Online']} />,
+        );
+        expect(container.querySelector('i + .dg-settings-row__label')).toHaveTextContent('Mac');
+        expect(container.querySelectorAll('small')).toHaveLength(2);
+    });
+
     it('draws no icon box without an icon', () => {
         const {container} = render(<SettingsRow left="Language" />);
         expect(container.querySelector('.dg-icon')).toBeNull();

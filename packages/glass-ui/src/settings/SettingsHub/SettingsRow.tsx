@@ -24,7 +24,11 @@ export type SettingsRowProps = {
      * every row of one list has a tile, or none has.
      */
     iconTone?: SettingsRowIconTone;
+    /** A picture in the icon's place: a logo, an avatar. */
+    leading?: ReactNode;
     left: ReactNode;
+    /** Quiet lines under the name: what the item is, when it was last seen. */
+    details?: ReactNode[];
     right?: ReactNode;
     /** Shows the system chevron on the right, as a row that opens a page on iOS; on by default. */
     showChevron?: boolean;
@@ -59,17 +63,19 @@ const RowIcon = ({icon, tone}: {icon: IconSource; tone?: SettingsRowIconTone}) =
 const RowContent = ({
     icon,
     iconTone,
+    leading,
     left,
     right,
     chevron,
     labelId,
-}: Pick<SettingsRowProps, 'icon' | 'iconTone' | 'left' | 'right'> & {
+}: Pick<SettingsRowProps, 'icon' | 'iconTone' | 'leading' | 'left' | 'right'> & {
     chevron: boolean;
     labelId?: string;
 }) => (
     <>
         <span className="dg-settings-row__main">
             {icon ? <RowIcon icon={icon} tone={iconTone} /> : null}
+            {leading}
             {labelId ? (
                 <span id={labelId} className="dg-settings-row__label">
                     {left}
@@ -158,13 +164,27 @@ const forwardRowTap = (event: ReactMouseEvent<HTMLDivElement>) => {
     else field.focus();
 };
 
+const withDetails = (name: ReactNode, details: ReactNode[] = []) =>
+    details.length ? (
+        <span className="dg-settings-row__value">
+            <span>{name}</span>
+            {details.map((line, index) => (
+                <small key={index}>{line}</small>
+            ))}
+        </span>
+    ) : (
+        name
+    );
+
 /** Without an action or address the row only shows its value. */
 export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
     onClick,
     icon,
     iconTone,
-    left,
+    leading,
+    left: name,
+    details,
     right,
     showChevron = true,
     disabled = false,
@@ -176,10 +196,12 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     const interactive = Boolean(href ?? onClick);
     const className = rowClassName(active, destructive);
     const labelId = useId();
+    const left = withDetails(name, details);
     const content = (
         <RowContent
             icon={icon}
             iconTone={iconTone}
+            leading={leading}
             left={left}
             labelId={interactive ? undefined : labelId}
             {...accessoryOf({right, pressed, chevron: showChevron && !disabled && interactive})}

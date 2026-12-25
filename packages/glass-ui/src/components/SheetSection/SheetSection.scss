@@ -266,18 +266,17 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
     }
 
     [data-sheet-under-header] {
-        // The page header's edge (`scrollEdge.header-glass`) without its colour: 36% of the content
-        // and a blur behind the title, then an eased return to nothing 30px below the header.
-        --dg-sheet-fade: 60px;
+        // The page header's edge (`scrollEdge.header-glass`), its tint as a mask on the content.
         --dg-sheet-veil: calc(var(--dg-sheet-top-extent, 0px) + 30px);
 
-        $top: scrollEdge.veil-mask(var(--dg-sheet-veil), var(--dg-sheet-fade));
+        $top: scrollEdge.veil-mask(var(--dg-sheet-veil));
         $bottom: scrollEdge.mask(bottom, var(--dg-sheet-footer-height, 22px));
 
         position: relative;
         margin-top: calc(var(--dg-sheet-overlap, 0px) * -1);
 
-        &::before {
+        &::before,
+        &::after {
             content: '';
             position: absolute;
             z-index: 1;
@@ -285,14 +284,21 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
             inset-inline: 0;
             height: var(--dg-sheet-veil);
             pointer-events: none;
-            backdrop-filter: blur(14px);
-            mask-image: scrollEdge.mask(bottom, var(--dg-sheet-fade));
             opacity: 0;
+            @include scrollEdge.header-glass-blur;
         }
 
-        &:has(.dg-scroll-area--fade-top)::before,
-        &[data-under-header]::before {
-            opacity: 1;
+        &::after {
+            height: calc(var(--dg-sheet-top-extent, 0px) - 8px);
+            @include scrollEdge.header-glass-top;
+        }
+
+        &:has(.dg-scroll-area--fade-top),
+        &[data-under-header] {
+            &::before,
+            &::after {
+                opacity: 1;
+            }
         }
 
         > .dg-sheet-tabs {
@@ -334,7 +340,7 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
             }
 
             .dg-scroll-area__viewport {
-                padding-top: 0;
+                padding-top: var(--dg-sheet-content-gap, 0px);
                 scroll-padding-top: 0;
             }
 

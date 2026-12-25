@@ -1,8 +1,8 @@
-import {useCallback} from 'react';
+import {Children, useCallback} from 'react';
 import {Card, Flex, Icon, Text as KitText, Tooltip} from '../../core';
 
 import {TOOLTIP_OPEN_DELAY} from '../../lib/tooltipDelay';
-import type {IconSource} from '../../lib/icons';
+import {ChevronRight, type IconSource} from '../../lib/icons';
 
 import './ItemCardTwoRows.scss';
 
@@ -61,16 +61,16 @@ function ItemCardClickableArea({
     );
     return (
         <div
-            style={{
-                padding: '10px 16px',
-                cursor: onCardClick ? 'var(--dg-cursor-action, pointer)' : undefined,
-            }}
+            className="dg-item-card-two-rows__area"
             onClick={handleClick}
             role={onCardClick ? 'button' : undefined}
             tabIndex={onCardClick ? 0 : undefined}
             onKeyDown={onCardClick ? handleKeyDown : undefined}
         >
             {children}
+            {onCardClick ? (
+                <Icon data={ChevronRight} size={22} className="dg-item-card-two-rows__chevron" />
+            ) : null}
         </div>
     );
 }
@@ -140,17 +140,7 @@ function ItemCardHeaderRow({
 }) {
     return (
         <div className="dg-item-card-two-rows__header">
-            <div
-                style={{
-                    flex: 1,
-                    minWidth: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    minHeight: 32,
-                    flexWrap: 'wrap',
-                }}
-            >
+            <div className="dg-item-card-two-rows__title">
                 {titlePrefix === null || titlePrefix === undefined ? null : (
                     <div
                         style={{
@@ -230,7 +220,12 @@ export function ItemCardTwoRows({
                                 actions={actions}
                                 reserveActionsSpace={reserveActionsSpace}
                             />
-                            <Flex alignItems="center" gap={3} wrap="wrap" style={{marginTop: 6}}>
+                            <Flex
+                                className="dg-item-card-two-rows__details"
+                                alignItems="center"
+                                gap={3}
+                                wrap="wrap"
+                            >
                                 {children}
                             </Flex>
                         </div>
@@ -239,6 +234,15 @@ export function ItemCardTwoRows({
             </Card>
         </div>
     );
+}
+
+/**
+ * A list of items as one grouped card, as in the system's Settings: rows with a hairline between
+ * them, a chevron on those that open. Nothing while it has no items.
+ */
+export function ItemCardList({children}: {children: React.ReactNode}) {
+    if (!Children.toArray(children).length) return null;
+    return <div className="dg-item-card-list">{children}</div>;
 }
 
 /** One value of the second line: optional icon + text. tooltip is shown when hovering (what is this field). */

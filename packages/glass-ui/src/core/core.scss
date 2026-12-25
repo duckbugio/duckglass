@@ -2885,6 +2885,17 @@ html.dg-native-shell_ios .dg-check__mark {
         padding-inline: 112px;
     }
 
+    // In a nested step close stays trailing: the page's own action stands before it.
+    .dg-modal--sheet .dg-dialog:has(> .dg-dialog__back) > .dg-dialog__header {
+        &:has(> .dg-dialog__header-actions) {
+            padding-inline: 120px;
+        }
+
+        > .dg-dialog__header-actions {
+            right: 68px;
+        }
+    }
+
     .dg-modal--sheet .dg-dialog__body {
         padding: var(--dg-space-4) 0;
     }

@@ -69,7 +69,8 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         padding-block-end: 0;
     }
 
-    .dg-detail-sheet__body[data-scroll='true'] {
+    // A page with its own scroll area keeps the clearance there: a second one would cut it off.
+    .dg-detail-sheet__body[data-scroll='true']:not(:has(.dg-scroll-area)) {
         padding-block-end: calc(var(--dg-native-sheet-bottom-inset, 0px) + 12px);
     }
 
@@ -84,13 +85,14 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
 .dg-detail-sheet {
     .dg-rail-layout:not(:has(.dg-toolbar)) {
         --dg-shell-page-top-gap: 0px;
+        --dg-sheet-content-gap: 16px;
 
         .dg-rail-layout__main::before {
             display: none;
         }
 
         .dg-scroll-area__viewport {
-            --dg-scroll-top: 16px;
+            --dg-scroll-top: var(--dg-sheet-content-gap);
         }
     }
 }

@@ -2,6 +2,32 @@
     position: relative;
 }
 
+.dg-item-card-two-rows__area {
+    padding: 10px 16px;
+
+    &[role='button'] {
+        cursor: var(--dg-cursor-action, pointer);
+    }
+}
+
+.dg-item-card-two-rows__title {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dg-space-2);
+    min-width: 0;
+    min-height: 32px;
+}
+
+.dg-item-card-two-rows__details {
+    margin-top: 6px;
+}
+
+.dg-item-card-two-rows__chevron {
+    display: none;
+}
+
 .dg-item-card-two-rows__header {
     display: flex;
     align-items: center;
@@ -131,4 +157,81 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+// Items as rows of one card, the look of `.dg-settings-group`, beside which it stands.
+
+.dg-item-card-list {
+    overflow: hidden;
+    border-radius: var(--dg-radius-sm);
+    background: var(--dg-base-float, var(--dg-base-background));
+    box-shadow: 0 0 0 0.5px var(--dg-line-generic);
+
+    // The card's own classes repeat to outrank the outlined `Card` of a lone item.
+    .dg-item-card-neon.dg-item-card-neon.dg-item-card-neon {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+
+        &::before {
+            display: none;
+        }
+    }
+
+    .dg-item-card-two-rows + .dg-item-card-two-rows::before {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        height: 1px;
+        background: var(--dg-divider);
+        content: '';
+        inset-inline: 16px;
+        opacity: 0.85;
+        pointer-events: none;
+    }
+
+    // Avatars (40px) lead every row of a list or none.
+    .dg-item-card-two-rows:has(.dg-item-card-two-rows__leading) + .dg-item-card-two-rows::before {
+        inset-inline-start: calc(16px + 40px + var(--dg-space-3));
+    }
+
+    .dg-item-card-two-rows__leading {
+        justify-content: center;
+        min-width: 40px;
+    }
+
+    .dg-item-card-two-rows__title {
+        min-height: 28px;
+
+        .dg-text {
+            font-size: 17px;
+            font-weight: 400;
+            // A long name (an email, a token's name) wraps, as on a settings row.
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .dg-item-card-two-rows__details {
+        margin-top: 0;
+    }
+
+    .dg-item-card-two-rows__area[role='button'] {
+        position: relative;
+        padding-inline-end: 42px;
+
+        &:active {
+            background: color-mix(in sRGB, var(--dg-base-generic-medium) 18%, transparent);
+        }
+    }
+
+    .dg-item-card-two-rows__chevron {
+        position: absolute;
+        top: calc(50% - 11px);
+        right: 14px;
+        display: block;
+        color: var(--dg-text-hint);
+        opacity: 0.85;
+    }
 }

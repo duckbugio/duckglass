@@ -37,9 +37,11 @@ html.dg-shell-canvas {
 
 // A phone's canvas is lit from above by a faint glow of the accent, so it does not read as flat
 // grey or black. It lies over the page, not under it: the header's veil would cut a glow behind it.
+// The screen a Back uncovers has the same light, or it is grey until it takes the page's place.
 
 @media (max-width: 768px) {
-    .dg-app-shell::after {
+    .dg-app-shell::after,
+    .dg-back-underlay__stage::before {
         --dg-glow: 9%;
 
         content: '';
@@ -55,7 +57,13 @@ html.dg-shell-canvas {
         );
     }
 
-    .dg-root_theme_dark .dg-app-shell::after {
+    .dg-back-underlay__stage::before {
+        // Under the dim that lifts as the page leaves.
+        z-index: 999;
+    }
+
+    .dg-root_theme_dark .dg-app-shell::after,
+    .dg-root_theme_dark .dg-back-underlay__stage::before {
         --dg-glow: 13%;
     }
 }
@@ -1291,12 +1299,30 @@ html.dg-shell-canvas {
 
     // On the iOS shell the controls and the chips are native glass above this layer and the title
     // is native text, so it is one veil for every header, with or without a subtitle, a filter
-    // row or a foldable's side bar: whole behind the title row, gone just below it.
+    // row or a foldable's side bar. A row of chips or tabs below the header is a part of the bar:
+    // the veil then ends below that row, or sharp text would pass between the chips.
+
+    html.dg-native-shell_ios
+        .dg-app-shell--mobile:has(
+            .dg-rail-layout__toolbar :is(.dg-filter-bar, .dg-filters, .dg-page-tabs)
+        )
+        .dg-mobile-header {
+        --dg-header-edge-below: 52px;
+    }
 
     html.dg-native-shell_ios .dg-mobile-header::before,
     html.dg-native-shell_ios .dg-mobile-header:has(.dg-mobile-header-title_with-subtitle)::before {
-        inset-block-end: -30px;
+        inset-block-end: calc(var(--dg-header-edge-below, 30px) * -1);
         @include scrollEdge.header-glass;
+    }
+
+    html.dg-native-shell_ios .dg-mobile-header::after {
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 calc(38px - var(--dg-header-edge-below, 30px));
+        content: '';
+        pointer-events: none;
+        @include scrollEdge.header-glass-top;
     }
 
     .dg-mobile-nav {

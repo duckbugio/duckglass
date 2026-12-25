@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:math';
 @use '@duckbugio/glass-native/scroll-edge.scss' as scroll-edge;
 
 // App tokens only; the web material and its falloff belong to the glass package.
@@ -36,28 +37,55 @@
 // long enough not to read as a line.
 
 // A header whose controls stand on their own glass and whose title is bare text (the native
-// shells), as the system's soft scroll edge: a light veil with a blur, whole behind the clock
-// and the title so the title stays readable, then an eased fall to nothing below the header.
+// shells), as the system's soft scroll edge, measured on UIKit's `.soft` style: a tint that thins
+// over 92px from the clock to nothing, and a blur that grows upwards. The blur has its own short
+// mask: a long one lays the sharp text over its blurred copy, which reads as a cloud with an edge.
+// CSS has no blur of a variable radius, so two layers stand in for it: `header-glass` reaches 30px
+// below the header, `header-glass-top` ends 8px above its lower edge.
 
-@mixin header-glass($fade: 60px) {
-    @include scroll-edge.material(
-        color-mix(in sRGB, var(--dg-canvas) 64%, transparent),
-        bottom,
-        $blur: 14px,
-        $fade: $fade
-    );
+$-tint: 62%;
+$-tint-fade: 92px;
+$-tint-stops: (1, 0.99, 0.96, 0.9, 0.8, 0.66, 0.49, 0.32, 0.17, 0.06, 0);
+
+@mixin header-glass {
+    $stops: ();
+
+    @for $i from 1 through list.length($-tint-stops) {
+        $color: color-mix(
+            in sRGB,
+            var(--dg-canvas) #{$-tint * list.nth($-tint-stops, $i)},
+            transparent
+        );
+        $stops: list.append(
+            $stops,
+            $color calc(100% - #{$-tint-fade * (1 - ($i - 1) * 0.1)}),
+            comma
+        );
+    }
+
+    background: linear-gradient(to bottom, $stops);
+    @include header-glass-blur;
 }
 
-// The same veil as a mask on the content itself, for a surface that is not the page's canvas (a
-// native sheet): 36% of the content shows through it, then the eased curve back to all of it.
+@mixin header-glass-blur {
+    backdrop-filter: blur(1.5px);
+    mask-image: mask(bottom, 32px);
+}
 
-@function veil-mask($height, $fade) {
-    $stops: (0, 0.027, 0.053, 0.136, 0.286, 0.483, 0.689, 0.847, 0.941, 0.983, 1);
+@mixin header-glass-top {
+    backdrop-filter: blur(4px);
+    mask-image: mask(bottom, 40px);
+}
+
+// The same tint as a mask on the content itself, for a surface that is not the page's canvas (a
+// native sheet): what the tint would cover is let through to that surface.
+
+@function veil-mask($height) {
     $gradient: ();
 
-    @for $i from 1 through list.length($stops) {
-        $alpha: 0.36 + 0.64 * list.nth($stops, $i);
-        $at: calc(#{$height} - #{$fade} * #{1 - ($i - 1) * 0.1});
+    @for $i from 1 through list.length($-tint-stops) {
+        $alpha: 1 - math.div($-tint, 100%) * list.nth($-tint-stops, $i);
+        $at: calc(#{$height} - #{$-tint-fade * (1 - ($i - 1) * 0.1)});
         $gradient: list.append($gradient, rgb(0 0 0 / #{$alpha}) $at, comma);
     }
 

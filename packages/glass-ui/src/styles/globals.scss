@@ -959,6 +959,15 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
         padding-inline: 114px;
     }
 
+    // Beside a trailing close (a nested step) the page's own action stands before it.
+    .dg-dialog:has(> .dg-dialog__back) > .dg-dialog__header:has(> .dg-dialog__header-actions) {
+        padding-inline: 114px;
+
+        > .dg-dialog__header-actions {
+            right: calc(var(--dg-native-sheet-inset-right) + 44px + var(--dg-space-2));
+        }
+    }
+
     // A foldable's vertical bar takes a large sheet's actions, as it takes a page's.
     @each $edge in (left, right) {
         html[data-sheet-side-bar='#{$edge}']:not([data-native-sheet-detent='compact'])
