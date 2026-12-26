@@ -1,7 +1,9 @@
+import {getCompactMediaQuery, useMediaQuery} from '@duckbugio/glass-ui';
 import {NativeGlassScope, nativeGlassScope} from '@duckbugio/glass-ui/page';
 import type {ReactNode} from 'react';
 import {parsePath, useLocation} from 'react-router';
-import {useScreen} from '../app/context';
+import {useManifest, useScreen} from '../app/context';
+import {isTabRoot} from './tabs';
 
 /** Root screens share one chrome owner: switching sections updates the existing native chrome. */
 export const ROOT_CHROME_SCOPE = 'dg:root:';
@@ -15,10 +17,14 @@ export function ShellNativeGlassScope({href, children}: {href?: string; children
     const location = useLocation();
     const parsed = href ? parsePath(href) : location;
     const route = {pathname: parsed.pathname ?? '/', search: parsed.search ?? ''};
+    const manifest = useManifest();
     const screen = useScreen(route);
+    // The sidebar shows every section as a root; a fixed dock only its tabs.
+    const phone = useMediaQuery(getCompactMediaQuery());
+    const root = phone ? isTabRoot(manifest, screen) : screen.root;
     const scope = nativeGlassScope(route);
     return (
-        <NativeGlassScope scope={scope} chromeScope={screen.root ? ROOT_CHROME_SCOPE : scope}>
+        <NativeGlassScope scope={scope} chromeScope={root ? ROOT_CHROME_SCOPE : scope}>
             {children}
         </NativeGlassScope>
     );

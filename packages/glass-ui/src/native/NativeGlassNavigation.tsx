@@ -15,7 +15,7 @@ type NativeGlassNavigationProps = {
     selectedId?: string;
     onReselect?: (id: string) => void;
     /** How the app opens a tab's page; the navigation context by default. */
-    onNavigate?: (href: string) => void;
+    onNavigate?: (href: string, id: string) => void;
     compact?: boolean;
     /** CSS pixels the native tab bar leaves free at its trailing edge. */
     trailingInset?: number;
@@ -87,7 +87,7 @@ export const NativeGlassNavigation = ({
                 if (item.id === selectedId && onReselect && plain) {
                     onReselect(item.id);
                 } else if (onNavigate && plain) {
-                    onNavigate(item.href);
+                    onNavigate(item.href, item.id);
                 } else {
                     navigate(item.href, action);
                 }

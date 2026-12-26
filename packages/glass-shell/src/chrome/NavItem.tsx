@@ -51,13 +51,16 @@ export const NavItem: FC<{
     onReselect?: (id: string) => void;
     className?: string;
     icon?: ReactNode;
-}> = ({item, active, collapsed, badgeOrder, onNavigate, onReselect, className, icon}) => {
+    /** The history state the link leaves. */
+    state?: unknown;
+}> = ({item, active, collapsed, badgeOrder, onNavigate, onReselect, className, icon, state}) => {
     const [replay, bump] = useReducer((value: number) => value + 1, 0);
     const [interactive, setInteractive] = useState(false);
 
     return (
         <Link
             to={item.href}
+            state={state}
             data-native-glass-item={item.id}
             className={`dg-shell-nav__item${active ? ' dg-shell-nav__item--active' : ''}${className ? ` ${className}` : ''}`}
             onClick={(event) => {

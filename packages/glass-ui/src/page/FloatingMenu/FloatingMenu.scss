@@ -8,11 +8,21 @@
         var(--dg-native-sheet-bottom-inset, var(--dg-mobile-dock-inset, 0px)) + var(--dg-space-3)
     );
 
-    &__button {
+    // Outweighs the button's own gap and corners.
+    & &__button {
         gap: 0;
+        min-width: 0;
         border-radius: var(--dg-radius-pill);
         box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
         transition: padding-inline 320ms var(--dg-ease-drawer);
+    }
+
+    &__button .dg-ui-button__label {
+        gap: 0;
+    }
+
+    &__button svg {
+        color: var(--dg-ui-accent);
     }
 
     // A grid column folds the name to nothing, which a width cannot do from its own size.
@@ -31,6 +41,7 @@
         }
     }
 
+    // 44px high with a 20px icon: a circle.
     &[data-reading] &__button {
         padding-inline: 12px;
     }

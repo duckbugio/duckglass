@@ -169,9 +169,10 @@ html {
         'Roboto Mono', 'Monaco', 'Consolas', 'Liberation Mono', 'Ubuntu Mono', 'DejaVu Sans Mono',
         'Courier New', 'Courier', monospace;
     --dg-mobile-screen-padding: 16px;
-    --dg-mobile-screen-padding-narrow: 12px;
+    --dg-mobile-screen-padding-narrow: 16px;
     --dg-mobile-page-top-gap: var(--dg-mobile-screen-padding);
-    --dg-mobile-page-top-gap-narrow: var(--dg-mobile-screen-padding-narrow);
+    /* Past the header's soft edge, so nothing is blurred before it is scrolled. */
+    --dg-mobile-page-top-gap-narrow: 24px;
     --dg-mobile-control-height: 48px;
     --dg-min-hit: 44px;
     --dg-mobile-control-compact-height: 44px;
@@ -1052,6 +1053,11 @@ body[data-native-presentation] .dg-modal.dg-modal--sheet.dg-modal--native-sheet 
             margin-top: calc(var(--dg-dialog-header-extent) * -1);
             padding-top: calc(var(--dg-dialog-header-extent) + var(--dg-space-4));
             scroll-padding-top: var(--dg-dialog-header-extent);
+        }
+
+        .dg-dialog__cover {
+            --dg-cover-inline: var(--dg-space-4);
+            --dg-cover-header: var(--dg-dialog-header-extent);
         }
 
         // Above actions of its own the content ends in a fade, not a cut.

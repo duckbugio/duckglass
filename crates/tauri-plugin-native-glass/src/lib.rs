@@ -233,6 +233,8 @@ pub struct Header {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_accessibility_label: Option<String>,
     #[serde(default)]
+    pub title_large: bool,
+    #[serde(default)]
     pub title_disclosure: bool,
     /// How the title arrives: from the trailing edge on a push, from the leading one on Back.
     #[serde(skip_serializing_if = "Option::is_none")]

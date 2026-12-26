@@ -85,6 +85,10 @@
       "symbol": "chevron.right",
       "source": "lucide:chevron-right"
     },
+    "chevrons-up-down": {
+      "symbol": "chevron.up.chevron.down",
+      "source": "lucide:chevrons-up-down"
+    },
     "circle-alert": {
       "symbol": "exclamationmark.circle",
       "source": "lucide:circle-alert"

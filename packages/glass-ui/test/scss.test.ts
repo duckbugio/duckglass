@@ -1,21 +1,9 @@
 import {compileString} from 'sass-embedded';
-import {realpathSync} from 'node:fs';
-import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {expect, it} from 'vitest';
+import {importers} from './scssImporters';
 
 // Vitest runs from the package root.
 const root = process.cwd();
-const nativeRoot = realpathSync(join(root, '../../node_modules/@duckbugio/glass-native'));
-// What a bundler does with the package's exports map.
-const importers = [
-    {
-        findFileUrl: (url: string) =>
-            url === '@duckbugio/glass-native/scroll-edge.scss'
-                ? pathToFileURL(join(nativeRoot, 'styles/_scroll-edge.scss'))
-                : null,
-    },
-];
 
 it('exposes the scroll-edge, divider and scale helpers through /scss', () => {
     const {css} = compileString(
@@ -120,16 +108,13 @@ it('paints a warning text in the warning hue, not the accent', () => {
     expect(css).toMatch(/\.dg-text--warning\s*\{\s*color:\s*var\(--dg-text-warning\)/);
 });
 
-it('runs a phone list and its scroll area to the screen edges', () => {
+it('keeps a phone list on the page margins and runs its scroll area to the screen edges', () => {
     const table = compileString(`@use 'src/components/RecordTable/RecordTable';`, {
         loadPaths: [root],
         importers,
     }).css;
-    const bleeds = [...table.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
-        ([, head, body]) => /dg-record-table/.test(head) && /margin-inline:\s*calc\(-1/.test(body),
-    );
-    expect(bleeds.length).toBeGreaterThan(0);
-    for (const [head] of bleeds) expect(head).not.toMatch(/dg-page-content/);
+    // The list is a card: a negative margin would take it off the line of the other cards.
+    expect(table).not.toMatch(/margin-inline:\s*calc\(-1/);
 
     const frame = compileString(`@use 'src/page/PageFrame';`, {loadPaths: [root], importers}).css;
     expect(frame).toMatch(

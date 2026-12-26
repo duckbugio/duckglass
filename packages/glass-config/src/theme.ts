@@ -39,7 +39,7 @@ export type GlassThemeInput = {
 export const DEFAULT_ACCENT = '#2f6fed';
 
 /** The neutral canvas and how much of the accent tints it, per appearance. */
-const CANVAS = {light: {base: '#f5f5f7', accent: 0.04}, dark: {base: '#101014', accent: 0.06}};
+const CANVAS = {light: {base: '#f2f2f7', accent: 0.02}, dark: {base: '#101014', accent: 0.06}};
 
 const HEX = /^#[\da-f]{6}$/i;
 /** A token colour may carry alpha: `#rrggbb` or `#rrggbbaa`. */

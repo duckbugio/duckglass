@@ -259,6 +259,8 @@
 
 .dg-root_theme_dark,
 [data-theme='dark'] {
+    // A dark card is close to its canvas: a hairline marks its edge there, and only there.
+    --dg-card-ring: 0 0 0 0.5px rgb(255 255 255 / 0.06);
     --dg-canvas: color-mix(in sRGB, var(--dg-accent-tone) 6%, #101014);
     --dg-canvas-soft: color-mix(in sRGB, var(--dg-accent-tone) 6%, #18181d);
     --dg-surface: rgb(45 43 52 / 0.84);
@@ -418,7 +420,7 @@
     --dg-interaction-focus: rgba(94, 87, 103, 0.52);
     --dg-interaction-border-hover: rgba(94, 87, 103, 0.24);
     --dg-navigation-text: #111014;
-    --dg-canvas: color-mix(in sRGB, var(--dg-accent-tone) 4%, #f5f5f7);
+    --dg-canvas: color-mix(in sRGB, var(--dg-accent-tone) 2%, #f2f2f7);
     --dg-canvas-soft: color-mix(in sRGB, var(--dg-accent-tone) 4%, #ececf1);
     --dg-surface: rgb(255 255 255 / 0.76);
     --dg-surface-solid: #fff;
@@ -1591,6 +1593,30 @@ html.dg-native-shell_ios .dg-check__mark {
 
 .dg-dialog__body:last-child {
     padding-bottom: 0;
+}
+
+// A picture that opens the body: it bleeds to the dialog's sides and up under the header. The
+// container says how far those edges are, and how much of the picture's top the header takes.
+
+.dg-dialog__cover {
+    --dg-cover-inline: var(--dg-dialog-padding);
+    --dg-cover-header: calc(var(--dg-dialog-padding) + 36px);
+    --dg-cover-gap: var(--dg-space-6);
+
+    margin: calc((var(--dg-cover-header) + var(--dg-cover-gap)) * -1)
+        calc(var(--dg-cover-inline) * -1) 0;
+
+    // The picture's own background runs on behind the header.
+    > * {
+        padding-top: var(--dg-cover-header);
+    }
+}
+
+.dg-dialog:has(> .dg-dialog__body > .dg-dialog__cover)
+    > .dg-dialog__header
+    > :is(h2, .dg-dialog__titles) {
+    position: relative;
+    z-index: 2;
 }
 
 .dg-dialog__footer {
@@ -2906,6 +2932,12 @@ html.dg-native-shell_ios .dg-check__mark {
 
     .dg-modal--sheet .dg-dialog__body {
         padding: var(--dg-space-4) 0;
+    }
+
+    .dg-modal--sheet .dg-dialog__cover {
+        --dg-cover-inline: var(--dg-space-5);
+        --dg-cover-header: calc(var(--dg-space-4) + 44px);
+        --dg-cover-gap: var(--dg-space-4);
     }
 
     .dg-dialog__footer {

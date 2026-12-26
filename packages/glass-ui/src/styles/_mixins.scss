@@ -9,6 +9,26 @@
 // Every phone list has one title, one corner and one line of facts; a row an app draws itself
 // takes them from here.
 
+// The name of a chapter of a page: what it holds, its count beside it, its link at the far end.
+
+@mixin section-title {
+    margin: 0;
+    color: var(--dg-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 25px;
+    letter-spacing: -0.2px;
+}
+
+// The one surface of a phone's page: rows, a chart or a text stand on it. A sheet names the
+// group's colour that stands out on its own surface.
+
+@mixin phone-card {
+    border-radius: var(--dg-radius-lg);
+    background: var(--dg-sheet-group-bg, var(--dg-surface-solid));
+    box-shadow: var(--dg-card-ring, none);
+}
+
 @mixin row-title {
     display: -webkit-box;
     overflow: hidden;
@@ -24,7 +44,7 @@
 @mixin row-corner {
     flex: none;
     color: var(--dg-text-secondary);
-    font-size: var(--dg-type-footnote);
+    font-size: var(--dg-type-subhead);
     line-height: 21px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -32,9 +52,9 @@
 
 @mixin row-facts {
     color: var(--dg-text-secondary);
-    font-size: var(--dg-type-footnote);
+    font-size: var(--dg-type-subhead);
     font-weight: 400;
-    line-height: 18px;
+    line-height: 20px;
 }
 
 @mixin row-meta {
@@ -42,5 +62,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    @include row-facts;
+    color: var(--dg-text-secondary);
+    font-size: var(--dg-type-footnote);
+    font-weight: 400;
+    line-height: 18px;
 }

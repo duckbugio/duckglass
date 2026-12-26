@@ -519,6 +519,24 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
     justify-content: center;
 }
 
+/* A tab's first screen names itself large, from the page's edge up to the actions. */
+
+.dg-mobile-header .dg-mobile-header-appbar .dg-mobile-header-title.dg-mobile-header-title_large {
+    grid-column: 1;
+    justify-content: flex-start;
+    width: 100%;
+    padding-inline-start: var(--dg-space-1);
+    font-size: 28px;
+    font-weight: 700;
+    text-align: start;
+}
+
+.dg-mobile-header
+    .dg-mobile-header-appbar:has(.dg-mobile-header-toolbar:not(:empty))
+    .dg-mobile-header-title.dg-mobile-header-title_large {
+    grid-column: 1 / 3;
+}
+
 .dg-mobile-header-appbar .dg-mobile-header-title {
     transition:
         opacity 160ms var(--dg-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),

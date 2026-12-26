@@ -11,6 +11,10 @@ import type {GlassManifest, SectionDef} from './types';
 /** The id the account entry takes among the sections (dock tab, active highlight). */
 export const ACCOUNT_ID = 'account';
 
+/** The last tab of a fixed dock (`manifest.dock`) and its page: every section that is no tab. */
+export const MORE_ID = 'dg-more';
+export const MORE_PATH = '/more';
+
 type Place = Pick<Location, 'pathname' | 'search'>;
 
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
@@ -33,7 +37,7 @@ export const findSection = (manifest: GlassManifest, id: string | undefined) =>
 /** Everything the chrome derives from one location; written nowhere else. */
 export type Screen = {
     section: SectionDef | undefined;
-    /** The active navigation entry: a section id, `ACCOUNT_ID`, or null. */
+    /** The active navigation entry: a section id, `ACCOUNT_ID`, `MORE_ID`, or null. */
     activeId: string | null;
     handle: GlassRouteHandle | null;
     match: GlassMatch;
@@ -157,6 +161,17 @@ function isSplit(handle: GlassRouteHandle | null, match: GlassMatch) {
     return typeof handle?.split === 'function' ? handle.split(match) : Boolean(handle?.split);
 }
 
+function activeIdOf(
+    manifest: GlassManifest,
+    pathname: string,
+    section: SectionDef | undefined,
+    account: boolean,
+) {
+    if (section) return section.id;
+    if (account) return ACCOUNT_ID;
+    return manifest.dock && isUnder(pathname, MORE_PATH) ? MORE_ID : null;
+}
+
 /** Resolves a location against the manifest and the routes: section, title, Back, sheets. */
 export function resolveScreen(
     manifest: GlassManifest,
@@ -172,7 +187,7 @@ export function resolveScreen(
     const title = titleOf(manifest, handle, match, section ?? account);
     return {
         section,
-        activeId: section?.id ?? (account ? ACCOUNT_ID : null),
+        activeId: activeIdOf(manifest, place.pathname, section, Boolean(account)),
         handle,
         match,
         title,

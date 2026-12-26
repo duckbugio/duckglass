@@ -20,7 +20,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 20px;
+    min-height: 21px;
 }
 
 .dg-record__main {
@@ -361,17 +361,17 @@
     }
 }
 
-@media (max-width: 768px) {
-    // The list reaches the screen's edges: the scroll area spans them and the rows keep the
-    // page inset inside.
-    .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
-        width: calc(100% + 2 * var(--dg-page-inset, 12px));
-        margin-inline: calc(-1 * var(--dg-page-inset, 12px));
-    }
+// On a phone the list is a card on the page's own margins, like every group of rows. The card is
+// drawn by the first and last rows: a clip around them would take the page's scroll.
 
+@media (max-width: 768px) {
     .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
+        --dg-record-inset: 16px;
+        --dg-record-row-radius: var(--dg-radius-lg);
+
         .dg-table-wrap {
             overflow: clip;
+            border-radius: var(--dg-radius-lg);
         }
 
         .dg-table thead::after {
@@ -382,61 +382,46 @@
             padding-inline: 0;
         }
 
-        // The rows run to the screen edges; their content keeps the page inset.
         .dg-table :is(th, td):first-child {
-            padding-inline-start: var(--dg-page-inset, 12px);
+            padding-inline-start: var(--dg-record-inset);
         }
 
         .dg-table :is(th, td):last-child {
-            padding-inline-end: var(--dg-page-inset, 12px);
+            padding-inline-end: var(--dg-record-inset);
         }
 
-        .dg-table :is(thead, tbody) tr :is(th, td):is(:first-child, :last-child) {
-            border-radius: 0;
+        // The box stands on the title's line beside the mark, not in the middle of the row.
+        .dg-table .dg-table__selection {
+            --dg-record-selection-width: calc(var(--dg-record-inset) + 18px + var(--dg-space-3));
+
+            text-align: start;
+
+            .dg-check {
+                margin-inline: 0;
+            }
         }
 
-        // A row's divider starts at its text, as a phone list's does: past the inset and the mark,
-        // and ends at the page inset.
+        .dg-table td.dg-table__selection {
+            vertical-align: top;
+
+            .dg-check {
+                height: 21px;
+            }
+        }
+
+        // A row's divider starts at its text, past the inset and the mark.
         .dg-table {
-            --dg-table-row-divider-start: var(--dg-page-inset, 12px);
-            --dg-table-row-divider-end: var(--dg-page-inset, 12px);
+            --dg-table-row-divider-start: var(--dg-record-inset);
+            --dg-table-row-divider-end: var(--dg-record-inset);
 
             @include divider.table-rows;
         }
 
         .dg-table:has(.dg-record--leading) {
             --dg-table-row-divider-start: calc(
-                var(--dg-page-inset, 12px) + var(--dg-record-leading-size, 20px) + var(--dg-space-3)
+                var(--dg-record-inset) + var(--dg-record-leading-size, 20px) + var(--dg-space-3)
             );
         }
-
-        .dg-table tbody {
-            > .dg-record-table__group-start > td {
-                @include divider.list-edges(start);
-            }
-
-            > .dg-record-table__group-end > td {
-                @include divider.list-edges(end);
-
-                &:last-child::after {
-                    content: none;
-                }
-            }
-        }
-
-        .dg-table th {
-            background: transparent;
-        }
-    }
-}
-
-// Beside a foldable's side bar the list cannot run to the screen edge, so it stays a card
-// on the same line as the toolbar.
-
-@media (max-width: 768px) {
-    html[data-side-bar] .dg-app-shell--mobile .dg-record-table.dg-card:has(.dg-table) {
-        width: 100%;
-        margin-inline: 0;
 
         .dg-table tbody {
             > .dg-record-table__group-start > td {
@@ -456,13 +441,16 @@
 
                 &:last-child {
                     border-end-end-radius: var(--dg-record-row-radius);
+
+                    &::after {
+                        content: none;
+                    }
                 }
             }
+        }
 
-            > :is(.dg-record-table__group-start, .dg-record-table__group-end) > td {
-                border-block: 0;
-                box-shadow: none;
-            }
+        .dg-table th {
+            background: transparent;
         }
     }
 }
@@ -527,15 +515,6 @@
     gap: var(--dg-space-3);
     min-width: 0;
     padding-inline: var(--dg-space-4);
-}
-
-// On a phone the rows run edge to edge with the page inset inside, and the group already sits on
-// that inset: the heading starts flush, above the rows' leading marks.
-
-@media (max-width: 768px) {
-    .dg-app-shell--mobile .dg-record-group__header {
-        padding-inline: 0;
-    }
 }
 
 .dg-record-group__title {

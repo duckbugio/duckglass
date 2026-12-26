@@ -1,4 +1,10 @@
-import {type FC, type MouseEvent as ReactMouseEvent, type ReactNode, useId} from 'react';
+import {
+    type CSSProperties,
+    type FC,
+    type MouseEvent as ReactMouseEvent,
+    type ReactNode,
+    useId,
+} from 'react';
 
 import {Check, ChevronRight, type IconSource} from '../../lib/icons';
 import {Icon} from '../../core';
@@ -26,6 +32,8 @@ export type SettingsRowProps = {
     iconTone?: SettingsRowIconTone;
     /** A picture in the icon's place: a logo, an avatar. */
     leading?: ReactNode;
+    /** The width of `leading`: the row's divider then starts at the name, past the picture. */
+    leadingSize?: number;
     left: ReactNode;
     /** Quiet lines under the name: what the item is, when it was last seen. */
     details?: ReactNode[];
@@ -176,6 +184,17 @@ const withDetails = (name: ReactNode, details: ReactNode[] = []) =>
         name
     );
 
+/** The divider's start past a picture `size` wide. */
+const leadingInset = (size?: number) =>
+    size
+        ? {
+              'data-leading': size,
+              style: {
+                  '--dg-settings-row-inset': `calc(var(--dg-space-4) + ${size}px + var(--dg-space-3))`,
+              } as CSSProperties,
+          }
+        : undefined;
+
 /** Without an action or address the row only shows its value. */
 export const SettingsRow: FC<SettingsRowProps> = ({
     active = false,
@@ -183,6 +202,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     icon,
     iconTone,
     leading,
+    leadingSize,
     left: name,
     details,
     right,
@@ -195,7 +215,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
 }) => {
     const interactive = Boolean(href ?? onClick);
     const current = active || undefined;
-    const className = rowClassName(active, destructive);
+    const frame = {className: rowClassName(active, destructive), ...leadingInset(leadingSize)};
     const labelId = useId();
     const left = withDetails(name, details);
     const content = (
@@ -212,7 +232,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     if (href && !disabled) {
         return (
             <a
-                className={className}
+                {...frame}
                 href={href}
                 aria-current={current}
                 onClick={onClick}
@@ -227,7 +247,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     if (!interactive)
         return (
             // A pointer convenience: the controls stay reachable and named on their own.
-            <div className={className} onClick={forwardRowTap}>
+            <div {...frame} onClick={forwardRowTap}>
                 {content}
             </div>
         );
@@ -235,7 +255,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     return (
         <button
             type="button"
-            className={className}
+            {...frame}
             disabled={disabled}
             aria-pressed={pressed}
             aria-current={current}

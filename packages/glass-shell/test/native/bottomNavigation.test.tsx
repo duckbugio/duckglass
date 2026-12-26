@@ -1,8 +1,9 @@
 // Ported from DuckBug's AppMobileBottomNavigation.test.tsx: a tap on the selected tab scrolls
 // its root to the top, from the web dock and from the native tab bar alike.
-import {act, fireEvent, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {scrollMobilePageToTop} from '../../src/chrome/scrollToTop';
+import {manifest as billing} from '../fixtures/billing/app';
 import {resetData} from '../fixtures/billing/data';
 import {renderApp} from '../render';
 import {native} from './harness';
@@ -81,4 +82,72 @@ it('routes a modified native tap to navigation instead of the reselect scroll', 
     );
     await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
     expect(scrollMobilePageToTop).not.toHaveBeenCalled();
+});
+
+const fixed = {...billing, dock: ['invoices' as const]};
+const lit = () => dock()?.querySelector('[aria-current="page"]')?.textContent;
+const back = () => {
+    const header = document.querySelector<HTMLElement>('.dg-mobile-header') ?? document.body;
+    fireEvent.click(within(header).getByRole('link', {name: 'Back', hidden: true}));
+};
+
+async function openFixed(path: string) {
+    const app = renderApp(path, {phone: true, manifest: fixed});
+    await waitFor(() => expect(dock()).not.toBeNull());
+    return app.router;
+}
+
+it('keeps a fixed dock on every screen and lists the other sections on the Menu page', async () => {
+    const router = await openFixed('/invoices');
+    expect(native.last('tabBar')?.[0].items.map(({title}) => title)).toEqual(['Invoices', 'Menu']);
+    expect(screen.queryByRole('button', {name: 'Open navigation menu', hidden: true})).toBeNull();
+    fireEvent.click(tab('Menu'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/more'));
+    expect(lit()).toBe('Menu');
+    fireEvent.click(await screen.findByRole('link', {name: 'Settings', hidden: true}));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+    // The section lies over the page, in its tab: Back is a step back to it.
+    expect(lit()).toBe('Menu');
+    back();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/more'));
+    expect(router.state.historyAction).toBe('POP');
+});
+
+it("stands the app's own rows after a group's sections", async () => {
+    const manifest = {...fixed, moreRows: ({group}: {group: string}) => <p>{`after ${group}`}</p>};
+    renderApp('/more', {phone: true, manifest});
+    const settings = await screen.findByRole('link', {name: 'Settings', hidden: true});
+    const row = await screen.findByText(`after ${billing.groups[0].id}`);
+    expect(settings.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+it('leads Back from a cold section to the Menu page', async () => {
+    const router = await openFixed('/settings');
+    expect(lit()).toBe('Menu');
+    back();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/more'));
+});
+
+it('keeps the tab a section was opened from, and Back to it', async () => {
+    const router = await openFixed('/invoices');
+    await act(() => router.navigate('/settings'));
+    expect(lit()).toMatch(/^Invoices/);
+    back();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/invoices'));
+});
+
+it('returns a tab to its screen, and a second tap to its first one', async () => {
+    const router = await openFixed('/more');
+    await act(() => router.navigate('/settings'));
+    fireEvent.click(tab('Invoices'));
+    await waitFor(() => expect(lit()).toMatch(/^Invoices/));
+    fireEvent.click(tab('Menu'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+    expect(lit()).toBe('Menu');
+    fireEvent.click(tab('Menu'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/more'));
+    await waitFor(() => expect(document.querySelector('.dg-mobile-header-leading')).toBeNull());
+    expect(scrollMobilePageToTop).not.toHaveBeenCalled();
+    fireEvent.click(tab('Menu'));
+    expect(scrollMobilePageToTop).toHaveBeenCalledTimes(1);
 });

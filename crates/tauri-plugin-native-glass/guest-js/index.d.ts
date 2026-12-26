@@ -158,6 +158,8 @@ export interface Header {
     titleActionId?: string;
     titleAccessibilityLabel?: string;
     titleDisclosure?: boolean;
+    /** A tab's first screen: the title is large and leads the bar. */
+    titleLarge?: boolean;
     /** How the title arrives: from the trailing edge on a push, from the leading one on Back. */
     motion?: 'push' | 'pop';
 }

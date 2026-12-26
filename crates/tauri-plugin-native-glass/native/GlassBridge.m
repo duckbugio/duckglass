@@ -286,7 +286,8 @@ static void NGRetireHeaderControl(UIButton *button, NSValue *destination) {
     content.userInteractionEnabled = NO;
     [self addSubview:content];
     // The navigation bar can retain an older fitting width when the title view is reused.
-    CGFloat width = ceil(self.intrinsicContentSize.width);
+    // A title that leads takes the whole room up to the actions and starts at its edge.
+    CGFloat width = content.alignment == UIStackViewAlignmentLeading ? CGRectGetWidth(UIScreen.mainScreen.bounds) : ceil(self.intrinsicContentSize.width);
     if (!self.preferredTitleWidth) {
         self.preferredTitleWidth = [self.widthAnchor constraintEqualToConstant:width];
         self.preferredTitleWidth.priority = UILayoutPriorityRequired - 1;
@@ -2777,7 +2778,7 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
         navigationItem.titleView = headerTitle;
     }
     BOOL titleChanged = !headerTitle.titleContent;
-    for (NSString *key in @[@"title", @"subtitle", @"subtitleSymbol", @"titleDisclosure"])
+    for (NSString *key in @[@"title", @"subtitle", @"subtitleSymbol", @"titleDisclosure", @"titleLarge"])
         if (![(head[key] ?: NSNull.null) isEqual:(self.headerModel[key] ?: NSNull.null)]) titleChanged = YES;
     self.headerModel = [head copy];
     NSString *titleAction = head[@"titleActionId"];
@@ -2793,8 +2794,9 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
     headerTitle.isAccessibilityElement = titleAction.length > 0;
     headerTitle.accessibilityLabel = titleAction.length ? head[@"titleAccessibilityLabel"] ?: title : nil;
     if (titleChanged) {
-        UIStackView *titleView = [[UIStackView alloc] init]; titleView.axis = UILayoutConstraintAxisVertical; titleView.alignment = UIStackViewAlignmentCenter;
-        UILabel *label = [NGHeaderLabel new]; label.font = NGHeaderFont(UIFontTextStyleHeadline); label.text = title; label.lineBreakMode = NSLineBreakByClipping;
+        UIStackView *titleView = [[UIStackView alloc] init]; titleView.axis = UILayoutConstraintAxisVertical; BOOL large = [head[@"titleLarge"] boolValue];
+        titleView.alignment = large ? UIStackViewAlignmentLeading : UIStackViewAlignmentCenter;
+        UILabel *label = [NGHeaderLabel new]; label.font = large ? [UIFont systemFontOfSize:NGHeaderFont(UIFontTextStyleTitle1).pointSize weight:UIFontWeightBold] : NGHeaderFont(UIFontTextStyleHeadline); label.text = title; label.lineBreakMode = NSLineBreakByClipping;
         if ([head[@"titleDisclosure"] boolValue]) { UIStackView *row = [[UIStackView alloc] init]; row.axis = UILayoutConstraintAxisHorizontal; row.spacing = 4; [row addArrangedSubview:label]; UIImageView *chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.down"]]; chevron.contentMode = UIViewContentModeScaleAspectFit; [row addArrangedSubview:chevron]; [titleView addArrangedSubview:row]; } else [titleView addArrangedSubview:label];
         if (subtitle.length) {
             UILabel *detail = [UILabel new];

@@ -1,3 +1,4 @@
+@use '../../styles/mixins';
 @use '../../styles/variables' as app-vars;
 
 /* On the mobile hub - for the entire width of the viewport (otherwise the fields `.wrapper` + `.dg-page-container` remain). */
@@ -79,6 +80,32 @@
         line-height: 18px;
         // Sentence case, as sheet sections and every heading of the kit (copy rules).
         color: var(--dg-text-secondary);
+    }
+
+    // A chapter of a page, not a label of a form: its name leads, the link ends the line.
+    &__header_prominent {
+        @include mixins.section-title;
+
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--dg-space-3);
+        padding-bottom: 10px;
+    }
+
+    &__count {
+        margin-inline-start: 6px;
+        color: var(--dg-text-secondary);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__action {
+        flex: none;
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 22px;
+        letter-spacing: normal;
     }
 
     &__card {
@@ -174,6 +201,11 @@
         min-width: 0;
     }
 
+    // A picture stands as close to the name as a tile does.
+    &[data-leading] > &__main {
+        gap: var(--dg-space-3);
+    }
+
     // A tile takes a little more than the bare icon, and the name starts closer to it.
     &__tile {
         display: inline-flex;
@@ -250,6 +282,18 @@
         }
     }
 
+    // An icon or nothing is no value: the name takes all the room it leaves.
+    &:has(> .dg-settings-row__accessory:empty, > .dg-settings-row__accessory > svg:only-child) {
+        > .dg-settings-row__main {
+            flex: 1;
+            max-width: none;
+        }
+
+        > .dg-settings-row__accessory {
+            flex: none;
+        }
+    }
+
     // A value as text (a string, or the kit's `Text`) ellipsizes on one line.
     &__text,
     > .dg-settings-row__accessory > .dg-text {
@@ -300,6 +344,14 @@
     display: flex;
     min-width: 0;
     padding: var(--dg-space-4);
+
+    // The header above already keeps the picture's distance.
+    @media (max-width: app-vars.$app-layout-mobile-max-width) {
+        // The picture has no edge to blur, so it stands closer to the header than a card.
+        margin-top: calc(-1 * var(--dg-space-3));
+        padding-top: 0;
+    }
+
     flex-direction: column;
     align-items: center;
     gap: var(--dg-space-2);
@@ -390,16 +442,20 @@
 // same light card there, whichever component draws it.
 
 @media (max-width: app-vars.$app-layout-phone-max-width) {
+    .dg-settings-group__card,
+    .dg-settings-groups .dg-switch-group__rows,
     .dg-switch-group__rows,
     :is(.dg-dialog, .dg-drawer)
         .dg-settings-group:not(:is(.dg-settings-groups, .dg-settings-hub) *)
         > .dg-settings-group__card,
     [data-settings-form] .dg-settings-group__card,
     .dg-dialog__body > .dg-settings-group .dg-settings-group__card {
-        border-radius: var(--dg-radius-sm);
-        // A sheet names the group's colour that stands out on its own surface.
-        background: var(--dg-sheet-group-bg, var(--dg-base-float, var(--dg-base-background)));
-        box-shadow: 0 0 0 0.5px var(--dg-line-generic);
+        @include mixins.phone-card;
+    }
+
+    // Chapters of a page stand further apart than the groups of a form.
+    .dg-settings-groups:has(> .dg-settings-group > .dg-settings-group__header_prominent) {
+        gap: 32px;
     }
 }
 
@@ -466,7 +522,7 @@
 
 :is(.dg-settings-group__card, .dg-switch-group__rows)
     > *
-    + .dg-settings-row:not(
+    + .dg-settings-row:not([data-leading]):not(
         :has(> .dg-settings-row__main > :is(.dg-icon, .dg-settings-row__tile))
     )::before {
     inset-inline-start: 16px;

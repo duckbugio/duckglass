@@ -78,8 +78,9 @@ export function useNativeGlassControl(anchor: RefObject<HTMLElement | null>, opt
                 options.onPickerOpenChange?.(event);
             },
             onHover: options.onHover,
-            // The rail shows the web icon instead of a lookalike system symbol.
-            getItemImage: options.filterRail ? readNativeControlArtwork : undefined,
+            // The rail shows the web icon instead of a lookalike system symbol, a picture itself.
+            getItemImage:
+                options.filterRail || options.picture ? readNativeControlArtwork : undefined,
         }),
         [
             id,

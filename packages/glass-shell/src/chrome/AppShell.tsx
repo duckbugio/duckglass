@@ -19,12 +19,12 @@ import {Sidebar} from './Sidebar';
 import {WindowTitle} from './WindowTitle';
 import {ShellNativeGlassScope} from './nativeScope';
 import {restoreScroll, screenViewport} from './restoreScroll';
-import {noteScreen, scrollMark, setScrollMark} from './screenStack';
+import {noteScreen, openedTab, scrollMark, setScrollMark} from './screenStack';
 import {useSidebarWidth} from './sidebarState';
 import '../styles/index.scss';
 
 /**
- * A new screen on a phone starts at its top; Back returns to where the screen was left,
+ * A new screen on a phone starts at its top; Back and a tab return to where the screen was left,
  * as a navigation stack does. A sheet or a filter change keeps the scroll.
  */
 function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement | null>) {
@@ -44,7 +44,8 @@ function useMobileScreenScroll(isMobile: boolean, content: RefObject<HTMLElement
         const previous = last.current;
         last.current = {screen, key: location.key};
         if (!element || !previous || previous.screen === screen) return undefined;
-        const mark = navigation === 'POP' ? scrollMark(location.key) : undefined;
+        const returns = navigation === 'POP' || openedTab(location);
+        const mark = returns ? scrollMark(location.key) : undefined;
         if (mark) return restoreScroll(element, mark);
         if (element.scrollTop) element.scrollTo({top: 0});
         return undefined;
