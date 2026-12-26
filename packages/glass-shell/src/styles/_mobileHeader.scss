@@ -519,6 +519,21 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
     justify-content: center;
 }
 
+/* Open, the field takes the title's room beside Back and the page's other actions. */
+
+.dg-mobile-header-toolbar .dg-search-field:is(:focus-within, .dg-search-field--active) {
+    justify-content: flex-start;
+    width: min(256px, 42vw);
+}
+
+.dg-mobile-header-appbar:has(
+        .dg-mobile-header-toolbar .dg-search-field:is(:focus-within, .dg-search-field--active)
+    )
+    .dg-mobile-header-title {
+    opacity: 0;
+    visibility: hidden;
+}
+
 /* A tab's first screen names itself large, from the page's edge up to the actions. */
 
 .dg-mobile-header .dg-mobile-header-appbar .dg-mobile-header-title.dg-mobile-header-title_large {
@@ -766,9 +781,11 @@ nav.dg-bottom-navigation[data-glass-material='true'] .dg-bottom-navigation__item
     }
 }
 
-/* UIKit owns the dock search morph; bridge measurements describe destinations only. */
+/* UIKit owns the search morph; bridge measurements describe destinations only. */
 
-html.dg-native-shell_ios .dg-mobile-search-dock [data-native-glass-active='true'] {
+html.dg-native-shell_ios
+    :is(.dg-mobile-search-dock, .dg-mobile-header-toolbar)
+    [data-native-glass-active='true'] {
     transition: none;
 }
 

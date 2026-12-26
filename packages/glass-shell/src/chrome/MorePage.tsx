@@ -9,7 +9,7 @@ import {
 import {MobileToolbarScopeContext} from '@duckbugio/glass-ui/internal';
 import {HeaderToolbarAction} from '@duckbugio/glass-ui/page';
 import {useNativeGlassControl, useNativeGlassNavigate} from '@duckbugio/glass-ui/native';
-import {Fragment, useCallback, useRef, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {Navigate, type RouteObject} from 'react-router';
 import {useManifest, useNavStateOf} from '../app/context';
 import {t} from '../intl';
@@ -100,9 +100,10 @@ function PersonLink({owner, account}: {owner: {src?: string; name: string}; acco
     );
 }
 
-function Sections({rows}: {rows: NavItem[]}) {
+function Sections({group, rows}: {group: string; rows: NavItem[]}) {
     const link = useSpaLinkProps();
-    return rows.map((item) => (
+    const Rows = useManifest().moreRows;
+    const sections = rows.map((item) => (
         <SettingsRow
             key={item.id}
             icon={item.icon}
@@ -112,13 +113,14 @@ function Sections({rows}: {rows: NavItem[]}) {
             {...link(item.href)}
         />
     ));
+    return Rows ? <Rows group={group}>{sections}</Rows> : sections;
 }
 
 /** The page of a fixed dock's last tab: the workspace, the sections that are no tab, the person. */
 function MorePage() {
     const manifest = useManifest();
     const groups = moreGroups(manifest, useNavItems());
-    const {account, more: Own, moreRows: Rows} = manifest;
+    const {account, more: Own} = manifest;
     // The sidebar lists every section: this page is the phone's.
     if (!useMediaQuery(getCompactMediaQuery())) return <Navigate to="/" replace />;
     const unnamed = groups.filter(({title}) => !title);
@@ -130,10 +132,7 @@ function MorePage() {
                     <SettingsGroup>
                         {account ? <Workspace account={account} /> : null}
                         {unnamed.map(({id, rows}) => (
-                            <Fragment key={id}>
-                                <Sections rows={rows} />
-                                {Rows ? <Rows group={id} /> : null}
-                            </Fragment>
+                            <Sections key={id} group={id} rows={rows} />
                         ))}
                     </SettingsGroup>
                 ) : null}
@@ -141,8 +140,7 @@ function MorePage() {
                     .filter(({title}) => title)
                     .map(({id, title, rows}) => (
                         <SettingsGroup key={id} title={title}>
-                            <Sections rows={rows} />
-                            {Rows ? <Rows group={id} /> : null}
+                            <Sections group={id} rows={rows} />
                         </SettingsGroup>
                     ))}
                 {Own ? <Own /> : null}

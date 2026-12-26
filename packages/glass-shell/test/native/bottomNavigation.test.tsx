@@ -1,6 +1,7 @@
 // Ported from DuckBug's AppMobileBottomNavigation.test.tsx: a tap on the selected tab scrolls
 // its root to the top, from the web dock and from the native tab bar alike.
 import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
+import type {ReactNode} from 'react';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {scrollMobilePageToTop} from '../../src/chrome/scrollToTop';
 import {manifest as billing} from '../fixtures/billing/app';
@@ -113,12 +114,17 @@ it('keeps a fixed dock on every screen and lists the other sections on the Menu 
     expect(router.state.historyAction).toBe('POP');
 });
 
-it("stands the app's own rows after a group's sections", async () => {
-    const manifest = {...fixed, moreRows: ({group}: {group: string}) => <p>{`after ${group}`}</p>};
-    renderApp('/more', {phone: true, manifest});
+it("lets the app stand its own rows around a group's sections", async () => {
+    const moreRows = ({group, children}: {group: string; children: ReactNode}) => (
+        <>
+            <p>{`before ${group}`}</p>
+            {children}
+        </>
+    );
+    renderApp('/more', {phone: true, manifest: {...fixed, moreRows}});
     const settings = await screen.findByRole('link', {name: 'Settings', hidden: true});
-    const row = await screen.findByText(`after ${billing.groups[0].id}`);
-    expect(settings.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const row = await screen.findByText(`before ${billing.groups[0].id}`);
+    expect(settings.compareDocumentPosition(row)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
 });
 
 it('leads Back from a cold section to the Menu page', async () => {

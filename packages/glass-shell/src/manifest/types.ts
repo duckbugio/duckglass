@@ -152,8 +152,8 @@ export type GlassManifest<SectionId extends string = string> = {
     dock?: NoInfer<SectionId>[];
     /** The app's own at the end of the page of "Menu": groups, a sheet, a floating menu. */
     more?: ComponentType;
-    /** The app's own rows of "Menu" after the sections of `group`: pages that are no section. */
-    moreRows?: ComponentType<{group: string}>;
+    /** Places the app's own rows of "Menu" (pages that are no section) around those of `group`. */
+    moreRows?: ComponentType<{group: string; children: ReactNode}>;
     /** Section id opened at '/'. */
     home: NoInfer<SectionId>;
     /** Avatar entry closing the first group. */
