@@ -1218,55 +1218,11 @@ static void NGSegmentAction(void *context, const char *itemID) {
     self.action(self.context, json); free(json);
 }
 #if !TARGET_OS_OSX
-/**
- * Another tab's screen replaces this one over a few commits: its title, segments and filters
- * register one after another. The screen above the tab bar is held as it was and fades into the
- * next one, so none of those in-between frames shows; the tab bar keeps its own selection motion.
- */
-/**
- * A tab change as Telegram makes it: the next screen rises from a dip of a few points to its size
- * while the screen left fades over it. The screen left is held as it was, unscaled: the next tab's
- * title, segments and filters register over a few frames, and a held screen that dipped would
- * show the old page twice at two sizes until they do.
- */
-/** When a tab change began: the next title to land in a header within a moment rises with it. */
-static CFTimeInterval NGTabChangedAt = 0;
-
-/** The rise of a tab change on one layer: a spring from `scale` to full size and a fade from 0.6. */
-static void NGRiseLayer(CALayer *layer, CGFloat scale) {
-    CASpringAnimation *rise = [CASpringAnimation animationWithKeyPath:@"transform.scale"];
-    rise.fromValue = @(scale);
-    rise.toValue = @1;
-    rise.mass = 1;
-    rise.stiffness = 380;
-    rise.damping = 2 * sqrt(rise.stiffness * rise.mass);
-    rise.duration = MIN(0.45, rise.settlingDuration);
-    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
-    fade.fromValue = @0.6;
-    fade.toValue = @1;
-    fade.duration = 0.22;
-    fade.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    [layer addAnimation:rise forKey:@"ngTabRise"];
-    [layer addAnimation:fade forKey:@"ngTabFade"];
-}
-
-static void NGRiseScreen(UIView *tabHost, UIView *tabBar, UIView *screen) {
-    (void)tabBar;
-    if (!tabHost.window || !screen || !UIView.areAnimationsEnabled || UIAccessibilityIsReduceMotionEnabled()) return;
-    // The next tab rises in place on the layer alone: no picture of the old screen is laid over the
-    // web view, since taking one stalls WebKit and drops the touch that lands next.
-    CGFloat height = MAX(1, CGRectGetHeight(screen.bounds));
-    NGRiseLayer(screen.layer, (height - 3) / height);
-    // The header is the screen's too: its title rises as well, when the next tab's title lands.
-    NGTabChangedAt = CACurrentMediaTime();
-}
 - (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item {
     NSArray *items = self.configuration[@"items"];
     if (item.tag >= 0 && item.tag < (NSInteger)items.count) {
         NSDictionary *model = items[item.tag];
         if (self.tabItems[model[@"id"]] != item || self.host.hidden || !self.host.allowsInteraction) return;
-        NSString *selectedID = [self.configuration[@"selectedId"] isKindOfClass:NSString.class] ? self.configuration[@"selectedId"] : nil;
-        if (selectedID && ![selectedID isEqualToString:model[@"id"]]) NGRiseScreen(self.host, tabBar, self.webview);
         NSDictionary *animation = NGTabAnimationAsset(model, self.webview);
         if (!self.iconAnimation) self.iconAnimation = [NGTabIconAnimation new];
         // A tab without frames of its own bounces its icon, as Telegram's tabs answer a tap.
@@ -2861,13 +2817,6 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
             }
         }
         [headerTitle replaceTitleContent:titleView animated:animateHeader motion:head[@"motion"]];
-        // The title of a tab just chosen arrives a few frames after the screen began to rise;
-        // it rises then, from a little smaller since a few points of a short title read as less.
-        if (NGTabChangedAt > 0 && CACurrentMediaTime() - NGTabChangedAt < 0.6 && UIView.areAnimationsEnabled &&
-            !UIAccessibilityIsReduceMotionEnabled()) {
-            NGTabChangedAt = 0;
-            NGRiseLayer(headerTitle.layer, 0.94);
-        }
     }
     if (integratedHeader) {
         if (@available(iOS 26.0, *)) [self applyIntegratedHeaderItems:headerActions search:searchItem item:navigationItem];
@@ -2933,6 +2882,11 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
 - (void)apply:(NSDictionary *)configuration {
 #if !TARGET_OS_OSX
     BOOL wasVisible = !self.host.hidden && self.host.window != nil;
+    // A lone button that gains or loses its name on the same screen grows or shrinks in place.
+    BOOL resizes = wasVisible && [configuration[@"presentation"] isEqual:@"buttons"] && [configuration[@"items"] count] == 1 &&
+        [configuration[@"generation"] isEqual:self.configuration[@"generation"]] &&
+        [configuration[@"compact"] boolValue] != [self.configuration[@"compact"] boolValue];
+    CGRect previousFrame = self.host.frame;
     if (self.configuration && ![(configuration[@"edgeSwipeEpoch"] ?: @"") isEqual:(self.configuration[@"edgeSwipeEpoch"] ?: @"")]) {
         NGEdgeAdapter *adapter = objc_getAssociatedObject(self.webview, &edgeAdapterKey); [adapter cancelSurface:self];
     }
@@ -3047,6 +3001,30 @@ static NSArray<UIBarButtonItemGroup *> *NGHeaderItemGroups(NSArray<NSArray<UIBar
     [self fadeHost:configuration];
     if ([configuration[@"presentation"] isEqualToString:@"tabBar"]) { [self applyTabBar:configuration scale:sy]; return; }
     if ([configuration[@"presentation"] isEqualToString:@"header"] || [configuration[@"presentation"] isEqualToString:@"filterRail"]) { [self applyIntrinsic:configuration header:[configuration[@"presentation"] isEqualToString:@"header"] wasVisible:wasVisible]; [self applyDim:configuration]; return; }
+#endif
+#if !TARGET_OS_OSX
+    if (@available(iOS 17.0, *)) {
+        if (resizes && !self.host.hidden && !UIAccessibilityIsReduceMotionEnabled()) {
+            CGRect frame = self.host.frame;
+            // UIKit drops the title at once; its picture fades while the glass closes over it.
+            UILabel *title = [configuration[@"compact"] boolValue] ? self.buttons.allValues.firstObject.titleLabel : nil;
+            UIView *name = [title snapshotViewAfterScreenUpdates:NO];
+            [UIView performWithoutAnimation:^{
+                self.host.frame = previousFrame;
+                name.frame = [title convertRect:title.bounds toView:self.host];
+                if (name) [self.host addSubview:name];
+            }];
+            [UIView animateWithDuration:0.1 animations:^{ name.alpha = 0; } completion:^(__unused BOOL finished) { [name removeFromSuperview]; }];
+            [UIView animateWithSpringDuration:0.4 bounce:0 initialSpringVelocity:0 delay:0
+                options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
+                self.host.frame = frame;
+                [self applyButtons:configuration sx:sx sy:sy headerMaterials:nil animateMaterials:NO];
+                [self.host layoutIfNeeded];
+            } completion:nil];
+            [self applyDim:configuration];
+            return;
+        }
+    }
 #endif
     [self applyButtons:configuration sx:sx sy:sy headerMaterials:nil animateMaterials:NO];
     [self applyDim:configuration];

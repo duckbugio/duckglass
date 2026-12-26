@@ -30,6 +30,16 @@ const entrances = new Set<() => void>();
 /** The longest content waits for a push: a spring caught by a finger never settles. */
 const ENTRANCE_HOLD_MS = 900;
 let entrance: Promise<void> | null = null;
+/**
+ * A pushed screen starts beyond the trailing edge, so what holds it reaches there too: a
+ * `scrollIntoView` on the new page (its tabs) scrolls the document or the body sideways to it, and
+ * the page shows at once, in the wrong place. A scroll event precedes the paint, so with this the
+ * shift never shows. Clipping the holder instead would hide the native controls.
+ */
+const pinHolder = ({target}: Event) => {
+    const holder = target === document ? document.scrollingElement : (target as Element);
+    if (holder?.scrollLeft && holder.querySelector('.dg-app-shell--mobile')) holder.scrollLeft = 0;
+};
 /** Marks a push under way; the returned call ends it (at the latest after the hold). */
 const beginEntrance = () => {
     let resolve: () => void = () => undefined;
@@ -38,9 +48,14 @@ const beginEntrance = () => {
     });
     entrance = settled;
     const release = () => {
-        if (entrance === settled) entrance = null;
+        // A second push within the hold keeps its own pin.
+        if (entrance === settled) {
+            entrance = null;
+            document.removeEventListener('scroll', pinHolder, true);
+        }
         resolve();
     };
+    document.addEventListener('scroll', pinHolder, true);
     const timer = setTimeout(release, ENTRANCE_HOLD_MS);
     return () => {
         clearTimeout(timer);

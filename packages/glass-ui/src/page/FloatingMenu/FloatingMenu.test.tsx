@@ -20,13 +20,14 @@ it('says its help until the page is scrolled, then keeps the name for a reader',
         </>,
     );
     const button = screen.getByRole('button', {name: 'Explain'});
+    const menu = button.closest('.dg-floating-menu');
     scrollTo(screen.getByTestId('code'), 50);
-    expect(button).toHaveTextContent('Explain');
+    expect(menu).not.toHaveAttribute('data-reading');
     scrollTo(screen.getByTestId('page'), 50);
-    expect(button).not.toHaveTextContent('Explain');
+    expect(menu).toHaveAttribute('data-reading');
     expect(button).toHaveAccessibleName('Explain');
     scrollTo(screen.getByTestId('page'), 0);
-    expect(button).toHaveTextContent('Explain');
+    expect(menu).not.toHaveAttribute('data-reading');
 });
 
 it('opens its actions', () => {

@@ -114,7 +114,6 @@
         color-mix(in sRGB, var(--dg-accent-tone) 73%, #fff) 46%,
         transparent
     );
-    --dg-progress-glow: 0 0 14px color-mix(in sRGB, var(--dg-accent-tone) 30%, transparent);
     --dg-badge-tint-weight: 18%;
     --dg-badge-ink-weight: 48%;
     --dg-badge-line-weight: 24%;
@@ -305,7 +304,6 @@
     --dg-skeleton-base: rgb(255 255 255 / 0.04);
     --dg-skeleton-highlight: rgb(255 255 255 / 0.11);
     --dg-brand-soft: color-mix(in sRGB, var(--dg-accent-tone) 11%, transparent);
-    --dg-brand-glow: color-mix(in sRGB, var(--dg-accent-tone) 24%, transparent);
     --dg-danger-soft: color-mix(in sRGB, var(--dg-danger-tone) 8%, transparent);
     --dg-success-soft: color-mix(in sRGB, var(--dg-success-tone) 8%, transparent);
     --dg-warning-soft: color-mix(in sRGB, var(--dg-warning-tone) 8%, transparent);
@@ -463,11 +461,6 @@
     --dg-brand-soft: color-mix(
         in sRGB,
         color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 10%,
-        transparent
-    );
-    --dg-brand-glow: color-mix(
-        in sRGB,
-        color-mix(in sRGB, var(--dg-accent-tone) 88%, #000) 20%,
         transparent
     );
     --dg-danger-soft: color-mix(in sRGB, var(--dg-danger-tone) 8%, transparent);
@@ -947,8 +940,7 @@
 .dg-check input:checked + .dg-check__mark,
 .dg-check input:indeterminate + .dg-check__mark {
     border-color: transparent;
-    background: linear-gradient(135deg, var(--dg-fill-accent), var(--dg-accent-strong));
-    box-shadow: 0 0 12px var(--dg-brand-glow);
+    background: var(--dg-action-bg);
 }
 
 .dg-check input:checked + .dg-check__mark::after {
@@ -981,8 +973,7 @@ html.dg-native-shell_ios .dg-check__mark {
 }
 
 .dg-radio input:checked + .dg-radio__mark {
-    border: 5px solid var(--dg-fill-accent);
-    box-shadow: 0 0 12px var(--dg-brand-glow);
+    border: 5px solid var(--dg-action-bg);
 }
 
 .dg-switch__track {
@@ -1447,19 +1438,16 @@ html.dg-native-shell_ios .dg-check__mark {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--dg-fill-accent), var(--dg-fill-info));
-    box-shadow: var(--dg-progress-glow);
+    background: var(--dg-action-bg);
     transition: width 300ms var(--dg-ease);
 }
 
 .dg-progress[data-theme='warning'] .dg-progress__fill {
     background: var(--dg-base-warning-heavy);
-    box-shadow: none;
 }
 
 .dg-progress[data-theme='danger'] .dg-progress__fill {
     background: var(--dg-base-danger-heavy);
-    box-shadow: none;
 }
 
 .dg-progress__text {

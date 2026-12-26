@@ -134,7 +134,7 @@ export function RecordItem({
                 <div>{title}</div>
                 {trailing ? <div>{trailing}</div> : null}
             </div>
-            <Flex alignItems="center" gap={2} wrap="wrap">
+            <Flex className="dg-record__meta" alignItems="center" gap={2} wrap="wrap">
                 {children}
             </Flex>
         </>

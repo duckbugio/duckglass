@@ -68,3 +68,10 @@ export function renderFilterOptionContent(option: SelectOption) {
     const {name = text, ...participant} = option.participant;
     return <FilterPersonOption {...participant} name={name} label={text} />;
 }
+
+/** The option as a row of any choice list; a person is led by the avatar, not by an icon. */
+export const selectOptionRow = <T extends string>(option: SelectOption<T>) => ({
+    ...option,
+    icon: option.participant ? undefined : option.icon,
+    content: renderFilterOptionContent(option),
+});

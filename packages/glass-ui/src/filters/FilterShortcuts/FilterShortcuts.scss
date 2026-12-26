@@ -163,7 +163,7 @@
         gap: 0;
         overflow: hidden;
         border-radius: 14px;
-        background: var(--dg-filter-sheet-group-bg, var(--dg-toolbar-control-bg));
+        background: var(--dg-sheet-group-bg, var(--dg-toolbar-control-bg));
 
         > :not(:last-child) {
             @include divider.edge(bottom);

@@ -63,7 +63,9 @@ export function FloatingMenu({label, icon, items}: FloatingMenuProps) {
                         aria-haspopup="menu"
                     >
                         <Icon data={icon} size={20} />
-                        {reading ? null : <span>{label}</span>}
+                        <span className="dg-floating-menu__name">
+                            <span>{label}</span>
+                        </span>
                     </Button>
                 )}
             />

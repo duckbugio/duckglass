@@ -1,17 +1,12 @@
 import {type ReactNode, type RefObject, useId, useRef, useState} from 'react';
 import {t} from '../intl';
 import {FilterSheet, useFilterSheet} from '../filters/FilterSheet/FilterSheet';
-import {
-    FilterOptionIcon,
-    FilterOptionMark,
-    FilterOptionSeparator,
-    groupFilterOptions,
-} from '../filters/FilterSheet/filterOptions';
+import {FilterOptionSeparator, groupFilterOptions} from '../filters/FilterSheet/filterOptions';
 import {FilterOptionRow} from '../filters/FilterOptionRow/FilterOptionRow';
 import '../filters/FilterMenu/FilterMenu.scss';
 import {Popup} from './popup';
 import {Loader} from './primitives';
-import {type SelectOption, getOptionText, renderFilterOptionContent} from './selectOptions';
+import {type SelectOption, getOptionText, selectOptionRow} from './selectOptions';
 import type {SelectProps} from './selectTypes';
 
 function SelectSheetOptions<T extends string>({
@@ -30,23 +25,16 @@ function SelectSheetOptions<T extends string>({
     const id = useId();
     if (!options.length && !clearAction) return <p>{t('filters.noOptions')}</p>;
     const {resets, choices} = groupFilterOptions(options);
-    const renderOption = (option: SelectOption<T>) => {
-        const checked = value.includes(option.value);
-        return (
-            <label key={option.value} className="dg-select__sheet-option">
-                <input
-                    type={multiple ? 'checkbox' : 'radio'}
-                    name={id}
-                    checked={checked}
-                    disabled={option.disabled}
-                    onChange={() => onSelect(option.value)}
-                />
-                <FilterOptionIcon option={option} />
-                <span>{renderFilterOptionContent(option)}</span>
-                <FilterOptionMark />
-            </label>
-        );
-    };
+    const renderOption = (option: SelectOption<T>) => (
+        <FilterOptionRow
+            key={option.value}
+            option={selectOptionRow(option)}
+            checked={value.includes(option.value)}
+            selectionMode={multiple ? 'multiple' : 'single'}
+            name={id}
+            onChange={() => onSelect(option.value)}
+        />
+    );
     return (
         <>
             <div className="dg-select__sheet-options">
@@ -79,10 +67,9 @@ function SelectPopupOptions<T extends string>({
         <FilterOptionRow
             key={option.value}
             option={{
-                ...option,
+                ...selectOptionRow(option),
                 reset,
                 separatorBefore: separated,
-                content: renderFilterOptionContent(option),
             }}
             checked={value.includes(option.value)}
             selectionMode={multiple ? 'multiple' : 'single'}

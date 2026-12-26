@@ -337,7 +337,8 @@
     // The card of `.dg-settings-group`, beside which it stands.
     .dg-switch-group__rows {
         border-radius: var(--dg-radius-sm);
-        background: var(--dg-base-float, var(--dg-base-background));
+        // A sheet names the group's colour that stands out on its own surface.
+        background: var(--dg-sheet-group-bg, var(--dg-base-float, var(--dg-base-background)));
         box-shadow: 0 0 0 0.5px var(--dg-line-generic);
 
         // An action row among the switches reads at their size, as on a sheet.
@@ -396,7 +397,8 @@
     [data-settings-form] .dg-settings-group__card,
     .dg-dialog__body > .dg-settings-group .dg-settings-group__card {
         border-radius: var(--dg-radius-sm);
-        background: var(--dg-base-float, var(--dg-base-background));
+        // A sheet names the group's colour that stands out on its own surface.
+        background: var(--dg-sheet-group-bg, var(--dg-base-float, var(--dg-base-background)));
         box-shadow: 0 0 0 0.5px var(--dg-line-generic);
     }
 }

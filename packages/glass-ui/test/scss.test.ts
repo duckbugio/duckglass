@@ -40,22 +40,21 @@ it('declares the default accent on the root alone, so nested .dg-root elements i
     ]);
 });
 
-it('derives both stops of the primary action gradients from the accent', () => {
+it('paints the primary action one flat colour of the accent, with no gradient and no glow', () => {
     for (const mode of ['light', 'dark']) {
         const {css} = compileString(
             `@use 'src/styles/actionMaterial' as material; .x { @include material.${mode}; }`,
             {loadPaths: [root]},
         );
-        const gradients = [...css.matchAll(/--dg-(?:action|action-hover|counter)-bg:([^;]+);/g)];
-        expect(gradients.length).toBeGreaterThan(0);
-        for (const [, value] of gradients) {
-            // White sheens and black or white shading aside, every colour comes from the accent.
-            const brand = value
-                .replace(/rgb\(255 255 255 \/ [\d.]+\)/g, '')
-                .replace(/#(?:000|fff)\b/g, '');
-            expect(brand).not.toMatch(/rgb\(|#[0-9a-f]{3,8}\b/i);
-            expect(value).toMatch(/oklch\(from var\(--dg-accent-tone\)/);
-        }
+        const fills = [...css.matchAll(/--dg-(?:action|action-hover|counter)-bg:([^;]+);/g)];
+        expect(fills).toHaveLength(3);
+        for (const [, value] of fills)
+            expect(value).toMatch(/var\(--dg-(?:accent-strong|fill-accent)\)/);
+        expect(css).not.toContain('gradient');
+        expect([...css.matchAll(/-shadow:([^;]+);/g)].map(([, value]) => value.trim())).toEqual([
+            '0 0 transparent',
+            '0 0 transparent',
+        ]);
     }
 });
 

@@ -18,13 +18,9 @@ import {
     useFilterControlSheet,
     useFilterSheet,
 } from '../FilterSheet';
-import {
-    FilterOptionIcon,
-    FilterOptionMark,
-    FilterOptionSeparator,
-    groupFilterOptions,
-} from '../FilterSheet/filterOptions';
-import {type SelectOption, renderFilterOptionContent} from '../../core/select';
+import {FilterOptionSeparator, groupFilterOptions} from '../FilterSheet/filterOptions';
+import {FilterOptionRow} from '../FilterOptionRow/FilterOptionRow';
+import {type SelectOption, selectOptionRow} from '../../core/selectOptions';
 import {useNativePickerSource} from '../../native/useNativePickerSource';
 import {NativePickerSource} from '../../native/NativePickerSource';
 import {useMobileToolbarScope} from '../../layout/toolbarContext';
@@ -76,38 +72,6 @@ const FilterReset = ({
     );
 };
 
-const SelectOptionRow = ({
-    option,
-    name,
-    multiple,
-    checked,
-    onChoose,
-    onClose,
-}: {
-    option: SelectOption;
-    name: string;
-    multiple: boolean;
-    checked: boolean;
-    onChoose: () => void;
-    onClose: () => void;
-}) => (
-    <label className="dg-filter-select__option" data-checked={checked}>
-        <input
-            type={multiple ? 'checkbox' : 'radio'}
-            name={name}
-            checked={checked}
-            disabled={option.disabled}
-            onChange={onChoose}
-            onClick={!multiple && checked ? onClose : undefined}
-        />
-        {option.participant ? null : <FilterOptionIcon option={option} />}
-        <span className="dg-filter-select__option-content">
-            {renderFilterOptionContent(option)}
-        </span>
-        <FilterOptionMark />
-    </label>
-);
-
 const FilterOptions = ({
     props,
     id,
@@ -138,14 +102,13 @@ const FilterOptions = ({
     };
     const {resets, choices} = groupFilterOptions(visibleOptions, !multiple);
     const renderOption = (option: SelectOption) => (
-        <SelectOptionRow
+        <FilterOptionRow
             key={option.value}
-            option={option}
+            option={selectOptionRow(option)}
             name={id}
-            multiple={Boolean(multiple)}
+            selectionMode={multiple ? 'multiple' : 'single'}
             checked={value.includes(option.value)}
-            onChoose={() => choose(option.value)}
-            onClose={close}
+            onChange={() => choose(option.value)}
         />
     );
     return (

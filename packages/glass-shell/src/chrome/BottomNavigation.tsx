@@ -1,10 +1,11 @@
 import {NativeGlassNavigation} from '@duckbugio/glass-ui/native';
 import {useNativeChromeScope} from '@duckbugio/glass-ui/page';
-import {useMemo} from 'react';
-import {useLocation} from 'react-router';
+import {useCallback, useMemo} from 'react';
+import {useLocation, useNavigate} from 'react-router';
 import type {NavItem as NavItemData} from '../manifest/nav';
 import {t} from '../intl';
 import {NavItem} from './NavItem';
+import {pageTransition} from './pageTransition';
 import {scrollMobilePageToTop} from './scrollToTop';
 import {useNativeTabAnimations} from './useNativeTabAnimations';
 
@@ -23,6 +24,12 @@ export const BottomNavigation = ({
     const animations = useNativeTabAnimations(items);
     const nativeScope = useNativeChromeScope();
     const {pathname} = useLocation();
+    const navigate = useNavigate();
+    const openTab = useCallback(
+        // Committed at once: the picture of the new page is taken right after it.
+        (href: string) => pageTransition(() => navigate(href, {flushSync: true})),
+        [navigate],
+    );
     const activeHref = items.find(({id}) => id === selectedId)?.href;
     const atTabRoot = activeHref?.split('?')[0] === pathname.replace(/\/$/, '');
     const nativeItems = useMemo(
@@ -45,6 +52,7 @@ export const BottomNavigation = ({
             items={nativeItems}
             selectedId={selectedId ?? undefined}
             onReselect={atTabRoot ? scrollMobilePageToTop : undefined}
+            onNavigate={openTab}
             trailingInset={trailingInset}
             hidden={searchExpanded}
             label={t('menu')}

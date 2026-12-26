@@ -195,6 +195,23 @@ it('slides a pushed screen in over the one it covers, as the reverse of a pop', 
     underlay.remove();
 });
 
+it('keeps the page in place when the pushed screen scrolls itself into view', () => {
+    const {shell, view} = mount(vi.fn());
+    shell.className = 'dg-app-shell--mobile';
+    const shift = () => {
+        document.body.scrollLeft = 120;
+        fireEvent.scroll(document.body);
+        return document.body.scrollLeft;
+    };
+    act(() => view.result.current.enter());
+    expect(shift()).toBe(0);
+    act(() => vi.advanceTimersByTime(1500));
+    expect(shift()).toBe(120);
+    document.body.scrollLeft = 0;
+    view.unmount();
+    shell.remove();
+});
+
 it('holds content that arrives during a push until the screen rests', async () => {
     const underlay = document.createElement('div');
     underlay.setAttribute('data-back-underlay', '');

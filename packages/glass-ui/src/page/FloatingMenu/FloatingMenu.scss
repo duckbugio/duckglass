@@ -9,13 +9,49 @@
     );
 
     &__button {
+        gap: 0;
         border-radius: var(--dg-radius-pill);
         box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+        transition: padding-inline 320ms var(--dg-ease-drawer);
+    }
+
+    // A grid column folds the name to nothing, which a width cannot do from its own size.
+    &__name {
+        display: grid;
+        grid-template-columns: 1fr;
+        margin-inline-start: var(--dg-space-2);
+        transition:
+            grid-template-columns 320ms var(--dg-ease-drawer),
+            margin-inline-start 320ms var(--dg-ease-drawer),
+            opacity 160ms ease;
+
+        > span {
+            overflow: hidden;
+            min-width: 0;
+        }
     }
 
     &[data-reading] &__button {
-        width: 44px;
-        padding-inline: 0;
+        padding-inline: 12px;
+    }
+
+    &[data-reading] &__name {
+        grid-template-columns: 0fr;
+        margin-inline-start: 0;
+        opacity: 0;
+    }
+
+    // UIKit resizes its own button on a spring and needs the final size at once.
+    [data-native-glass-active] &__button,
+    [data-native-glass-active] &__name {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-floating-menu__button,
+    .dg-floating-menu__name {
+        transition: none;
     }
 }
 

@@ -14,6 +14,8 @@ type NativeGlassNavigationProps = {
     items: NativeGlassNavItem[];
     selectedId?: string;
     onReselect?: (id: string) => void;
+    /** How the app opens a tab's page; the navigation context by default. */
+    onNavigate?: (href: string) => void;
     compact?: boolean;
     /** CSS pixels the native tab bar leaves free at its trailing edge. */
     trailingInset?: number;
@@ -23,26 +25,10 @@ type NativeGlassNavigationProps = {
     children: ReactNode;
 };
 
-/** Application routing stays outside the independent native plugin. */
-export const NativeGlassNavigation = ({
-    id,
-    items,
-    selectedId,
-    onReselect,
-    compact = false,
-    trailingInset = 0,
-    hidden = false,
-    className,
-    label,
-    children,
-}: NativeGlassNavigationProps) => {
-    const anchor = useRef<HTMLElement>(null);
-    const navigate = useNativeGlassNavigate();
+/** What the native bar reports about its place on the screen. */
+function useTabBarLayout() {
     const [bottomInset, setBottomInset] = useState(0);
     const [platter, setPlatter] = useState<TabPlatter | undefined>(undefined);
-    const liquidGlass = useLiquidGlass();
-    // The glass imitation needs the material itself, not only the preference.
-    const glassMaterial = useLiquidGlassMaterial();
     const onLayout = useCallback(
         ({bottomInset: inset, platter: measured}: {bottomInset: number; platter?: TabPlatter}) => {
             setBottomInset(inset);
@@ -60,6 +46,29 @@ export const NativeGlassNavigation = ({
         },
         [],
     );
+    return {bottomInset, platter, onLayout};
+}
+
+/** Application routing stays outside the independent native plugin. */
+export const NativeGlassNavigation = ({
+    id,
+    items,
+    selectedId,
+    onReselect,
+    onNavigate,
+    compact = false,
+    trailingInset = 0,
+    hidden = false,
+    className,
+    label,
+    children,
+}: NativeGlassNavigationProps) => {
+    const anchor = useRef<HTMLElement>(null);
+    const navigate = useNativeGlassNavigate();
+    const {bottomInset, platter, onLayout} = useTabBarLayout();
+    const liquidGlass = useLiquidGlass();
+    // The glass imitation needs the material itself, not only the preference.
+    const glassMaterial = useLiquidGlassMaterial();
     const options = useMemo(
         () => ({
             id,
@@ -74,18 +83,28 @@ export const NativeGlassNavigation = ({
             onAction: (action: NavigationAction) => {
                 const item = items.find((entry) => entry.id === action.itemId);
                 if (!item) return;
-                if (
-                    item.id === selectedId &&
-                    onReselect &&
-                    !Object.values(action.modifiers ?? {}).some(Boolean)
-                ) {
+                const plain = !Object.values(action.modifiers ?? {}).some(Boolean);
+                if (item.id === selectedId && onReselect && plain) {
                     onReselect(item.id);
+                } else if (onNavigate && plain) {
+                    onNavigate(item.href);
                 } else {
                     navigate(item.href, action);
                 }
             },
         }),
-        [id, items, selectedId, compact, trailingInset, hidden, navigate, onLayout, onReselect],
+        [
+            id,
+            items,
+            selectedId,
+            compact,
+            trailingInset,
+            hidden,
+            navigate,
+            onLayout,
+            onReselect,
+            onNavigate,
+        ],
     );
     const active = useNativeGlassSurface(anchor, options);
     const layoutInset = liquidGlass ? bottomInset : 0;

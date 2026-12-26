@@ -14,17 +14,17 @@ npm install @duckbugio/glass-intl
 import {createIntl, countText, t} from '@duckbugio/glass-intl';
 
 const intl = createIntl({
-    languages: ['en', 'ru'],          // the first is the default and the fallback
-    fallback: 'en',
-    load: (lang) => import(`./locales/${lang}.ts`),   // a dictionary or a module with a default one
-    locales: {en: 'en-US', ru: 'ru-RU'},              // for dates and numbers; default: the language
+  languages: ['en', 'ru'], // the first is the default and the fallback
+  fallback: 'en',
+  load: (lang) => import(`./locales/${lang}.ts`), // a dictionary or a module with a default one
+  locales: {en: 'en-US', ru: 'ru-RU'}, // for dates and numbers; default: the language
 });
-await intl.prepare('ru');             // loads once; concurrent calls share the request
-intl.setLanguage('ru');               // only a loaded language; throws otherwise
+await intl.prepare('ru'); // loads once; concurrent calls share the request
+intl.setLanguage('ru'); // only a loaded language; throws otherwise
 
-t('invoices.title');                  // flat keys; a missing key falls back, then returns the key
-t('greeting', {name: 'Ann'});         // 'Hello {{name}}'
-countText('invoices.count', 3);       // reads invoices.count.one / .few / .many / .other
+t('invoices.title'); // flat keys; a missing key falls back, then returns the key
+t('greeting', {name: 'Ann'}); // 'Hello {{name}}'
+countText('invoices.count', 3); // reads invoices.count.one / .few / .many / .other
 ```
 
 - The registry and the display zone live on `globalThis` (`Symbol.for('duckglass.intl')`), so two
@@ -48,18 +48,18 @@ countText('invoices.count', 3);       // reads invoices.count.one / .few / .many
 
 All functions show the **display zone** (`setTimeZone` in `/timezone`; default: the device's).
 
-| Function | Result |
-| --- | --- |
-| `humanDateTime(value, {compact, relativeMinutes})` | "just now", "5 min ago", "today at 15:17", "yesterday at 09:02", "26 November 2026 at 15:17"; compact: "26 Nov, 17:27" |
-| `clockTime(value)` | "18:05" |
-| `formatDate(value, locale?, options?)`, `formatDateTime(...)` | "26 November 2026", with time |
-| `formatRange(from, to, locale?, options?)` | "Mar 3 – 5, 2026" |
-| `relativeTime(value, {now, locale})` | "in 3 days", "yesterday": hours under a day, calendar days in the display zone from a day on |
-| `startOfDay(ms, zone?)`, `addDays(ms, days, zone?)` | milliseconds; a calendar day is 23 or 25 h across DST |
-| `dateTime(input?, zone?)` | an immutable `ZonedDateTime`: `format('YYYY-MM-DD HH:mm')`, `startOf`, `endOf`, `add`, `subtract`, `valueOf`, `toISOString` |
-| `parseDateInput(input, zone?)` | milliseconds; `2026-03-08` and `2026-03-08T09:30` are wall times in the zone |
-| `dateFormatter(locale?, options?)` | a cached `Intl.DateTimeFormat` in the display zone |
-| `dayStart` | `{subscribe, getSnapshot}`: midnight of today, one timer per app |
+| Function                                                      | Result                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `humanDateTime(value, {compact, relativeMinutes})`            | "just now", "5 min ago", "today at 15:17", "yesterday at 09:02", "26 November 2026 at 15:17"; compact: "26 Nov, 17:27"      |
+| `clockTime(value)`                                            | "18:05"                                                                                                                     |
+| `formatDate(value, locale?, options?)`, `formatDateTime(...)` | "26 November 2026", with time                                                                                               |
+| `formatRange(from, to, locale?, options?)`                    | "Mar 3 – 5, 2026"                                                                                                           |
+| `relativeTime(value, {now, locale})`                          | "in 3 days", "yesterday": hours under a day, calendar days in the display zone from a day on                                |
+| `startOfDay(ms, zone?)`, `addDays(ms, days, zone?)`           | milliseconds; a calendar day is 23 or 25 h across DST                                                                       |
+| `dateTime(input?, zone?)`                                     | an immutable `ZonedDateTime`: `format('YYYY-MM-DD HH:mm')`, `startOf`, `endOf`, `add`, `subtract`, `valueOf`, `toISOString` |
+| `parseDateInput(input, zone?)`                                | milliseconds; `2026-03-08` and `2026-03-08T09:30` are wall times in the zone                                                |
+| `dateFormatter(locale?, options?)`                            | a cached `Intl.DateTimeFormat` in the display zone                                                                          |
+| `dayStart`                                                    | `{subscribe, getSnapshot}`: midnight of today, one timer per app                                                            |
 
 Values are milliseconds, `Date` or strings. No `Temporal` and no polyfill: everything is
 `Intl.DateTimeFormat` with an explicit `timeZone`.

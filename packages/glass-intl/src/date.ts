@@ -93,28 +93,26 @@ export type HumanDateTimeOptions = {
     /** "just now" and "5 min ago" within the last hour; default true. */
     relativeMinutes?: boolean;
     /**
-     * For the corner of a row, where the moment shares a line with the title: an older date is a
-     * short day and month with the clock time ("26 Nov, 17:27"), with the year only when it is not
-     * the current one.
+     * For the corner of a row, where the moment shares a line with the title: the clock time
+     * today, "yesterday", then the day and month ("22 Dec").
      */
     compact?: boolean;
 };
 
-const compactDateTime = (date: Date, now: Date): string => {
+/** An older day; the year is said only when it is not the current one. */
+const olderDay = (date: Date, now: Date, options: Intl.DateTimeFormatOptions): string => {
     const year = (value: Date) => dateTime(value).format('YYYY');
     return dateFormatter(getLocale(), {
         day: 'numeric',
-        month: 'short',
         year: year(date) === year(now) ? undefined : 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
+        ...options,
     }).format(date);
 };
 
 /**
  * The canonical moment label for lists and rows ("today at 15:17", "yesterday at 09:02",
- * "26 November 2026, 15:17"; with `compact`, "26 Nov, 15:17"), in the display zone.
+ * "26 November, 15:17", with the year when it is not the current one; with `compact`,
+ * "15:17", "yesterday", "26 Nov"), in the display zone.
  */
 export function humanDateTime(
     value: DateInput,
@@ -126,6 +124,12 @@ export function humanDateTime(
     const yesterday = dateTime(now).subtract(1, 'day').format('YYYY-MM-DD');
     const day = dateTime(date).format('YYYY-MM-DD');
     const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE);
+    if (compact) {
+        if (day === today) return clockTime(date);
+        if (day === yesterday)
+            return new Intl.RelativeTimeFormat(getLocale(), {numeric: 'auto'}).format(-1, 'day');
+        return olderDay(date, now, {month: 'short'});
+    }
     if (day === today) {
         if (relativeMinutes && minutes < 1) return t('glass.datetime.justNow');
         if (relativeMinutes && minutes < HOUR_MINUTES)
@@ -133,8 +137,12 @@ export function humanDateTime(
         return t('glass.datetime.todayAt', {time: clockTime(date)});
     }
     if (day === yesterday) return t('glass.datetime.yesterdayAt', {time: clockTime(date)});
-    if (compact) return compactDateTime(date, now);
-    return formatDateTime(date);
+    return olderDay(date, now, {
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    });
 }
 
 const DAY = 24 * 60 * MINUTE;

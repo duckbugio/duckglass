@@ -38,8 +38,7 @@ describe('humanDateTime', () => {
 
     it('shortens an older day for the corner of a row and drops the current year', () => {
         const compact = humanDateTime('2026-11-26T17:27:00Z', {compact: true});
-        expect(compact).toContain('26');
-        expect(compact).toContain('17:27');
+        expect(compact).toBe('Nov 26');
         expect(compact).not.toContain('2026');
         expect(compact).not.toMatch(/AM|PM/);
         expect(compact.length).toBeLessThan(humanDateTime('2026-11-26T17:27:00Z').length);
@@ -61,12 +60,14 @@ describe('humanDateTime', () => {
 
     it('leaves today and yesterday as they are in the compact form', () => {
         const options = {relativeMinutes: false};
-        expect(humanDateTime('2026-11-29T10:00:00Z', {...options, compact: true})).toBe(
-            humanDateTime('2026-11-29T10:00:00Z', options),
-        );
-        expect(humanDateTime('2026-11-28T10:00:00Z', {compact: true})).toBe(
-            humanDateTime('2026-11-28T10:00:00Z'),
-        );
+        expect(humanDateTime('2026-11-29T10:00:00Z', {...options, compact: true})).toBe('10:00');
+        expect(humanDateTime('2026-11-28T10:00:00Z', {compact: true})).toBe('yesterday');
+        expect(humanDateTime('2025-11-28T10:00:00Z', {compact: true})).toContain('2025');
+    });
+
+    it('says the year only when it is not the current one', () => {
+        expect(humanDateTime('2026-11-20T09:00:00Z')).toBe('November 20 at 09:00');
+        expect(humanDateTime('2025-11-20T09:00:00Z')).toContain('2025');
     });
 
     it('says just now, minutes ago, today and yesterday in the app language', () => {
@@ -83,7 +84,9 @@ describe('humanDateTime', () => {
     it('decides today and yesterday on the wall clock of the display zone', () => {
         // 15:00 UTC is already 20:45 in Kathmandu; 18:20 UTC is the next day there.
         setTimeZone('Asia/Kathmandu');
-        expect(humanDateTime('2026-11-29T18:20:00Z', {relativeMinutes: false})).toContain('2026');
+        expect(humanDateTime('2026-11-29T18:20:00Z', {relativeMinutes: false})).toBe(
+            'November 30 at 00:05',
+        );
         expect(humanDateTime('2026-11-28T18:20:00Z')).toBe('today at 00:05');
         setTimeZone('America/New_York');
         expect(humanDateTime('2026-11-29T04:00:00Z')).toBe('yesterday at 23:00');

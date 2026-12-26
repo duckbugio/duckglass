@@ -68,3 +68,25 @@ describe('native filter choices', () => {
         expect(configuration().disabled).toBe(true);
     });
 });
+
+it('draws a view with its coloured icon in the one row of every choice list', () => {
+    render(
+        <FilterSelect
+            icon={icons.circleCheck}
+            placeholder="View"
+            value={['open']}
+            options={[
+                {value: 'open', content: 'Open', icon: icons.circleCheck, color: 'red'},
+                {value: 'closed', content: 'Closed', icon: icons.circleCheck, color: 'blue'},
+            ]}
+        />,
+    );
+    fireEvent.click(screen.getByRole('button', {name: /View/}));
+    const rows = screen.getByRole('dialog').querySelectorAll('label.dg-filter-menu-option');
+    expect(rows).toHaveLength(2);
+    expect(rows[1].querySelector('.dg-filter-option-icon > *')).toHaveAttribute(
+        'style',
+        expect.stringContaining('blue'),
+    );
+    expect(rows[1].querySelector('.dg-filter-menu-option__content')).toHaveTextContent('Closed');
+});

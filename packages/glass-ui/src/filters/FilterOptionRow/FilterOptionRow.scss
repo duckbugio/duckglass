@@ -41,6 +41,7 @@
 .dg-filter-menu-option__content {
     flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .dg-filter-menu-option__color {

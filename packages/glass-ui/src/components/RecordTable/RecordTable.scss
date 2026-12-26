@@ -1,4 +1,5 @@
 @use '../../styles/divider';
+@use '../../styles/mixins';
 
 .dg-record {
     // One shrinkable track: an auto track grows to a nowrap title and pushes the amount out.
@@ -344,6 +345,20 @@
 
 .dg-record-table--compact.dg-card .dg-table {
     min-width: 0;
+}
+
+.dg-record-table--compact.dg-card .dg-table {
+    .dg-record__heading > :first-child {
+        @include mixins.row-title;
+    }
+
+    .dg-record__heading > :nth-child(2) {
+        @include mixins.row-corner;
+    }
+
+    .dg-record__meta {
+        @include mixins.row-facts;
+    }
 }
 
 @media (max-width: 768px) {

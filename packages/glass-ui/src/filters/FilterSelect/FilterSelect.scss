@@ -28,13 +28,6 @@
     text-align: left;
     cursor: var(--dg-cursor-action, pointer);
 
-    > .dg-filter-select__option-content {
-        flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
     > b {
         display: grid;
         flex: none;
@@ -117,28 +110,6 @@
     overflow: auto;
 }
 
-.dg-filter-select__option {
-    display: flex;
-    align-items: center;
-    gap: var(--dg-space-2);
-    min-height: 36px;
-    padding: 0 var(--dg-space-3);
-    border-radius: var(--dg-radius-xs);
-    font-size: 14px;
-    cursor: var(--dg-cursor-action, pointer);
-
-    &:focus-visible,
-    &:has(input:focus-visible) {
-        background: var(--dg-interaction-hover);
-    }
-
-    @media (hover: hover) {
-        &:hover {
-            background: var(--dg-interaction-hover);
-        }
-    }
-}
-
 .dg-filter-select__toolbar {
     display: flex;
     align-items: center;
@@ -174,26 +145,6 @@
     &:focus-visible {
         outline: 2px solid var(--dg-interaction-focus);
         outline-offset: 2px;
-    }
-}
-
-.dg-filter-select__option {
-    position: relative;
-
-    input {
-        position: absolute;
-        opacity: 0;
-    }
-
-    > span {
-        flex: 1;
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    &:has(input:disabled) {
-        cursor: var(--dg-cursor-disabled, not-allowed);
-        opacity: 0.58;
     }
 }
 

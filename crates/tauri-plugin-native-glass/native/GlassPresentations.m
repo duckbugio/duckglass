@@ -515,7 +515,8 @@ static NSDictionary *NGPresentationCall(WKWebView *root, NSString *operation, NS
                 // Regular glass lets a footer action or the dock beneath glow through as coloured
                 // blobs. The sheet's own background tint covers what is under it; the edge stays glass.
                 UIGlassEffect *glass = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
-                glass.tintColor = [UIColor.systemBackgroundColor colorWithAlphaComponent:0.86];
+                // The grouped background of the tall sheet: groups are light cards on it at any height.
+                glass.tintColor = [UIColor.systemGroupedBackgroundColor colorWithAlphaComponent:0.86];
                 material.effect = glass;
             }
             // Guarded forms request React's close decision before UIKit removes the sheet.

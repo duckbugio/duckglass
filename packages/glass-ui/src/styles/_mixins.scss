@@ -5,3 +5,42 @@
 @forward 'scrollEdge' as scroll-edge-*;
 @forward 'divider' as divider-*;
 @forward 'scale' as scale-*;
+
+// Every phone list has one title, one corner and one line of facts; a row an app draws itself
+// takes them from here.
+
+@mixin row-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--dg-type-callout);
+    font-weight: 500;
+    line-height: 21px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@mixin row-corner {
+    flex: none;
+    color: var(--dg-text-secondary);
+    font-size: var(--dg-type-footnote);
+    line-height: 21px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@mixin row-facts {
+    color: var(--dg-text-secondary);
+    font-size: var(--dg-type-footnote);
+    font-weight: 400;
+    line-height: 18px;
+}
+
+@mixin row-meta {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    @include row-facts;
+}
