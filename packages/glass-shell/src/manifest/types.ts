@@ -108,7 +108,7 @@ export type AccountSlot = {
      * For an account whose picture and name are a workspace's (an organisation): the phone's menu
      * then shows the two apart. The workspace is a capsule at the leading edge that opens `menu`
      * in a sheet called `title`; the person is a round picture at the trailing one, with the
-     * account card and the `useMenu` items. Needs `menu`.
+     * account card and the `useMenu` items. The desktop popup's card shows the person too. Needs `menu`.
      */
     workspace?: {
         title: () => string;
