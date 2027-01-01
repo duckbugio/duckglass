@@ -76,9 +76,9 @@ peers of the `/markdown` entry. Removed during extraction: Gravity packages, `ef
 
   ```toml
   [dependencies]
-  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.42" }
+  tauri-plugin-native-glass = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.45" }
   [patch.crates-io]
-  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.42" }
+  wry = { git = "https://github.com/duckbugio/duckglass", tag = "v0.1.45" }
   ```
 
 - Packages ship ESM, `.d.ts` and compiled CSS (Sass sources for the mixins only); the
@@ -350,6 +350,7 @@ header and toolbar contexts, native-glass scope) and the startup boundary. An ap
 type GlassManifest = {
     app: {name: string; mark?: ReactNode};   // sidebar header, window title
     groups: NavGroup[];                      // order = sidebar order; one group = one dock on a phone
+    dock?: SectionId[];                      // the same phone tabs on every screen, then "More" (a page, `/more`)
     sections: SectionDef[];
     home: SectionId;                         // section id opened at '/'
     account?: AccountSlot;                   // avatar entry closing the first group
@@ -625,7 +626,7 @@ plan above:
   mounted, so a standalone sign-in page keeps the kit's own background) with a transparent
   body. The lavender atmosphere gradients are gone. `canvasColors(theme)` returns the same
   two colours as hex for step 4's `index.html` and Tauri `backgroundColor`
-  (`SHELL_CANVAS_CLASS` is the class); the default accent gives `#edf0f7` / `#121621`.
+  (`SHELL_CANVAS_CLASS` is the class); the default accent gives `#eeeff7` / `#121621`.
 - **Names.** Unprefixed custom properties renamed (`--dg-mobile-header-min-height`,
   `--dg-header-toolbar-count`, `--dg-header-action-count`, `--dg-header-trailing-count`,
   `--dg-header-side-width`); the never-set `--removed-body-scroll-bar-size` term

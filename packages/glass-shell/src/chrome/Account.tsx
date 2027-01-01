@@ -198,6 +198,8 @@ function AccountIdentity({
     const nav = useNavStateOf();
     const avatar = nav.avatar ?? {name: ''};
     const identity: Identity = {title: avatar.name, subtitle: nav.subtitle, avatar};
+    // The card opens the person's account, so it shows them even where a workspace stands at the foot.
+    const owner = nav.person ?? avatar;
     const items = account.useMenu?.() ?? [];
     const menu = useAccountMenu();
     const label = identity.subtitle ? `${identity.title}, ${identity.subtitle}` : identity.title;
@@ -229,7 +231,7 @@ function AccountIdentity({
             </Pressable>
             {collapsed ? <IdentityTooltip title={identity.title} /> : null}
             <AccountMenu
-                identity={identity}
+                identity={{title: owner.name, subtitle: nav.subtitle, avatar: owner}}
                 path={account.path}
                 items={items}
                 content={account.menu}

@@ -2,6 +2,17 @@ import {type Sheet, prepareMenuGesture} from '@duckbugio/glass-native';
 import {type IconSource, glassIconOf} from '../lib/icons';
 import {nativeSvgSource, rasterizeNativeControlPoster} from '../native/nativeControlArtwork';
 
+/** The button of a menu as UIKit draws it. */
+export type NativeTrigger = {
+    label: string;
+    icon?: IconSource;
+    /** The icon keeps the color the page gives it instead of the system's ink. */
+    iconColor?: boolean;
+    text?: string;
+    disabled?: boolean;
+    disclosure?: boolean;
+};
+
 type MenuArtworkItem = {nativeIconSelector?: string; icon?: IconSource | null};
 
 /** A kit icon as a standalone 24 px SVG: the drawing the web menu and the pickers show. */

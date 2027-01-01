@@ -1,12 +1,18 @@
 import type {FC, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 
 import {useSettingsMenuPresentation} from '../../lib/settingsMenuPresentation';
-import {SettingsRow} from '../SettingsHub';
+import {Icon} from '../../core';
+import type {IconSource} from '../../lib/icons';
+import {SettingsRow, type SettingsRowProps} from '../SettingsHub';
 import {SideMenuButton} from '../../components/SideMenuButton';
 
 export type SettingsNavRowProps = {
     active: boolean;
     onClick?: (event: ReactMouseEvent) => void;
+    /** The section's icon: at the row's size on a phone, small in the desktop's side menu. */
+    icon?: IconSource;
+    /** The tile behind the icon on a phone (`SettingsRow iconTone`). */
+    iconTone?: SettingsRowProps['iconTone'];
     left: ReactNode;
     right?: ReactNode;
     disabled?: boolean;
@@ -20,6 +26,8 @@ export type SettingsNavRowProps = {
 export const SettingsNavRow: FC<SettingsNavRowProps> = ({
     active,
     onClick,
+    icon,
+    iconTone,
     left,
     right,
     disabled,
@@ -35,6 +43,8 @@ export const SettingsNavRow: FC<SettingsNavRowProps> = ({
             <SettingsRow
                 active={active}
                 onClick={onClick}
+                icon={icon}
+                iconTone={iconTone}
                 left={left}
                 right={right}
                 disabled={disabled}
@@ -50,7 +60,16 @@ export const SettingsNavRow: FC<SettingsNavRowProps> = ({
         <SideMenuButton
             active={active}
             onClick={onClick}
-            left={left}
+            left={
+                icon ? (
+                    <>
+                        <Icon data={icon} size={16} />
+                        {left}
+                    </>
+                ) : (
+                    left
+                )
+            }
             right={right}
             disabled={disabled}
             destructive={destructive}

@@ -105,6 +105,18 @@ it('names a Dialog from its Header caption', () => {
     expect(screen.getByRole('dialog', {name: 'Delete item'})).toBeVisible();
 });
 
+it('opens the body with its cover', () => {
+    render(
+        <Dialog open onClose={() => undefined}>
+            <Dialog.Header caption="Account" />
+            <Dialog.Body cover={<img alt="Picture" />}>Details</Dialog.Body>
+        </Dialog>,
+    );
+    const cover = screen.getByRole('img', {name: 'Picture'}).parentElement;
+    expect(cover).toHaveClass('dg-dialog__cover');
+    expect(cover?.parentElement?.firstElementChild).toBe(cover);
+});
+
 it('leaves the native group of the header button that opened it', () => {
     const Probe = () => (useContext(NativeSemanticSurfaceContext) ? 'header' : 'own');
     render(

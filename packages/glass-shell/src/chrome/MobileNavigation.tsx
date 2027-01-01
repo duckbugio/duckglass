@@ -8,9 +8,10 @@ import {
 import {SearchFieldSkeleton} from '@duckbugio/glass-ui/page';
 import {isIPad, useSideBar} from '@duckbugio/glass-ui/platform';
 import {type CSSProperties, useLayoutEffect, useRef, useState} from 'react';
-import {useManifest, useScreen} from '../app/context';
+import {useManifest} from '../app/context';
 import {dockItems, useAccountItem, useNavItems} from '../manifest/nav';
 import {BottomNavigation} from './BottomNavigation';
+import {useTabScreen} from './tabs';
 
 /**
  * Room the docked search takes at the trailing edge, in CSS pixels. The native tab bar spans
@@ -64,19 +65,24 @@ function useDockedSearchInset(docked: boolean) {
     return {ref, value, expanded};
 }
 
-/** The dock items of the current screen: its group's sections (first group: and the account). */
+/** The dock items of the current screen, and the one that is selected. */
 export function useDockItems() {
     const manifest = useManifest();
-    const screen = useScreen();
+    const screen = useTabScreen();
     const items = useNavItems();
     const account = useAccountItem();
     const dock = dockItems(manifest, items, account, screen.activeId);
-    return {dock: dock.length < 2 ? [] : dock, screen};
+    return {
+        dock: dock.length < 2 ? [] : dock,
+        screen,
+        // A fixed dock leaves no room for the search circle.
+        withSearch: !manifest.dock && screen.section?.dockSearch !== false,
+    };
 }
 
 /** The phone's dock with the search circle beside it; a group of one has no dock. */
 export const MobileNavigation = () => {
-    const {dock, screen} = useDockItems();
+    const {dock, screen, withSearch} = useDockItems();
     const {tabSwipe = false} = useManifest();
     useTabSwipe(
         tabSwipe && dock.length > 1 && Boolean(screen.root) && !isIPad(),
@@ -95,28 +101,21 @@ export const MobileNavigation = () => {
         >
             <BottomNavigation
                 items={dock}
-                selectedId={screen.activeId}
+                selectedId={screen.tabId}
                 trailingInset={trailingInset.value}
                 searchExpanded={trailingInset.expanded}
             />
-            {screen.section?.dockSearch === false ? null : <MobileSearchDockTarget />}
+            {withSearch ? <MobileSearchDockTarget /> : null}
         </div>
     );
 };
 
 /** While a root screen with a docked search loads, its circle already holds the dock's room. */
 export function DockSearchFallback() {
-    const {dock, screen} = useDockItems();
+    const {dock, screen, withSearch} = useDockItems();
     const {isMobileLayout} = useLayoutMedia();
     const sideBar = useSideBar();
-    if (
-        !isMobileLayout ||
-        sideBar ||
-        isIPad() ||
-        !dock.length ||
-        !screen.root ||
-        screen.section?.dockSearch === false
-    )
+    if (!isMobileLayout || sideBar || isIPad() || !dock.length || !screen.root || !withSearch)
         return null;
     return (
         <MobileToolbarScopeContext value>

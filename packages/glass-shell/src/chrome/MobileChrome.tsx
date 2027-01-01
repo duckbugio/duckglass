@@ -3,13 +3,14 @@ import {
     useActiveMobileHeaderPageTitle,
 } from '@duckbugio/glass-ui/internal';
 import {useEffect} from 'react';
-import {useLocation, useNavigate} from 'react-router';
-import {useManifest, useScreen} from '../app/context';
+import {createPath, useLocation, useNavigate} from 'react-router';
+import {useManifest} from '../app/context';
 import {MobileHeader} from './MobileHeader';
 import {MobileMenu} from './MobileMenu';
 import {MobileNavigation} from './MobileNavigation';
 import {RouteBackUnderlay} from './RouteBackUnderlay';
-import {isScreenBehind} from './screenStack';
+import {isScreenBehind, rememberTab} from './screenStack';
+import {useTabScreen, useTabsScope} from './tabs';
 import {useMobileMenuMotion} from './useMobileMenuMotion';
 
 /** The header title: the entity a page names (`useHeaderTitle`), else its route's title. */
@@ -25,15 +26,22 @@ function useMobileHeaderTitle(routeTitle: string) {
  * `passive` copy draws the previous screen under a Back swipe: no drawer, no gestures.
  */
 export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
-    const screen = useScreen();
+    const screen = useTabScreen();
     const navigate = useNavigate();
     const location = useLocation();
     const menuGesture = useMobileMenuMotion();
-    const withMenu = useManifest().phoneMenu !== false;
+    const {phoneMenu, dock} = useManifest();
+    // The "More" page of a fixed dock stands in for the drawer.
+    const withMenu = phoneMenu !== false && !dock;
     useEffect(() => {
         if (!passive) menuGesture.finish(false);
         // A navigation closes the drawer.
     }, [location.key, passive]);
+    const scope = useTabsScope();
+    useEffect(() => {
+        if (passive || scope === null || !screen.tabId) return;
+        rememberTab(scope, screen.tabId, {href: createPath(location), key: location.key});
+    }, [passive, scope, screen.tabId, location]);
     const header = useMobileHeaderTitle(screen.title);
     const lead = useActiveMobileHeaderLead();
     const backHref = screen.backHref;
@@ -47,7 +55,8 @@ export const MobileChrome = ({passive = false}: {passive?: boolean}) => {
                 onBack={() => {
                     if (!backHref) return;
                     // A step back keeps the parent as it was left; a deep link opens it anew.
-                    if (isScreenBehind(backHref)) navigate(-1);
+                    if (screen.steps) navigate(-screen.steps);
+                    else if (isScreenBehind(backHref)) navigate(-1);
                     else navigate(backHref);
                 }}
                 passive={passive}

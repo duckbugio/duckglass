@@ -19,7 +19,8 @@ const ignore = () => undefined;
 export function BackChrome({title, children}: {title: string; children: ReactNode}) {
     const lead = useActiveMobileHeaderLead();
     const screen = useScreen();
-    const withMenu = useManifest().phoneMenu !== false;
+    const {phoneMenu, dock} = useManifest();
+    const withMenu = phoneMenu !== false && !dock;
     const destination = lead?.backHref ?? screen.backHref ?? undefined;
     const content = useScrollBehind(destination);
     return (

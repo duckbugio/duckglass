@@ -197,8 +197,8 @@ describe('manifest hooks', () => {
 
 describe('canvas', () => {
     it('gives the native window and a static page the colours the CSS mixes', () => {
-        expect(canvasColors()).toEqual({light: '#edf0f7', dark: '#121621'});
-        expect(canvasColors({accent: '#9555f6'})).toEqual({light: '#f1eff7', dark: '#181422'});
+        expect(canvasColors()).toEqual({light: '#eeeff7', dark: '#121621'});
+        expect(canvasColors({accent: '#9555f6'})).toEqual({light: '#f0eff7', dark: '#181422'});
         expect(canvasColors({accent: '#2f6fed', accentDark: '#6b9bff'}).dark).toBe('#151822');
     });
 });

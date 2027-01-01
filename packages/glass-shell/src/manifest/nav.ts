@@ -1,7 +1,9 @@
 import type {GlassIcon} from '@duckbugio/glass-icons';
 import {icons} from '@duckbugio/glass-icons';
+import type {SettingsRowIconTone} from '@duckbugio/glass-ui/settings';
 import {type NavState, useManifest, useNavStateOf} from '../app/context';
-import {ACCOUNT_ID} from './screen';
+import {t} from '../intl';
+import {ACCOUNT_ID, MORE_ID, MORE_PATH} from './screen';
 import type {GlassManifest, IconAnimation} from './types';
 
 /** One navigation destination as the sidebar, drawer, dock and native tab bar draw it. */
@@ -12,6 +14,7 @@ export type NavItem = {
     shortTitle?: string;
     href: string;
     icon: GlassIcon;
+    iconTone?: SettingsRowIconTone;
     iconAnimation?: IconAnimation;
     badge?: number;
     /** The first item of every group after the first. */
@@ -44,6 +47,7 @@ export function navItems(manifest: GlassManifest, nav: NavState): NavItem[] {
                 shortTitle: section.shortTitle?.(),
                 href,
                 icon: section.icon,
+                iconTone: section.iconTone,
                 iconAnimation: section.iconAnimation,
                 badge,
                 separatorBefore: first && items.length > 0 ? true : undefined,
@@ -82,9 +86,18 @@ export function useAccountItem(): NavItem | null {
     };
 }
 
+/** The sections a fixed dock leaves out, by group; the group without a name stands with the workspace. */
+export function moreGroups(manifest: GlassManifest, items: NavItem[]) {
+    return manifest.groups.flatMap(({id, title}) => {
+        const rows = items.filter((item) => item.group === id && !manifest.dock?.includes(item.id));
+        return rows.length ? [{id, title: title?.(), rows}] : [];
+    });
+}
+
 /**
- * The dock of a phone: the siblings of the active section's group; the first group ends with
- * the account. The drawer owns global navigation, so a screen outside every group has no dock.
+ * The dock of a phone: the manifest's fixed tabs and "More", else the siblings of the active
+ * section's group; the first group ends with the account. Without a fixed dock the drawer owns
+ * global navigation, so a screen outside every group has no dock.
  */
 export function dockItems(
     manifest: GlassManifest,
@@ -92,6 +105,13 @@ export function dockItems(
     account: NavItem | null,
     activeId: string | null,
 ): NavItem[] {
+    if (manifest.dock) {
+        const tabs = manifest.dock.flatMap((id) => items.filter((item) => item.id === id));
+        return [
+            ...tabs,
+            {id: MORE_ID, title: t('menu'), href: MORE_PATH, icon: icons.layoutGrid, group: ''},
+        ];
+    }
     const group =
         activeId === ACCOUNT_ID
             ? manifest.groups[0]?.id

@@ -33,6 +33,11 @@ export type DetailSheetProps = {
     onBack?: () => void;
     headerActions?: ReactNode;
     size?: DetailSheetSize;
+    /**
+     * The width of an entity that stands beside its list: a card at the right edge of a wide
+     * window, a sheet on a phone (Drawer `variant="panel"`).
+     */
+    panel?: number;
 };
 
 /** Marks the layer while its own body is scrolled, so the header's edge appears (native sheet). */
@@ -57,6 +62,7 @@ export function DetailSheet({
     backButton,
     onBack,
     headerActions,
+    panel,
 }: DetailSheetProps) {
     const [layer, setLayer] = useState<HTMLDivElement | null>(null);
     // A layer that scrolls its own content runs under the native sheet's header by itself.
@@ -64,6 +70,8 @@ export function DetailSheet({
     return (
         <Drawer
             open={open}
+            variant={panel ? 'panel' : 'layer'}
+            size={panel}
             title={title}
             subtitle={subtitle}
             backButton={backButton}

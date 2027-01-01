@@ -32,6 +32,7 @@ import {
 } from 'react-router';
 import {AppShell} from '../chrome/AppShell';
 import {useBackChrome} from '../chrome/BackChrome';
+import {moreRoute} from '../chrome/MorePage';
 import {EmptyStateProvider} from '../chrome/EmptyStateProvider';
 import {PageLeadProvider} from '../chrome/DesktopHeading';
 import {DockSearchFallback} from '../chrome/MobileNavigation';
@@ -330,7 +331,8 @@ function GlassRoot({config, children}: {config: ShellRoutes; children: ReactNode
  * Refuses data-router fields and conflicting sheet parameters.
  */
 export const createGlassRoutes = (config: GlassRootConfig): RouteObject[] => {
-    const routes = toRouteObjects(config.routes);
+    const own = toRouteObjects(config.routes);
+    const routes = config.manifest.dock ? [...own, moreRoute] : own;
     const InRouter = config.inRouter ?? PassThrough;
     validateSheets(routes);
     const shell = {...config, routes};

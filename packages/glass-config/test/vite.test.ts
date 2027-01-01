@@ -204,6 +204,6 @@ describe('pre-paint tags', () => {
     });
 
     it('mixes the canvas from the accent as the shell does', () => {
-        expect(canvasColors()).toEqual({light: '#edf0f7', dark: '#121621'});
+        expect(canvasColors()).toEqual({light: '#eeeff7', dark: '#121621'});
     });
 });

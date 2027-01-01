@@ -151,6 +151,13 @@ type TextAreaProps = Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'on
     label?: ReactNode;
     minRows?: number;
     maxRows?: number;
+    /** The field is as tall as its text and has no handle to drag. */
+    autoGrow?: boolean;
+    /**
+     * `title`: a name edited where it stands, without a field around it. `message`: the field of
+     * a chat, one line tall and rounded, which grows with its text.
+     */
+    view?: 'normal' | 'title' | 'message';
     onUpdate?: (value: string) => void;
     onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
     controlRef?: Ref<HTMLTextAreaElement>;
@@ -161,6 +168,8 @@ export const TextArea = ({
     label,
     minRows,
     maxRows,
+    autoGrow,
+    view = 'normal',
     onUpdate,
     onChange,
     controlRef,
@@ -175,7 +184,12 @@ export const TextArea = ({
             {...accessibility}
             ref={controlRef}
             rows={rows ?? minRows}
-            className={joinClassNames('dg-textarea', className)}
+            className={joinClassNames(
+                'dg-textarea',
+                view !== 'normal' && `dg-textarea--${view}`,
+                (autoGrow ?? view !== 'normal') && 'dg-textarea--auto-grow',
+                className,
+            )}
             data-size={size}
             style={{
                 minHeight: minRows ? `${minRows * 1.5}em` : undefined,

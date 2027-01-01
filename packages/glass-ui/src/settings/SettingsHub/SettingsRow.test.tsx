@@ -1,6 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {compileString} from 'sass-embedded';
+import {importers} from '../../../test/scssImporters';
 import {createPortal} from 'react-dom';
 import {describe, expect, it, vi} from 'vitest';
 import {Gear} from '../../lib/icons';
@@ -64,6 +65,7 @@ describe('SettingsGroup', () => {
         expect(screen.getByText('Workspace')).toHaveClass('dg-settings-group__header');
         const {css} = compileString(`@use 'src/settings/SettingsHub/SettingsHub';`, {
             loadPaths: [process.cwd()],
+            importers,
         });
         const header = /\.dg-settings-group__header\s*\{([^{}]*)/.exec(css)?.[1] ?? '';
         expect(header).not.toMatch(/text-transform/);
@@ -81,6 +83,7 @@ describe('SettingsRow with a long value', () => {
         expect(value).toHaveTextContent('1234567890-very-long-terminal-identifier');
         const {css} = compileString(`@use 'src/settings/SettingsHub/SettingsHub';`, {
             loadPaths: [process.cwd()],
+            importers,
         });
         const rule = (selector: string) =>
             new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^{}]*)`).exec(

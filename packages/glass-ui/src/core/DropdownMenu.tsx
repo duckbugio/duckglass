@@ -28,7 +28,11 @@ import {type Sheet, presentSheet} from '@duckbugio/glass-native';
 import {usePresentationDocument} from '../native/NativePresentation';
 import {useNativeSheetSupport} from '../lib/useNativeSheetSupport';
 import {FilterSheet, useFilterSheet} from '../filters/FilterSheet/FilterSheet';
-import {prepareNativeRowMenu, readMenuActionArtwork} from './nativeDropdownMenu';
+import {
+    type NativeTrigger,
+    prepareNativeRowMenu,
+    readMenuActionArtwork,
+} from './nativeDropdownMenu';
 
 /** An item of `DropdownMenu` (public as `MenuItem`). */
 export type DropdownMenuItem = {
@@ -90,14 +94,6 @@ const DropdownItems = ({
 );
 
 /** The native switcher of a menu; it draws the SF Symbol of `icon` (an ellipsis by default), no chevron when `disclosure` is false. */
-type NativeTrigger = {
-    label: string;
-    icon?: IconSource;
-    text?: string;
-    disabled?: boolean;
-    disclosure?: boolean;
-};
-
 const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: NativeTrigger) => {
     const ref = useRef<HTMLSpanElement>(null);
     const [fallbackDescriptor, setDescriptor] = useState({
@@ -133,6 +129,7 @@ const useNativeDropdown = (activate: () => void, asSheet: boolean, trigger?: Nat
     }, [asSheet, source.eligible, trigger]);
     const native = useNativeGlassControl(ref, {
         filterRail: Boolean(trigger) && asSheet,
+        picture: descriptor.iconColor,
         label: descriptor.label,
         symbol: iconSymbol(trigger?.icon, descriptor.text ? '' : 'ellipsis'),
         compact: !descriptor.text,

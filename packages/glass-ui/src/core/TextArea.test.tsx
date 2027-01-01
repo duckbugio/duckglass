@@ -17,3 +17,14 @@ it('associates its visible label with the textarea and retains the update/read-o
     expect(input).toHaveValue('Protected');
     expect(update).not.toHaveBeenCalled();
 });
+
+it('grows with its text on request and always where it is a title or a message', () => {
+    const {rerender} = render(<TextArea aria-label="Text" />);
+    const input = screen.getByRole('textbox');
+    expect(input).not.toHaveClass('dg-textarea--auto-grow');
+    rerender(<TextArea aria-label="Text" autoGrow />);
+    expect(input).toHaveClass('dg-textarea--auto-grow');
+    rerender(<TextArea aria-label="Text" view="title" />);
+    expect(input).toHaveClass('dg-textarea--title', 'dg-textarea--auto-grow');
+    expect(input).not.toHaveAttribute('view');
+});

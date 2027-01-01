@@ -184,6 +184,26 @@ describe('app content in the shell', () => {
         expect(menu).toHaveTextContent('Sign out');
     });
 
+    it('shows the person on the popup card while the workspace stands at the foot', async () => {
+        const manifest = defineManifest({
+            ...billing,
+            account: {
+                ...(billing.account as NonNullable<typeof billing.account>),
+                useAvatar: () => ({name: 'Acme'}),
+                menu: () => <p>Switch organisation</p>,
+                workspace: {
+                    title: () => 'Organisations',
+                    usePerson: () => ({name: 'Grace Hopper'}),
+                },
+            },
+        });
+        const {container} = renderApp('/invoices', {manifest});
+        expect(await screen.findByText('Acme', {selector: 'strong'})).toBeInTheDocument();
+        const card = container.querySelector('.dg-shell-account-card');
+        expect(card).toHaveTextContent('Grace Hopper');
+        expect(card).not.toHaveTextContent('Acme');
+    });
+
     it('shows the workspace and the person apart in the phone menu', async () => {
         const manifest = defineManifest({
             ...billing,

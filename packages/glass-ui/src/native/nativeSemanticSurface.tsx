@@ -172,7 +172,11 @@ function useNativeSemanticArtwork(
     return {
         pending: Boolean(enabled && source && raster?.source !== source),
         model: image
-            ? {image, imageTemplate: true, iconSize: artwork?.size ?? items[0].iconSize}
+            ? {
+                  image,
+                  imageTemplate: items[0].imageTemplate ?? true,
+                  iconSize: artwork?.size ?? items[0].iconSize,
+              }
             : null,
     };
 }

@@ -114,13 +114,17 @@ export const DialogHeader = ({
     );
 };
 
+/** `cover`: a picture across the dialog's whole width, drawn up to its top edge under the header. */
 export const DialogBody = ({
     children,
+    cover,
     onScroll,
     onScrollCapture,
     className,
 }: PropsWithChildren<
-    Pick<HTMLAttributes<HTMLDivElement>, 'onScroll' | 'onScrollCapture' | 'className'>
+    Pick<HTMLAttributes<HTMLDivElement>, 'onScroll' | 'onScrollCapture' | 'className'> & {
+        cover?: ReactNode;
+    }
 >) => (
     <div
         className={joinClassNames('dg-dialog__body', className)}
@@ -130,6 +134,7 @@ export const DialogBody = ({
         }}
         onScrollCapture={onScrollCapture}
     >
+        {cover && <div className="dg-dialog__cover">{cover}</div>}
         {children}
     </div>
 );

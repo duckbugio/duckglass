@@ -62,7 +62,6 @@ export function RecordTableSkeleton<T extends TableDataItem>({
                                   className: 'dg-table__selection',
                                   align: 'center' as const,
                                   name: <Skeleton style={{width: 18, height: 18}} />,
-                                  width: 44,
                                   template: () => <Skeleton style={{width: 18, height: 18}} />,
                               },
                           ]

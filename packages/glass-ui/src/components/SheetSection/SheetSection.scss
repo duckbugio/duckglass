@@ -64,6 +64,24 @@
 }
 
 .dg-sheet-section .dg-sheet-group,
+// A button at the end of a row keeps the row's height; an icon ends on the row's inset.
+
+.dg-sheet-group--rows .dg-settings-row__accessory {
+    :is(.dg-ui-icon-button, .dg-ui-button) {
+        margin-block: calc(var(--dg-space-2) * -1);
+    }
+
+    > .dg-ui-icon-button {
+        margin-inline-end: calc(var(--dg-space-2) * -1);
+    }
+}
+
+// A second group of facts.
+
+.dg-sheet-group--rows + .dg-sheet-group--rows {
+    margin-top: var(--dg-space-4);
+}
+
 .dg-sheet-group.dg-sheet-group--rows {
     display: flex;
     flex-direction: column;

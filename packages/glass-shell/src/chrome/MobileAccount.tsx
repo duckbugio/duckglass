@@ -71,6 +71,18 @@ const GlassEntry: FC<{
     );
 };
 
+/** The app's switcher of workspaces, as the sheet shows it. */
+export const WorkspaceMenu = ({close}: {close: () => void}) => {
+    const Content = useManifest().account?.menu;
+    return Content ? (
+        <div className="dg-shell-profile-menu dg-shell-profile-menu--open">
+            <div className="dg-shell-profile-menu__content">
+                <Content close={close} />
+            </div>
+        </div>
+    ) : null;
+};
+
 const labelOf = ({title, subtitle}: Identity) => (subtitle ? `${title}, ${subtitle}` : title);
 
 function MobileAccountSlot({account}: {account: AccountSlot}) {
@@ -86,19 +98,13 @@ function MobileAccountSlot({account}: {account: AccountSlot}) {
     const split = Boolean(person && Content);
     return (
         <>
-            {split && Content ? (
+            {split ? (
                 <GlassEntry
                     identity={entity}
                     label={entity.title}
                     title={account.workspace?.title() ?? t('account')}
                 >
-                    {(close) => (
-                        <div className="dg-shell-profile-menu dg-shell-profile-menu--open">
-                            <div className="dg-shell-profile-menu__content">
-                                <Content close={close} />
-                            </div>
-                        </div>
-                    )}
+                    {(close) => <WorkspaceMenu close={close} />}
                 </GlassEntry>
             ) : null}
             <GlassEntry

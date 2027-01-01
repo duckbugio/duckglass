@@ -94,12 +94,14 @@ const HeaderPageTitle = ({
     icon,
     onScrollToTop,
     titleAction,
+    large,
 }: {
     title: string;
     subtitle: string | null;
     icon?: IconSource;
     onScrollToTop?: () => void;
     titleAction?: MobileHeaderTitleAction | null;
+    large: boolean;
 }) => {
     const anchor = useRef<HTMLButtonElement>(null);
     const activate = titleAction?.onClick ?? onScrollToTop;
@@ -136,7 +138,7 @@ const HeaderPageTitle = ({
             type={onScrollToTop ? 'button' : undefined}
             onClick={onScrollToTop}
             aria-label={onScrollToTop ? `${title}, ${t('scrollToTop')}` : undefined}
-            className={`dg-mobile-header-title${subtitle ? ' dg-mobile-header-title_with-subtitle' : ''}`}
+            className={`dg-mobile-header-title${subtitle ? ' dg-mobile-header-title_with-subtitle' : ''}${large ? ' dg-mobile-header-title_large' : ''}`}
         >
             <HeaderTitleLabel text={title} />
             {subtitle ? (
@@ -229,6 +231,10 @@ export const MobileTopBar: FC<MobileTopBarProps> = ({
 }) => {
     const edgeEpoch = useLocation().key;
     const surface = useMobileNativeHeader();
+    const menuControl = lead || showBackButton ? null : menu;
+    const hasLeading = Boolean(lead) || showBackButton || Boolean(menuControl);
+    // With nothing before it the title is the tab's own name: large, from the page's edge.
+    const large = !hasLeading && !titleAction && !pageSubtitle;
     const {
         anchor,
         id,
@@ -238,12 +244,11 @@ export const MobileTopBar: FC<MobileTopBarProps> = ({
         pageSubtitle,
         titleAction,
         onScrollToTop,
+        large,
     });
     // The glossy header material imitates Liquid Glass; without it (unsupported
     // or turned off) the header controls share the flat workspace material.
     const glassMaterial = useLiquidGlassMaterial();
-    const menuControl = lead || showBackButton ? null : menu;
-    const hasLeading = Boolean(lead) || showBackButton || Boolean(menuControl);
     const className = `dg-mobile-header-appbar${hasLeading ? ' dg-mobile-header-appbar_with-back' : ''}${
         action ? ' dg-mobile-header-appbar_with-action' : ''
     }`;
@@ -283,6 +288,7 @@ export const MobileTopBar: FC<MobileTopBarProps> = ({
                     icon={pageSubtitleIcon}
                     onScrollToTop={onScrollToTop}
                     titleAction={titleAction}
+                    large={large}
                 />
                 <div className="dg-mobile-header-actions">
                     <NativeGlassHeaderSlotContext value="action">
@@ -339,7 +345,10 @@ function useHeaderSurface(
         pageSubtitle,
         onScrollToTop,
         titleAction,
-    }: Pick<MobileTopBarProps, 'pageTitle' | 'pageSubtitle' | 'onScrollToTop' | 'titleAction'>,
+        large,
+    }: Pick<MobileTopBarProps, 'pageTitle' | 'pageSubtitle' | 'onScrollToTop' | 'titleAction'> & {
+        large: boolean;
+    },
 ) {
     const id = useNativeHeaderSurfaceId();
     const anchor = useRef<HTMLDivElement>(null);
@@ -356,10 +365,11 @@ function useHeaderSurface(
             subtitle: pageSubtitle ?? undefined,
             titleActionId: selectableTitle || scrollsToTop ? 'title' : undefined,
             titleDisclosure: selectableTitle || undefined,
+            titleLarge: large || undefined,
             titleAccessibilityLabel:
                 !selectableTitle && scrollsToTop ? `${title}, ${t('scrollToTop')}` : undefined,
         }),
-        [title, motion, metrics, pageSubtitle, selectableTitle, scrollsToTop],
+        [title, motion, metrics, pageSubtitle, selectableTitle, scrollsToTop, large],
     );
     const active = useNativeSemanticSurface(anchor, surface, id, header);
     return {anchor, id, active};

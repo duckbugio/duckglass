@@ -193,6 +193,7 @@ const DrawerBase = ({
     backdrop = 'dimmed',
     exitDuration,
     nativeBackground = 'visible',
+    variant = 'layer',
     title,
     backButton,
     onBack,
@@ -208,6 +209,11 @@ const DrawerBase = ({
             placement?: string;
             size?: string | number;
             backdrop?: 'dimmed' | 'clear';
+            /**
+             * `panel`: an entity beside the list it was opened from. On a wide window it is a card
+             * of `size` at the right edge and the page stays in view; a phone keeps its sheet.
+             */
+            variant?: 'layer' | 'panel';
             exitDuration?: number;
         }
 >) => {
@@ -231,6 +237,7 @@ const DrawerBase = ({
                 'dg-drawer-backdrop',
                 `dg-drawer-backdrop--${placement}`,
                 `dg-drawer-backdrop--${backdrop}`,
+                variant === 'panel' && 'dg-drawer-backdrop--panel',
                 entered && 'dg-drawer-backdrop--open',
             )}
             contentClassName="dg-drawer-surface"
@@ -281,7 +288,7 @@ const DrawerSheet = ({
             size="l"
             nativeBackground={props.nativeBackground}
             nativeDismissGuard={props.nativeDismissGuard}
-            className="dg-modal--contextual"
+            className={`dg-modal--contextual${props.variant === 'panel' ? ' dg-modal--panel' : ''}`}
         >
             <ContextualDialogContent {...header}>{props.children}</ContextualDialogContent>
         </DialogBase>

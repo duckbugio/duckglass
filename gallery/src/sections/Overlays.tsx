@@ -121,6 +121,7 @@ function Dialogs() {
 
 function Sheets() {
     const [drawer, setDrawer] = useState(false);
+    const [panel, setPanel] = useState(false);
     const [sheet, setSheet] = useState(false);
     const [tab, setTab] = useState<'details' | 'history'>('details');
     return (
@@ -132,6 +133,20 @@ function Sheets() {
                 <Drawer open={drawer} onOpenChange={setDrawer} title="Drawer" subtitle="Side panel">
                     <div style={{padding: 16}}>
                         <Text>Drawer content.</Text>
+                    </div>
+                </Drawer>
+                <Button tone="secondary" onClick={() => setPanel(true)}>
+                    Open side panel
+                </Button>
+                <Drawer
+                    open={panel}
+                    onOpenChange={setPanel}
+                    title="Panel"
+                    variant="panel"
+                    size={480}
+                >
+                    <div style={{padding: 16}}>
+                        <Text>An entity beside its list.</Text>
                     </div>
                 </Drawer>
             </Demo>

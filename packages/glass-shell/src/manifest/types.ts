@@ -1,6 +1,7 @@
 import type {GlassIcon} from '@duckbugio/glass-icons';
 import type {NavigationItem} from '@duckbugio/glass-native';
 import {type MenuItem} from '@duckbugio/glass-ui';
+import type {SettingsRowIconTone} from '@duckbugio/glass-ui/settings';
 import type {ComponentType, ReactNode} from 'react';
 import type {Location} from 'react-router';
 import type {OverlayProps} from '../chrome/Overlay';
@@ -56,6 +57,8 @@ export type SectionDef<Id extends string = string> = {
     usePath?: () => string;
     /** SVG + SF Symbol: one artwork on every surface. */
     icon: GlassIcon;
+    /** The colour of the section's tile on the page of "More"; neighbours take different ones. */
+    iconTone?: SettingsRowIconTone;
     iconAnimation?: IconAnimation;
     /** Default: the pathname is `path` or below it. */
     match?: (location: Pick<Location, 'pathname' | 'search'>) => boolean;
@@ -105,12 +108,14 @@ export type AccountSlot = {
      * For an account whose picture and name are a workspace's (an organisation): the phone's menu
      * then shows the two apart. The workspace is a capsule at the leading edge that opens `menu`
      * in a sheet called `title`; the person is a round picture at the trailing one, with the
-     * account card and the `useMenu` items. Needs `menu`.
+     * account card and the `useMenu` items. The desktop popup's card shows the person too. Needs `menu`.
      */
     workspace?: {
         title: () => string;
         /** Hook; the person's own picture (or the initials of `name`). */
         usePerson: () => {src?: string; name: string};
+        /** Hook; a quiet second line under the workspace on the page of "More" (its plan). */
+        useSubtitle?: () => string | undefined;
     };
 };
 
@@ -136,6 +141,19 @@ export type GlassManifest<SectionId extends string = string> = {
     /** Order = sidebar order; one group = one dock on a phone. */
     groups: NavGroup[];
     sections: SectionDef<SectionId>[];
+    /**
+     * The phone's tabs when they stay the same on every screen: these sections, then "More", a
+     * page (`/more`) that lists every other section and the account. Those sections open over
+     * the screen they were opened from, with Back; each tab returns to where it was left. The
+     * account's `useMenu` stays the sidebar's: the account's own page signs the person out. There
+     * is no drawer, and a page's search stays in its header. Without it the dock is the active
+     * group.
+     */
+    dock?: NoInfer<SectionId>[];
+    /** The app's own at the end of the page of "Menu": groups, a sheet, a floating menu. */
+    more?: ComponentType;
+    /** Places the app's own rows of "Menu" (pages that are no section) around those of `group`. */
+    moreRows?: ComponentType<{group: string; children: ReactNode}>;
     /** Section id opened at '/'. */
     home: NoInfer<SectionId>;
     /** Avatar entry closing the first group. */

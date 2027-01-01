@@ -10,15 +10,15 @@ A page is `Page` → `Toolbar` → `ScrollArea` → `PageContent`. What goes int
 `Toolbar` holds only `PageTabs`, `Filters`, `SearchField`, `ActionsMenu`,
 `SettingsButton`, `HelpButton` and `CreateButton` (lint: `glass/toolbar-children`):
 
-| Declared once | Desktop web, macOS | Phone web, iPhone | iPad regular | iPhone Duo open |
-| --- | --- | --- | --- | --- |
-| `PageTabs value items aria-label` (the page's views, first; each a link, a choice replaces the entry) | Leading the toolbar, before the filters | Phone web: its own full-width row above the filter strip, never scrolled with it. iPhone: the system segmented control on that row | Leading, beside the filter rail | As iPad |
-| `Filters` (facets defined once) | Leading strip, anchored menus, measured overflow into a "Filters" launcher | One pill strip (native on iPhone); every filter opens `FilterSheet` | One native rail that scrolls as a whole | As iPad |
-| `SearchField` | Trailing field | A circle beside the tab bar that opens into a full-width field over the keyboard; closes with a trailing ×, clearing is a separate field action | Trailing | Trailing |
-| `ActionsMenu`, `SettingsButton`, `HelpButton` | Trailing group | Header trailing icons, native menus | Trailing | Icon column in the side bar |
-| `CreateButton` | Last, with its label | Header, icon-only `+` | Last | Side bar |
-| `useHeaderTitle(title, subtitle?)` | Page heading, left-aligned | Centred bar title, one line; a long title fades at the edge, never wraps | Heading | Heading |
-| `useHeaderAction(action)` (a page or a sheet) | Header control | Native bar button | The same | The same |
+| Declared once                                                                                         | Desktop web, macOS                                                         | Phone web, iPhone                                                                                                                               | iPad regular                            | iPhone Duo open             |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------- |
+| `PageTabs value items aria-label` (the page's views, first; each a link, a choice replaces the entry) | Leading the toolbar, before the filters                                    | Phone web: its own full-width row above the filter strip, never scrolled with it. iPhone: the system segmented control on that row              | Leading, beside the filter rail         | As iPad                     |
+| `Filters` (facets defined once)                                                                       | Leading strip, anchored menus, measured overflow into a "Filters" launcher | One pill strip (native on iPhone); every filter opens `FilterSheet`                                                                             | One native rail that scrolls as a whole | As iPad                     |
+| `SearchField`                                                                                         | Trailing field                                                             | A circle beside the tab bar that opens into a full-width field over the keyboard; closes with a trailing ×, clearing is a separate field action | Trailing                                | Trailing                    |
+| `ActionsMenu`, `SettingsButton`, `HelpButton`                                                         | Trailing group                                                             | Header trailing icons, native menus                                                                                                             | Trailing                                | Icon column in the side bar |
+| `CreateButton`                                                                                        | Last, with its label                                                       | Header, icon-only `+`                                                                                                                           | Last                                    | Side bar                    |
+| `useHeaderTitle(title, subtitle?)`                                                                    | Page heading, left-aligned                                                 | At a first screen with nothing before it, large on the left; elsewhere centred, one line, fading at the edge                                    | Heading                                 | Heading                     |
+| `useHeaderAction(action)` (a page or a sheet)                                                         | Header control                                                             | Native bar button                                                                                                                               | The same                                | The same                    |
 
 Order in the toolbar everywhere: **page views first, then filters; search, settings,
 help and other actions trail; create is last.** Only the ones the section has. One create action per
@@ -31,31 +31,34 @@ keeps no empty search circle.
 
 Exactly one, chosen by the shell from the route:
 
-| Route | Lead |
-| --- | --- |
-| A root (no `parent` in its handle) | Menu (reveals the drawer) on compact layouts; nothing where the sidebar is visible |
-| A nested route (`parent`) | Back to that parent |
-| A nested route whose parent stands beside it on a desktop (`split`: a settings hub's section, a list beside its record) | Back on compact layouts; nothing where the parent is visible |
-| A nested route that draws its own Back underlay (`ownsBackUnderlay`: a chat thread over its list) | Back as any nested route; the shell's underlay is skipped so the page's own one keeps the parent's native controls |
-| A page under an open sheet | Unchanged: the list keeps Menu, its title, highlight and scroll |
+| Route                                                                                                                   | Lead                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| A root (no `parent` in its handle)                                                                                      | Menu (reveals the drawer) on compact layouts; nothing where the sidebar is visible                                 |
+| A nested route (`parent`)                                                                                               | Back to that parent                                                                                                |
+| A nested route whose parent stands beside it on a desktop (`split`: a settings hub's section, a list beside its record) | Back on compact layouts; nothing where the parent is visible                                                       |
+| A nested route that draws its own Back underlay (`ownsBackUnderlay`: a chat thread over its list)                       | Back as any nested route; the shell's underlay is skipped so the page's own one keeps the parent's native controls |
+| A page under an open sheet                                                                                              | Unchanged: the list keeps Menu, its title, highlight and scroll                                                    |
 
 Never Menu beside Back. Never a Back button, a close button or a title bar drawn by a
 page. A page that needs a different lead asks first; it does not draw one.
 
 ## Taps
 
-| Tap | Does |
-| --- | --- |
-| A sidebar, drawer or dock item | Opens the section. A real link: Cmd/Ctrl+click opens a new tab |
-| The active dock tab, at its root | Scrolls the content to the top |
-| The active dock tab, from a nested screen | Returns to the tab's root |
-| The header title or the status-bar area | Scrolls to the top; yields to the top overlay |
-| Menu | Reveals the drawer; the reveal follows the finger |
-| Back, or the edge swipe | Goes to the route's `parent`, revealing the actual previous screen; scroll restored |
-| A swipe across a root screen | Nothing by default: tabs switch by tap, as in the system's apps. `tabSwipe: true` in the manifest moves to the dock tab beside; only for tabs read one after another, like pages |
-| A row | Opens the record. Long press opens its menu |
-| A filter pill | Opens the filter: a menu with a pointer, a sheet on touch |
-| Search | Focuses the field and brings up the keyboard |
+| Tap                                                           | Does                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A sidebar, drawer or dock item                                | Opens the section. A real link: Cmd/Ctrl+click opens a new tab                                                                                                                                                                                                                                        |
+| The active dock tab, at its root                              | Scrolls the content to the top                                                                                                                                                                                                                                                                        |
+| The active dock tab, from a nested screen                     | Returns to the tab's root                                                                                                                                                                                                                                                                             |
+| The header title or the status-bar area                       | Scrolls to the top; yields to the top overlay                                                                                                                                                                                                                                                         |
+| Menu                                                          | Reveals the drawer; the reveal follows the finger                                                                                                                                                                                                                                                     |
+| Back, or the edge swipe                                       | Goes to the route's `parent`, revealing the actual previous screen; scroll restored                                                                                                                                                                                                                   |
+| "Menu", the last tab of a fixed dock (`dock` in the manifest) | Opens a page of the shell's own (`/more`): the workspace, every section that is no tab, and the person's picture in the header. `moreRows` gets a group's rows as `children` and places rows of the app's own around them, `more` closes the page (groups, a `FloatingMenu`). There is no drawer then, and a page's search stays in the header |
+| A section that is no tab                                      | Lies over the screen it was opened from, in that screen's tab: Back returns there; opened cold it returns to "Menu"                                                                                                                                                                                   |
+| A tab of a fixed dock                                         | Returns to the screen and scroll it was left at; a tap on the open tab goes to its first screen, the next one scrolls to the top                                                                                                                                                                      |
+| A swipe across a root screen                                  | Nothing by default: tabs switch by tap, as in the system's apps. `tabSwipe: true` in the manifest moves to the dock tab beside; only for tabs read one after another, like pages                                                                                                                      |
+| A row                                                         | Opens the record. Long press opens its menu                                                                                                                                                                                                                                                           |
+| A filter pill                                                 | Opens the filter: a menu with a pointer, a sheet on touch                                                                                                                                                                                                                                             |
+| Search                                                        | Focuses the field and brings up the keyboard                                                                                                                                                                                                                                                          |
 
 All of these work without a line of app code. If one does not, the manifest or a route
 handle is wrong (a missing `parent`, a sheet not listed on its route, a section `path`
@@ -71,11 +74,11 @@ long list uses the picker's own search. Refresh in a sheet is an item of its "�
 
 ## Refresh
 
-| Where | How |
-| --- | --- |
+| Where                | How                                                                                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A page list on touch | Pull to refresh through `ScrollArea onRefresh` (or the table's `onRefresh`). It reloads this list only and keeps filters and pages. The boundary stays mounted in loading, empty and failed states |
-| Desktop | Live or revalidated data; no gesture |
-| A sheet | An item of the sheet's "…" menu. Never pull to refresh: the pull is the swipe that dismisses the sheet |
+| Desktop              | Live or revalidated data; no gesture                                                                                                                                                               |
+| A sheet              | An item of the sheet's "…" menu. Never pull to refresh: the pull is the swipe that dismisses the sheet                                                                                             |
 
 Never refresh every cached query or reload the page for this gesture.
 

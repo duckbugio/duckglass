@@ -12,7 +12,7 @@ export const SHELL_CANVAS_CLASS = 'dg-shell-canvas';
 const DEFAULT_ACCENT = '#2f6fed';
 
 /** The neutral canvas and how much of the accent tints it, per appearance. */
-const CANVAS = {light: {base: '#f5f5f7', accent: 0.04}, dark: {base: '#101014', accent: 0.06}};
+const CANVAS = {light: {base: '#f2f2f7', accent: 0.02}, dark: {base: '#101014', accent: 0.06}};
 
 const channels = (hex: string) => {
     const value = /^#[\da-f]{6}$/i.test(hex.trim()) ? hex.trim().slice(1) : DEFAULT_ACCENT.slice(1);

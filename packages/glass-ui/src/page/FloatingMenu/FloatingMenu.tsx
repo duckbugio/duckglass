@@ -44,7 +44,13 @@ function useReading() {
 export function FloatingMenu({label, icon, items}: FloatingMenuProps) {
     const {ref, reading} = useReading();
     const trigger = useMemo(
-        () => ({label, icon, text: reading ? undefined : label, disclosure: false}),
+        () => ({
+            label,
+            icon,
+            text: reading ? undefined : label,
+            disclosure: false,
+            iconColor: true,
+        }),
         [label, icon, reading],
     );
     return (

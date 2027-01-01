@@ -7,11 +7,16 @@ import {t} from '../intl';
 import {NavItem} from './NavItem';
 import {pageTransition} from './pageTransition';
 import {scrollMobilePageToTop} from './scrollToTop';
+import {tabHref, tabState} from './screenStack';
+import {useTabsScope} from './tabs';
 import {useNativeTabAnimations} from './useNativeTabAnimations';
 
-/** The dock: the system tab bar on iOS, its HTML counterpart elsewhere. Re-tap scrolls to top. */
+/**
+ * The dock: the system tab bar on iOS, its HTML counterpart elsewhere. A tab opens where
+ * it was left; a tap on the open one goes to its first screen, then scrolls it to the top.
+ */
 export const BottomNavigation = ({
-    items,
+    items: tabs,
     selectedId,
     trailingInset = 0,
     searchExpanded = false,
@@ -21,13 +26,20 @@ export const BottomNavigation = ({
     trailingInset?: number;
     searchExpanded?: boolean;
 }) => {
+    const scope = useTabsScope();
+    const items = tabs.map((tab) =>
+        scope === null || tab.id === selectedId
+            ? tab
+            : {...tab, href: tabHref(scope, tab.id) ?? tab.href},
+    );
     const animations = useNativeTabAnimations(items);
     const nativeScope = useNativeChromeScope();
     const {pathname} = useLocation();
     const navigate = useNavigate();
     const openTab = useCallback(
         // Committed at once: the picture of the new page is taken right after it.
-        (href: string) => pageTransition(() => navigate(href, {flushSync: true})),
+        (href: string, id: string) =>
+            pageTransition(() => navigate(href, {flushSync: true, state: tabState(id)})),
         [navigate],
     );
     const activeHref = items.find(({id}) => id === selectedId)?.href;
@@ -65,6 +77,7 @@ export const BottomNavigation = ({
                         item={{...item, title: item.shortTitle ?? item.title}}
                         active={selectedId === item.id}
                         collapsed
+                        state={tabState(item.id)}
                         onReselect={atTabRoot ? scrollMobilePageToTop : undefined}
                         badgeOrder={{enter: 0, exit: 0}}
                         className={`dg-bottom-navigation__item${selectedId === item.id ? ' dg-bottom-navigation__item_active' : ''}`}
