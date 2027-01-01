@@ -1326,6 +1326,15 @@ html.dg-shell-canvas {
         pointer-events: none;
     }
 
+    // Views without a filter strip keep no row for it, so the veil ends below the views:
+    // with the row counted it washed out the first record of the page.
+    html:not(.dg-native-shell_ios)
+        .dg-app-shell--mobile
+        .dg-rail-layout:not(:has(.dg-toolbar :is(button, input, select, summary, [role='button'])))
+        > .dg-rail-layout__main:has(> .dg-rail-layout__toolbar .dg-page-tabs)::before {
+        height: calc(var(--dg-shell-page-top-gap, 16px) + var(--dg-page-tabs-row, 0px) + 10px);
+    }
+
     // On the iOS shell the controls and the chips are native glass above this layer and the title
     // is native text, so it is one veil for every header, with or without a subtitle, a filter
     // row or a foldable's side bar. A row of chips or tabs below the header is a part of the bar:
