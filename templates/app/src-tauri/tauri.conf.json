@@ -24,7 +24,7 @@
         "acceptFirstMouse": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "backgroundColor": "#ecf1f2"
+        "backgroundColor": "#eef0f4"
       }
     ],
     "security": {
