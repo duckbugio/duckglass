@@ -37,6 +37,15 @@ describe('Drawer', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
+    it('marks an entity that stands beside its list as a panel', () => {
+        render(
+            <Drawer open onOpenChange={() => undefined} variant="panel" size={560} title="Task">
+                Task
+            </Drawer>,
+        );
+        expect(screen.getByRole('dialog').parentElement).toHaveClass('dg-drawer-backdrop--panel');
+    });
+
     it('removes a zero-duration drawer in the closing commit', () => {
         vi.useFakeTimers();
         const {rerender} = render(

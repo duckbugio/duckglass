@@ -821,6 +821,32 @@
         box-shadow var(--dg-transition);
 }
 
+// Text edited in place shows in full.
+
+.dg-textarea--auto-grow {
+    field-sizing: content;
+    resize: none;
+}
+
+// A name is the heading of its page and is changed where it stands.
+
+.dg-textarea.dg-textarea.dg-textarea--title {
+    min-height: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.dg-textarea.dg-textarea--message {
+    min-height: 40px;
+    max-height: 160px;
+    border-radius: 20px;
+}
+
 .dg-textarea:disabled {
     color: var(--dg-text-hint);
     cursor: var(--dg-cursor-disabled, not-allowed);
@@ -1728,6 +1754,65 @@ html.dg-native-shell_ios .dg-check__mark {
     --dg-sheet-group-bg: color-mix(in sRGB, var(--dg-text-primary) 4%, transparent);
 }
 
+// An entity beside the list it was opened from (Drawer `variant="panel"`): a card at the right
+// edge, over the page and not over a blur of it. Sheets its rows open take the same place.
+
+.dg-drawer-backdrop--panel {
+    padding: var(--dg-space-3);
+    place-items: stretch end;
+
+    &::before {
+        content: none;
+    }
+
+    > .dg-drawer-surface {
+        width: min(var(--dg-drawer-size, 560px), 100%);
+        border-width: 1px;
+        border-radius: 20px;
+        box-shadow: var(--dg-shadow-md);
+        transform: translateX(calc(100% + var(--dg-space-3)));
+    }
+
+    &.dg-drawer-backdrop--open > .dg-drawer-surface {
+        transform: none;
+    }
+
+    // The title starts on the line its content starts.
+    > .dg-drawer-surface > .dg-drawer.dg-drawer--contextual > .dg-dialog__header {
+        justify-items: start;
+        padding-inline: 20px 64px;
+        text-align: start;
+
+        &:has(.dg-dialog__header-actions) {
+            padding-inline: 20px 160px;
+        }
+    }
+
+    // One surface whatever it holds: the grey page of settings is a layer of its own.
+    .dg-drawer.dg-drawer.dg-drawer {
+        background: var(--dg-ui-card-bg-solid, var(--dg-base-background));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-drawer-backdrop--panel > .dg-drawer-surface {
+        transform: none;
+    }
+}
+
+// On a phone what it holds runs to the sheet's edge and ends with its own inset.
+
+body:not([data-native-presentation]) .dg-modal--sheet.dg-modal--panel {
+    .dg-dialog,
+    .dg-contextual-body {
+        padding-bottom: 0;
+    }
+
+    .dg-dialog {
+        background: var(--dg-ui-card-bg-solid, var(--dg-base-background));
+    }
+}
+
 // A compact sheet (DetailSheet `size="compact"`): settings and actions on a
 // wide window are a centred card of about 700 px over a dimmed backdrop, as a macOS sheet, sized
 // to its content up to the window. Phones render the bottom sheet and never get here.
@@ -1842,6 +1927,17 @@ html.dg-native-shell_ios .dg-check__mark {
     align-items: center;
     min-height: 44px;
     gap: var(--dg-space-1);
+}
+
+// The "…" of a layer and its close button are one size and stand on one line: a menu there is a
+// toolbar control, whose own size is larger. A phone's sheet has its 44 px controls already.
+
+.dg-modal:not(.dg-modal--sheet) .dg-dialog__header-actions {
+    --dg-toolbar-control-size: 36px;
+}
+
+.dg-drawer--contextual > .dg-dialog__header .dg-dialog__header-actions {
+    top: 3px;
 }
 
 // A centred dialog's own controls (a call room's "…") stand left of its close button, on its

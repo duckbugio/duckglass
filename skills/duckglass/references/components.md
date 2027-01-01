@@ -116,7 +116,7 @@ app that seems to need it has found a kit gap: ask.
 
 | Need | Use | Do not use |
 | --- | --- | --- |
-| Text | `TextInput` (`hasClear`), `TextArea`; `DebouncedTextInput` for filters; `InputWithClear`, `TextAreaWithClear` | Raw `input`, `textarea` |
+| Text | `TextInput` (`hasClear`), `TextArea` (`autoGrow`; `view="title"` for a name edited in place, `view="message"` for a chat's field); `DebouncedTextInput` for filters; `InputWithClear`, `TextAreaWithClear` | Raw `input`, `textarea` |
 | Choice | `Select` (`filterSheet` for a long list), `RadioGroup` | Native `select`, choice cards |
 | On/off, consent | `Switch` as a row of a `SwitchGroup title hint` | A loose switch with text; `Checkbox` for a setting |
 | Several of many in a table or list | `Checkbox` | `Switch` for row selection |
